@@ -1,0 +1,82 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`AnthropicCategoryGuesser (TR-AI-02..08) BR-AIG-02: the request holds only the cleaned keys and the type (snapshot) 1`] = `
+{
+  "max_tokens": 2048,
+  "messages": [
+    {
+      "content": "{"type":"spent","shops":["jaya grocer","zus coffee"]}",
+      "role": "user",
+    },
+  ],
+  "model": "claude-haiku-5-5",
+  "output_config": {
+    "effort": "low",
+    "format": {
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "results": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "categoryId": {
+                  "enum": [
+                    "food",
+                    "groceries",
+                    "transport",
+                    "bills",
+                    "housing",
+                    "health",
+                    "shopping",
+                    "entertainment",
+                    "transfer_out",
+                    "savings",
+                    "other",
+                  ],
+                },
+                "confidence": {
+                  "type": "number",
+                },
+                "key": {
+                  "type": "string",
+                },
+              },
+              "required": [
+                "key",
+                "categoryId",
+                "confidence",
+              ],
+              "type": "object",
+            },
+            "type": "array",
+          },
+        },
+        "required": [
+          "results",
+        ],
+        "type": "object",
+      },
+      "type": "json_schema",
+    },
+  },
+  "system": "You classify Malaysian shop names into budget categories for a money app.
+For each shop in the input, choose the one most likely category id from the allowed list,
+and give a confidence from 0 to 1 that a typical customer paying this shop is paying for
+that category. Give 0.3 or less when the name does not say what the shop sells, for example
+a holding company name. Use only the name. Return every key exactly as given, once.
+
+Allowed categories (Spent):
+food: restaurants, cafes, hawker stalls, bakeries, food delivery
+groceries: supermarkets, convenience stores, mini markets, wet markets
+transport: e-hailing rides, fuel, tolls, parking, public transport, car service
+bills: electricity, water, internet, mobile plans, insurance, utilities
+housing: rent, maintenance fees, home repair
+health: clinics, pharmacies, hospitals, dental, optical
+shopping: retail, marketplaces, clothes, electronics, beauty
+entertainment: cinemas, streaming, games, events, sports, travel
+savings: savings and investment products, unit trusts, brokers
+transfer_out: never use for a shop
+other: anything else",
+}
+`;
