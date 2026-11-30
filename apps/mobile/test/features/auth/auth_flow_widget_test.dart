@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bolui/core/error/failure.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bolui/core/database/app_database.dart';
 import 'package:bolui/core/database/outbox_writer.dart';
@@ -77,6 +78,27 @@ void main() {
     router.push(Routes.signIn);
     await tester.pumpAndSettle();
   }
+
+  appTest('a Clerk-mode server (dev route 404) hides the seeded-user section', (
+    tester,
+    app,
+  ) async {
+    gateway.devUsersError = const ApiFailure('NOT_FOUND', statusCode: 404);
+    final router = await pumpFlow(tester, app);
+    await openSignIn(tester, router);
+    expect(find.text('Sign in as a seeded user'), findsNothing);
+    expect(find.text('Something went wrong. Try again.'), findsNothing);
+  });
+
+  appTest('another dev-list error still shows the section with the error', (
+    tester,
+    app,
+  ) async {
+    gateway.devUsersError = const ApiFailure('INTERNAL', statusCode: 500);
+    final router = await pumpFlow(tester, app);
+    await openSignIn(tester, router);
+    expect(find.text('Sign in as a seeded user'), findsOneWidget);
+  });
 
   appTest('TC-AUTH-06 dev sign-in → I agree → username once → back', (
     tester,
