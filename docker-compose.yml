@@ -11,11 +11,11 @@ x-api-env: &api-env
   NODE_ENV: development
   PORT: '3000'
   DATABASE_URL: postgres://saku:saku@postgres:5432/saku
-  AUTH_MODE: dev
-  CLERK_SECRET_KEY: ''
-  CLERK_JWT_KEY: ''
-  CLERK_AUTHORIZED_PARTIES: ''
-  CLERK_WEBHOOK_SECRET: ''
+  AUTH_MODE: ${AUTH_MODE:-dev}
+  CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+  CLERK_JWT_KEY: ${CLERK_JWT_KEY:-}
+  CLERK_AUTHORIZED_PARTIES: ${CLERK_AUTHORIZED_PARTIES:-}
+  CLERK_WEBHOOK_SECRET: ${CLERK_WEBHOOK_SECRET:-}
   S3_BUCKET: app-media-local
   AWS_REGION: ap-southeast-5
   AWS_ACCESS_KEY_ID: test
@@ -30,7 +30,7 @@ x-api-env: &api-env
   AI_GUESS_MODEL: claude-haiku-5-5
   AI_INSIGHT_MODEL: claude-opus-5-5
   CROWD_HASH_SECRET: local-dev-crowd-hash-secret-not-for-prod
-  FCM_SERVICE_ACCOUNT_JSON: ''
+  FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
   LOG_LEVEL: ${LOG_LEVEL:-debug}
 
 services:
