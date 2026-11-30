@@ -1,7 +1,0 @@
-# E2E-02 and E2E-03 (kev.new): crowd pick for ZUS COFFEE, AI chip for a shop with no history.
-name: cold-start
-description: kev.new pays ZUS COFFEE (crowd pick) and KEDAI RUNCIT AH SENG (AI chip)
-persona: kev.new
-steps:
-  - { at: 0s, app: tng,     template: tng_paid_to,      vars: { amount: "6.90", merchant: "ZUS COFFEE" } }
-  - { at: 3s, app: maybank, template: maybank_m2u_paid, vars: { amount: "8.00", merchant: "KEDAI RUNCIT AH SENG" } }

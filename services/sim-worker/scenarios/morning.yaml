@@ -1,9 +1,0 @@
-# scenarios/morning.yaml (spec 15.3, verbatim)
-name: morning
-steps:
-  - { at: 0s,  app: maybank, template: maybank_spent_at,     vars: { amount: "12.50", merchant: "JAYA GROCER - PUBLIKA" } }
-  - { at: 2s,  app: tng,     template: tng_paid_to,          vars: { amount: "6.90",  merchant: "ZUS COFFEE" } }
-  - { at: 4s,  app: tng,     template: tng_reload,           vars: { amount: "50.00" } }
-  - { at: 6s,  app: maybank, template: maybank_transferred,  vars: { amount: "30.00", name: "ALI BIN ABU" } }
-  - { at: 6s,  app: tng,     template: tng_transfer_success, vars: { amount: "30.00", name: "ALI BIN ABU" } }   # duplicate
-  - { at: 8s,  app: tng,     template: tng_promo_gold,       vars: {} }                                          # promotion

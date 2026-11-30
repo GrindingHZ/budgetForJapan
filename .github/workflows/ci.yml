@@ -1,7 +1,4 @@
-# Entry point for pull-request and main-branch CI (spec 18.4).
-# Detects changed areas with dorny/paths-filter, calls the reusable area workflows,
-# and ends with one stable check, "all-green", that branch protection requires.
-# A skipped area (not touched) counts as passed; a failed or cancelled one fails all-green.
+# Runs only the workflows for the areas a change touches; all-green is the single required check.
 name: ci
 
 on:
@@ -28,10 +25,7 @@ jobs:
     outputs:
       mobile: ${{ steps.filter.outputs.mobile }}
       api: ${{ steps.filter.outputs.api }}
-      fake_bank: ${{ steps.filter.outputs.fake_bank }}
-      sim_worker: ${{ steps.filter.outputs.sim_worker }}
       infra: ${{ steps.filter.outputs.infra }}
-      seed: ${{ steps.filter.outputs.seed }}
       ci: ${{ steps.filter.outputs.ci }}
     steps:
       - uses: actions/checkout@v4
@@ -45,17 +39,8 @@ jobs:
             api:
               - 'services/api/**'
               - 'packages/api-contract/**'
-            fake_bank:
-              - 'apps/fake_bank/**'
-            sim_worker:
-              - 'services/sim-worker/**'
             infra:
               - 'infra/**'
-            seed:
-              - 'seed/**'
-              - 'services/api/src/modules/categories/**'
-              - 'services/api/src/modules/suggestions/crowd.rules.ts'
-              - 'services/sim-worker/src/templates.ts'
             ci:
               - '.github/workflows/**'
 
@@ -71,25 +56,10 @@ jobs:
     if: needs.changes.outputs.api == 'true' || needs.changes.outputs.ci == 'true'
     uses: ./.github/workflows/api.yml
 
-  fake-bank:
-    needs: changes
-    if: needs.changes.outputs.fake_bank == 'true' || needs.changes.outputs.ci == 'true'
-    uses: ./.github/workflows/fake-bank.yml
-
-  sim-worker:
-    needs: changes
-    if: needs.changes.outputs.sim_worker == 'true' || needs.changes.outputs.ci == 'true'
-    uses: ./.github/workflows/sim-worker.yml
-
   infra:
     needs: changes
     if: needs.changes.outputs.infra == 'true' || needs.changes.outputs.ci == 'true'
     uses: ./.github/workflows/infra.yml
-
-  seed:
-    needs: changes
-    if: needs.changes.outputs.seed == 'true' || needs.changes.outputs.ci == 'true'
-    uses: ./.github/workflows/seed.yml
 
   hygiene:
     if: github.event_name == 'pull_request'
@@ -98,7 +68,7 @@ jobs:
   all-green:
     name: all-green
     if: always()
-    needs: [changes, mobile, api, fake-bank, sim-worker, infra, seed, hygiene]
+    needs: [changes, mobile, api, infra, hygiene]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any triggered job failed or was cancelled

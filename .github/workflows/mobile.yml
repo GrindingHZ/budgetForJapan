@@ -120,8 +120,8 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Start local stack (AUTH_MODE=dev, AI fake, FCM mocked)
-        run: docker compose up -d --build --wait postgres localstack api sim-worker
+      - name: Start local stack
+        run: docker compose up -d --build --wait
 
       - name: Install Patrol CLI
         run: |

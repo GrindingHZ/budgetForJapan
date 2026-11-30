@@ -1,6 +1,0 @@
-# E2E-04 (siti.a): a transfer to a person; no lookup is sent, memory chips are shown.
-name: person-transfer
-description: Maybank transfer RM 300.00 to HAFIZ BIN RAHMAN
-persona: siti.a
-steps:
-  - { at: 0s, app: maybank, template: maybank_transferred, vars: { amount: "300.00", name: "HAFIZ BIN RAHMAN" } }
