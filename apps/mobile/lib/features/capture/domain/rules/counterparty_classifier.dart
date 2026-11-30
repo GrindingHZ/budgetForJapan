@@ -31,6 +31,10 @@ abstract final class CounterpartyClassifier {
         return CounterpartyClass.business;
       case RuleKind.person:
         return CounterpartyClass.person;
+      case RuleKind.merchantPayment:
+        return _person.hasMatch(rawName ?? '')
+            ? CounterpartyClass.person
+            : CounterpartyClass.business;
       case null:
         break;
     }
