@@ -38,6 +38,7 @@ describe('UsersService', () => {
     update: jest.fn(),
     searchByUsername: jest.fn(),
     listActiveWithUsername: jest.fn(),
+    findActiveBy: jest.fn(),
   } as unknown as jest.Mocked<UsersRepository>;
   const categories = { ensureDefaults: jest.fn() } as unknown as jest.Mocked<CategoriesService>;
   const clerk = {
@@ -253,5 +254,19 @@ describe('UsersService', () => {
     repo.findById.mockResolvedValueOnce(null);
     await expect(svc.findById('x')).resolves.toBeNull();
     expect(new AppError('NOT_FOUND', 'x').getStatus()).toBe(404);
+  });
+
+  it('finds friend request targets by username or friend code / QR link (BR-FRD-01)', async () => {
+    const u = makeUser();
+    repo.findActiveBy.mockResolvedValue(u);
+    await expect(svc.findActiveForFriendRequest({ username: ' MeiLing ' })).resolves.toBe(u);
+    expect(repo.findActiveBy).toHaveBeenLastCalledWith({ username: 'meiling' });
+    await svc.findActiveForFriendRequest({ friendCode: 'saku://friend/abcd2345' });
+    expect(repo.findActiveBy).toHaveBeenLastCalledWith({ friendCode: 'ABCD2345' });
+    repo.findActiveBy.mockClear();
+    await expect(svc.findActiveForFriendRequest({ username: '1bad' })).resolves.toBeNull();
+    await expect(svc.findActiveForFriendRequest({ friendCode: 'no way!' })).resolves.toBeNull();
+    await expect(svc.findActiveForFriendRequest({})).resolves.toBeNull();
+    expect(repo.findActiveBy).not.toHaveBeenCalled();
   });
 });

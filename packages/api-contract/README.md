@@ -45,3 +45,112 @@ staging or prod servers.
 - `fullResync: true` means the cursor is older than the 90-day tombstone window (TR-SYN-06):
   drop the cursor and pull again from the start (no `since`), then reconcile local synced rows.
 - Sync needs consent first (`PATCH /v1/me {consentVersion}`), else 403 `CONSENT_REQUIRED`.
+
+## Suggestions lookup (spec 5.5–5.6, BR-CRD-02, BR-AIG-01..05)
+
+- `POST /v1/suggestions/lookup` `{items: [{key, type}]}` with 1–50 items → `{results[]}`, one per
+  distinct `key` + `type`, in request order. Send **business keys only** (BR-KEY-03); the server
+  cannot know the class and trusts the app. `key` is the counterparty key (BR-KEY-01: lower case,
+  single spaces, no punctuation but `&`, ≤ 120 chars); anything else is 400 `VALIDATION_FAILED`.
+  Needs consent (403 `CONSENT_REQUIRED`).
+- `crowd` is `null` until someone voted. Otherwise `{pickedCanonicalId, voters, chips[]}`:
+  `pickedCanonicalId` is set with ≥ 5 voters and a top share ≥ 70% ("Most people pick this");
+  `chips` are the other canonical ids with share ≥ 30% (`share` = votes / voters, display only).
+- `ai` is `{canonicalId, confidence}` only when the crowd picked nothing and the AI answered with
+  confidence ≥ 0.5; otherwise `null`. It is always a "Suggested" chip, never picked. AI failures
+  and timeouts (8 s) give `ai: null` with HTTP 200. Answers are cached on the server for 30 days.
+- Ids are canonical (default category) ids; map them to the user's own category with that
+  canonical id, and ignore them when the user has none (BR-CRD-04).
+
+## Insights (spec 9, BR-INS-01..06)
+
+- `GET /v1/insights?cursor&limit` → `{items: [{month, monthLabel, summarySource, writtenAt}], nextCursor}`,
+  newest month first. Insights are made on the 1st of each month (00:30 MYT) for the previous month.
+- `GET /v1/insights/{month}` (`YYYY-MM`) → stored `summary` + `summarySource` (`ai` | `template`)
+  and the **live** `facts[]` `{id, priority, text, display[]}` recalculated from the current
+  payments, priority order. `changedSinceWritten: true` → show "Written before later changes".
+  Show the label "Summary written by AI from the facts below." for `summarySource: ai`.
+  404 `NOT_FOUND` when there is no insight for that month.
+- Dev only: `POST /v1/dev/insights/{month}/generate` builds (or rebuilds) the caller's insight now.
+- Push event `insight_ready` ("Your <month> summary is ready") when a new insight is stored.
+
+## Social: friends, groups, posts, leaderboard (spec 7, 8, 13.4)
+
+Every social route needs consent **and** a username (403 `CONSENT_REQUIRED` / `USERNAME_REQUIRED`).
+A record the caller may not see is 404 `NOT_FOUND`, never 403 (TR-SEC-01); 403 `FORBIDDEN` only
+means "you can see it but only the owner/author may do this". Lists are `{items, nextCursor}`.
+
+**Friends (BR-FRD-01..04)**
+
+- `POST /v1/friend-requests` `{username}` **or** `{friendCode}` (the bare code or the
+  `saku://friend/<code>` QR link) → 201 `FriendRequestDto`. `status: pending, direction: out`
+  normally; `status: accepted, direction: in` when the other person had already asked you (both
+  asked → friends at once). Errors: 404 (no such user, or they blocked you), 403 `BLOCKED` (you
+  blocked them: unblock first), 409 `ALREADY_FRIENDS`, `REQUEST_EXISTS` (pending already, or
+  declined less than 7 days ago: `details.retryAfter`), `FRIEND_LIMIT_REACHED`
+  (`details.who: you|them`, 500 friends).
+- `GET /v1/friend-requests?direction=in|out` → pending, not expired (30 days, `expiresAt`), newest
+  first. `POST /v1/friend-requests/{id}/accept | /decline` (receiver only; 410 `REQUEST_EXPIRED`).
+  `DELETE /v1/friend-requests/{id}` cancels your own pending request (204).
+- `GET /v1/friends` (by display name), `DELETE /v1/friends/{userId}` (204, silent, idempotent).
+- `GET /v1/blocks`, `POST /v1/blocks {userId}` (removes the friendship and pending requests both
+  ways; the blocked user can no longer find you), `DELETE /v1/blocks/{userId}`.
+
+**Groups (BR-GRP-01..05)**
+
+- `POST /v1/groups {name}` (1–40 chars) → 201 `GroupDto`; 409 `GROUP_LIMIT_REACHED` (5 groups).
+  Codes look like `GRP-7KQ2` (`^GRP-[A-HJ-NP-Z2-9]{4}$`).
+- `GET /v1/groups` (mine, ≤ 5), `GET /v1/groups/{id}` (members only; `members[]`, `isOwner`,
+  `pendingRequestCount` for the owner). `PATCH /v1/groups/{id} {name}` and
+  `POST /v1/groups/{id}/code` (new code; the old one stops working) are owner only.
+- `POST /v1/join-requests {code}` (any case, `GRP-` optional) → 201; 404 for an unknown or replaced
+  code; 409 `ALREADY_MEMBER` / `REQUEST_EXISTS`. Limits are checked when the owner decides:
+  `GET /v1/groups/{id}/join-requests`, `POST /v1/join-requests/{id}/approve | /decline` →
+  409 `GROUP_FULL` (10), `GROUP_LIMIT_REACHED` (requester in 5), `ALREADY_MEMBER`,
+  410 `REQUEST_EXPIRED` (7 days).
+- `DELETE /v1/groups/{id}/members/{userId}`: your own id = leave (the earliest member becomes owner;
+  the last one out deletes the group); another id = remove (owner only).
+- **Removed notices**: `GET /v1/me/notices` returns `{items: [{kind: "removed_from_group",
+  groupName, message}]}` and consumes them, so call it once per app start and show each item once
+  (BR-GRP-05). They are not part of `GET /v1/me`.
+
+**Photos and posts (BR-PST-01..07, TR-MED-01, TR-FED-01..03)**
+
+- `POST /v1/media/post-photo {contentType: image/jpeg|image/png, sizeBytes}` → 201
+  `{key, url, fields, expiresAt, maxBytes}`; 413 `PAYLOAD_TOO_LARGE` over 5 MB. Upload with a
+  multipart/form-data POST to `url`: every entry of `fields` unchanged, then the file as `file`
+  (last). The URL is valid 15 minutes, signed for the phone-reachable endpoint; S3 itself refuses
+  a bigger file, another type or an expired policy. Then create the post with `photoKey = key`.
+- `POST /v1/posts {id (UUID v7), paymentId, caption?, photoKey?, audience: {friends, groupIds[]}}`
+  → 201 `PostDto`; the same id and body again → 200 (retry-safe); different body or owner → 409
+  `ID_CONFLICT`. 409 `PAYMENT_NOT_SYNCED`: push the payment with sync, then retry. Own transfers,
+  no audience, captions over 280 chars or a photoKey that is not your uploaded JPEG/PNG → 400;
+  a group you are not in → 404. The post is a snapshot of the server's payment (amount, shop,
+  category name/colour/canonical id, `paidOn` MYT date); editing or deleting the payment later
+  does not change it (ask the user "Also delete the post?" and call `DELETE /v1/posts/{id}`).
+- `GET /v1/feed?cursor&limit` → visible posts newest first, each once. `photoUrl` is a 60-minute
+  link (refetch the feed or the post when it expires); `reactions` has a count per kind;
+  `myReaction` is yours. `paymentId` and `audience` are only filled for your own posts.
+- `GET /v1/posts/{id}` (404 when not visible), `DELETE /v1/posts/{id}` (author; photo deleted).
+- `PUT /v1/posts/{id}/reaction {kind: like|wow|same|ouch|smart}` sets or replaces your one reaction
+  (the same kind again changes nothing); `DELETE /v1/posts/{id}/reaction` removes it. Both return
+  `{postId, reactions, myReaction}`. Tapping your current reaction in the UI = DELETE.
+- `GET /v1/posts/{id}/reactions` → who reacted (author only, 403 `FORBIDDEN` for other viewers).
+
+**Leaderboard (section 8)**
+
+- `GET /v1/groups/{id}/leaderboard?month=YYYY-MM&tab=total|food|groceries|transport|bills|housing|health|shopping|entertainment|transfer_out|other`
+  (defaults: this MYT month, `total`) → `{month, isCurrentMonth, tab, tabs[{id, name, colorHex}],
+  entries[{user, rank, ranked, total, isMe}]}`. Ranked members first (lowest total; ties share a
+  rank, 1, 1, 3), then `ranked: false` members ("No payments yet this month", `rank: null`).
+  Members only (404 otherwise).
+
+**Push (spec 7.5)**
+
+- Data payload `{type, id}`: `friend_request_received` (id = request id), `friend_request_accepted`
+  (id = the new friend's user id), `join_request` / `join_approved` (group id), `new_post` /
+  `reaction` (post id), `insight_ready` (month `YYYY-MM`). A data-only `{type: "sync"}` message
+  means "pull now". Reaction pushes are throttled to one per post per 10 minutes. Each type can be
+  switched off with `PATCH /v1/me/notification-settings`.
+- Dev only: `POST /v1/dev/push-test` sends a test push to the caller's devices
+  (`{devices, pushEnabled}`; `pushEnabled: false` = the server has no FCM credentials).

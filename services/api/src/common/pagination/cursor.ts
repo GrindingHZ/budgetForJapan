@@ -56,3 +56,26 @@ export function toPage<T>(
   const last = items[items.length - 1];
   return { items, nextCursor: hasMore && last !== undefined ? encodeCursor(cursorOf(last)) : null };
 }
+
+/**
+ * SQL for a timestamptz column as ISO-8601 UTC with microseconds. Keyset cursors use it so
+ * rows with the same millisecond are neither skipped nor repeated (JS Dates keep only ms).
+ */
+export function sqlIsoMicros(column: string): string {
+  return `to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+}
+
+/** A decoded {t, i} keyset cursor (timestamp text + id), validated. */
+export function decodeTimeIdCursor(cursor: string | undefined): { t: string; i: string } | null {
+  if (cursor === undefined) return null;
+  const c = decodeCursor<{ t?: unknown; i?: unknown }>(cursor);
+  if (
+    typeof c.t !== 'string' ||
+    typeof c.i !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z$/.test(c.t) ||
+    !/^[0-9a-f-]{36}$/i.test(c.i)
+  ) {
+    throw AppError.validation('The cursor is not valid.', { field: 'cursor' });
+  }
+  return { t: c.t, i: c.i };
+}

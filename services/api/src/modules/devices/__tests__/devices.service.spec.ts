@@ -11,6 +11,8 @@ describe('DevicesService (TR-PSH-10)', () => {
     save: jest.fn((row: Device) => Promise.resolve(row)),
     deleteOwned: jest.fn(),
     listTokens: jest.fn(),
+    listTokensForUsers: jest.fn(),
+    clearToken: jest.fn(),
   } as unknown as jest.Mocked<DevicesRepository>;
   const svc = new DevicesService(repo, { now: () => NOW });
   beforeEach(() => jest.clearAllMocks());
@@ -49,5 +51,18 @@ describe('DevicesService (TR-PSH-10)', () => {
       Object.assign(new Device(), { fcmToken: null }),
     ]);
     await expect(svc.tokensFor('u1')).resolves.toEqual(['a']);
+  });
+
+  it('tokensForUsers (push fan-out) and removeToken (TC-PSH-03)', async () => {
+    repo.listTokensForUsers.mockResolvedValueOnce([
+      Object.assign(new Device(), { userId: 'u1', fcmToken: 'a' }),
+      Object.assign(new Device(), { userId: 'u2', fcmToken: null }),
+    ]);
+    await expect(svc.tokensForUsers(['u1', 'u2', 'u1'])).resolves.toEqual([
+      { userId: 'u1', token: 'a' },
+    ]);
+    expect(repo.listTokensForUsers).toHaveBeenCalledWith(['u1', 'u2']);
+    repo.clearToken.mockResolvedValueOnce(1);
+    await expect(svc.removeToken('a')).resolves.toBe(1);
   });
 });

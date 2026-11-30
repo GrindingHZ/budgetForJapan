@@ -8,6 +8,7 @@ import { Group } from '../modules/groups/entities/group.entity';
 import { JoinRequest } from '../modules/groups/entities/join-request.entity';
 import { RemovedNotice } from '../modules/groups/entities/removed-notice.entity';
 import { Insight } from '../modules/insights/entities/insight.entity';
+import { PushThrottle } from '../modules/notifications/entities/push-throttle.entity';
 import { Payment } from '../modules/payments/entities/payment.entity';
 import { PostAudience } from '../modules/posts/entities/post-audience.entity';
 import { Post } from '../modules/posts/entities/post.entity';
@@ -47,4 +48,5 @@ export const ENTITIES = [
   PostAudience,
   Reaction,
   Insight,
+  PushThrottle,
 ];
