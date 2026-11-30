@@ -1,0 +1,38 @@
+name: Phase tracking
+description: One issue per delivery phase (spec 16). PRs link it with "Part of #N".
+title: 'Phase P?: '
+labels: ['type:chore']
+body:
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Phase
+      options: [P0, P1, P2, P3, P4, P5, P6, P7, P8, I1, I2, I3]
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Copy the scope line from spec section 16.
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tasks (one PR each, ≤ 400 changed lines)
+      value: |
+        - [ ] 
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: exit-tests
+    attributes:
+      label: Exit tests
+      description: The exit tests from section 16. The phase is done only when all pass in CI or on the emulator, with output attached.
+      value: |
+        - [ ] 
+    validations:
+      required: true

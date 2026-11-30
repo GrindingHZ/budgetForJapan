@@ -1,0 +1,47 @@
+# release-please in monorepo mode (TR-VC-14): one release PR per package, tags
+# mobile-vX.Y.Z and api-vX.Y.Z, CHANGELOG.md per package. When a release is created,
+# this workflow calls the release jobs directly, because tags pushed with GITHUB_TOKEN
+# do not trigger other workflows.
+name: release-please
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      mobile_created: ${{ steps.rp.outputs['apps/mobile--release_created'] }}
+      mobile_tag: ${{ steps.rp.outputs['apps/mobile--tag_name'] }}
+      api_created: ${{ steps.rp.outputs['services/api--release_created'] }}
+      api_tag: ${{ steps.rp.outputs['services/api--tag_name'] }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: rp
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  mobile:
+    needs: release-please
+    if: needs.release-please.outputs.mobile_created == 'true'
+    uses: ./.github/workflows/release-mobile.yml
+    with:
+      tag: ${{ needs.release-please.outputs.mobile_tag }}
+    secrets: inherit
+
+  api:
+    needs: release-please
+    if: needs.release-please.outputs.api_created == 'true'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: prod
+      ref: ${{ needs.release-please.outputs.api_tag }}
+    secrets: inherit

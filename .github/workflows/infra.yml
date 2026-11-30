@@ -1,0 +1,83 @@
+# AWS CDK checks (spec 15.5, 18.4; paths infra/**).
+# Always: build, Jest assertions, offline synth for dev and prod.
+# On pull requests, when the AWS role is configured (repo variable AWS_DIFF_ROLE_ARN),
+# assumes it with OIDC and posts `cdk diff` as a sticky PR comment. No static keys.
+name: infra
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+env:
+  AWS_REGION: ap-southeast-5
+
+jobs:
+  synth:
+    name: build, test, synth, diff
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: infra/cdk
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: infra/cdk/package-lock.json
+
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Test (aws-cdk-lib/assertions)
+        run: npm test
+      - name: Synth dev
+        run: npx cdk synth -c env=dev --quiet
+      - name: Synth prod
+        run: npx cdk synth -c env=prod --quiet
+
+      - name: Configure AWS credentials (OIDC)
+        if: github.event_name == 'pull_request' && vars.AWS_DIFF_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DIFF_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: cdk diff
+        id: diff
+        if: github.event_name == 'pull_request'
+        env:
+          HAS_ROLE: ${{ vars.AWS_DIFF_ROLE_ARN != '' }}
+          # e.g. "-c account=123456789012 -c domain=example.my -c certificateArn=arn:aws:acm:..."
+          CDK_CONTEXT_ARGS: ${{ vars.CDK_DEV_CONTEXT_ARGS }}
+        run: |
+          {
+            echo "### CDK diff (env=dev)"
+            echo
+            if [ "$HAS_ROLE" = "true" ]; then
+              echo '```'
+              npx cdk diff -c env=dev $CDK_CONTEXT_ARGS --no-color 2>&1 | tail -c 60000 || true
+              echo '```'
+            else
+              echo "_AWS_DIFF_ROLE_ARN is not set, so no diff against the deployed stacks. Synth passed for dev and prod._"
+              echo
+              echo '```'
+              ls cdk.out/*.template.json
+              echo '```'
+            fi
+          } > "$RUNNER_TEMP/cdk-diff.md"
+          cat "$RUNNER_TEMP/cdk-diff.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post diff comment
+        if: github.event_name == 'pull_request'
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: cdk-diff
+          path: ${{ runner.temp }}/cdk-diff.md
