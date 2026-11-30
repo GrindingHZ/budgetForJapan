@@ -1,6 +1,6 @@
 {
   "API_BASE_URL": "http://10.0.2.2:3000",
-  "CLERK_PUBLISHABLE_KEY": "",
+  "CLERK_PUBLISHABLE_KEY": "pk_test_ZXZvbHZpbmctbW91c2UtMjc5Mi5jbGVyay5hY2NvdW50cy5kZXYk",
   "ENV_NAME": "dev",
   "RELEASES_MANIFEST_URL": "http://10.0.2.2:4566/bolui-releases/android/latest.json",
   "SIM_WORKER_URL": "http://10.0.2.2:7070"
