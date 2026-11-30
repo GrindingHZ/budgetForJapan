@@ -13,6 +13,7 @@ import 'core/router/routes.dart';
 import 'core/widgets/env_banner.dart';
 import 'core/widgets/server_notice_banner.dart';
 import 'features/auth/presentation/providers/session_controller.dart';
+import 'features/notifications/presentation/widgets/push_listener.dart';
 
 /// UI entry point. The capture engine has its own entry point (capture_main.dart).
 Future<void> main() async {
@@ -54,7 +55,11 @@ class SakuApp extends ConsumerWidget {
     builder: (context, child) => EnvBanner(
       child: ServerNoticeBanner(
         onUpdateTap: () => ref.read(routerProvider).push(Routes.updates),
-        child: child ?? const SizedBox(),
+        // TR-PSH-10: pushes in front and taps on a push.
+        child: PushListener(
+          onOpen: (location) => ref.read(routerProvider).push(location),
+          child: child ?? const SizedBox(),
+        ),
       ),
     ),
   );

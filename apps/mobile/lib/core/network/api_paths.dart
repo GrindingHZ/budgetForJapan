@@ -1,3 +1,5 @@
+import 'social_endpoints.dart';
+
 /// One API operation the app calls: the method and the path template of
 /// packages/api-contract/openapi.json (ADR 0004). The contract test checks
 /// every entry of [ApiEndpoints.all] against the committed contract.
@@ -54,6 +56,26 @@ abstract final class ApiEndpoints {
     '/v1/suggestions/lookup',
   );
 
+  // Insights (spec 9), used by features/insights.
+  static const listInsights = ApiEndpoint('GET', '/v1/insights');
+  static const getInsight = ApiEndpoint('GET', '/v1/insights/{month}');
+
+  /// Dev only: reached behind `Env.isDevBuild` (lib/dev/).
+  static const devGenerateInsight = ApiEndpoint(
+    'POST',
+    '/v1/dev/insights/{month}/generate',
+  );
+
+  // Push toggles (BR-PSH-01), used by features/notifications.
+  static const getNotificationSettings = ApiEndpoint(
+    'GET',
+    '/v1/me/notification-settings',
+  );
+  static const updateNotificationSettings = ApiEndpoint(
+    'PATCH',
+    '/v1/me/notification-settings',
+  );
+
   static const all = <ApiEndpoint>[
     health,
     getMe,
@@ -66,5 +88,12 @@ abstract final class ApiEndpoints {
     syncPull,
     devUsers,
     suggestionsLookup,
+    // Friends, groups, leaderboard, posts and feed (social_endpoints.dart).
+    ...SocialEndpoints.all,
+    listInsights,
+    getInsight,
+    devGenerateInsight,
+    getNotificationSettings,
+    updateNotificationSettings,
   ];
 }

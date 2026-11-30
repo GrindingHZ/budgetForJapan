@@ -22,6 +22,7 @@ import '../../features/sync/domain/usecases/sync_scheduler.dart';
 import '../config/env.dart';
 import '../network/api_client.dart';
 import '../network/connectivity_watcher.dart';
+import '../push/push_inbox.dart';
 import 'providers.dart';
 
 /// Composition root of accounts (features/auth) and sync (features/sync).
@@ -156,7 +157,10 @@ final backgroundSyncProvider = Provider<BackgroundSync>(
 
 final pushMessagingProvider = Provider<PushMessaging>(
   (ref) => Env.fcmEnabled
-      ? FcmPushMessaging(backgroundHandler: fcmBackgroundHandler)
+      ? FcmPushMessaging(
+          backgroundHandler: fcmBackgroundHandler,
+          inbox: ref.watch(pushInboxProvider),
+        )
       : const NoPushMessaging(),
 );
 

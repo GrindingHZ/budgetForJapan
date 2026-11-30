@@ -27,13 +27,14 @@ import my.saku.app.listener.RecentNotificationsStore
 /**
  * The native channels for one Flutter engine (port of Koban KobanNativePlugin). The app engine and
  * the capture engine both add it. Disk work runs on [executor]. Each reply goes back on the main thread.
- * Channels: my.saku.app/capture, my.saku.app/listener, my.saku.app/device.
+ * Channels: my.saku.app/capture, my.saku.app/listener, my.saku.app/device, my.saku.app/update.
  */
 class SakuNativePlugin(private val executor: Executor = Executors.newSingleThreadExecutor()) :
     FlutterPlugin, ActivityAware, PluginRegistry.RequestPermissionsResultListener {
     private val main = Handler(Looper.getMainLooper())
     private var capture: MethodChannel? = null
     private var device: DeviceChannel? = null
+    private var update: UpdateChannel? = null
     private var activityBinding: ActivityPluginBinding? = null
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
@@ -69,10 +70,12 @@ class SakuNativePlugin(private val executor: Executor = Executors.newSingleThrea
         capture = null
         device?.cancelPending()
         device = null
+        update?.release()
+        update = null
         (executor as? ExecutorService)?.shutdown()
     }
 
-    /** Adds the three channels. [onAttachedToEngine] calls it. Tests call it with a fake messenger. */
+    /** Adds the four channels. [onAttachedToEngine] calls it. Tests call it with a fake messenger. */
     fun register(context: Context, messenger: BinaryMessenger) {
         val app = context.applicationContext
         capture = MethodChannel(messenger, CAPTURE).also { channel ->
@@ -82,6 +85,11 @@ class SakuNativePlugin(private val executor: Executor = Executors.newSingleThrea
         val deviceChannel = DeviceChannel(app, { result, code, block -> work(result, code, block) }) { activityBinding?.activity }
         device = deviceChannel
         MethodChannel(messenger, DEVICE).setMethodCallHandler { call, result -> deviceChannel.onCall(call, result) }
+        // TR-UPD-01: the self-updater's installer.
+        val updateSender = MethodChannel(messenger, UPDATE)
+        val updateChannel = UpdateChannel(app, { result, code, block -> work(result, code, block) }, updateSender)
+        update = updateChannel
+        updateSender.setMethodCallHandler { call, result -> updateChannel.onCall(call, result) }
     }
 
     /** Tells the Dart side to read the queue. Call it on the main thread. */
@@ -185,7 +193,9 @@ class SakuNativePlugin(private val executor: Executor = Executors.newSingleThrea
                     val value = block()
                     main.post { result.success(if (value is Unit) null else value) }
                 } catch (e: Throwable) {
-                    main.post { result.error(code, e.message, null) }
+                    // A CodedError (update channel) carries its own reply code.
+                    val replyCode = (e as? CodedError)?.code ?: code
+                    main.post { result.error(replyCode, e.message, null) }
                 }
             }
         } catch (e: RejectedExecutionException) {
@@ -208,5 +218,6 @@ class SakuNativePlugin(private val executor: Executor = Executors.newSingleThrea
         const val CAPTURE = "my.saku.app/capture"
         const val LISTENER = "my.saku.app/listener"
         const val DEVICE = "my.saku.app/device"
+        const val UPDATE = "my.saku.app/update"
     }
 }

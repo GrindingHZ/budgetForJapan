@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/di/repositories.dart';
+import '../../../../core/di/social.dart';
+import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/network/api_error.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/date_labels.dart';
@@ -74,8 +77,60 @@ class PaymentDetailScreen extends ConsumerWidget {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !context.mounted) return;
+    // BR-PST-05: a post is a snapshot; ask before deleting it too.
+    final postIds = await ref.read(postLinksRepositoryProvider).postIdsOf(p.id);
+    var deletePosts = false;
+    if (postIds.isNotEmpty && context.mounted) {
+      deletePosts =
+          await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text(l.deleteAlsoPostTitle),
+              content: Text(l.deleteAlsoPostBody),
+              actions: [
+                TextButton(
+                  key: const Key('keep-post'),
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text(l.deleteKeepPost),
+                ),
+                TextButton(
+                  key: const Key('delete-post-too'),
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(l.deletePostToo),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+    }
+    if (!context.mounted) return;
     final undo = await ref.read(paymentRepositoryProvider).delete(p.id);
+    if (deletePosts) {
+      final posts = ref.read(postsRepositoryProvider);
+      final links = ref.read(postLinksRepositoryProvider);
+      var failed = false;
+      for (final id in postIds) {
+        try {
+          await posts.delete(id);
+          await links.removePost(id);
+        } on ApiFailure catch (f) {
+          // Already gone: forget it.
+          if (f.code == ApiErrorCode.notFound) {
+            await links.removePost(id);
+          } else {
+            failed = true;
+          }
+        } catch (_) {
+          failed = true;
+        }
+      }
+      if (failed && context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.deletePostFailed)));
+      }
+    }
     if (!context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(
@@ -250,12 +305,24 @@ class _Body extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: SakuSpace.l),
+        // BR-PST-01: own transfers are not shared.
         FilledButton.icon(
           key: const Key('detail-share'),
-          onPressed: () => context.push(Routes.share(p.id)),
+          onPressed: p.ownTransfer
+              ? null
+              : () => context.push(Routes.share(p.id)),
           icon: const Icon(Icons.ios_share),
           label: Text(l.share),
         ),
+        if (p.ownTransfer)
+          Padding(
+            padding: const EdgeInsets.only(top: SakuSpace.xs),
+            child: Text(
+              l.shareOwnTransfer,
+              key: const Key('detail-share-own-transfer'),
+              style: SakuType.caption.copyWith(color: c.muted),
+            ),
+          ),
         if (p.counterpartyKey.isNotEmpty) ...[
           const SizedBox(height: SakuSpace.m),
           _CounterpartyKind(payment: p),

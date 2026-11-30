@@ -615,6 +615,266 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAbout => 'About';
 
   @override
+  String get insightsEmpty =>
+      'No monthly summaries yet. Saku writes one on the 1st of each month for the month before.';
+
+  @override
+  String get insightsSignedOut =>
+      'Sign in to get a monthly summary of your payments.';
+
+  @override
+  String get insightsSummaryByAi =>
+      'Summary written by AI from the facts below.';
+
+  @override
+  String get insightsSummaryByTemplate => 'Summary built from the facts below.';
+
+  @override
+  String get insightsChangedNotice => 'Written before later changes';
+
+  @override
+  String get insightsChangedBody =>
+      'You changed payments of this month after the summary was written. The facts below are up to date.';
+
+  @override
+  String get insightsFacts => 'Facts';
+
+  @override
+  String get insightsNoFacts => 'No facts for this month.';
+
+  @override
+  String get insightsNotFound => 'There is no summary for this month.';
+
+  @override
+  String get insightsLoadFailed =>
+      'Couldn\'t load your summaries. Pull down to try again.';
+
+  @override
+  String get insightsLoadMore => 'Show older months';
+
+  @override
+  String insightsWrittenAt(String date) {
+    return 'Written $date';
+  }
+
+  @override
+  String get insightsSourceAi => 'Written by AI';
+
+  @override
+  String get insightsSourceTemplate => 'From the facts';
+
+  @override
+  String get insightsGenerateNow => 'Generate now';
+
+  @override
+  String insightsGenerated(String month, int written, int ai, int template) {
+    return '$month: $written written, $ai by AI, $template from the template.';
+  }
+
+  @override
+  String get notifIntro =>
+      'Choose which push notifications Saku sends to this phone.';
+
+  @override
+  String get notifFriendRequestReceived => 'Friend requests';
+
+  @override
+  String get notifFriendRequestReceivedHint => 'Someone wants to be friends';
+
+  @override
+  String get notifFriendRequestAccepted => 'Accepted friend requests';
+
+  @override
+  String get notifFriendRequestAcceptedHint =>
+      'Someone accepted your friend request';
+
+  @override
+  String get notifJoinRequest => 'Join requests';
+
+  @override
+  String get notifJoinRequestHint => 'Someone asked to join a group you own';
+
+  @override
+  String get notifJoinApproved => 'Join approvals';
+
+  @override
+  String get notifJoinApprovedHint => 'You joined a group';
+
+  @override
+  String get notifNewPost => 'New posts';
+
+  @override
+  String get notifNewPostHint => 'A friend or group member shared a payment';
+
+  @override
+  String get notifReaction => 'Reactions';
+
+  @override
+  String get notifReactionHint =>
+      'People reacted to your post (at most one every 10 minutes per post)';
+
+  @override
+  String get notifInsightReady => 'Monthly summary';
+
+  @override
+  String get notifInsightReadyHint => 'Your summary of last month is ready';
+
+  @override
+  String get notifSaveFailed => 'Couldn\'t save the change. Try again.';
+
+  @override
+  String get notifLoadFailed => 'Couldn\'t load your notification settings.';
+
+  @override
+  String get notifSignedOut => 'Sign in to choose push notifications.';
+
+  @override
+  String get notifTrackingNote =>
+      '\"Payment tracking stopped\" alerts come from this phone and are always on.';
+
+  @override
+  String get notifPushOffNote =>
+      'Push is not set up in this build. Your choices are saved for later.';
+
+  @override
+  String get pushOpen => 'Open';
+
+  @override
+  String get pushNewMessage => 'New notification';
+
+  @override
+  String updateInstalled(String version, String code) {
+    return 'Installed: $version ($code)';
+  }
+
+  @override
+  String get updateCheckNow => 'Check now';
+
+  @override
+  String get updateChecking => 'Checking…';
+
+  @override
+  String get updateUpToDate => 'Saku is up to date.';
+
+  @override
+  String get updateAvailableTitle => 'Update available';
+
+  @override
+  String updateAvailableBody(String version) {
+    return 'Saku $version is ready to install.';
+  }
+
+  @override
+  String get updateWhatsNew => 'What\'s new';
+
+  @override
+  String get updateDownload => 'Download and install';
+
+  @override
+  String get updateDownloading => 'Downloading the update…';
+
+  @override
+  String updateDownloadingPct(int pct) {
+    return 'Downloading the update… $pct%';
+  }
+
+  @override
+  String get updateInstalling => 'Installing… Confirm on the Android screen.';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateTryAgain => 'Try again';
+
+  @override
+  String get updateCheckFailed =>
+      'Couldn\'t check for updates. Try again later.';
+
+  @override
+  String get updateInstallFailed => 'Update failed. Try again later.';
+
+  @override
+  String get updateChecksumFailed =>
+      'The download is damaged (SHA-256 does not match). Nothing was installed.';
+
+  @override
+  String get updateWrongApk =>
+      'The file is not this Saku app or not the offered version. Nothing was installed.';
+
+  @override
+  String get updateAllowInstall =>
+      'Allow Saku to install apps on the Android screen, then tap Download again.';
+
+  @override
+  String get updateNotConfigured => 'This build has no update source.';
+
+  @override
+  String updateBanner(String version) {
+    return 'Update available: Saku $version';
+  }
+
+  @override
+  String get updateRequiredNote =>
+      'The server needs a newer Saku to keep syncing. Install the update below.';
+
+  @override
+  String get privacyIntro =>
+      'Saku follows Malaysia\'s Personal Data Protection Act 2010 (PDPA). This notice says what Saku keeps, where it is kept and who can see it.';
+
+  @override
+  String get privacyUploadedTitle => 'What is uploaded';
+
+  @override
+  String get privacyUploadedIntro =>
+      'Only when you sign in and tap I agree, Saku uploads these to your account:';
+
+  @override
+  String get privacyUploadedSocial =>
+      'Your username and display name, friends, groups, and the posts you share (payment snapshot, caption, photo)';
+
+  @override
+  String get privacyStaysTitle => 'What stays on this phone';
+
+  @override
+  String get privacyWhoTitle => 'Who sees what';
+
+  @override
+  String get privacyWhoBody =>
+      'Only you see the bank notification text. It is never in a post, push, AI request, insight, crowd vote, log or analytics event. Other people see only your display name, username, the posts you share with them, reactions on those posts and group leaderboard totals.';
+
+  @override
+  String get privacyAiTitle => 'AI';
+
+  @override
+  String get privacyAiBody =>
+      'Category guesses send only the shop name. Monthly summaries send only the facts list (formatted numbers, category and shop names): never single payments, notification text, people\'s names, or your name or id.';
+
+  @override
+  String get privacySecurityTitle => 'Security';
+
+  @override
+  String get privacySecurityBody =>
+      'Data is encrypted on the way (TLS 1.2 or newer) and on the server. Photos are private and shown through links that expire.';
+
+  @override
+  String get privacyConsentTitle => 'Your consent';
+
+  @override
+  String get privacyConsentBody =>
+      'Saku asks for I agree before the first sync. Without it nothing is uploaded and online features stay off.';
+
+  @override
+  String get privacyDeleteTitle => 'Delete your data';
+
+  @override
+  String get privacyDeleteBody =>
+      'Settings, Account, Delete account removes your profile, synced payments, categories, posts, friends, groups and insights from the server within 24 hours. Payments on this phone stay.';
+
+  @override
+  String get privacyOpenAccount => 'Open Account';
+
+  @override
   String aboutBody(String host, String version) {
     return 'API $host · version $version';
   }
@@ -633,6 +893,564 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharePaymentTitle => 'Share payment';
+
+  @override
+  String get socialSignInTitle => 'Friends, groups and posts';
+
+  @override
+  String get socialSignInBody =>
+      'Sign in to add friends, join groups, see the leaderboard and share payments. Your payments stay on this phone until you sign in.';
+
+  @override
+  String get socialSignInButton => 'Sign in';
+
+  @override
+  String get socialRetry => 'Try again';
+
+  @override
+  String get socialAccept => 'Accept';
+
+  @override
+  String get socialDecline => 'Decline';
+
+  @override
+  String get socialCreate => 'Create';
+
+  @override
+  String get errOffline => 'No connection. Try again when you are online.';
+
+  @override
+  String get errServer =>
+      'The server is having trouble. Try again in a moment.';
+
+  @override
+  String errGeneric(String code) {
+    return 'Something went wrong ($code).';
+  }
+
+  @override
+  String get errValidation =>
+      'The server did not accept this. Check what you typed.';
+
+  @override
+  String get errRequestExists => 'A request is already waiting.';
+
+  @override
+  String errRequestExistsRetry(String date) {
+    return 'You can ask again from $date.';
+  }
+
+  @override
+  String get errAlreadyFriends => 'You are already friends.';
+
+  @override
+  String get errFriendLimitYou =>
+      'You have 500 friends, the most allowed. Remove one first.';
+
+  @override
+  String get errFriendLimitThem => 'They have 500 friends, the most allowed.';
+
+  @override
+  String get errBlocked => 'You blocked this person. Unblock them first.';
+
+  @override
+  String get errFriendNotFound => 'No one found with that username or code.';
+
+  @override
+  String get errRequestGone => 'This request is no longer there.';
+
+  @override
+  String get errRequestExpired => 'This request has expired.';
+
+  @override
+  String get errGroupFull => 'This group is full (10 members).';
+
+  @override
+  String get errGroupLimitYou =>
+      'You are already in 5 groups, the most allowed. Leave one first.';
+
+  @override
+  String get errGroupLimitThem =>
+      'They are already in 5 groups, the most allowed.';
+
+  @override
+  String get errAlreadyMember => 'Already a member of this group.';
+
+  @override
+  String get errJoinRequestExists => 'You already asked to join this group.';
+
+  @override
+  String get errGroupCodeNotFound =>
+      'No group has this code. The owner may have made a new one.';
+
+  @override
+  String get errOwnerOnly => 'Only the group owner can do this.';
+
+  @override
+  String get errForbidden => 'You can\'t do this.';
+
+  @override
+  String get errNotFound => 'This is no longer there.';
+
+  @override
+  String get errPostGone => 'This post was deleted, or you can\'t see it.';
+
+  @override
+  String get errPaymentNotSynced =>
+      'This payment has not reached the server yet. Try again in a moment.';
+
+  @override
+  String get errPhotoTooLarge => 'The photo is over 5 MB. Pick a smaller one.';
+
+  @override
+  String get errUsernameRequired =>
+      'Pick a username in Settings → Account first.';
+
+  @override
+  String get errRateLimited => 'Too many tries. Wait a minute and try again.';
+
+  @override
+  String get scanCameraDenied =>
+      'Saku needs the camera to scan a QR code. Allow it in Android Settings.';
+
+  @override
+  String get scanFailed => 'The camera could not start.';
+
+  @override
+  String get friendsAdd => 'Add friend';
+
+  @override
+  String get friendsAddShort => 'Add';
+
+  @override
+  String get friendsMyQr => 'My QR';
+
+  @override
+  String get friendsMyQrHint =>
+      'Friends scan this with Saku to send you a friend request. It holds your friend code, never your email.';
+
+  @override
+  String get friendsScan => 'Scan QR';
+
+  @override
+  String get friendsScanTitle => 'Scan a friend\'s QR';
+
+  @override
+  String get friendsScanHint =>
+      'Point the camera at the QR in your friend\'s Saku (Friends → My QR).';
+
+  @override
+  String get friendsCodeInvalid => 'This is not a Saku friend code.';
+
+  @override
+  String get friendsBlockedTitle => 'Blocked';
+
+  @override
+  String get friendsBlockedEmpty => 'You have not blocked anyone.';
+
+  @override
+  String friendsRequestsIn(int count) {
+    return 'Requests ($count)';
+  }
+
+  @override
+  String friendsRequestsOut(int count) {
+    return 'Sent ($count)';
+  }
+
+  @override
+  String friendsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friends',
+      one: '1 friend',
+      zero: 'Friends',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendsEmpty =>
+      'No friends yet. Add one by username, friend code or QR.';
+
+  @override
+  String friendsWantsToBeFriends(String username) {
+    return '@$username wants to be friends';
+  }
+
+  @override
+  String friendsNowFriends(String name) {
+    return 'You and $name are now friends';
+  }
+
+  @override
+  String friendsRequestSent(String name) {
+    return 'Friend request sent to $name';
+  }
+
+  @override
+  String get friendsRequested => 'Requested';
+
+  @override
+  String get friendsTag => 'Friends';
+
+  @override
+  String get friendsRemove => 'Remove friend';
+
+  @override
+  String friendsRemoveTitle(String name) {
+    return 'Remove $name from your friends?';
+  }
+
+  @override
+  String get friendsRemoveBody =>
+      'They are not told. You stop seeing each other\'s posts shared with friends.';
+
+  @override
+  String friendsRemoved(String name) {
+    return '$name is no longer your friend';
+  }
+
+  @override
+  String get friendsBlock => 'Block';
+
+  @override
+  String friendsBlockTitle(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get friendsBlockBody =>
+      'They can\'t find you or send you requests, and you both stop seeing each other\'s posts. Your friendship ends. Shared groups stay.';
+
+  @override
+  String friendsBlocked(String name) {
+    return '$name is blocked';
+  }
+
+  @override
+  String get friendsUnblock => 'Unblock';
+
+  @override
+  String friendsUnblocked(String name) {
+    return '$name is unblocked';
+  }
+
+  @override
+  String get friendsByUsername => 'By username';
+
+  @override
+  String get friendsUsernameHint => 'username';
+
+  @override
+  String get friendsSearch => 'Search';
+
+  @override
+  String get friendsNoUser => 'No one with that username.';
+
+  @override
+  String get friendsByCode => 'By friend code';
+
+  @override
+  String get friendsCodeHint => 'Friend code';
+
+  @override
+  String get friendsSendShort => 'Send';
+
+  @override
+  String get friendsConfirmTitle => 'Send a friend request?';
+
+  @override
+  String get friendsConfirmBody =>
+      'This code belongs to a Saku user. They see your display name and username, and can accept or decline.';
+
+  @override
+  String get friendsCodeLabel => 'Friend code';
+
+  @override
+  String get friendsSendRequest => 'Send friend request';
+
+  @override
+  String get groupsCreate => 'Create group';
+
+  @override
+  String get groupsJoin => 'Join group';
+
+  @override
+  String get groupsJoinHint =>
+      'Type the group code (like GRP-7KQ2) or scan its QR. The owner approves your request.';
+
+  @override
+  String get groupsScan => 'Scan QR';
+
+  @override
+  String get groupsScanTitle => 'Scan a group QR';
+
+  @override
+  String get groupsScanHint => 'Point the camera at the group QR (Group → QR).';
+
+  @override
+  String get groupsAskToJoin => 'Ask to join';
+
+  @override
+  String get groupsCodeInvalid => 'A group code looks like GRP-7KQ2.';
+
+  @override
+  String groupsJoinSent(String group) {
+    return 'Request sent to $group. The owner will approve it.';
+  }
+
+  @override
+  String groupsCount(int count, int max) {
+    return '$count of $max groups';
+  }
+
+  @override
+  String get groupsEmpty =>
+      'You are in no group yet. Create one, or ask to join with a code.';
+
+  @override
+  String get groupNameLabel => 'Group name';
+
+  @override
+  String get groupNameTooLong => 'At most 40 characters.';
+
+  @override
+  String groupMembersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupMembersTitle(int count, int max) {
+    return 'Members ($count of $max)';
+  }
+
+  @override
+  String get groupOwnerTag => 'Owner';
+
+  @override
+  String groupYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get groupNotFound =>
+      'This group is gone, or you are no longer a member.';
+
+  @override
+  String get groupCodeLabel => 'Group code';
+
+  @override
+  String get groupCodeHint =>
+      'Share the code or QR. People ask to join with it; you approve.';
+
+  @override
+  String get groupCopyCode => 'Copy code';
+
+  @override
+  String get groupCodeCopied => 'Code copied';
+
+  @override
+  String get groupShowQr => 'Show QR';
+
+  @override
+  String get groupQrHint => 'Scan with Saku: Groups → Join group → Scan QR.';
+
+  @override
+  String groupShareText(String name, String code) {
+    return 'Join my Saku group $name with the code $code.';
+  }
+
+  @override
+  String groupRequestsTitle(int count) {
+    return 'Asking to join ($count)';
+  }
+
+  @override
+  String get groupApprove => 'Approve';
+
+  @override
+  String groupApproved(String name) {
+    return '$name joined the group';
+  }
+
+  @override
+  String get groupRemoveMember => 'Remove from group';
+
+  @override
+  String groupRemoveTitle(String name, String group) {
+    return 'Remove $name from $group?';
+  }
+
+  @override
+  String get groupRemoveBody =>
+      'They see once that they were removed. They can ask to join again with the code.';
+
+  @override
+  String groupMemberRemoved(String name) {
+    return '$name was removed';
+  }
+
+  @override
+  String get groupLeave => 'Leave group';
+
+  @override
+  String groupLeaveTitle(String group) {
+    return 'Leave $group?';
+  }
+
+  @override
+  String get groupLeaveBody =>
+      'You stop seeing the group\'s posts and leaderboard. You can ask to join again with the code.';
+
+  @override
+  String get groupLeaveOwnerBody =>
+      'You are the owner. The member who joined earliest becomes the owner. If you are the last member, the group is deleted.';
+
+  @override
+  String groupLeft(String group) {
+    return 'You left $group';
+  }
+
+  @override
+  String get groupRename => 'Rename group';
+
+  @override
+  String get groupNewCode => 'Make a new code';
+
+  @override
+  String get groupNewCodeTitle => 'Make a new group code?';
+
+  @override
+  String groupNewCodeBody(String code) {
+    return '$code stops working. Requests already sent stay.';
+  }
+
+  @override
+  String get groupNewCodeDone => 'New code made';
+
+  @override
+  String groupRemovedNotice(String group) {
+    return 'You were removed from $group';
+  }
+
+  @override
+  String get leaderboardTitle => 'Leaderboard';
+
+  @override
+  String leaderboardSoFar(String month) {
+    return '$month (so far)';
+  }
+
+  @override
+  String get leaderboardSoFarHint =>
+      'This month so far. Lowest spending ranks first.';
+
+  @override
+  String get leaderboardNoPayments => 'No payments yet this month';
+
+  @override
+  String get feedEmpty =>
+      'No posts yet. Share a payment from its screen, or add friends and join groups to see theirs.';
+
+  @override
+  String get postTitle => 'Post';
+
+  @override
+  String get postPhotoFailed => 'Photo not loaded. Tap to try again.';
+
+  @override
+  String get postDeleteTitle => 'Delete this post?';
+
+  @override
+  String get postDeleteBody => 'It disappears for everyone. The payment stays.';
+
+  @override
+  String get postDeleted => 'Post deleted';
+
+  @override
+  String get postWhoReacted => 'Who reacted';
+
+  @override
+  String get postNoReactions => 'No reactions yet.';
+
+  @override
+  String get reactionLike => 'Like';
+
+  @override
+  String get reactionWow => 'Wow';
+
+  @override
+  String get reactionSame => 'Same';
+
+  @override
+  String get reactionOuch => 'Ouch';
+
+  @override
+  String get reactionSmart => 'Smart';
+
+  @override
+  String get sharePhoto => 'Photo (optional)';
+
+  @override
+  String get shareCamera => 'Camera';
+
+  @override
+  String get shareGallery => 'Gallery';
+
+  @override
+  String get shareRemovePhoto => 'Remove photo';
+
+  @override
+  String get sharePhotoFailed =>
+      'This photo could not be used. Try another one.';
+
+  @override
+  String get shareCaption => 'Caption (optional)';
+
+  @override
+  String shareCaptionTooLong(int max) {
+    return 'At most $max characters.';
+  }
+
+  @override
+  String get shareAudience => 'Who sees it';
+
+  @override
+  String get shareNoAudience => 'Pick Friends or at least one group.';
+
+  @override
+  String get shareOwnTransfer => 'Own transfers can\'t be shared.';
+
+  @override
+  String get sharePost => 'Post';
+
+  @override
+  String get sharePosted => 'Posted';
+
+  @override
+  String get deleteAlsoPostTitle => 'Also delete the post?';
+
+  @override
+  String get deleteAlsoPostBody =>
+      'You shared this payment. The post is a copy and stays unless you delete it too.';
+
+  @override
+  String get deleteKeepPost => 'Keep post';
+
+  @override
+  String get deletePostToo => 'Delete post';
+
+  @override
+  String get deletePostFailed =>
+      'The post could not be deleted. Delete it from the feed when you are online.';
 
   @override
   String get bucketNeeds => 'Needs';
