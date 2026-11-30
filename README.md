@@ -1,80 +1,69 @@
 # BoLui
 
-BoLui is an Android money app for Malaysia. It **captures payments from bank and wallet notifications** (Maybank, Touch 'n Go, Grab, Google Wallet, plus a generic RM/MYR rule). You check each payment with a swipe. BoLui **suggests categories** from your own history, a shared directory of businesses, and an AI guess that is only ever an option. It tracks a **50/30/20 plan** (Needs / Wants / Savings, by calendar month in Malaysia time), and adds friends, groups, posts, a monthly group **leaderboard** (lowest spending wins) and monthly **insights**.
+BoLui is an Android money app for Malaysia. It keeps track of your spending from the payment notifications your bank and e-wallet apps already send, so you never have to type a payment in.
 
-The product and technical spec is in [`docs/spec/full-spec-v1.txt`](docs/spec/full-spec-v1.txt). Decisions are in [`docs/adr/`](docs/adr/README.md). How-tos are in [`docs/runbooks/`](docs/runbooks).
+## Features
 
-## Project status (30 Nov 2026)
+**Automatic payment capture**
+BoLui reads payment notifications from the apps you choose: Maybank, Touch 'n Go, Grab and Google Wallet, plus any other app that shows an amount in RM or MYR. It keeps working in the background, even after the app is closed or the phone restarts. Duplicate alerts for the same payment are merged, and wallet top-ups are recognised as moving your own money.
 
-All phases P0–P8 of the spec are built. Every check passes locally:
+**Check payments with a swipe**
+Each new payment waits on a card. Swipe right to save it or left if it isn't a payment, with a few seconds to undo. Nothing counts in your totals until you confirm it. You can add cash payments by hand.
 
-| Area                   | Result                                                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| API (`services/api`)   | lint clean; 244 unit tests (coverage 99.4%); 112 e2e tests on Postgres 16; OpenAPI contract up to date |
-| Mobile (`apps/mobile`) | `flutter analyze` clean; 702 tests; Android unit tests green; dev and prod APKs build                  |
-| Simulator              | sim-worker 75 tests; Fake Bank 60 tests, 5 APKs                                                        |
-| Seed                   | 66 tests; deterministic (same snapshot hash every run)                                                 |
-| Infra                  | CDK 27 tests; `cdk synth` for dev and prod                                                             |
+**Category suggestions**
+BoLui learns from your own choices: once you usually put a shop in one category, it picks it for you. For shops you haven't seen, it suggests what most people choose, and for shops nobody has seen, an AI suggestion. The AI only ever suggests; it never picks for you.
 
-Checked by hand on the emulator against the seeded local stack: E2E-01 (capture → memory pick → save → synced),
-E2E-02 (crowd pick for ZUS COFFEE), E2E-03 (AI "Suggested" chip, then a memory pick after 3 saves), E2E-10
-(October insight with F05/F06), restore by sync pull, switch account, feed with photos, group leaderboard with an
-unranked member.
+**50/30/20 plan**
+Each month compares your income with Needs (50%), Wants (30%) and Savings (20%). You see what you've spent, what's left, whether you're on track, and where you're heading by month end. You can change the targets and which bucket each category belongs to.
 
-Needs accounts that don't exist yet, so only tested with fakes. Step-by-step setup: [docs/runbooks/external-services.md](docs/runbooks/external-services.md).
+**Friends and groups**
+Add friends by username or QR code, and create or join small groups with a group code. Share a payment with a photo and caption to your friends or groups, and react to theirs.
 
-- **Clerk** (Google and email-code sign-in): set the keys in `.env` and `apps/mobile/env/*.json`. Local use runs on `AUTH_MODE=dev`.
-- **Firebase** (push): add `google-services.json` per flavor and `FCM_SERVICE_ACCOUNT_JSON`; then build with `FCM_ENABLED=true`.
-- **Anthropic** (real AI): set `ANTHROPIC_API_KEY` and `AI_PROVIDER=anthropic`; the manual contract test is `RUN_AI_CONTRACT=1 npm test` in `services/api`.
-- **AWS**: the CDK stacks synth but have not been deployed; **GitHub**: workflows are ready for when the remote exists (ADR 0007).
-- Real bank notifications (Maybank, TnG) and the Grab / Google Wallet formats (Appendix C marks them as assumed).
+**Group leaderboard**
+Each group has a monthly leaderboard where the lowest spending ranks first, overall and per category. You can hide single payments from it.
 
-## Repository map
+**Monthly insights**
+On the first of each month you get a short summary of the month before: what changed, where most of your money went, recurring bills, and how you ranked in your groups. Every number comes from your own payments.
 
-| Path                            | What                                                                                                           |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `apps/mobile`                   | Flutter app (Android): Riverpod, drift, clean architecture. Flavors dev, staging, prod. Flutter 3.41.4 via fvm |
-| `apps/fake_bank`                | Debug-only Kotlin "Fake Bank" app (5 flavors) that posts bank notifications on the emulator                    |
-| `services/api`                  | NestJS 11 + TypeORM + PostgreSQL 16 REST API (`/v1`), plus the job entry points                                |
-| `services/sim-worker`           | Scenario runner and outbox that drives Fake Bank (port 7070)                                                   |
-| `packages/api-contract`         | `openapi.json`, generated from the API and committed                                                           |
-| `seed`                          | 10 deterministic personas (spec 15.4)                                                                          |
-| `infra/cdk`                     | AWS CDK (TypeScript): network, data, api, jobs, releases                                                       |
-| `docker-compose.yml`, `docker/` | Local stack                                                                                                    |
-| `.github/`                      | CI (path-filtered, one `all-green` check), deploy, APK release, templates                                      |
-| `docs/`                         | Spec, design direction, ADRs, runbooks                                                                         |
+**Privacy**
+Only payments you save leave the phone. Payments waiting to be checked stay on the device, and other people only see what you choose to share. You can delete your account at any time.
 
-## Quick start
+## Install
 
-You need Docker, Node 22+, fvm, the Android SDK and JDK 17. Full instructions: [docs/runbooks/local-setup.md](docs/runbooks/local-setup.md).
+BoLui needs Android 8.0 or later.
 
-```bash
-make up                     # postgres (host :5433), localstack S3 (:4566), api (:3000), sim-worker (:7070)
-make seed                   # 10 personas
-emulator -avd Medium_Phone_API_36 &
-make mobile-run             # dev flavor -> http://10.0.2.2:3000
-make grant-listener         # notification access for the dev app
-make fake-bank              # install the 5 Fake Bank apps
-make sim SCENARIO=morning   # play payment notifications
-```
+1. Open the [latest release](https://github.com/GrindingHZ/budgetForJapan/releases/latest) on your phone and download `bolui-<version>.apk`.
+2. Open the file. If Android asks, allow your browser or file manager to install unknown apps.
+3. If Play Protect warns about the app, choose **Install anyway**. It warns because BoLui reads notifications and doesn't come from the Play Store.
+4. Open BoLui and follow the setup: turn on notification access, tick your payment apps, and allow it to run in the background (on Xiaomi phones also turn on Autostart).
+5. Sign in with Google or your email to sync, use friends and groups, and get AI suggestions. Capture, checking payments and the plan also work without an account.
 
-Locally the API runs with `AUTH_MODE=dev` (send `X-Dev-User: <username>`) and `AI_PROVIDER=fake`. You need no Clerk, Anthropic or Firebase keys.
+BoLui checks for updates once a day and offers new versions itself.
 
-Run `make help` to list every target.
+## Run locally
 
-## Tests
+You need Docker, Node 22+, [fvm](https://fvm.app), the Android SDK with an emulator, and JDK 17.
 
-| Level                                     | Command                                                         | Where it runs                         |
-| ----------------------------------------- | --------------------------------------------------------------- | ------------------------------------- |
-| API unit (80% service coverage)           | `make test-api`                                                 | CI `api`                              |
-| API e2e on real Postgres (Testcontainers) | `make test-e2e`                                                 | CI `api`                              |
-| OpenAPI drift check                       | `npm --prefix services/api run openapi:check`                   | CI `api`                              |
-| sim-worker                                | `make test-sim`                                                 | CI `sim-worker`                       |
-| Mobile unit / widget / contract           | `make test-mobile`                                              | CI `mobile`                           |
-| Android (Kotlin) unit                     | `cd apps/mobile/android && ./gradlew :app:testDevDebugUnitTest` | CI `mobile`                           |
-| Patrol on emulator                        | `patrol test --flavor dev …`                                    | CI `mobile` (PR label `run-emulator`) |
-| Infra                                     | `make infra-synth`                                              | CI `infra`                            |
+1. Clone the repository and copy the env file:
+   ```bash
+   git clone https://github.com/GrindingHZ/budgetForJapan.git && cd budgetForJapan
+   cp .env.example .env
+   ```
+2. Put your keys in `.env`: `CLERK_SECRET_KEY` (sign-in), `ANTHROPIC_API_KEY` (optional, real AI) and `FCM_SERVICE_ACCOUNT_JSON` (optional, push). Put the Clerk publishable key in `apps/mobile/env/local.json`. See [external services](docs/runbooks/external-services.md) for where to get them.
+3. Start the backend (Postgres, S3 and the API on port 3000):
+   ```bash
+   make up
+   ```
+4. Install Flutter and start the emulator:
+   ```bash
+   cd apps/mobile && fvm install && cd ../..
+   emulator -avd <your AVD> &
+   ```
+5. Run the app and give it notification access:
+   ```bash
+   make mobile-run
+   make grant-listener
+   ```
+6. Sign in. Clerk test emails such as `you+clerk_test@example.com` accept the code `424242`.
 
-## Contributing and releases
-
-See [CONTRIBUTING.md](CONTRIBUTING.md): Conventional Commits, PR rules, test levels, releases (`mobile-vX.Y.Z`, `api-vX.Y.Z`).
+More detail and troubleshooting: [local setup](docs/runbooks/local-setup.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
