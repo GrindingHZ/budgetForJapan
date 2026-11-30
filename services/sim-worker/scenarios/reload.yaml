@@ -1,0 +1,6 @@
+# E2E-05 (aiman.k): wallet reload is an own transfer; totals do not change.
+name: reload
+description: TnG reload RM 50.00 (own transfer)
+persona: aiman.k
+steps:
+  - { at: 0s, app: tng, template: tng_reload, vars: { amount: "50.00" } }
