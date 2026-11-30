@@ -1,0 +1,110 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/onboarding/domain/onboarding_rules.dart';
+import '../di/app_state.dart';
+import '../di/providers.dart';
+import '../di/repositories.dart';
+import 'routes.dart';
+
+/// App-level lifecycle work while the shell shows:
+/// - auto-open (BR-CHK-07): onboarding, then Payment apps, then Check payments
+///   when cards wait, at start and on each resume;
+/// - the capture isolate's writes show (ExternalWrites polls while in front);
+/// - the held swipe is written when the app goes to the background (BR-CHK-02);
+/// - the tracking pill reads the listener again on resume (BR-BG-04).
+class AppLifecycleGate extends ConsumerStatefulWidget {
+  const AppLifecycleGate({
+    super.key,
+    required this.child,
+    this.autoOpen = true,
+  });
+
+  final Widget child;
+
+  /// Tests turn auto-open off.
+  final bool autoOpen;
+
+  @override
+  ConsumerState<AppLifecycleGate> createState() => _AppLifecycleGateState();
+}
+
+class _AppLifecycleGateState extends ConsumerState<AppLifecycleGate>
+    with WidgetsBindingObserver {
+  bool _deciding = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    ref.read(externalWritesProvider).start();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _autoOpen());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    switch (s) {
+      case AppLifecycleState.resumed:
+        ref.read(externalWritesProvider).start();
+        ref.invalidate(trackingStatusProvider);
+        _autoOpen();
+      case AppLifecycleState.paused || AppLifecycleState.hidden:
+        ref.read(paymentChecksProvider).flushHold();
+        ref.read(externalWritesProvider).stop();
+      case AppLifecycleState.inactive || AppLifecycleState.detached:
+        ref.read(paymentChecksProvider).flushHold();
+    }
+  }
+
+  Future<void> _autoOpen() async {
+    if (!widget.autoOpen || _deciding || !mounted) return;
+    _deciding = true;
+    try {
+      final prefs = ref.read(prefsProvider);
+      final listener = ref.read(listenerControlProvider);
+      final apps = ref.read(paymentAppsProvider);
+      bool granted;
+      try {
+        granted = await listener.isAccessGranted();
+      } catch (_) {
+        granted = false;
+      }
+      // Payments can arrive while the app is in the background: a fresh read.
+      await ref.read(externalWritesProvider).checkNow();
+      final target = autoOpenTarget(
+        onboardingDone: await prefs.getBool(OnboardingKeys.done) ?? false,
+        accessGranted: granted,
+        paymentAppsChosen: await apps.chosen(),
+        waiting: await ref.read(paymentChecksProvider).visibleCount(),
+      );
+      if (!mounted || target == null) return;
+      final router = GoRouter.of(context);
+      final here = router.routerDelegate.currentConfiguration.uri.path;
+      final path = switch (target) {
+        AutoOpenTarget.onboarding => Routes.onboarding,
+        AutoOpenTarget.paymentApps => Routes.paymentApps,
+        AutoOpenTarget.checkPayments => Routes.checkPayments,
+      };
+      if (here == path || here == Routes.onboarding) return;
+      if (target == AutoOpenTarget.onboarding) {
+        router.go(path);
+      } else {
+        router.push(path);
+      }
+    } catch (_) {
+      // Auto-open is a convenience; the user can still open the screen.
+    } finally {
+      _deciding = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

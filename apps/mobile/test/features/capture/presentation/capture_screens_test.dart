@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:saku/core/platform/capture_host.dart';
+import 'package:saku/core/platform/listener_control.dart';
+import 'package:saku/features/capture/data/services/payment_apps.dart';
+import 'package:saku/features/capture/presentation/notification_log/notification_log_controller.dart';
+import 'package:saku/features/capture/presentation/notification_log/notification_log_screen.dart';
+import 'package:saku/features/capture/presentation/payment_apps/payment_apps_controller.dart';
+import 'package:saku/features/capture/presentation/payment_apps/payment_apps_screen.dart';
+import 'package:saku/core/platform/device_control.dart';
+
+import '../../../support/harness.dart';
+import '../../../support/test_db.dart';
+
+LoggedNotification logRow(
+  String id,
+  NotificationDisposition d, {
+  String body =
+      'Successful payment of RM 15.00 to RESTORAN CONTOH. REF: QR123456.',
+  String pkg = 'com.maybank2u.life',
+}) => LoggedNotification(
+  id: id,
+  packageName: pkg,
+  title: 'Maybank',
+  body: body,
+  postTime: 1796011200000,
+  capturedAt: 1796011200500,
+  event: CaptureEvent.posted,
+  disposition: d,
+  detail: null,
+);
+
+void main() {
+  group('Notification log (BR-CAP-03)', () {
+    test('filters (Koban filterLog)', () {
+      final rows = [
+        logRow('w', NotificationDisposition.waiting),
+        logRow('d', NotificationDisposition.skippedDuplicate),
+        logRow('e', NotificationDisposition.skippedEmpty),
+        logRow('i', NotificationDisposition.infoOnly),
+      ];
+      expect(filterLog(rows, LogFilter.waiting).map((r) => r.id), ['w']);
+      expect(filterLog(rows, LogFilter.notPayment).map((r) => r.id), ['d']);
+      expect(filterLog(rows, LogFilter.noText).map((r) => r.id), ['e']);
+      expect(filterLog(rows, LogFilter.all).length, 4);
+    });
+
+    appTest(
+      'rows show what Saku did; "It\'s a payment" makes a card with no duplicate check',
+      (tester, app) async {
+        app.listener.log = [
+          logRow('w', NotificationDisposition.waiting),
+          logRow('d', NotificationDisposition.skippedDuplicate),
+        ];
+        await app.pump(tester, const NotificationLogScreen());
+        await tester.pumpAndSettle();
+        expect(find.text('Waiting in Check payments'), findsOneWidget);
+        expect(find.text('Duplicate'), findsOneWidget);
+        expect(find.byKey(const Key('force-w')), findsNothing);
+        await tester.tap(find.byKey(const Key('force-d')));
+        await tester.pumpAndSettle();
+        expect(await countRows(app.db, 'pending_payments'), 1);
+        final card = await app.db.select(app.db.pendingPayments).getSingle();
+        expect(card.dedupKey, startsWith('forced:'));
+        expect(find.text('Added to Check payments'), findsWidgets);
+        await tester.tap(find.byKey(const Key('log-filter-waiting')));
+        await tester.pumpAndSettle();
+        expect(find.text('Duplicate'), findsNothing);
+      },
+    );
+
+    appTest('an empty log says so', (tester, app) async {
+      await app.pump(tester, const NotificationLogScreen());
+      await tester.pumpAndSettle();
+      expect(find.textContaining('No notifications yet'), findsOneWidget);
+    });
+  });
+
+  group('Payment apps (BR-CAP-01)', () {
+    test(
+      'first open ticks the installed known apps (Koban initialSelection)',
+      () {
+        expect(
+          initialSelection(
+            chosen: false,
+            allowlist: const {},
+            installed: {
+              'com.maybank2u.life',
+              'com.example.chat',
+              'com.grabtaxi.passenger',
+            },
+            preselect: preselectPackages(dev: false),
+          ),
+          {'com.maybank2u.life', 'com.grabtaxi.passenger'},
+        );
+        expect(
+          initialSelection(
+            chosen: true,
+            allowlist: {'x'},
+            installed: {'com.maybank2u.life'},
+            preselect: preselectPackages(dev: false),
+          ),
+          {'x'},
+        );
+        expect(preselectPackages(dev: true), contains('dev.fakebank.generic'));
+      },
+    );
+
+    test('preselected apps sort first, then by label', () {
+      final sorted = sortApps(const [
+        InstalledApp(packageName: 'b', label: 'Bee', icon: null),
+        InstalledApp(
+          packageName: 'com.maybank2u.life',
+          label: 'MAE',
+          icon: null,
+        ),
+        InstalledApp(packageName: 'a', label: 'ant', icon: null),
+      ], preselectPackages(dev: false));
+      expect(sorted.map((a) => a.packageName), [
+        'com.maybank2u.life',
+        'a',
+        'b',
+      ]);
+    });
+
+    appTest('ticks, search and save write settings and the native copy', (
+      tester,
+      app,
+    ) async {
+      await app.pump(tester, const PaymentAppsScreen());
+      await tester.pumpAndSettle();
+      final mae = tester.widget<CheckboxListTile>(
+        find.byKey(const Key('app-com.maybank2u.life')),
+      );
+      final chat = tester.widget<CheckboxListTile>(
+        find.byKey(const Key('app-com.example.chat')),
+      );
+      expect((mae.value, chat.value), (true, false));
+      await tester.tap(find.byKey(const Key('app-com.example.chat')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('apps-search')), 'chat');
+      await tester.pumpAndSettle();
+      expect(find.text('MAE'), findsNothing);
+      await tester.tap(find.byKey(const Key('apps-save')));
+      await tester.pumpAndSettle();
+      expect(
+        (await app.prefs.getStringList(PaymentApps.allowlistKey))!.toSet(),
+        {'com.maybank2u.life', 'my.com.tngdigital.ewallet', 'com.example.chat'},
+      );
+      expect(await app.prefs.getBool(PaymentApps.chosenKey), isTrue);
+      expect(app.host.paymentApps, contains('com.example.chat'));
+    });
+  });
+}

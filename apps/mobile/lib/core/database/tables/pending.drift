@@ -1,0 +1,38 @@
+import '../converters.dart';
+
+-- Waiting payments (Koban pending_payments + Saku columns), spec 12.4. Never synced.
+-- transactionType spent|received; format known|unknown; counterpartyClass business|person|unknown.
+-- categoryHint: a canonical category an exact rule suggests (Grab ride → transport).
+CREATE TABLE pending_payments (
+    id TEXT NOT NULL PRIMARY KEY,
+    amount TEXT NOT NULL MAPPED BY `const MoneyConverter()`,
+    currency TEXT NOT NULL,
+    merchant TEXT,
+    transactionType TEXT NOT NULL,
+    sourcePackage TEXT NOT NULL,
+    rawNotificationText TEXT NOT NULL,
+    notificationPostTime INTEGER NOT NULL,
+    notificationKey TEXT,
+    dedupKey TEXT NOT NULL,
+    format TEXT NOT NULL,
+    categoryId TEXT,
+    likelyPromotion BOOLEAN NOT NULL DEFAULT FALSE,
+    createdAt INTEGER NOT NULL,
+    edited BOOLEAN NOT NULL DEFAULT FALSE,
+    directionUnclear BOOLEAN NOT NULL DEFAULT FALSE,
+    counterpartyKey TEXT NOT NULL DEFAULT '',
+    counterpartyClass TEXT NOT NULL DEFAULT 'unknown',
+    ownTransfer BOOLEAN NOT NULL DEFAULT FALSE,
+    categoryHint TEXT,
+    note TEXT
+) AS PendingPaymentRow;
+
+CREATE INDEX idx_pending_notificationKey ON pending_payments (notificationKey);
+CREATE INDEX idx_pending_dedupKey ON pending_payments (dedupKey);
+
+-- 30-day drop memory (Koban, BR-DUP-04).
+CREATE TABLE dropped_notifications (
+    dedupKey TEXT NOT NULL PRIMARY KEY,
+    notificationKey TEXT,
+    droppedAt INTEGER NOT NULL
+) AS DroppedNotificationRow;

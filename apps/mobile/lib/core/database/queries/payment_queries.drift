@@ -1,0 +1,40 @@
+import '../tables/payments.drift';
+import '../tables/categories.drift';
+
+activePayments:
+SELECT * FROM payments WHERE deletedAt IS NULL ORDER BY paidAt DESC, createdAt DESC;
+
+activePaymentsInRange:
+SELECT * FROM payments WHERE deletedAt IS NULL
+AND paidAt >= :start AND paidAt < :end
+ORDER BY paidAt DESC, createdAt DESC;
+
+latestPayments:
+SELECT * FROM payments WHERE deletedAt IS NULL ORDER BY paidAt DESC, createdAt DESC LIMIT :count;
+
+paymentById:
+SELECT * FROM payments WHERE id = :id;
+
+-- The categories of the saved payments of one type, most used first (Koban mostUsedCategoryIds).
+mostUsedCategoryIds:
+SELECT categoryId FROM payments
+WHERE deletedAt IS NULL AND categoryId IS NOT NULL AND type = :type
+GROUP BY categoryId
+ORDER BY COUNT(*) DESC, MAX(paidAt) DESC
+LIMIT :count;
+
+-- BR-CAT-06: the other saved payments of the counterparty and type that a change to :categoryId would change.
+pastForCounterparty:
+SELECT * FROM payments
+WHERE counterpartyKey = :counterpartyKey AND counterpartyKey != ''
+AND type = :type AND deletedAt IS NULL
+AND id != :excludeId AND COALESCE(categoryId, '') != :categoryId;
+
+allCategories:
+SELECT * FROM categories WHERE deletedAt IS NULL ORDER BY sortOrder ASC, name ASC;
+
+categoryById:
+SELECT * FROM categories WHERE id = :id;
+
+categoryCount:
+SELECT COUNT(*) FROM categories;

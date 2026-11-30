@@ -1,0 +1,20 @@
+-- My accounts (BR-OWN-02). Synced.
+CREATE TABLE my_accounts (
+    id TEXT NOT NULL PRIMARY KEY,
+    counterpartyKey TEXT NOT NULL,
+    label TEXT NOT NULL,
+    updatedAt INTEGER NOT NULL,
+    deletedAt INTEGER,
+    syncState TEXT NOT NULL DEFAULT 'dirty'
+) AS MyAccountRow;
+
+CREATE INDEX idx_my_accounts_key ON my_accounts (counterpartyKey);
+
+-- The user's shop/person setting per counterparty key (BR-KEY-02). Synced.
+-- counterpartyClass business|person (wire name "class").
+CREATE TABLE counterparty_overrides (
+    counterpartyKey TEXT NOT NULL PRIMARY KEY,
+    counterpartyClass TEXT NOT NULL,
+    updatedAt INTEGER NOT NULL,
+    syncState TEXT NOT NULL DEFAULT 'dirty'
+) AS CounterpartyOverrideRow;

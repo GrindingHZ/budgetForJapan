@@ -1,0 +1,36 @@
+import '../converters.dart';
+
+-- Saved payments (Koban expenses), spec 12.4. Synced (TR-SYN-01).
+-- Money is TEXT with 2 decimals; times are INTEGER ms since 1970 UTC.
+-- Enum columns are TEXT: type spent|received, counterpartyClass business|person|unknown,
+-- source notification|manual, captureFormat known|unknown, syncState dirty|synced.
+CREATE TABLE payments (
+    id TEXT NOT NULL PRIMARY KEY,
+    amount TEXT NOT NULL MAPPED BY `const MoneyConverter()`,
+    currency TEXT NOT NULL DEFAULT 'MYR',
+    type TEXT NOT NULL,
+    ownTransfer BOOLEAN NOT NULL DEFAULT FALSE,
+    counterpartyName TEXT NOT NULL DEFAULT '',
+    counterpartyKey TEXT NOT NULL DEFAULT '',
+    counterpartyClass TEXT NOT NULL DEFAULT 'unknown',
+    categoryId TEXT,
+    note TEXT,
+    paidAt INTEGER NOT NULL,
+    source TEXT NOT NULL,
+    sourcePackage TEXT,
+    rawNotificationText TEXT,
+    notificationKey TEXT,
+    dedupKey TEXT NOT NULL,
+    captureFormat TEXT NOT NULL DEFAULT 'known',
+    edited BOOLEAN NOT NULL DEFAULT FALSE,
+    hiddenFromLeaderboards BOOLEAN NOT NULL DEFAULT FALSE,
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER NOT NULL,
+    deletedAt INTEGER,
+    syncState TEXT NOT NULL DEFAULT 'dirty'
+) AS PaymentRow;
+
+CREATE UNIQUE INDEX idx_payments_dedupKey ON payments (dedupKey);
+CREATE INDEX idx_payments_memory ON payments (counterpartyKey, type, paidAt);
+CREATE INDEX idx_payments_paidAt ON payments (paidAt);
+CREATE INDEX idx_payments_notificationKey ON payments (notificationKey);

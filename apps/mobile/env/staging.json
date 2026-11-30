@@ -1,0 +1,7 @@
+{
+  "API_BASE_URL": "https://api-dev.saku.example",
+  "CLERK_PUBLISHABLE_KEY": "",
+  "ENV_NAME": "staging",
+  "RELEASES_MANIFEST_URL": "https://releases-dev.saku.example/android/latest.json",
+  "SIM_WORKER_URL": ""
+}

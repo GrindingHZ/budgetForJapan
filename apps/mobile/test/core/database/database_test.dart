@@ -1,0 +1,341 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:decimal/decimal.dart';
+import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:saku/core/database/app_database.dart';
+import 'package:saku/core/database/default_categories.dart';
+import 'package:saku/core/database/open_database.dart';
+import 'package:saku/core/database/outbox_writer.dart';
+import 'package:saku/core/database/sync_entities.dart';
+import 'package:saku/core/utils/clock.dart';
+
+import '../../support/test_db.dart';
+
+const tables12_4 = [
+  'payments',
+  'pending_payments',
+  'dropped_notifications',
+  'categories',
+  'plan_targets',
+  'my_accounts',
+  'counterparty_overrides',
+  'suggestion_cache',
+  'suggestion_lookup_queue',
+  'sync_outbox',
+  'sync_state',
+];
+
+void main() {
+  group('schema (12.4)', () {
+    late AppDatabase db;
+    setUp(() => db = memoryDb());
+    tearDown(() => db.close());
+
+    test('version 1 has every table of 12.4', () async {
+      expect(db.schemaVersion, 1);
+      final rows = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+          )
+          .get();
+      expect(
+        rows.map((r) => r.read<String>('name')).toSet(),
+        tables12_4.toSet(),
+      );
+    });
+
+    test('payments has the unique dedup key and the memory index', () async {
+      final idx = await db.customSelect("PRAGMA index_list('payments')").get();
+      final byName = {
+        for (final r in idx) r.read<String>('name'): r.read<int>('unique'),
+      };
+      expect(byName['idx_payments_dedupKey'], 1);
+      expect(byName.containsKey('idx_payments_memory'), isTrue);
+      final cols = await db
+          .customSelect("PRAGMA index_info('idx_payments_memory')")
+          .get();
+      expect(cols.map((r) => r.read<String>('name')), [
+        'counterpartyKey',
+        'type',
+        'paidAt',
+      ]);
+    });
+
+    test(
+      'the 17 default categories of spec 5.1 are seeded with their colours',
+      () async {
+        final rows = await db.allCategories().get();
+        expect(rows.map((r) => r.id), defaultCategories.map((c) => c.id));
+        final food = rows.firstWhere((r) => r.id == 'food');
+        expect(
+          (
+            food.name,
+            food.type,
+            food.bucket,
+            food.colorHex,
+            food.canonicalId,
+            food.isDefault,
+          ),
+          ('Food & Dining', 'spent', 'wants', '#E5483B', 'food', true),
+        );
+        final refund = rows.firstWhere((r) => r.id == 'refund');
+        expect(
+          (refund.type, refund.bucket, refund.countsAsIncome),
+          ('received', null, false),
+        );
+        final salary = rows.firstWhere((r) => r.id == 'salary');
+        expect(salary.countsAsIncome, isTrue);
+        // Seeded as synced with updatedAt 0: the account's copy wins at the first pull.
+        expect(
+          rows.every((r) => r.syncState == 'synced' && r.updatedAt == 0),
+          isTrue,
+        );
+        expect(await countRows(db, 'sync_outbox'), 0);
+      },
+    );
+
+    test(
+      'BR-CAT-02 every Spent category has a bucket, no Received one has',
+      () async {
+        for (final c in defaultCategories) {
+          expect(
+            c.type == 'spent' ? c.bucket != null : c.bucket == null,
+            isTrue,
+            reason: c.id,
+          );
+        }
+      },
+    );
+
+    test('the plan targets row is 50/30/20 (BR-BUD-07)', () async {
+      final plan = await db.select(db.planTargets).getSingle();
+      expect(
+        (plan.id, plan.needsPct, plan.wantsPct, plan.savingsPct),
+        ('plan', 50, 30, 20),
+      );
+    });
+
+    test('MoneyConverter stores TEXT with 2 decimals', () async {
+      await db
+          .into(db.payments)
+          .insert(
+            PaymentsCompanion.insert(
+              id: 'p',
+              amount: Decimal.parse('12.5'),
+              type: 'spent',
+              paidAt: 0,
+              source: 'manual',
+              dedupKey: 'manual:p',
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      final raw = await db
+          .customSelect('SELECT amount, typeof(amount) AS t FROM payments')
+          .getSingle();
+      expect(
+        (raw.read<String>('amount'), raw.read<String>('t')),
+        ('12.50', 'text'),
+      );
+      expect(
+        (await db.paymentById('p').getSingle()).amount,
+        Decimal.parse('12.50'),
+      );
+    });
+  });
+
+  group('connection (TR-CAP-01)', () {
+    test('a file database opens with WAL and busy_timeout 5000', () async {
+      final dir = Directory.systemTemp.createTempSync('saku_db');
+      final db = AppDatabase(
+        NativeDatabase(File('${dir.path}/s.db'), setup: configureConnection),
+      );
+      try {
+        final mode = await db.customSelect('PRAGMA journal_mode').getSingle();
+        final busy = await db.customSelect('PRAGMA busy_timeout').getSingle();
+        expect(mode.data.values.single, 'wal');
+        expect(busy.data.values.single, 5000);
+      } finally {
+        await db.close();
+        dir.deleteSync(recursive: true);
+      }
+    });
+
+    test(
+      'migration scaffold: opening a version 1 file again keeps rows and seeds once',
+      () async {
+        final dir = Directory.systemTemp.createTempSync('saku_db');
+        final file = File('${dir.path}/s.db');
+        try {
+          var db = AppDatabase(
+            NativeDatabase(file, setup: configureConnection),
+          );
+          await db.customStatement(
+            "INSERT INTO sync_state (\"key\", value) VALUES ('deviceId', 'd1')",
+          );
+          await db.close();
+          db = AppDatabase(NativeDatabase(file, setup: configureConnection));
+          final v = await db.customSelect('PRAGMA user_version').getSingle();
+          expect(v.data.values.single, 1);
+          expect(await countRows(db, 'categories'), defaultCategories.length);
+          expect(await countRows(db, 'sync_state'), 1);
+          await db.close();
+        } finally {
+          dir.deleteSync(recursive: true);
+        }
+      },
+    );
+  });
+
+  group('OutboxWriter (TR-SYN-01)', () {
+    late AppDatabase db;
+    late FixedClock clock;
+    late OutboxWriter outbox;
+
+    setUp(() {
+      db = memoryDb();
+      clock = FixedClock(DateTime.utc(2026, 11, 30, 4, 12, 9, 120));
+      outbox = OutboxWriter(db, clock);
+    });
+    tearDown(() => db.close());
+
+    PaymentRow payment({
+      String id = 'p1',
+      String amount = '12.50',
+      int? deletedAt,
+    }) => PaymentRow(
+      id: id,
+      amount: Decimal.parse(amount),
+      currency: 'MYR',
+      type: 'spent',
+      ownTransfer: false,
+      counterpartyName: 'Jaya Grocer',
+      counterpartyKey: 'jaya grocer',
+      counterpartyClass: 'business',
+      categoryId: 'groceries',
+      paidAt: DateTime.utc(2026, 11, 30, 4, 10, 55).millisecondsSinceEpoch,
+      source: 'notification',
+      sourcePackage: 'com.maybank2u.life',
+      rawNotificationText: 'You have SPENT RM 12.50 AT JAYA GROCER',
+      dedupKey: '9f2c',
+      captureFormat: 'known',
+      edited: false,
+      hiddenFromLeaderboards: false,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: deletedAt,
+      syncState: 'synced',
+    );
+
+    test(
+      'a write sets updatedAt and dirty and adds the spec 12.6 change',
+      () async {
+        await outbox.savePayment(payment());
+        final row = await db.paymentById('p1').getSingle();
+        expect(row.updatedAt, clock.nowMs());
+        expect(row.syncState, SyncStates.dirty);
+        final out = await db.select(db.syncOutbox).getSingle();
+        expect(
+          (out.entity, out.entityId, out.op, out.attempts),
+          ('payment', 'p1', 'upsert', 0),
+        );
+        expect(jsonDecode(out.payloadJson), {
+          'entity': 'payment',
+          'op': 'upsert',
+          'id': 'p1',
+          'updatedAt': '2026-11-30T04:12:09.120Z',
+          'data': {
+            'amount': '12.50',
+            'currency': 'MYR',
+            'type': 'spent',
+            'ownTransfer': false,
+            'counterpartyName': 'Jaya Grocer',
+            'counterpartyKey': 'jaya grocer',
+            'counterpartyClass': 'business',
+            'categoryId': 'groceries',
+            'note': null,
+            'paidAt': '2026-11-30T04:10:55.000Z',
+            'source': 'notification',
+            'sourcePackage': 'com.maybank2u.life',
+            'rawNotificationText': 'You have SPENT RM 12.50 AT JAYA GROCER',
+            'dedupKey': '9f2c',
+            'captureFormat': 'known',
+            'edited': false,
+            'hiddenFromLeaderboards': false,
+          },
+        });
+      },
+    );
+
+    test(
+      'one outbox row per entity and id: a new change replaces the old one',
+      () async {
+        await outbox.savePayment(payment());
+        final first = await db.select(db.syncOutbox).getSingle();
+        clock.advance(const Duration(seconds: 1));
+        await outbox.savePayment(payment(amount: '13.00'));
+        final rows = await db.select(db.syncOutbox).get();
+        expect(rows, hasLength(1));
+        expect(rows.single.seq, greaterThan(first.seq));
+        expect(
+          (jsonDecode(rows.single.payloadJson) as Map)['data']['amount'],
+          '13.00',
+        );
+      },
+    );
+
+    test('a soft delete is an op delete (TR-SYN-06)', () async {
+      await outbox.savePayment(payment(deletedAt: 5));
+      expect((await db.select(db.syncOutbox).getSingle()).op, 'delete');
+    });
+
+    test('the row and the outbox row are one transaction', () async {
+      await db.customStatement('DROP TABLE sync_outbox');
+      await expectLater(outbox.savePayment(payment()), throwsA(anything));
+      expect(await countRows(db, 'payments'), 0);
+    });
+
+    test('each synced entity has its wire name', () async {
+      await outbox.saveCategory(
+        (await db.categoryById('food').getSingle()).copyWith(name: 'Makan'),
+      );
+      await outbox.savePlanTargets(
+        (await db.select(db.planTargets).getSingle()).copyWith(needsPct: 60),
+      );
+      await outbox.saveMyAccount(
+        const MyAccountRow(
+          id: 'a',
+          counterpartyKey: 'tng ewallet',
+          label: 'TNG EWALLET',
+          updatedAt: 0,
+          syncState: 'dirty',
+        ),
+      );
+      await outbox.saveCounterpartyOverride(
+        const CounterpartyOverrideRow(
+          counterpartyKey: 'ah seng',
+          counterpartyClass: 'business',
+          updatedAt: 0,
+          syncState: 'dirty',
+        ),
+      );
+      final rows = await (db.select(
+        db.syncOutbox,
+      )..orderBy([(t) => OrderingTerm.asc(t.seq)])).get();
+      expect(rows.map((r) => (r.entity, r.entityId)), [
+        ('category', 'food'),
+        ('plan_targets', 'plan'),
+        ('my_account', 'a'),
+        ('counterparty_override', 'ah seng'),
+      ]);
+      expect((jsonDecode(rows.last.payloadJson) as Map)['data'], {
+        'counterpartyKey': 'ah seng',
+        'class': 'business',
+      });
+      expect((await db.categoryById('food').getSingle()).syncState, 'dirty');
+    });
+  });
+}
