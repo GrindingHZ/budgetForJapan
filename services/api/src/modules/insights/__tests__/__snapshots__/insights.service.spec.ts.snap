@@ -1,0 +1,49 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`TC-INS-08: AI request bodies hold only facts no raw text, person names, user id, user name or email (snapshot) 1`] = `
+{
+  "max_tokens": 16000,
+  "messages": [
+    {
+      "content": "{"month":"November 2026","facts":[{"id":"F01","priority":1,"text":"Needs: RM 210.50 of the RM 2,500.00 target (8%, on track); Wants: RM 1,220.00 of the RM 1,500.00 target (81%, close to limit); Savings (leftover): RM 3,569.50 against the RM 1,000.00 target (on track)","display":["RM 210.50","RM 2,500.00","8%","RM 1,220.00","RM 1,500.00","81%","RM 3,569.50","RM 1,000.00"]},{"id":"F04","priority":5,"text":"Top shops by spending: GrabFood RM 320.00 (1 payment); Jaya Grocer RM 210.50 (1 payment)","display":["RM 320.00","1","RM 210.50"]},{"id":"F08","priority":8,"text":"The largest payment was RM 900.00 (Transfer to people)","display":["RM 900.00"]},{"id":"F07","priority":10,"text":"0% of spending (RM 0.00) was on Saturdays and Sundays","display":["0%","RM 0.00"]}]}",
+      "role": "user",
+    },
+  ],
+  "model": "claude-opus-5-5",
+  "output_config": {
+    "effort": "medium",
+    "format": {
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "factIdsUsed": {
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "summary": {
+            "type": "string",
+          },
+        },
+        "required": [
+          "summary",
+          "factIdsUsed",
+        ],
+        "type": "object",
+      },
+      "type": "json_schema",
+    },
+  },
+  "system": "You write a short monthly money summary for one person, using only the facts given.
+Rules:
+- 2 to 4 sentences, at most 120 words, plain calm English.
+- Use at least two facts and say how they relate to each other.
+- Copy every number exactly as written in the facts' "display" values. Do not calculate,
+  round, convert or add any number.
+- Use only category, shop and group names that appear in the facts.
+- No exclamation marks, no emoji, no advice, no product suggestions,
+  no guesses about the person's life.
+Return factIdsUsed: the ids of the facts you used.",
+}
+`;
