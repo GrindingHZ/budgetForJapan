@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'capture_main.dart' as capture;
 import 'core/database/open_database.dart';
 import 'core/di/providers.dart';
 import 'core/di/repositories.dart';
@@ -15,7 +16,13 @@ import 'core/widgets/server_notice_banner.dart';
 import 'features/auth/presentation/providers/session_controller.dart';
 import 'features/notifications/presentation/widgets/push_listener.dart';
 
-/// UI entry point. The capture engine has its own entry point (capture_main.dart).
+/// The headless capture engine's entry point. Native `DartEntrypoint(path,
+/// "captureMain")` looks only in the root library, so this forwards to the
+/// real entry point in capture_main.dart (12.2).
+@pragma('vm:entry-point')
+Future<void> captureMain() => capture.captureMain();
+
+/// UI entry point.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final db = await openAppDatabase();
