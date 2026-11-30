@@ -7,6 +7,18 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase (push) is optional: the Google Services plugin runs only when at least one
+// flavor has src/<flavor>/google-services.json. A flavor without the file still builds,
+// with a warning, and the app keeps push off unless built with FCM_ENABLED=true.
+val firebaseConfigured = listOf("dev", "staging", "prod").any { file("src/$it/google-services.json").exists() }
+if (firebaseConfigured) {
+    apply(plugin = "com.google.gms.google-services")
+    extensions.configure<com.google.gms.googleservices.GoogleServicesPlugin.GoogleServicesPluginConfig> {
+        missingGoogleServicesStrategy =
+            com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.WARN
+    }
+}
+
 // Release signing (15.6): android/key.properties (storeFile, storePassword, keyAlias,
 // keyPassword) when present, written by CI; otherwise the debug key, so local
 // release builds still work. Never commit key.properties or the keystore.
