@@ -99,7 +99,20 @@ For the production instance:
    app later switches to native Google sign-in instead of the in-app browser.)
 
 Check: on the emulator, Me → Account → Sign in → Email → `meiling+clerk_test@example.com` → code 424242 →
-Home shows meiling's synced payments.
+Home shows meiling's synced payments. In `AUTH_MODE=clerk` the "Sign in as a seeded user" list is hidden
+(the dev route does not exist); switch back with `AUTH_MODE=dev` in `.env` and `docker compose up -d api`.
+
+The CLI can do the dashboard steps for you: `npx -y clerk@latest auth login`, then
+`npx -y clerk@latest link --app <app id>`, `npx -y clerk@latest env pull --print` (copy the two keys as above),
+`npx -y clerk@latest config patch --json '{"auth_password":{"enabled":false,"required":false}}'` and
+`npx -y clerk@latest api /redirect_urls -d '{"url":"com.clerk.flutter://callback"}'`.
+
+**Troubleshooting: "Send code" spins forever on the emulator.** The emulator lost DNS (common after the Mac
+sleeps or changes network): `adb shell ping -c1 google.com` says `unknown host`. Cold-boot it so it takes the
+Mac's current DNS: `adb emu kill`, then `emulator -avd Medium_Phone_API_36 -no-snapshot-load`. Don't force
+`-dns-server 8.8.8.8` on networks that block public DNS (campus and some ISP networks do). A cold boot drops
+apps installed after the last saved snapshot, so reinstall the dev app and Fake Bank (`make mobile-apk`,
+`make fake-bank`, `make grant-listener`).
 
 ---
 
