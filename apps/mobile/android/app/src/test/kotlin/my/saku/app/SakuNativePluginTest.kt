@@ -106,9 +106,9 @@ class SakuNativePluginTest {
         )
     }
 
-    @Test fun registersTheThreeChannelsOnAnyEngine() {
+    @Test fun registersTheFourChannelsOnAnyEngine() {
         assertEquals(
-            setOf(capture, "my.saku.app/listener", "my.saku.app/device"),
+            setOf(capture, "my.saku.app/listener", "my.saku.app/device", "my.saku.app/update"),
             messenger.handlers.keys,
         )
     }
