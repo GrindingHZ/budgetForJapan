@@ -1,19 +1,15 @@
 import { z } from 'zod';
 
+export const DEFAULT_DATABASE_URL = 'postgres://bolui:bolui@localhost:5433/bolui';
+export const DEFAULT_S3_BUCKET = 'app-media-local';
+const DEV_CROWD_HASH_SECRET = 'dev-only-crowd-hash-secret';
+
 const emptyToUndefined = (v: unknown): unknown =>
   typeof v === 'string' && v.trim() === '' ? undefined : v;
 
 const optionalString = z.preprocess(emptyToUndefined, z.string().optional());
 
-const booleanString = z.preprocess(
-  emptyToUndefined,
-  z
-    .enum(['true', 'false', '1', '0'])
-    .optional()
-    .transform((v) => v === 'true' || v === '1'),
-);
-
-/** Environment schema (spec 13.11). Unknown variables are ignored. */
+/** Unknown variables are ignored. Everything has a local default; production must set secrets. */
 export const envSchema = z
   .object({
     NODE_ENV: z.preprocess(
@@ -23,10 +19,9 @@ export const envSchema = z
     PORT: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(65535).default(3000)),
     LOG_LEVEL: z.preprocess(
       emptyToUndefined,
-      z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+      z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
     ),
-    DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
-    AUTH_MODE: z.preprocess(emptyToUndefined, z.enum(['clerk', 'dev']).default('clerk')),
+    DATABASE_URL: optionalString,
     CLERK_SECRET_KEY: optionalString,
     CLERK_JWT_KEY: optionalString,
     CLERK_AUTHORIZED_PARTIES: optionalString,
@@ -35,39 +30,38 @@ export const envSchema = z
     AWS_REGION: z.preprocess(emptyToUndefined, z.string().default('ap-southeast-5')),
     S3_ENDPOINT: optionalString,
     S3_PUBLIC_ENDPOINT: optionalString,
-    S3_FORCE_PATH_STYLE: booleanString,
     APP_ENV: z.preprocess(emptyToUndefined, z.string().min(1).default('dev')),
     MIN_APP_VERSION: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).default(1)),
     ANTHROPIC_API_KEY: optionalString,
-    AI_PROVIDER: z.preprocess(emptyToUndefined, z.enum(['anthropic', 'fake']).default('fake')),
-    AI_GUESS_MODEL: z.preprocess(emptyToUndefined, z.string().default('claude-haiku-5-5')),
-    AI_INSIGHT_MODEL: z.preprocess(emptyToUndefined, z.string().default('claude-opus-5-5')),
-    CROWD_HASH_SECRET: z.string().min(8, 'CROWD_HASH_SECRET must be at least 8 characters'),
+    CROWD_HASH_SECRET: z.preprocess(
+      emptyToUndefined,
+      z.string().min(8, 'CROWD_HASH_SECRET must be at least 8 characters').optional(),
+    ),
     FCM_SERVICE_ACCOUNT_JSON: optionalString,
   })
   .superRefine((env, ctx) => {
-    // TC-AUTH-03: dev auth must never run in production.
-    if (env.NODE_ENV === 'production' && env.AUTH_MODE === 'dev') {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['AUTH_MODE'],
-        message: 'AUTH_MODE=dev is not allowed when NODE_ENV=production',
-      });
-    }
-    if (env.AUTH_MODE === 'clerk' && !env.CLERK_JWT_KEY && !env.CLERK_SECRET_KEY) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['CLERK_JWT_KEY'],
-        message: 'AUTH_MODE=clerk needs CLERK_JWT_KEY or CLERK_SECRET_KEY',
-      });
-    }
-    if (env.AI_PROVIDER === 'anthropic' && !env.ANTHROPIC_API_KEY) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['ANTHROPIC_API_KEY'],
-        message: 'AI_PROVIDER=anthropic needs ANTHROPIC_API_KEY',
-      });
-    }
+    if (env.NODE_ENV !== 'production') return;
+    const need = (path: string, ok: boolean, message = 'is required in production') => {
+      if (!ok) ctx.addIssue({ code: 'custom', path: [path], message });
+    };
+    need('DATABASE_URL', !!env.DATABASE_URL);
+    need(
+      'CLERK_SECRET_KEY',
+      !!env.CLERK_SECRET_KEY || !!env.CLERK_JWT_KEY,
+      'is required in production (or CLERK_JWT_KEY)',
+    );
+    need('CROWD_HASH_SECRET', !!env.CROWD_HASH_SECRET);
+    need('S3_BUCKET', !!env.S3_BUCKET);
+  })
+  .transform((env) => {
+    const production = env.NODE_ENV === 'production';
+    return {
+      ...env,
+      LOG_LEVEL: env.LOG_LEVEL ?? (production ? 'info' : 'debug'),
+      DATABASE_URL: env.DATABASE_URL ?? DEFAULT_DATABASE_URL,
+      CROWD_HASH_SECRET: env.CROWD_HASH_SECRET ?? DEV_CROWD_HASH_SECRET,
+      S3_BUCKET: env.S3_BUCKET ?? DEFAULT_S3_BUCKET,
+    };
   });
 
 export type Env = z.infer<typeof envSchema>;
@@ -80,4 +74,12 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     throw new Error(`Invalid configuration:\n  ${lines.join('\n  ')}`);
   }
   return result.data;
+}
+
+/** For the migration entry points, which need only the database. */
+export function databaseUrlFromEnv(raw: Record<string, string | undefined> = process.env): string {
+  const url = raw.DATABASE_URL?.trim();
+  if (url) return url;
+  if (raw.NODE_ENV === 'production') throw new Error('DATABASE_URL is required in production');
+  return DEFAULT_DATABASE_URL;
 }

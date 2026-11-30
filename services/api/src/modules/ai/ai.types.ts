@@ -7,7 +7,7 @@ import type { CategoryType } from '../categories/categories.rules';
 
 export const CATEGORY_GUESSER = Symbol('CATEGORY_GUESSER');
 export const INSIGHT_WRITER = Symbol('INSIGHT_WRITER');
-/** The one SDK client (TR-AI-04), or null when AI_PROVIDER=fake. */
+/** The one SDK client, or null without ANTHROPIC_API_KEY. */
 export const ANTHROPIC_CLIENT = Symbol('ANTHROPIC_CLIENT');
 /** Message Batch poll interval in ms (TR-AI-10: 5 minutes). Overridden in tests. */
 export const AI_BATCH_POLL_MS = Symbol('AI_BATCH_POLL_MS');

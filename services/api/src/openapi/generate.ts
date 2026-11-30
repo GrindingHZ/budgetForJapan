@@ -19,17 +19,12 @@ export function sortKeys(value: unknown): unknown {
   return value;
 }
 
-/**
- * Builds the OpenAPI document from the Nest app without a database (connectDatabase: false).
- * Generated with dev auth so the dev-only routes are documented (tagged "dev").
- */
+/** Builds the OpenAPI document from the Nest app without a database. */
 export async function generateOpenApi(): Promise<string> {
   const config = AppConfig.fromEnv({
     NODE_ENV: 'development',
     DATABASE_URL: 'postgres://openapi:openapi@127.0.0.1:1/openapi',
-    AUTH_MODE: 'dev',
     APP_ENV: 'local',
-    CROWD_HASH_SECRET: 'openapi-generation-only',
     LOG_LEVEL: 'silent',
   });
   const app = await createApp({ config, connectDatabase: false, silent: true });

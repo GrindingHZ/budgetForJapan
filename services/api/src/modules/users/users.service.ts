@@ -267,11 +267,6 @@ export class UsersService {
   }
 
   /** Dev flavor sign-in list (TR-AUT-02); the route exists only with dev auth. */
-  async listDevUsers(): Promise<{ username: string; displayName: string }[]> {
-    const rows = await this.repo.listActiveWithUsername(200);
-    return rows.map((u) => ({ username: u.username ?? '', displayName: u.displayName }));
-  }
-
   friendCode(user: User): FriendCodeDto {
     return { friendCode: user.friendCode, link: friendLink(user.friendCode) };
   }

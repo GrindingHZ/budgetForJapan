@@ -89,15 +89,6 @@ export class UsersRepository {
     return qb.getOne();
   }
 
-  listActiveWithUsername(limit: number): Promise<User[]> {
-    return this.m()
-      .createQueryBuilder(User, 'u')
-      .where(`u.status = 'active' AND u.username IS NOT NULL`)
-      .orderBy('u.username', 'ASC')
-      .limit(limit)
-      .getMany();
-  }
-
   listDeleting(limit: number): Promise<User[]> {
     return this.m().find(User, {
       where: { status: 'deleting' },

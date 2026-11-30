@@ -309,35 +309,6 @@
         ],
         "type": "object"
       },
-      "DevUserDto": {
-        "properties": {
-          "displayName": {
-            "type": "string"
-          },
-          "username": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "username",
-          "displayName"
-        ],
-        "type": "object"
-      },
-      "DevUsersDto": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/DevUserDto"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "type": "object"
-      },
       "DeviceDto": {
         "properties": {
           "appVersion": {
@@ -572,46 +543,6 @@
         "required": [
           "items",
           "nextCursor"
-        ],
-        "type": "object"
-      },
-      "GenerateInsightsResultDto": {
-        "properties": {
-          "ai": {
-            "description": "Summaries written by AI that passed validation.",
-            "type": "number"
-          },
-          "failed": {
-            "type": "number"
-          },
-          "month": {
-            "example": "2026-11",
-            "type": "string"
-          },
-          "skipped": {
-            "description": "Users that already had an insight (not regenerated).",
-            "type": "number"
-          },
-          "template": {
-            "description": "Template summaries (AI failed twice, BR-INS-04).",
-            "type": "number"
-          },
-          "users": {
-            "description": "Users with at least one counted payment in the month.",
-            "type": "number"
-          },
-          "written": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "month",
-          "users",
-          "skipped",
-          "written",
-          "ai",
-          "template",
-          "failed"
         ],
         "type": "object"
       },
@@ -1728,23 +1659,6 @@
         ],
         "type": "object"
       },
-      "PushTestResultDto": {
-        "properties": {
-          "devices": {
-            "description": "Devices of the caller with a push token.",
-            "type": "number"
-          },
-          "pushEnabled": {
-            "description": "false = the server has no FCM credentials (log-only sender).",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "devices",
-          "pushEnabled"
-        ],
-        "type": "object"
-      },
       "PutDeviceDto": {
         "properties": {
           "appVersion": {
@@ -2316,18 +2230,12 @@
         "description": "Clerk session token",
         "scheme": "bearer",
         "type": "http"
-      },
-      "devUser": {
-        "description": "AUTH_MODE=dev only",
-        "in": "header",
-        "name": "X-Dev-User",
-        "type": "apiKey"
       }
     }
   },
   "info": {
     "contact": {},
-    "description": "REST API for the BoLui Android app (spec 13). JSON in camelCase, money as 2-decimal strings, timestamps ISO-8601 UTC. Errors: {error:{code,message,details}}.",
+    "description": "REST API for the BoLui Android app. JSON in camelCase, money as 2-decimal strings, timestamps ISO-8601 UTC. Errors: {error:{code,message,details}}.",
     "title": "BoLui API",
     "version": "0.1.0"
   },
@@ -2473,9 +2381,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Users you blocked",
@@ -2590,9 +2495,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Block a user: removes the friendship and pending requests (BR-FRD-04)",
@@ -2691,224 +2593,11 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Unblock a user",
         "tags": [
           "friends"
-        ]
-      }
-    },
-    "/v1/dev/insights/{month}/generate": {
-      "post": {
-        "operationId": "devGenerateInsight",
-        "parameters": [
-          {
-            "description": "App versionCode (TR-NET-08).",
-            "in": "header",
-            "name": "X-App-Version",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "App ENV_NAME (TR-NET-08).",
-            "in": "header",
-            "name": "X-App-Env",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "YYYY-MM (MYT).",
-            "in": "path",
-            "name": "month",
-            "required": true,
-            "schema": {
-              "example": "2026-11",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GenerateInsightsResultDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "UNAUTHENTICATED"
-          },
-          "426": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "UPGRADE_REQUIRED"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "RATE_LIMITED"
-          }
-        },
-        "security": [
-          {
-            "clerk": []
-          },
-          {
-            "devUser": []
-          }
-        ],
-        "summary": "Run the insight job for the caller now, replacing their insight for that month",
-        "tags": [
-          "dev"
-        ]
-      }
-    },
-    "/v1/dev/push-test": {
-      "post": {
-        "operationId": "devPushTest",
-        "parameters": [
-          {
-            "description": "App versionCode (TR-NET-08).",
-            "in": "header",
-            "name": "X-App-Version",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "App ENV_NAME (TR-NET-08).",
-            "in": "header",
-            "name": "X-App-Env",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PushTestResultDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "UNAUTHENTICATED"
-          },
-          "426": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "UPGRADE_REQUIRED"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "RATE_LIMITED"
-          }
-        },
-        "security": [
-          {
-            "clerk": []
-          },
-          {
-            "devUser": []
-          }
-        ],
-        "summary": "Send a test push to the caller (dev only)",
-        "tags": [
-          "dev"
-        ]
-      }
-    },
-    "/v1/dev/users": {
-      "get": {
-        "operationId": "devListUsers",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DevUsersDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "summary": "Usernames for \"Sign in as a seeded user\" (dev flavor, TR-AUT-02)",
-        "tags": [
-          "dev"
         ]
       }
     },
@@ -2992,9 +2681,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Remove the device on sign out",
@@ -3098,9 +2784,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Register or update an FCM token",
@@ -3217,9 +2900,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Visible posts, newest first, each once (BR-PST-06/07, TR-FED-01)",
@@ -3349,9 +3029,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Pending requests, in or out",
@@ -3476,9 +3153,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Send a request by username or friend code; if they already asked you, you are friends at once (BR-FRD-01/02)",
@@ -3587,9 +3261,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Cancel your own pending request",
@@ -3725,9 +3396,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Accept a received request",
@@ -3853,9 +3521,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Decline a received request",
@@ -3972,9 +3637,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Friend list, by display name",
@@ -4073,9 +3735,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Remove a friend, no notice to them (BR-FRD-03)",
@@ -4172,9 +3831,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "My groups",
@@ -4289,9 +3945,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Create a group; you are its owner",
@@ -4407,9 +4060,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "One group with its members (members only)",
@@ -4533,9 +4183,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Rename (owner only)",
@@ -4651,9 +4298,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Make a new group code; the old one stops working (owner only)",
@@ -4789,9 +4433,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Pending join requests (owner only)",
@@ -4940,9 +4581,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Monthly group leaderboard, Total or a category tab (section 8, members only)",
@@ -5060,9 +4698,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Leave (your own id) or remove a member (owner); empty groups are deleted",
@@ -5179,9 +4814,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Months with a stored insight, newest first",
@@ -5298,9 +4930,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "One month: stored summary and live recalculated facts (BR-INS-05/06)",
@@ -5427,9 +5056,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Ask to join with a group code",
@@ -5565,9 +5191,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Approve (owner only)",
@@ -5683,9 +5306,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Decline (owner only)",
@@ -5772,9 +5392,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Start account deletion (BR-ACC-08)",
@@ -5859,9 +5476,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Profile, consent and username state",
@@ -5966,9 +5580,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Set username or display name; give consent (BR-ACC-03/04/05, BR-PRV-01)",
@@ -6055,9 +5666,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Friend code and the link for the QR",
@@ -6154,9 +5762,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "\"You were removed from <group>\" notices; each is returned once (BR-GRP-05)",
@@ -6243,9 +5848,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Push toggles (BR-PSH-01)",
@@ -6340,9 +5942,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Change push toggles",
@@ -6459,9 +6058,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Pre-signed POST for one post photo: JPEG/PNG, ≤ 5 MB, valid 15 min (TR-MED-01)",
@@ -6608,9 +6204,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Share a synced payment as a post (snapshot); a repeated identical create returns 200 (TR-API-02)",
@@ -6719,9 +6312,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Delete your post; it disappears for everyone and its photo is deleted",
@@ -6835,9 +6425,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "One post (404 when not visible, TR-FED-03)",
@@ -6953,9 +6540,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Remove your reaction",
@@ -7079,9 +6663,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Set or replace your one reaction (BR-REA-01); the same kind again changes nothing",
@@ -7217,9 +6798,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Who reacted (author only, BR-REA-02)",
@@ -7326,9 +6904,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Crowd directory and AI guess for up to 50 business keys (BR-CRD-02, BR-AIG-01..05). AI failures give ai: null, never an error.",
@@ -7446,9 +7021,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Pull changes after a cursor, up to 500 per page (TR-SYN-13, TR-SYN-06)",
@@ -7565,9 +7137,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Push up to 200 changes; each is applied, stale or rejected (TR-SYN-10..12)",
@@ -7663,9 +7232,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Exact username search, ignoring case; hides users who blocked the caller",
@@ -7761,9 +7327,6 @@
         "security": [
           {
             "clerk": []
-          },
-          {
-            "devUser": []
           }
         ],
         "summary": "Live username availability check",

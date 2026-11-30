@@ -6,9 +6,9 @@ import { MediaService } from './media.service';
 import { InMemoryObjectStorage, ObjectStorage, S3ObjectStorage } from './object-storage';
 
 /**
- * Storage wiring (spec 13.9). S3_ENDPOINT (internal, LocalStack) is used for server-side calls
- * (HeadObject, tagging, deletes); S3_PUBLIC_ENDPOINT is signed into the URLs given to the phone
- * (TR-NET-04). Without S3_BUCKET an in-memory store is used (tests).
+ * S3_ENDPOINT (LocalStack) serves the server's own calls; S3_PUBLIC_ENDPOINT is signed into the
+ * URLs given to the phone, which cannot reach the internal host. Outside production without
+ * S3_ENDPOINT there is no S3 to talk to, so an in-memory store is used (tests, bare host runs).
  */
 @Global()
 @Module({
@@ -18,7 +18,7 @@ import { InMemoryObjectStorage, ObjectStorage, S3ObjectStorage } from './object-
       provide: ObjectStorage,
       inject: [AppConfig],
       useFactory: (config: AppConfig): ObjectStorage => {
-        if (!config.s3.bucket) return new InMemoryObjectStorage();
+        if (!config.isProduction && !config.s3.endpoint) return new InMemoryObjectStorage();
         const make = (endpoint: string | undefined) =>
           new S3Client({
             region: config.s3.region,

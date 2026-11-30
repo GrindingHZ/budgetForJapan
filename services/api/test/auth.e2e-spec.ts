@@ -19,12 +19,14 @@ describe('Auth (Clerk mode)', () => {
   let ds: DataSource;
 
   beforeAll(async () => {
-    ({ app, ds } = await startApp({
-      AUTH_MODE: 'clerk',
-      CLERK_JWT_KEY: prodKeys.publicPem,
-      CLERK_AUTHORIZED_PARTIES: PROD_PARTY,
-      APP_ENV: 'prod',
-    }));
+    ({ app, ds } = await startApp(
+      {
+        CLERK_JWT_KEY: prodKeys.publicPem,
+        CLERK_AUTHORIZED_PARTIES: PROD_PARTY,
+        APP_ENV: 'prod',
+      },
+      { devAuth: false },
+    ));
   });
   afterAll(async () => app.close());
 
@@ -56,10 +58,11 @@ describe('Auth (Clerk mode)', () => {
     expect(res.body).toMatchObject({ username: null, needsUsername: true, needsConsent: true });
   });
 
-  it('X-Dev-User is ignored in clerk mode and dev-only routes do not exist', async () => {
+  it('X-Dev-User is ignored and the test-only routes do not exist', async () => {
     await me().set('X-Dev-User', 'meiling').expect(401);
-    const res = await request(app.getHttpServer()).get('/v1/dev/users').expect(404);
+    const res = await request(app.getHttpServer()).post('/v1/dev/push-test').expect(404);
     expect(res.body.error.code).toBe('NOT_FOUND');
+    await request(app.getHttpServer()).get('/v1/dev/users').expect(404);
   });
 
   describe('TC-AUTH-02: Clerk webhook', () => {
@@ -127,44 +130,70 @@ describe('Auth (Clerk mode)', () => {
   });
 });
 
-describe('Auth (dev mode)', () => {
+describe('Auth without Clerk keys (local run with defaults)', () => {
   let app: INestApplication;
   beforeAll(async () => {
-    ({ app } = await startApp());
+    ({ app } = await startApp({}, { devAuth: false }));
   });
   afterAll(async () => app.close());
 
-  it('TC-AUTH-03: AUTH_MODE=dev with NODE_ENV=production is refused by the config', () => {
-    expect(() => AppConfig.fromEnv(testEnv({ NODE_ENV: 'production', AUTH_MODE: 'dev' }))).toThrow(
-      /AUTH_MODE=dev is not allowed/,
-    );
+  it('starts, and every authenticated route gets 401', async () => {
+    await request(app.getHttpServer()).get('/health').expect(200);
+    const res = await request(app.getHttpServer())
+      .get('/v1/me')
+      .set('Authorization', 'Bearer anything')
+      .set('X-Dev-User', 'meiling')
+      .expect(401);
+    expect(res.body.error.code).toBe('UNAUTHENTICATED');
+  });
+});
+
+describe('Production config', () => {
+  it('cannot enable dev auth, and ignores AUTH_MODE', () => {
+    const prodEnv = testEnv({
+      NODE_ENV: 'production',
+      AUTH_MODE: 'dev',
+      CLERK_SECRET_KEY: 'sk_test_x',
+      S3_BUCKET: 'bucket',
+    });
+    expect(AppConfig.fromEnv(prodEnv).devAuth).toBe(false);
+    expect(() => AppConfig.fromEnv(prodEnv, { devAuth: true })).toThrow(/NODE_ENV=production/);
   });
 
-  it('TC-AUTH-03: the API process refuses to start with AUTH_MODE=dev and NODE_ENV=production', () => {
-    const root = resolve(__dirname, '..');
+  it('the API process fails fast when production secrets are missing', () => {
     const result = spawnSync(
       process.execPath,
       ['-r', 'ts-node/register/transpile-only', 'src/main.ts'],
       {
-        cwd: root,
+        cwd: resolve(__dirname, '..'),
         env: {
-          ...process.env,
-          ...testEnv({ NODE_ENV: 'production', AUTH_MODE: 'dev', PORT: '0' }),
+          PATH: process.env.PATH,
+          NODE_ENV: 'production',
+          DATABASE_URL: testEnv().DATABASE_URL,
         },
         encoding: 'utf8',
         timeout: 60_000,
       },
     );
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain('AUTH_MODE=dev is not allowed when NODE_ENV=production');
+    for (const name of ['CLERK_SECRET_KEY', 'CROWD_HASH_SECRET', 'S3_BUCKET']) {
+      expect(result.stderr).toContain(name);
+    }
   });
+});
 
-  it('X-Dev-User resolves and auto-creates the user; dev routes exist', async () => {
+describe('Auth (dev auth test seam)', () => {
+  let app: INestApplication;
+  beforeAll(async () => {
+    ({ app } = await startApp());
+  });
+  afterAll(async () => app.close());
+
+  it('X-Dev-User resolves and auto-creates the user', async () => {
     const name = uname('dev');
     const res = await api(app, name).get('/v1/me').expect(200);
     expect(res.body).toMatchObject({ username: name, displayName: name, needsConsent: true });
-    const list = await api(app).get('/v1/dev/users').expect(200);
-    expect(list.body.items.map((u: { username: string }) => u.username)).toContain(name);
+    await api(app, name).get('/v1/dev/users').expect(404);
   });
 
   it('a missing or invalid X-Dev-User gets 401', async () => {

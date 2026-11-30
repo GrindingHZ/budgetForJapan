@@ -96,12 +96,12 @@ describe('auth guards', () => {
     const clerk = { canActivate: jest.fn().mockResolvedValue(true) } as unknown as ClerkAuthGuard;
     const dev = { canActivate: jest.fn().mockResolvedValue(true) } as unknown as DevAuthGuard;
     reflector.getAllAndOverride.mockReturnValueOnce(true);
-    const g = new GlobalAuthGuard(reflector, { isDevAuth: false } as AppConfig, clerk, dev);
+    const g = new GlobalAuthGuard(reflector, { devAuth: false } as AppConfig, clerk, dev);
     expect(g.canActivate(ctx({}))).toBe(true);
     reflector.getAllAndOverride.mockReturnValue(false);
     await g.canActivate(ctx({}));
     expect(clerk.canActivate).toHaveBeenCalled();
-    await new GlobalAuthGuard(reflector, { isDevAuth: true } as AppConfig, clerk, dev).canActivate(
+    await new GlobalAuthGuard(reflector, { devAuth: true } as AppConfig, clerk, dev).canActivate(
       ctx({}),
     );
     expect(dev.canActivate).toHaveBeenCalled();

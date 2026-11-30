@@ -168,7 +168,7 @@ interface PendingPost extends PresignPostInput {
 }
 
 /**
- * In-memory stand-in when S3_BUCKET is unset (unit and e2e tests). `simulateUpload` applies
+ * In-memory stand-in outside production when S3_ENDPOINT is unset (tests, bare host runs). `simulateUpload` applies
  * the same policy checks S3 applies to a pre-signed POST (expiry, size range, exact content
  * type), so refusals (TC-PST-07/08) are testable without LocalStack.
  */

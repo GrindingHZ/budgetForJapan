@@ -39,7 +39,7 @@ export function buildOpenApiDocument(app: INestApplication, version: string): Op
   const config = new DocumentBuilder()
     .setTitle('BoLui API')
     .setDescription(
-      'REST API for the BoLui Android app (spec 13). JSON in camelCase, money as 2-decimal strings, ' +
+      'REST API for the BoLui Android app. JSON in camelCase, money as 2-decimal strings, ' +
         'timestamps ISO-8601 UTC. Errors: {error:{code,message,details}}.',
     )
     .setVersion(version)
@@ -47,10 +47,6 @@ export function buildOpenApiDocument(app: INestApplication, version: string): Op
     .addBearerAuth(
       { type: 'http', scheme: 'bearer', bearerFormat: 'JWT', description: 'Clerk session token' },
       'clerk',
-    )
-    .addApiKey(
-      { type: 'apiKey', in: 'header', name: 'X-Dev-User', description: 'AUTH_MODE=dev only' },
-      'devUser',
     )
     .build();
   return SwaggerModule.createDocument(app, config, {

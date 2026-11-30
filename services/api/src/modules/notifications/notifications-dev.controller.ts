@@ -14,7 +14,7 @@ export class PushTestResultDto {
   pushEnabled!: boolean;
 }
 
-/** POST /v1/dev/push-test (spec 13.4, dev only). */
+/** e2e test mode only. */
 @ApiTags('dev')
 @ApiAuthed()
 @Controller('dev')
@@ -25,7 +25,7 @@ export class NotificationsDevController {
   @HttpCode(200)
   @ApiOperation({
     operationId: 'devPushTest',
-    summary: 'Send a test push to the caller (dev only)',
+    summary: 'Send a test push to the caller (e2e test mode only)',
   })
   @ApiOkResponse({ type: PushTestResultDto })
   pushTest(@CurrentUser() user: User): Promise<PushTestResultDto> {
@@ -33,6 +33,6 @@ export class NotificationsDevController {
   }
 }
 
-/** Registered only with dev auth outside production (see AppModule.register). */
+/** Imported only with the e2e test seam AppConfig.devAuth. */
 @Module({ imports: [NotificationsModule], controllers: [NotificationsDevController] })
 export class NotificationsDevModule {}

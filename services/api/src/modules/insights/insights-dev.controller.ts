@@ -6,10 +6,6 @@ import { User } from '../users/entities/user.entity';
 import { GenerateInsightsResultDto, InsightMonthParamDto } from './dto/insight.dto';
 import { InsightsService } from './insights.service';
 
-/**
- * Dev-only (spec 13.4): registered only through InsightsDevModule, which AppModule imports
- * only when AUTH_MODE=dev and NODE_ENV is not production.
- */
 @ApiTags('dev')
 @ApiAuthed()
 @Controller('dev/insights')
@@ -20,7 +16,8 @@ export class InsightsDevController {
   @HttpCode(200)
   @ApiOperation({
     operationId: 'devGenerateInsight',
-    summary: 'Run the insight job for the caller now, replacing their insight for that month',
+    summary:
+      'Run the insight job for the caller now, replacing their insight for that month (e2e test mode only)',
   })
   @ApiOkResponse({ type: GenerateInsightsResultDto })
   generate(
