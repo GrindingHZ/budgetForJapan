@@ -1,0 +1,2307 @@
+{
+  "components": {
+    "schemas": {
+      "AccountDeletionDto": {
+        "properties": {
+          "deletionRequestedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "deleting"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "deletionRequestedAt"
+        ],
+        "type": "object"
+      },
+      "CategorySyncDataDto": {
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "bucket": {
+            "description": "Spent categories only.",
+            "enum": [
+              "needs",
+              "wants",
+              "savings"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "canonicalId": {
+            "description": "\"Works like…\" default id (BR-CAT-04).",
+            "nullable": true,
+            "type": "string"
+          },
+          "colorHex": {
+            "example": "#E5483B",
+            "type": "string"
+          },
+          "countsAsIncome": {
+            "description": "Received categories only (BR-CAT-03).",
+            "type": "boolean"
+          },
+          "isDefault": {
+            "description": "Derived by the server from the id; ignored.",
+            "type": "boolean"
+          },
+          "name": {
+            "example": "Food & Dining",
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "type": {
+            "enum": [
+              "spent",
+              "received"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "countsAsIncome",
+          "colorHex",
+          "archived",
+          "sortOrder"
+        ],
+        "type": "object"
+      },
+      "CounterpartyOverrideSyncDataDto": {
+        "properties": {
+          "class": {
+            "enum": [
+              "business",
+              "person"
+            ],
+            "type": "string"
+          },
+          "counterpartyKey": {
+            "description": "Must equal the change id when sent.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "class"
+        ],
+        "type": "object"
+      },
+      "DevUserDto": {
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "displayName"
+        ],
+        "type": "object"
+      },
+      "DevUsersDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DevUserDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "DeviceDto": {
+        "properties": {
+          "appVersion": {
+            "nullable": true,
+            "type": "string"
+          },
+          "deviceId": {
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "pushEnabled": {
+            "description": "Whether an FCM token is registered (the token is not echoed).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deviceId",
+          "pushEnabled",
+          "appVersion",
+          "lastSeenAt"
+        ],
+        "type": "object"
+      },
+      "ErrorCode": {
+        "enum": [
+          "VALIDATION_FAILED",
+          "WRONG_ENVIRONMENT",
+          "UNAUTHENTICATED",
+          "FORBIDDEN",
+          "BLOCKED",
+          "CONSENT_REQUIRED",
+          "USERNAME_REQUIRED",
+          "NOT_FOUND",
+          "USERNAME_TAKEN",
+          "USERNAME_CHANGE_TOO_SOON",
+          "ALREADY_FRIENDS",
+          "REQUEST_EXISTS",
+          "FRIEND_LIMIT_REACHED",
+          "GROUP_FULL",
+          "GROUP_LIMIT_REACHED",
+          "ALREADY_MEMBER",
+          "PAYMENT_NOT_SYNCED",
+          "ID_CONFLICT",
+          "REQUEST_EXPIRED",
+          "PAYLOAD_TOO_LARGE",
+          "UPGRADE_REQUIRED",
+          "RATE_LIMITED",
+          "INTERNAL",
+          "UPSTREAM_UNAVAILABLE"
+        ],
+        "type": "string"
+      },
+      "ErrorPayloadDto": {
+        "properties": {
+          "code": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode"
+              }
+            ]
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "message": {
+            "description": "English text for logs and fallbacks. Apps map the code.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ],
+        "type": "object"
+      },
+      "ErrorResponseDto": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorPayloadDto"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "FriendCodeDto": {
+        "properties": {
+          "friendCode": {
+            "example": "K7Q2MZ9D",
+            "type": "string"
+          },
+          "link": {
+            "description": "Link the QR code holds.",
+            "example": "saku://friend/K7Q2MZ9D",
+            "type": "string"
+          }
+        },
+        "required": [
+          "friendCode",
+          "link"
+        ],
+        "type": "object"
+      },
+      "HealthDto": {
+        "properties": {
+          "db": {
+            "enum": [
+              "ok"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "db"
+        ],
+        "type": "object"
+      },
+      "MeDto": {
+        "properties": {
+          "consentAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "consentVersion": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currentConsentVersion": {
+            "description": "Consent version the app must show (BR-PRV-01).",
+            "example": "1",
+            "type": "string"
+          },
+          "displayName": {
+            "example": "Mei Ling",
+            "type": "string"
+          },
+          "email": {
+            "description": "Visible only to the owner.",
+            "nullable": true,
+            "type": "string"
+          },
+          "friendCode": {
+            "example": "K7Q2MZ9D",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "needsConsent": {
+            "description": "True until the user agrees to the upload notice (BR-PRV-01).",
+            "type": "boolean"
+          },
+          "needsUsername": {
+            "description": "True until the user picks a username (BR-ACC-03).",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "deleting"
+            ],
+            "type": "string"
+          },
+          "username": {
+            "example": "meiling",
+            "nullable": true,
+            "type": "string"
+          },
+          "usernameChangeAllowedAt": {
+            "description": "Earliest time the username can change again (BR-ACC-05); null = now.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "usernameChangedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "displayName",
+          "email",
+          "usernameChangedAt",
+          "usernameChangeAllowedAt",
+          "consentVersion",
+          "consentAt",
+          "currentConsentVersion",
+          "needsUsername",
+          "needsConsent",
+          "friendCode",
+          "status",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "MyAccountSyncDataDto": {
+        "properties": {
+          "counterpartyKey": {
+            "example": "tng ewallet",
+            "type": "string"
+          },
+          "label": {
+            "example": "TNG EWALLET",
+            "type": "string"
+          }
+        },
+        "required": [
+          "counterpartyKey",
+          "label"
+        ],
+        "type": "object"
+      },
+      "NotificationSettingsDto": {
+        "properties": {
+          "friendRequestAccepted": {
+            "type": "boolean"
+          },
+          "friendRequestReceived": {
+            "type": "boolean"
+          },
+          "insightReady": {
+            "type": "boolean"
+          },
+          "joinApproved": {
+            "type": "boolean"
+          },
+          "joinRequest": {
+            "type": "boolean"
+          },
+          "newPost": {
+            "type": "boolean"
+          },
+          "reaction": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "friendRequestReceived",
+          "friendRequestAccepted",
+          "joinRequest",
+          "joinApproved",
+          "newPost",
+          "reaction",
+          "insightReady"
+        ],
+        "type": "object"
+      },
+      "PaymentSyncDataDto": {
+        "properties": {
+          "amount": {
+            "description": "Exact decimal string, 2 places, > 0.",
+            "example": "12.50",
+            "type": "string"
+          },
+          "captureFormat": {
+            "enum": [
+              "known",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "categoryId": {
+            "example": "groceries",
+            "nullable": true,
+            "type": "string"
+          },
+          "counterpartyClass": {
+            "enum": [
+              "business",
+              "person",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "counterpartyKey": {
+            "example": "jaya grocer",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "counterpartyName": {
+            "example": "Jaya Grocer",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Ignored by the server.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "enum": [
+              "MYR"
+            ],
+            "example": "MYR",
+            "type": "string"
+          },
+          "dedupKey": {
+            "type": "string"
+          },
+          "edited": {
+            "type": "boolean"
+          },
+          "hiddenFromLeaderboards": {
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 500,
+            "nullable": true,
+            "type": "string"
+          },
+          "notificationKey": {
+            "nullable": true,
+            "type": "string"
+          },
+          "ownTransfer": {
+            "type": "boolean"
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "rawNotificationText": {
+            "description": "Owner only (BR-PRV-03).",
+            "maxLength": 4000,
+            "nullable": true,
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "notification",
+              "manual"
+            ],
+            "type": "string"
+          },
+          "sourcePackage": {
+            "example": "com.maybank2u.life",
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "spent",
+              "received"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "type",
+          "ownTransfer",
+          "counterpartyName",
+          "counterpartyKey",
+          "counterpartyClass",
+          "paidAt",
+          "source",
+          "dedupKey",
+          "captureFormat",
+          "edited",
+          "hiddenFromLeaderboards"
+        ],
+        "type": "object"
+      },
+      "PlanTargetsSyncDataDto": {
+        "properties": {
+          "needsPct": {
+            "example": 50,
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "savingsPct": {
+            "example": 20,
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "wantsPct": {
+            "example": 30,
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "needsPct",
+          "wantsPct",
+          "savingsPct"
+        ],
+        "type": "object"
+      },
+      "PutDeviceDto": {
+        "properties": {
+          "appVersion": {
+            "description": "App versionCode.",
+            "example": "12",
+            "type": "string"
+          },
+          "fcmToken": {
+            "description": "FCM token; null when the build has no Firebase project.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SyncChangeDto": {
+        "properties": {
+          "data": {
+            "description": "Record fields for upsert; omitted for delete.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PaymentSyncDataDto"
+              },
+              {
+                "$ref": "#/components/schemas/CategorySyncDataDto"
+              },
+              {
+                "$ref": "#/components/schemas/PlanTargetsSyncDataDto"
+              },
+              {
+                "$ref": "#/components/schemas/MyAccountSyncDataDto"
+              },
+              {
+                "$ref": "#/components/schemas/CounterpartyOverrideSyncDataDto"
+              }
+            ]
+          },
+          "entity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SyncEntity"
+              }
+            ]
+          },
+          "id": {
+            "description": "Record id: UUID for payments and my accounts, slug or UUID for categories, \"plan\" for plan_targets, the counterparty key for overrides.",
+            "type": "string"
+          },
+          "op": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SyncOp"
+              }
+            ]
+          },
+          "updatedAt": {
+            "description": "Client time of the change (LWW, TR-SYN-10).",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity",
+          "op",
+          "id",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "SyncEntity": {
+        "enum": [
+          "payment",
+          "category",
+          "plan_targets",
+          "my_account",
+          "counterparty_override"
+        ],
+        "type": "string"
+      },
+      "SyncErrorDto": {
+        "properties": {
+          "code": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode"
+              }
+            ]
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ],
+        "type": "object"
+      },
+      "SyncOp": {
+        "enum": [
+          "upsert",
+          "delete"
+        ],
+        "type": "string"
+      },
+      "SyncPullResponseDto": {
+        "properties": {
+          "changes": {
+            "description": "Ordered by changeSeq; tombstones included.",
+            "items": {
+              "$ref": "#/components/schemas/SyncRecordDto"
+            },
+            "type": "array"
+          },
+          "fullResync": {
+            "description": "True when `since` is older than the 90-day tombstone window (TR-SYN-06): discard the cursor and pull again from the start (no since). changes is empty.",
+            "type": "boolean"
+          },
+          "hasMore": {
+            "description": "Pull again with nextCursor while true (TR-SYN-03).",
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "description": "Opaque cursor to save (as a string) and send as `since` next time.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "changes",
+          "nextCursor",
+          "hasMore",
+          "fullResync"
+        ],
+        "type": "object"
+      },
+      "SyncPushDto": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/SyncChangeDto"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "deviceId": {
+            "description": "The phone's device id (sync_state.deviceId).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deviceId",
+          "changes"
+        ],
+        "type": "object"
+      },
+      "SyncPushResponseDto": {
+        "properties": {
+          "results": {
+            "description": "One result per change, same order.",
+            "items": {
+              "$ref": "#/components/schemas/SyncResultDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object"
+      },
+      "SyncRecordDto": {
+        "properties": {
+          "changeSeq": {
+            "description": "change_seq of this version, as a decimal string.",
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PaymentSyncDataDto"
+              },
+              {
+                "$ref": "#/components/schemas/CategorySyncDataDto"
+              },
+              {
+                "$ref": "#/components/schemas/PlanTargetsSyncDataDto"
+              },
+              {
+                "$ref": "#/components/schemas/MyAccountSyncDataDto"
+              },
+              {
+                "$ref": "#/components/schemas/CounterpartyOverrideSyncDataDto"
+              }
+            ]
+          },
+          "deletedAt": {
+            "description": "Tombstone.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "entity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SyncEntity"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Winning client updatedAt (after clamping).",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "entity",
+          "id",
+          "updatedAt",
+          "deletedAt",
+          "version",
+          "changeSeq",
+          "data"
+        ],
+        "type": "object"
+      },
+      "SyncResultDto": {
+        "properties": {
+          "entity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SyncEntity"
+              }
+            ]
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SyncErrorDto"
+              }
+            ],
+            "description": "Why (rejected only).",
+            "nullable": true,
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "record": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SyncRecordDto"
+              }
+            ],
+            "description": "Stored record (stale only).",
+            "nullable": true,
+            "type": "object"
+          },
+          "serverVersion": {
+            "description": "Server version after this push.",
+            "nullable": true,
+            "type": "number"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SyncResultStatus"
+              }
+            ],
+            "description": "applied: delete the outbox row. stale: overwrite the local row with `record`. rejected: keep the row and show `error` in Sync issues (TR-SYN-02)."
+          }
+        },
+        "required": [
+          "id",
+          "entity",
+          "status",
+          "serverVersion"
+        ],
+        "type": "object"
+      },
+      "SyncResultStatus": {
+        "description": "applied: delete the outbox row. stale: overwrite the local row with `record`. rejected: keep the row and show `error` in Sync issues (TR-SYN-02).",
+        "enum": [
+          "applied",
+          "stale",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "UpdateMeDto": {
+        "properties": {
+          "consentVersion": {
+            "description": "Gives consent to the upload notice (BR-PRV-01).",
+            "example": "1",
+            "type": "string"
+          },
+          "displayName": {
+            "example": "Mei Ling",
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          },
+          "username": {
+            "description": "3–20 of a–z, 0–9, _ and .; starts with a letter; any case (stored lower case).",
+            "example": "meiling",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateNotificationSettingsDto": {
+        "properties": {
+          "friendRequestAccepted": {
+            "type": "boolean"
+          },
+          "friendRequestReceived": {
+            "type": "boolean"
+          },
+          "insightReady": {
+            "type": "boolean"
+          },
+          "joinApproved": {
+            "type": "boolean"
+          },
+          "joinRequest": {
+            "type": "boolean"
+          },
+          "newPost": {
+            "type": "boolean"
+          },
+          "reaction": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "UserSearchResultDto": {
+        "properties": {
+          "items": {
+            "description": "Zero or one user.",
+            "items": {
+              "$ref": "#/components/schemas/UserSummaryDto"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "description": "Always null (exact search).",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
+      "UserSummaryDto": {
+        "properties": {
+          "displayName": {
+            "example": "Mei Ling",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "username": {
+            "example": "meiling",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "displayName"
+        ],
+        "type": "object"
+      },
+      "UsernameAvailabilityDto": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "reason": {
+            "enum": [
+              "invalid",
+              "taken"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "username": {
+            "description": "Normalised (lower-case) username.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "available",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "WebhookResultDto": {
+        "properties": {
+          "result": {
+            "enum": [
+              "upserted",
+              "deletion_started",
+              "ignored"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "clerk": {
+        "bearerFormat": "JWT",
+        "description": "Clerk session token",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "devUser": {
+        "description": "AUTH_MODE=dev only",
+        "in": "header",
+        "name": "X-Dev-User",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "REST API for the Saku Android app (spec 13). JSON in camelCase, money as 2-decimal strings, timestamps ISO-8601 UTC. Errors: {error:{code,message,details}}.",
+    "title": "Saku API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPSTREAM_UNAVAILABLE"
+          }
+        },
+        "summary": "Liveness and database check (no auth)",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/dev/users": {
+      "get": {
+        "operationId": "devListUsers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevUsersDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Usernames for \"Sign in as a seeded user\" (dev flavor, TR-AUT-02)",
+        "tags": [
+          "dev"
+        ]
+      }
+    },
+    "/v1/devices/{deviceId}": {
+      "delete": {
+        "operationId": "deleteDevice",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client device id (UUID or 8–64 of A–Z a–z 0–9 _ -).",
+            "in": "path",
+            "name": "deviceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          },
+          {
+            "devUser": []
+          }
+        ],
+        "summary": "Remove the device on sign out",
+        "tags": [
+          "devices"
+        ]
+      },
+      "put": {
+        "operationId": "putDevice",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client device id (UUID or 8–64 of A–Z a–z 0–9 _ -).",
+            "in": "path",
+            "name": "deviceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutDeviceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          },
+          {
+            "devUser": []
+          }
+        ],
+        "summary": "Register or update an FCM token",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/v1/me": {
+      "delete": {
+        "operationId": "deleteMe",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          },
+          {
+            "devUser": []
+          }
+        ],
+        "summary": "Start account deletion (BR-ACC-08)",
+        "tags": [
+          "users"
+        ]
+      },
+      "get": {
+        "operationId": "getMe",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          },
+          {
+            "devUser": []
+          }
+        ],
+        "summary": "Profile, consent and username state",
+        "tags": [
+          "users"
+        ]
+      },
+      "patch": {
+        "operationId": "updateMe",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "USERNAME_TAKEN, USERNAME_CHANGE_TOO_SOON"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          },
+          {
+            "devUser": []
+          }
+        ],
+        "summary": "Set username or display name; give consent (BR-ACC-03/04/05, BR-PRV-01)",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/v1/me/friend-code": {
+      "get": {
+        "operationId": "getFriendCode",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendCodeDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          },
+          {
+            "devUser": []
+          }
+        ],
+        "summary": "Friend code and the link for the QR",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/v1/me/notification-settings": {
+      "get": {
+        "operationId": "getNotificationSettings",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          },
+          {
+            "devUser": []
+          }
+        ],
+        "summary": "Push toggles (BR-PSH-01)",
+        "tags": [
+          "users"
+        ]
+      },
+      "patch": {
+        "operationId": "updateNotificationSettings",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationSettingsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          },
+          {
+            "devUser": []
+          }
+        ],
+        "summary": "Change push toggles",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/v1/sync/pull": {
+      "get": {
+        "operationId": "syncPull",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque nextCursor of the previous pull (digits, optionally \".digits\"); omit or \"0\" for a full pull. Store it as a string.",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{1,19}(\\.\\d{1,19})?$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 500,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncPullResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "CONSENT_REQUIRED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          },
+          {
+            "devUser": []
+          }
+        ],
+        "summary": "Pull changes after a cursor, up to 500 per page (TR-SYN-13, TR-SYN-06)",
+        "tags": [
+          "sync"
+        ]
+      }
+    },
+    "/v1/sync/push": {
+      "post": {
+        "operationId": "syncPush",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncPushDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncPushResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "CONSENT_REQUIRED"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "PAYLOAD_TOO_LARGE (over 5 MB)"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          },
+          {
+            "devUser": []
+          }
+        ],
+        "summary": "Push up to 200 changes; each is applied, stale or rejected (TR-SYN-10..12)",
+        "tags": [
+          "sync"
+        ]
+      }
+    },
+    "/v1/users/search": {
+      "get": {
+        "operationId": "searchUsers",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact username, any case (BR-FRD-01).",
+            "in": "query",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSearchResultDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          },
+          {
+            "devUser": []
+          }
+        ],
+        "summary": "Exact username search, ignoring case; hides users who blocked the caller",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/v1/users/username-available": {
+      "get": {
+        "operationId": "usernameAvailable",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Username to check, any case.",
+            "in": "query",
+            "name": "u",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsernameAvailabilityDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          },
+          {
+            "devUser": []
+          }
+        ],
+        "summary": "Live username availability check",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/v1/webhooks/clerk": {
+      "post": {
+        "operationId": "clerkWebhook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "svix-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "svix-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "svix-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookResultDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED (bad signature)"
+          }
+        },
+        "summary": "Clerk user.created / user.updated / user.deleted (svix signature, no user auth)",
+        "tags": [
+          "webhooks"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "Local stack",
+      "url": "http://localhost:3000"
+    }
+  ],
+  "tags": []
+}
