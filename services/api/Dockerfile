@@ -9,13 +9,14 @@ RUN apk add --no-cache wget
 COPY package.json package-lock.json ./
 
 FROM base AS deps
-RUN npm ci
+RUN npm ci && sha1sum package-lock.json | cut -d' ' -f1 > node_modules/.lock-hash
 
 FROM deps AS dev
 ENV NODE_ENV=development
 COPY . .
 EXPOSE 3000
-CMD ["sh", "-c", "npm run migration:run && npm run start:dev"]
+# The compose node_modules volume outlives image rebuilds, so reinstall when the lockfile changed.
+CMD ["sh", "-c", "h=$(sha1sum package-lock.json | cut -d' ' -f1); [ \"$(cat node_modules/.lock-hash 2>/dev/null)\" = \"$h\" ] || { npm ci && echo $h > node_modules/.lock-hash; }; npm run migration:run && npm run start:dev"]
 
 FROM deps AS build
 COPY . .
