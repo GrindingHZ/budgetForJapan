@@ -43,4 +43,6 @@ regexes = [
   '''\$(?:STORE|KEY)_PASSWORD''',
   # build.gradle.kts reads the passwords from the git-ignored key.properties; no value is in git.
   '''keyProperties\.getProperty''',
+  # Clerk publishable keys are public by design (shipped inside the app, TR-NET-01); secret keys (sk_) stay flagged.
+  '''\bpk_(?:test|live)_[A-Za-z0-9]+\$?''',
 ]
