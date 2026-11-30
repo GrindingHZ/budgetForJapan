@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/error/failure.dart';
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/network/api_error.dart';
+import '../../../../core/theme/tokens.dart';
+import '../../domain/entities/insight.dart';
+import '../providers/insights_providers.dart';
+import '../widgets/generate_now_action.dart';
+
+/// One month of Insights (BR-INS-05): the summary first in a tinted card with
+/// its label, then every fact as its own row, so the facts stand without the
+/// AI text. "Written before later changes" when a live fact differs from the
+/// facts the summary was written from (BR-INS-06, TC-INS-07).
+class InsightMonthScreen extends ConsumerWidget {
+  const InsightMonthScreen({super.key, required this.month});
+
+  /// `YYYY-MM`.
+  final String month;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final c = SakuColors.of(context);
+    final insight = ref.watch(insightProvider(month));
+    Widget message(String text, Key key) => ListView(
+      padding: const EdgeInsets.all(SakuSpace.l),
+      children: [
+        Text(
+          text,
+          key: key,
+          textAlign: TextAlign.center,
+          style: SakuType.body.copyWith(color: c.muted),
+        ),
+      ],
+    );
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(insight.value?.monthLabel ?? month),
+        actions: [
+          GenerateNowAction(
+            month: () => month,
+            onDone: (m) {
+              ref.invalidate(insightProvider(m));
+              ref.invalidate(insightsListProvider);
+            },
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () => ref.refresh(insightProvider(month).future),
+        child: insight.when(
+          skipLoadingOnRefresh: false,
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => e is ApiFailure && e.code == ApiErrorCode.notFound
+              ? message(l.insightsNotFound, const Key('insight-not-found'))
+              : message(l.insightsLoadFailed, const Key('insight-error')),
+          data: (i) => ListView(
+            padding: const EdgeInsets.all(SakuSpace.m),
+            children: [
+              SummaryCard(insight: i),
+              const SizedBox(height: SakuSpace.l),
+              Text(l.insightsFacts, style: SakuType.title),
+              const SizedBox(height: SakuSpace.s),
+              if (i.facts.isEmpty)
+                Text(
+                  l.insightsNoFacts,
+                  key: const Key('insight-no-facts'),
+                  style: SakuType.body.copyWith(color: c.muted),
+                )
+              else
+                Card(
+                  child: Column(
+                    children: [
+                      for (final (n, f) in i.facts.indexed) ...[
+                        if (n > 0) const Divider(height: 1),
+                        FactRow(fact: f),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The stored summary in a tinted card with the honest-AI label.
+class SummaryCard extends StatelessWidget {
+  const SummaryCard({super.key, required this.insight});
+
+  final Insight insight;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = SakuColors.of(context);
+    final ai = insight.summarySource == SummarySource.ai;
+    return Container(
+      key: const Key('insight-summary'),
+      decoration: BoxDecoration(
+        color: c.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(SakuSpace.cardRadius),
+        border: Border.all(color: c.primary.withValues(alpha: 0.25)),
+      ),
+      padding: const EdgeInsets.all(SakuSpace.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                ai ? Icons.auto_awesome_outlined : Icons.list_alt_outlined,
+                size: 16,
+                color: c.primary,
+              ),
+              const SizedBox(width: SakuSpace.xs),
+              Expanded(
+                child: Text(
+                  ai ? l.insightsSummaryByAi : l.insightsSummaryByTemplate,
+                  key: const Key('insight-summary-label'),
+                  style: SakuType.caption.copyWith(color: c.primary),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: SakuSpace.s),
+          Text(
+            insight.summary,
+            key: const Key('insight-summary-text'),
+            style: SakuType.body.copyWith(color: c.ink),
+          ),
+          if (insight.changedSinceWritten) ...[
+            const SizedBox(height: SakuSpace.s),
+            Container(
+              key: const Key('insight-changed'),
+              decoration: BoxDecoration(
+                color: c.warn.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(SakuSpace.chipRadius),
+              ),
+              padding: const EdgeInsets.all(SakuSpace.s),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.history, size: 18, color: c.warn),
+                  const SizedBox(width: SakuSpace.s),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.insightsChangedNotice,
+                          style: SakuType.label.copyWith(color: c.warn),
+                        ),
+                        Text(
+                          l.insightsChangedBody,
+                          style: SakuType.caption.copyWith(color: c.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One fact as its own line (BR-INS-05).
+class FactRow extends StatelessWidget {
+  const FactRow({super.key, required this.fact});
+
+  final InsightFact fact;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: Key('insight-fact-${fact.id}'),
+    padding: const EdgeInsets.symmetric(
+      horizontal: SakuSpace.m,
+      vertical: SakuSpace.s + 4,
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 7),
+          child: Icon(
+            Icons.circle,
+            size: 6,
+            color: SakuColors.of(context).muted,
+          ),
+        ),
+        const SizedBox(width: SakuSpace.s + 4),
+        Expanded(
+          child: Text(
+            fact.text,
+            style: SakuType.body.copyWith(fontFeatures: SakuType.tabular),
+          ),
+        ),
+      ],
+    ),
+  );
+}
