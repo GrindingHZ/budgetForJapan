@@ -25,6 +25,15 @@ abstract final class Env {
 
   static bool get isProd => envName == 'prod';
 
+  /// TR-AUT-02: a compile-time constant. Dev-only code (lib/dev/) is reached
+  /// only behind `if (Env.isDevBuild)`, so staging and prod builds
+  /// (ENV_NAME staging|prod) fold the branch away and tree-shake that code.
+  static const bool isDevBuild = envName == 'dev';
+
+  /// FCM is optional until a Firebase project exists: only builds with
+  /// `--dart-define=FCM_ENABLED=true` (and a google-services.json) start it.
+  static const bool fcmEnabled = bool.fromEnvironment('FCM_ENABLED');
+
   /// TR-NET-11: non-prod builds show a banner with ENV_NAME and the API host.
   static bool get showBanner => !isProd;
 

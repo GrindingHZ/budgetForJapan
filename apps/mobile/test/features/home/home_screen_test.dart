@@ -14,7 +14,12 @@ void main() {
     await seedCard(app.db, 'c1');
     await seedCard(app.db, 'c2', amount: '8.00', postTime: 1796007600000);
     await seedPayment(app.db, 'p1');
-    await app.pump(tester, const HomeScreen());
+    // The 50/30/20 card has its own test; here only the latest payments.
+    await app.pump(
+      tester,
+      const HomeScreen(),
+      extra: [homePlanCardSlotProvider.overrideWithValue(null)],
+    );
     await tester.pumpAndSettle();
     expect(find.text('Tracking payments'), findsOneWidget);
     expect(find.text('2 payments to check'), findsOneWidget);

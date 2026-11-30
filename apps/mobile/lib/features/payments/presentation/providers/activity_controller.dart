@@ -66,6 +66,19 @@ class ActivityController extends Notifier<ActivityState> {
           uncategorized: uncategorized,
         ),
       );
+
+  /// Plan → Categorise (BR-BUD-03, BR-BUD-10): the payments of [month] with no
+  /// category. A month after the current one shows the current one.
+  void showUncategorized(YearMonth month) {
+    final m = month.compareTo(state.currentMonth) > 0
+        ? state.currentMonth
+        : month;
+    state = state.copyWith(
+      month: m,
+      allTime: false,
+      filter: const PaymentFilter(uncategorized: true),
+    );
+  }
 }
 
 final activityControllerProvider =

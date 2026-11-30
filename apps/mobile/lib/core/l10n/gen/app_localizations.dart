@@ -337,7 +337,7 @@ abstract class AppLocalizations {
   /// No description provided for @mostPeoplePick.
   ///
   /// In en, this message translates to:
-  /// **'Most people pick'**
+  /// **'Most people pick this'**
   String get mostPeoplePick;
 
   /// No description provided for @youPicked.
@@ -1221,6 +1221,912 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share payment'**
   String get sharePaymentTitle;
+
+  /// No description provided for @bucketNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs'**
+  String get bucketNeeds;
+
+  /// No description provided for @bucketWants.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants'**
+  String get bucketWants;
+
+  /// No description provided for @bucketSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get bucketSavings;
+
+  /// No description provided for @fieldBucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket'**
+  String get fieldBucket;
+
+  /// No description provided for @fieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fieldName;
+
+  /// No description provided for @countsAsIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts as income'**
+  String get countsAsIncome;
+
+  /// No description provided for @countsAsIncomeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in this category is part of your income.'**
+  String get countsAsIncomeHint;
+
+  /// No description provided for @notIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Not income'**
+  String get notIncome;
+
+  /// No description provided for @worksLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Works like…'**
+  String get worksLike;
+
+  /// No description provided for @worksLikeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Works like {name}'**
+  String worksLikeValue(String name);
+
+  /// No description provided for @worksLikeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal (no link)'**
+  String get worksLikeNone;
+
+  /// No description provided for @worksLikeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Links it to a default category for crowd and AI suggestions and group tabs. Without it, the category is personal.'**
+  String get worksLikeHint;
+
+  /// No description provided for @archivedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archivedLabel;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get addCategory;
+
+  /// No description provided for @editCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get editCategory;
+
+  /// No description provided for @defaultCategoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Default category: it can be renamed, not deleted.'**
+  String get defaultCategoryNote;
+
+  /// No description provided for @bucketAllMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving a category to another bucket changes every month, past ones too.'**
+  String get bucketAllMonths;
+
+  /// No description provided for @categoryNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get categoryNameEmpty;
+
+  /// No description provided for @categoryNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most {max} characters.'**
+  String categoryNameTooLong(int max);
+
+  /// No description provided for @categoryNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a category with this name.'**
+  String get categoryNameTaken;
+
+  /// No description provided for @categoryArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} archived'**
+  String categoryArchived(String name);
+
+  /// No description provided for @categoryAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String categoryAdded(String name);
+
+  /// No description provided for @myAccountsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Names your own transfers show, such as your full name as banks print it, or “TNG EWALLET”. Payments to or from these are own transfers.'**
+  String get myAccountsBody;
+
+  /// No description provided for @myAccountsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts yet.'**
+  String get myAccountsEmpty;
+
+  /// No description provided for @addMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get addMyAccount;
+
+  /// No description provided for @myAccountNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name as the bank shows it'**
+  String get myAccountNameHint;
+
+  /// No description provided for @myAccountExists.
+  ///
+  /// In en, this message translates to:
+  /// **'That name is already in My accounts.'**
+  String get myAccountExists;
+
+  /// No description provided for @myAccountRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {label}'**
+  String myAccountRemoved(String label);
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @counterpartyKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop or person'**
+  String get counterpartyKind;
+
+  /// No description provided for @thisIsAShop.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a shop'**
+  String get thisIsAShop;
+
+  /// No description provided for @thisIsAPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a person'**
+  String get thisIsAPerson;
+
+  /// No description provided for @counterpartyKindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only shops are used for crowd and AI suggestions.'**
+  String get counterpartyKindHint;
+
+  /// No description provided for @planMonthSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} so far'**
+  String planMonthSoFar(String month);
+
+  /// No description provided for @planIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get planIncome;
+
+  /// No description provided for @planNoIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'No income recorded this month.'**
+  String get planNoIncome;
+
+  /// No description provided for @planCategoriseIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Categorise 1 payment to see your full income} other{Categorise {count} payments to see your full income}}'**
+  String planCategoriseIncome(int count);
+
+  /// No description provided for @statusOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'on track'**
+  String get statusOnTrack;
+
+  /// No description provided for @statusClose.
+  ///
+  /// In en, this message translates to:
+  /// **'close to limit'**
+  String get statusClose;
+
+  /// No description provided for @statusOverBy.
+  ///
+  /// In en, this message translates to:
+  /// **'over by {amount}'**
+  String statusOverBy(String amount);
+
+  /// No description provided for @statusShortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'short by {amount}'**
+  String statusShortBy(String amount);
+
+  /// No description provided for @planOfTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'of {target} target'**
+  String planOfTarget(String target);
+
+  /// No description provided for @planTargetPct.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {pct}%'**
+  String planTargetPct(int pct);
+
+  /// No description provided for @planUsedPct.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}%'**
+  String planUsedPct(int pct);
+
+  /// No description provided for @planNoPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'–'**
+  String get planNoPercent;
+
+  /// No description provided for @planUncategorized.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 uncategorized payment} other{{count} uncategorized payments}}'**
+  String planUncategorized(int count);
+
+  /// No description provided for @categorise.
+  ///
+  /// In en, this message translates to:
+  /// **'Categorise'**
+  String get categorise;
+
+  /// No description provided for @planPace.
+  ///
+  /// In en, this message translates to:
+  /// **'At this pace: {amount} by month end'**
+  String planPace(String amount);
+
+  /// No description provided for @planSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get planSpending;
+
+  /// No description provided for @planLeftover.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings (leftover)'**
+  String get planLeftover;
+
+  /// No description provided for @planOverByAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {amount}'**
+  String planOverByAmount(String amount);
+
+  /// No description provided for @planMovedToSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'of which {amount} moved to savings'**
+  String planMovedToSavings(String amount);
+
+  /// No description provided for @editTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit targets'**
+  String get editTargets;
+
+  /// No description provided for @targetsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts of your income, in whole percent.'**
+  String get targetsBody;
+
+  /// No description provided for @targetsMustAddUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The three parts must add up to 100%.'**
+  String get targetsMustAddUp;
+
+  /// No description provided for @targetsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {pct}%'**
+  String targetsTotal(int pct);
+
+  /// No description provided for @targetsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Targets saved'**
+  String get targetsSaved;
+
+  /// No description provided for @homePlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s 50/30/20'**
+  String get homePlanTitle;
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTitle;
+
+  /// No description provided for @signInIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to sync your payments and to use friends, groups and AI suggestions. Capture, Check payments and your plan work without an account.'**
+  String get signInIntro;
+
+  /// No description provided for @signInGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get signInGoogle;
+
+  /// No description provided for @signInEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get signInEmailLabel;
+
+  /// No description provided for @signInSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get signInSendCode;
+
+  /// No description provided for @signInCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time code'**
+  String get signInCodeLabel;
+
+  /// No description provided for @signInCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to {email}.'**
+  String signInCodeSent(String email);
+
+  /// No description provided for @signInVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInVerify;
+
+  /// No description provided for @signInOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get signInOr;
+
+  /// No description provided for @signInDevTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in as a seeded user'**
+  String get signInDevTitle;
+
+  /// No description provided for @signInDevBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev servers only (AUTH_MODE=dev).'**
+  String get signInDevBody;
+
+  /// No description provided for @signInDevEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No seeded users on this server.'**
+  String get signInDevEmpty;
+
+  /// No description provided for @signInClerkMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Google and email sign-in are not set up in this build.'**
+  String get signInClerkMissing;
+
+  /// No description provided for @signInErrorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired.'**
+  String get signInErrorCode;
+
+  /// No description provided for @signInErrorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in didn\'t work. Try again.'**
+  String get signInErrorFailed;
+
+  /// No description provided for @signInCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in was closed.'**
+  String get signInCancelled;
+
+  /// No description provided for @signInExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out. Sign in again to keep syncing.'**
+  String get signInExpired;
+
+  /// No description provided for @signedInDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in.'**
+  String get signedInDone;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server. Check your connection and try again.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @errorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'The server didn\'t accept this.'**
+  String get errorValidation;
+
+  /// No description provided for @errorWrongEnvironment.
+  ///
+  /// In en, this message translates to:
+  /// **'This build points at the wrong server.'**
+  String get errorWrongEnvironment;
+
+  /// No description provided for @errorUsernameTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change your username once every 30 days.'**
+  String get errorUsernameTooSoon;
+
+  /// No description provided for @diffAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this phone\'s data first?'**
+  String get diffAccountTitle;
+
+  /// No description provided for @diffAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has payments and settings from another account. Remove them, or keep them and merge them into this account.'**
+  String get diffAccountBody;
+
+  /// No description provided for @diffAccountRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get diffAccountRemove;
+
+  /// No description provided for @diffAccountKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep and merge'**
+  String get diffAccountKeep;
+
+  /// No description provided for @consentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What Saku uploads'**
+  String get consentTitle;
+
+  /// No description provided for @consentIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'To sync, Saku uploads these to your account:'**
+  String get consentIntro;
+
+  /// No description provided for @consentPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved payments, including the bank notification text'**
+  String get consentPayments;
+
+  /// No description provided for @consentCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Your categories and buckets'**
+  String get consentCategories;
+
+  /// No description provided for @consentSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings: your 50/30/20 targets, My accounts and shop or person choices'**
+  String get consentSettings;
+
+  /// No description provided for @consentStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting payments, the notification log and dropped notifications stay on this phone.'**
+  String get consentStays;
+
+  /// No description provided for @consentPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see the notification text. You can delete your account at any time in Settings.'**
+  String get consentPrivacy;
+
+  /// No description provided for @consentAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get consentAgree;
+
+  /// No description provided for @consentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get consentDecline;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a username'**
+  String get profileTitle;
+
+  /// No description provided for @profileUsernameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get profileUsernameLabel;
+
+  /// No description provided for @profileUsernameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'3–20 of a–z, 0–9, _ and ., starting with a letter.'**
+  String get profileUsernameHelp;
+
+  /// No description provided for @usernameAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get usernameAvailable;
+
+  /// No description provided for @usernameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is taken.'**
+  String get usernameTaken;
+
+  /// No description provided for @usernameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3–20 of a–z, 0–9, _ and ., starting with a letter.'**
+  String get usernameInvalid;
+
+  /// No description provided for @usernameChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get usernameChecking;
+
+  /// No description provided for @profileDisplayNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get profileDisplayNameLabel;
+
+  /// No description provided for @profileDisplayNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends and group members see your display name and username.'**
+  String get profileDisplayNameHelp;
+
+  /// No description provided for @displayNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 1–40 characters.'**
+  String get displayNameInvalid;
+
+  /// No description provided for @profileContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get profileContinue;
+
+  /// No description provided for @accountSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not signed in. Everything on this phone works without an account.'**
+  String get accountSignedOut;
+
+  /// No description provided for @accountSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get accountSignIn;
+
+  /// No description provided for @accountUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get accountUsername;
+
+  /// No description provided for @accountDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get accountDisplayName;
+
+  /// No description provided for @accountEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get accountEmail;
+
+  /// No description provided for @accountChangeUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Change username'**
+  String get accountChangeUsername;
+
+  /// No description provided for @accountUsernameNextChange.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it again on {date}.'**
+  String accountUsernameNextChange(String date);
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// No description provided for @accountSignOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payments stay on this phone. Sync stops until you sign in again.'**
+  String get accountSignOutBody;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDelete;
+
+  /// No description provided for @accountDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Within 24 hours the server deletes your profile, synced payments, categories, posts, friends, groups and insights. Payments on this phone stay. Type your username to confirm.'**
+  String get accountDeleteBody;
+
+  /// No description provided for @accountDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDeleteConfirm;
+
+  /// No description provided for @accountDeleteStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is being deleted.'**
+  String get accountDeleteStarted;
+
+  /// No description provided for @accountSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get accountSaved;
+
+  /// No description provided for @syncSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to sync this phone.'**
+  String get syncSignedOut;
+
+  /// No description provided for @syncLastPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Last upload'**
+  String get syncLastPush;
+
+  /// No description provided for @syncLastPull.
+  ///
+  /// In en, this message translates to:
+  /// **'Last download'**
+  String get syncLastPull;
+
+  /// No description provided for @syncLastSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful sync'**
+  String get syncLastSuccess;
+
+  /// No description provided for @syncNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get syncNever;
+
+  /// No description provided for @syncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to upload'**
+  String get syncPending;
+
+  /// No description provided for @syncIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync issues'**
+  String get syncIssues;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncRunning;
+
+  /// No description provided for @syncUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get syncUpToDate;
+
+  /// No description provided for @syncRetryAt.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Trying again at {time}.'**
+  String syncRetryAt(String time);
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync stopped ({code}).'**
+  String syncFailed(String code);
+
+  /// No description provided for @syncIssuesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sync issues.'**
+  String get syncIssuesEmpty;
+
+  /// No description provided for @syncIssueRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get syncIssueRetry;
+
+  /// No description provided for @syncIssueDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get syncIssueDiscard;
+
+  /// No description provided for @syncIssueDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This change will not be uploaded. The phone keeps its copy. Discard it?'**
+  String get syncIssueDiscardBody;
+
+  /// No description provided for @syncEntityPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get syncEntityPayment;
+
+  /// No description provided for @syncEntityCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get syncEntityCategory;
+
+  /// No description provided for @syncEntityPlanTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'50/30/20 targets'**
+  String get syncEntityPlanTargets;
+
+  /// No description provided for @syncEntityMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get syncEntityMyAccount;
+
+  /// No description provided for @syncEntityOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop or person setting'**
+  String get syncEntityOverride;
+
+  /// No description provided for @syncErrorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept this change.'**
+  String get syncErrorValidation;
+
+  /// No description provided for @syncErrorIdConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This record belongs to another account.'**
+  String get syncErrorIdConflict;
+
+  /// No description provided for @syncErrorOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Error {code}'**
+  String syncErrorOther(String code);
+
+  /// No description provided for @updateRequiredBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the app to keep syncing'**
+  String get updateRequiredBanner;
+
+  /// No description provided for @clockSkewBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s clock is off'**
+  String get clockSkewBanner;
+
+  /// No description provided for @aboutLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful sync: {when}'**
+  String aboutLastSync(String when);
+
+  /// No description provided for @aboutAppVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({code})'**
+  String aboutAppVersion(String version, String code);
 
   /// No description provided for @numberPadBackspace.
   ///

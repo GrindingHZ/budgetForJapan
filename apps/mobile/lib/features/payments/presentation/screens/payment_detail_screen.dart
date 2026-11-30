@@ -13,6 +13,7 @@ import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/category_widgets.dart';
 import '../../../../core/widgets/input_sheets.dart';
 import '../../../capture/domain/rules/card_mask.dart';
+import '../../../capture/domain/rules/counterparty_class.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/payment.dart';
 import '../../domain/entities/payment_type.dart';
@@ -255,6 +256,10 @@ class _Body extends ConsumerWidget {
           icon: const Icon(Icons.ios_share),
           label: Text(l.share),
         ),
+        if (p.counterpartyKey.isNotEmpty) ...[
+          const SizedBox(height: SakuSpace.m),
+          _CounterpartyKind(payment: p),
+        ],
       ],
     );
   }
@@ -325,6 +330,61 @@ class _Body extends ConsumerWidget {
           undo.changed > 0 ? l.pastChanged(undo.changed) : l.categoryChanged,
         ),
         action: SnackBarAction(label: l.undo, onPressed: () => undo.undo()),
+      ),
+    );
+  }
+}
+
+/// BR-KEY-02: "This is a shop" / "This is a person". The user's setting wins
+/// for this shop from now on; only shops go to the crowd and AI (BR-KEY-03).
+class _CounterpartyKind extends ConsumerWidget {
+  const _CounterpartyKind({required this.payment});
+
+  final Payment payment;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final c = SakuColors.of(context);
+    final p = payment;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(SakuSpace.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.counterpartyKind, style: SakuType.label),
+            const SizedBox(height: SakuSpace.s),
+            SegmentedButton<CounterpartyClass>(
+              key: const Key('detail-counterparty-kind'),
+              emptySelectionAllowed: true,
+              segments: [
+                ButtonSegment(
+                  value: CounterpartyClass.business,
+                  label: Text(l.thisIsAShop, key: const Key('kind-shop')),
+                ),
+                ButtonSegment(
+                  value: CounterpartyClass.person,
+                  label: Text(l.thisIsAPerson, key: const Key('kind-person')),
+                ),
+              ],
+              selected: p.counterpartyClass == CounterpartyClass.unknown
+                  ? const {}
+                  : {p.counterpartyClass},
+              onSelectionChanged: (s) {
+                if (s.isEmpty || s.first == p.counterpartyClass) return;
+                ref
+                    .read(paymentRepositoryProvider)
+                    .setCounterpartyClass(p.counterpartyKey, s.first);
+              },
+            ),
+            const SizedBox(height: SakuSpace.xs),
+            Text(
+              l.counterpartyKindHint,
+              style: SakuType.caption.copyWith(color: c.muted),
+            ),
+          ],
+        ),
       ),
     );
   }

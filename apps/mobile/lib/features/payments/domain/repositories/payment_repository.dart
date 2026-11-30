@@ -1,5 +1,6 @@
 import '../../../../core/utils/undoable.dart';
 import '../../../capture/domain/entities/waiting_payment.dart';
+import '../../../capture/domain/rules/counterparty_class.dart';
 import '../entities/payment.dart';
 import '../entities/payment_type.dart';
 
@@ -56,6 +57,14 @@ abstract interface class PaymentRepository {
   Future<void> setOwnTransfer(String id, bool value);
 
   Future<void> setHiddenFromLeaderboards(String id, bool value);
+
+  /// BR-KEY-02 "This is a shop" / "This is a person": stores the user's
+  /// setting for [counterpartyKey] and gives every saved payment with that key
+  /// the class. Returns how many payments changed.
+  Future<int> setCounterpartyClass(
+    String counterpartyKey,
+    CounterpartyClass value,
+  );
 
   /// The ids of the [count] categories of [type] with the most saved payments.
   Stream<List<String>> watchMostUsedCategoryIds(PaymentType type, int count);
