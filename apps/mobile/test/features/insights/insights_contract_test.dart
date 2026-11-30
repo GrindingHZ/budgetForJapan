@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/network/api_paths.dart';
-import 'package:saku/dev/dev_insights.dart';
-import 'package:saku/features/insights/data/datasources/remote/insights_remote.dart';
-import 'package:saku/features/insights/data/models/insight_dto.dart';
-import 'package:saku/features/insights/domain/entities/insight.dart';
-import 'package:saku/features/notifications/data/datasources/remote/notification_settings_remote.dart';
-import 'package:saku/features/notifications/data/models/notification_settings_dto.dart';
-import 'package:saku/features/notifications/domain/entities/notification_settings.dart';
+import 'package:bolui/core/network/api_paths.dart';
+import 'package:bolui/dev/dev_insights.dart';
+import 'package:bolui/features/insights/data/datasources/remote/insights_remote.dart';
+import 'package:bolui/features/insights/data/models/insight_dto.dart';
+import 'package:bolui/features/insights/domain/entities/insight.dart';
+import 'package:bolui/features/notifications/data/datasources/remote/notification_settings_remote.dart';
+import 'package:bolui/features/notifications/data/models/notification_settings_dto.dart';
+import 'package:bolui/features/notifications/domain/entities/notification_settings.dart';
 
 import '../../support/http_spy.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/categories/domain/entities/category.dart';
-import 'package:saku/features/categories/domain/rules/category_rules.dart';
-import 'package:saku/features/payments/domain/entities/payment_type.dart';
+import 'package:bolui/features/categories/domain/entities/category.dart';
+import 'package:bolui/features/categories/domain/rules/category_rules.dart';
+import 'package:bolui/features/payments/domain/entities/payment_type.dart';
 
 import '../../../support/categories.dart';
 

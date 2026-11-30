@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:saku/core/di/session.dart';
-import 'package:saku/core/di/social.dart';
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/features/friends/domain/entities/friends.dart';
-import 'package:saku/features/friends/domain/entities/user_summary.dart';
-import 'package:saku/features/friends/domain/repositories/friends_repository.dart';
-import 'package:saku/features/groups/domain/entities/group.dart';
-import 'package:saku/features/groups/domain/repositories/groups_repository.dart';
-import 'package:saku/features/leaderboard/domain/entities/leaderboard.dart';
-import 'package:saku/features/leaderboard/domain/repositories/leaderboard_repository.dart';
-import 'package:saku/features/posts/domain/entities/post.dart';
-import 'package:saku/features/posts/domain/repositories/posts_repository.dart';
+import 'package:bolui/core/di/session.dart';
+import 'package:bolui/core/di/social.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/features/friends/domain/entities/friends.dart';
+import 'package:bolui/features/friends/domain/entities/user_summary.dart';
+import 'package:bolui/features/friends/domain/repositories/friends_repository.dart';
+import 'package:bolui/features/groups/domain/entities/group.dart';
+import 'package:bolui/features/groups/domain/repositories/groups_repository.dart';
+import 'package:bolui/features/leaderboard/domain/entities/leaderboard.dart';
+import 'package:bolui/features/leaderboard/domain/repositories/leaderboard_repository.dart';
+import 'package:bolui/features/posts/domain/entities/post.dart';
+import 'package:bolui/features/posts/domain/repositories/posts_repository.dart';
 
 import 'social_fixtures.dart';
 import 'social_fixtures.dart' as fx;
@@ -132,7 +132,7 @@ class FakeFriendsRepository with _Failing implements FriendsRepository {
   @override
   Future<FriendCode> myFriendCode() => run(
     'myFriendCode',
-    () => const FriendCode(code: 'K7Q2MZ9D', link: 'saku://friend/K7Q2MZ9D'),
+    () => const FriendCode(code: 'K7Q2MZ9D', link: 'bolui://friend/K7Q2MZ9D'),
   );
 }
 

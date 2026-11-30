@@ -1,15 +1,15 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/database/app_database.dart';
-import 'package:saku/core/database/outbox_writer.dart';
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/core/utils/clock.dart';
-import 'package:saku/core/utils/ids.dart';
-import 'package:saku/features/categories/data/repositories/category_repository_impl.dart';
-import 'package:saku/features/categories/domain/entities/category.dart';
-import 'package:saku/features/categories/domain/rules/category_rules.dart';
-import 'package:saku/features/payments/domain/entities/payment_type.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/database/outbox_writer.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/core/utils/ids.dart';
+import 'package:bolui/features/categories/data/repositories/category_repository_impl.dart';
+import 'package:bolui/features/categories/domain/entities/category.dart';
+import 'package:bolui/features/categories/domain/rules/category_rules.dart';
+import 'package:bolui/features/payments/domain/entities/payment_type.dart';
 
 import '../../../support/harness.dart';
 import '../../../support/test_db.dart';

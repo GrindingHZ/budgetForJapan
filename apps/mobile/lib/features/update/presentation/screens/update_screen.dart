@@ -44,7 +44,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final repo = ref.watch(updateRepositoryProvider);
     final state = ref.watch(updateStateProvider);
     final upgrade = ref.watch(upgradeRequiredProvider);
@@ -61,22 +61,22 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
         Text(
           l.updateNotConfigured,
           key: const Key('update-not-configured'),
-          style: SakuType.body.copyWith(color: c.muted),
+          style: BoLuiType.body.copyWith(color: c.muted),
         ),
       ],
       UpdateIdle() => [checkButton()],
       UpdateChecking() => [
         const LinearProgressIndicator(),
-        const SizedBox(height: SakuSpace.s),
+        const SizedBox(height: BoLuiSpace.s),
         Text(l.updateChecking, key: const Key('update-checking')),
       ],
       UpdateUpToDate() => [
         Text(
           l.updateUpToDate,
           key: const Key('update-up-to-date'),
-          style: SakuType.body,
+          style: BoLuiType.body,
         ),
-        const SizedBox(height: SakuSpace.m),
+        const SizedBox(height: BoLuiSpace.m),
         checkButton(),
       ],
       UpdateAvailable(:final update) ||
@@ -85,28 +85,28 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
         Text(
           l.updateAvailableTitle,
           key: const Key('update-available'),
-          style: SakuType.title,
+          style: BoLuiType.title,
         ),
-        const SizedBox(height: SakuSpace.xs),
-        Text(l.updateAvailableBody(update.versionName), style: SakuType.body),
+        const SizedBox(height: BoLuiSpace.xs),
+        Text(l.updateAvailableBody(update.versionName), style: BoLuiType.body),
         if (update.notes.trim().isNotEmpty) ...[
-          const SizedBox(height: SakuSpace.m),
-          Text(l.updateWhatsNew, style: SakuType.label),
-          const SizedBox(height: SakuSpace.xs),
+          const SizedBox(height: BoLuiSpace.m),
+          Text(l.updateWhatsNew, style: BoLuiType.label),
+          const SizedBox(height: BoLuiSpace.xs),
           Text(
             update.notes,
             key: const Key('update-notes'),
-            style: SakuType.body.copyWith(color: c.muted),
+            style: BoLuiType.body.copyWith(color: c.muted),
           ),
         ],
-        const SizedBox(height: SakuSpace.l),
+        const SizedBox(height: BoLuiSpace.l),
         ...switch (state) {
           UpdateDownloading(:final progress) => [
             LinearProgressIndicator(
               key: const Key('update-progress'),
               value: progress,
             ),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.s),
             Text(
               progress == null
                   ? l.updateDownloading
@@ -115,7 +115,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
           ],
           UpdateInstalling() => [
             Text(l.updateInstalling, key: const Key('update-installing')),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.s),
             TextButton(onPressed: repo.later, child: Text(l.close)),
           ],
           _ => [
@@ -134,17 +134,17 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(Icons.error_outline, color: c.danger),
-            const SizedBox(width: SakuSpace.s),
+            const SizedBox(width: BoLuiSpace.s),
             Expanded(
               child: Text(
                 updateErrorText(l, error),
                 key: Key('update-failed-${error.name}'),
-                style: SakuType.body,
+                style: BoLuiType.body,
               ),
             ),
           ],
         ),
-        const SizedBox(height: SakuSpace.m),
+        const SizedBox(height: BoLuiSpace.m),
         OutlinedButton(
           key: const Key('update-retry'),
           onPressed: () {
@@ -159,33 +159,33 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l.settingsUpdates)),
       body: ListView(
-        padding: const EdgeInsets.all(SakuSpace.m),
+        padding: const EdgeInsets.all(BoLuiSpace.m),
         children: [
           if (upgrade) ...[
             Container(
               key: const Key('update-required'),
-              padding: const EdgeInsets.all(SakuSpace.s + 4),
+              padding: const EdgeInsets.all(BoLuiSpace.s + 4),
               decoration: BoxDecoration(
                 color: c.danger.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(SakuSpace.chipRadius),
+                borderRadius: BorderRadius.circular(BoLuiSpace.chipRadius),
               ),
               child: Text(
                 l.updateRequiredNote,
-                style: SakuType.label.copyWith(color: c.danger),
+                style: BoLuiType.label.copyWith(color: c.danger),
               ),
             ),
-            const SizedBox(height: SakuSpace.m),
+            const SizedBox(height: BoLuiSpace.m),
           ],
           if (installed != null)
             Text(
               l.updateInstalled(installed.$1, '${installed.$2}'),
               key: const Key('update-installed'),
-              style: SakuType.caption.copyWith(color: c.muted),
+              style: BoLuiType.caption.copyWith(color: c.muted),
             ),
-          const SizedBox(height: SakuSpace.m),
+          const SizedBox(height: BoLuiSpace.m),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(SakuSpace.m),
+              padding: const EdgeInsets.all(BoLuiSpace.m),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: content,

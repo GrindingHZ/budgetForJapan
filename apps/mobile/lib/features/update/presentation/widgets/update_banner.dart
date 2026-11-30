@@ -50,26 +50,26 @@ class _UpdateBannerState extends ConsumerState<UpdateBanner> {
       _ => null,
     };
     if (update == null) return const SizedBox.shrink();
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: SakuSpace.m),
+      padding: const EdgeInsets.only(bottom: BoLuiSpace.m),
       child: Material(
         color: c.primary.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(SakuSpace.cardRadius),
+        borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
         child: InkWell(
           key: const Key('home-update-banner'),
-          borderRadius: BorderRadius.circular(SakuSpace.cardRadius),
+          borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
           onTap: () => context.push(Routes.updates),
           child: Padding(
-            padding: const EdgeInsets.all(SakuSpace.m),
+            padding: const EdgeInsets.all(BoLuiSpace.m),
             child: Row(
               children: [
                 Icon(Icons.system_update_outlined, color: c.primary),
-                const SizedBox(width: SakuSpace.m),
+                const SizedBox(width: BoLuiSpace.m),
                 Expanded(
                   child: Text(
                     context.l10n.updateBanner(update.versionName),
-                    style: SakuType.label.copyWith(color: c.ink),
+                    style: BoLuiType.label.copyWith(color: c.ink),
                   ),
                 ),
                 Icon(Icons.chevron_right, color: c.primary),

@@ -8,7 +8,7 @@ Each record follows the format Status / Context / Decision / Consequences. Secti
 | [0002](0002-rest-not-graphql.md)                        | API style: REST with OpenAPI, not GraphQL                             | Accepted                            |
 | [0003](0003-full-sync-with-raw-text.md)                 | Full sync, including the raw notification text                        | Accepted                            |
 | [0004](0004-hand-written-dart-client.md)                | Hand-written typed dio client, checked against openapi.json           | Accepted (changes TR-API-00 / 11.3) |
-| [0005](0005-app-name-saku.md)                           | App name: Saku                                                        | Accepted                            |
+| [0005](0005-app-name-saku.md)                            | App name: Saku                                                        | Superseded by 0018                  |
 | [0006](0006-flutter-sdk-via-fvm.md)                     | Flutter SDK pinned to 3.41.4 with fvm                                 | Accepted                            |
 | [0007](0007-direct-commits-to-main-during-hackathon.md) | Direct commits to main during the hackathon                           | Accepted (temporary)                |
 | [0008](0008-clerk-auth.md)                              | Authentication with Clerk, plus a dev mode                            | Accepted                            |
@@ -21,6 +21,7 @@ Each record follows the format Status / Context / Decision / Consequences. Secti
 | [0015](0015-ai-sdk-notes.md)                            | AI SDK usage notes and insight fact interpretations                   | Accepted                            |
 | [0016](0016-clerk-flutter.md)                          | clerk_flutter behind AuthGateway; dev sign-in only in dev builds      | Accepted                            |
 | [0017](0017-merchant-payment-rule-kind.md)               | "Paid … to" notifications are merchant payments                       | Accepted                            |
+| [0018](0018-app-name-bolui.md)                          | App name: BoLui (supersedes 0005)                                     | Accepted                            |
 
 ## Adding an ADR
 

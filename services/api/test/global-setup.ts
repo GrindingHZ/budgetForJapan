@@ -7,9 +7,9 @@ declare global {
 
 export default async function globalSetup(): Promise<void> {
   const container = await new PostgreSqlContainer('postgres:16-alpine')
-    .withDatabase('saku_test')
-    .withUsername('saku')
-    .withPassword('saku')
+    .withDatabase('bolui_test')
+    .withUsername('bolui')
+    .withPassword('bolui')
     .start();
   globalThis.__PG_CONTAINER__ = container;
   process.env.E2E_DATABASE_URL = container.getConnectionUri();

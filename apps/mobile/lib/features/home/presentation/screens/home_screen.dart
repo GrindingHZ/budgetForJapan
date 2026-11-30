@@ -20,7 +20,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final status = ref.watch(trackingStatusProvider).value;
     final waiting = ref.watch(waitingCountProvider).value ?? 0;
     final latest = ref.watch(latestPaymentsProvider);
@@ -41,9 +41,9 @@ class HomeScreen extends ConsumerWidget {
         onRefresh: () async => ref.invalidate(trackingStatusProvider),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
-            SakuSpace.m,
-            SakuSpace.s,
-            SakuSpace.m,
+            BoLuiSpace.m,
+            BoLuiSpace.s,
+            BoLuiSpace.m,
             96,
           ),
           children: [
@@ -55,21 +55,21 @@ class HomeScreen extends ConsumerWidget {
                 onFix: () => context.push(Routes.troubleshooting),
               ),
             ),
-            const SizedBox(height: SakuSpace.m),
+            const SizedBox(height: BoLuiSpace.m),
             if (waiting > 0) ...[
               _WaitingCard(
                 count: waiting,
                 onTap: () => context.push(Routes.checkPayments),
               ),
-              const SizedBox(height: SakuSpace.m),
+              const SizedBox(height: BoLuiSpace.m),
             ],
             if (planCard != null) ...[
               planCard(context),
-              const SizedBox(height: SakuSpace.m),
+              const SizedBox(height: BoLuiSpace.m),
             ],
             Row(
               children: [
-                Expanded(child: Text(l.latestPayments, style: SakuType.title)),
+                Expanded(child: Text(l.latestPayments, style: BoLuiType.title)),
                 TextButton(
                   onPressed: () => context.go(Routes.activity),
                   child: Text(l.seeAll),
@@ -78,18 +78,18 @@ class HomeScreen extends ConsumerWidget {
             ),
             latest.when(
               loading: () => const Padding(
-                padding: EdgeInsets.all(SakuSpace.l),
+                padding: EdgeInsets.all(BoLuiSpace.l),
                 child: Center(child: CircularProgressIndicator()),
               ),
               error: (_, _) => Text(l.loadFailed),
               data: (payments) => payments.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.symmetric(
-                        vertical: SakuSpace.l,
+                        vertical: BoLuiSpace.l,
                       ),
                       child: Text(
                         l.noPaymentsYet,
-                        style: SakuType.body.copyWith(color: c.muted),
+                        style: BoLuiType.body.copyWith(color: c.muted),
                       ),
                     )
                   : Card(
@@ -122,24 +122,24 @@ class _WaitingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return Material(
       color: c.accent,
-      borderRadius: BorderRadius.circular(SakuSpace.cardRadius),
+      borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
       child: InkWell(
         key: const Key('waiting-card'),
-        borderRadius: BorderRadius.circular(SakuSpace.cardRadius),
+        borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(SakuSpace.l - 4),
+          padding: const EdgeInsets.all(BoLuiSpace.l - 4),
           child: Row(
             children: [
               Icon(Icons.swipe, color: c.onAccent),
-              const SizedBox(width: SakuSpace.m),
+              const SizedBox(width: BoLuiSpace.m),
               Expanded(
                 child: Text(
                   context.l10n.waitingCount(count),
-                  style: SakuType.title.copyWith(color: c.onAccent),
+                  style: BoLuiType.title.copyWith(color: c.onAccent),
                 ),
               ),
               Icon(Icons.chevron_right, color: c.onAccent),

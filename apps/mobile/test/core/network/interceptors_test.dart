@@ -4,10 +4,10 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/core/network/api_client.dart';
-import 'package:saku/core/network/api_paths.dart';
-import 'package:saku/core/utils/clock.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/core/network/api_client.dart';
+import 'package:bolui/core/network/api_paths.dart';
+import 'package:bolui/core/utils/clock.dart';
 
 /// Answers each request with [handler] (null → connection error).
 class ScriptedAdapter implements HttpClientAdapter {

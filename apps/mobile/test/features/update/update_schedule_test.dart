@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/update/domain/rules/update_schedule.dart';
+import 'package:bolui/features/update/domain/rules/update_schedule.dart';
 
 /// TR-UPD-01: once a day (port of Koban update_schedule_test).
 void main() {

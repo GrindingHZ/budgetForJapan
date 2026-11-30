@@ -2,6 +2,6 @@
   "API_BASE_URL": "http://localhost:3000",
   "CLERK_PUBLISHABLE_KEY": "",
   "ENV_NAME": "dev",
-  "RELEASES_MANIFEST_URL": "http://localhost:4566/saku-releases/android/latest.json",
+  "RELEASES_MANIFEST_URL": "http://localhost:4566/bolui-releases/android/latest.json",
   "SIM_WORKER_URL": "http://localhost:7070"
 }

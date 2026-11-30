@@ -3,13 +3,13 @@
 # (spec 15.2, E2E suite). Run it after the app is installed and before a
 # Patrol run; docs/runbooks/e2e-emulator.md.
 #
-#   tool/grant_listener.sh            # the dev flavor (my.saku.app.dev)
-#   APP_ID=my.saku.app.staging tool/grant_listener.sh
+#   tool/grant_listener.sh            # the dev flavor (my.bolui.app.dev)
+#   APP_ID=my.bolui.app.staging tool/grant_listener.sh
 #   ADB_SERIAL=emulator-5556 tool/grant_listener.sh
 set -euo pipefail
 
-APP_ID="${APP_ID:-my.saku.app.dev}"
-LISTENER="my.saku.app.listener.ExpenseNotificationListener"
+APP_ID="${APP_ID:-my.bolui.app.dev}"
+LISTENER="my.bolui.app.listener.ExpenseNotificationListener"
 ANDROID_SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 ADB="${ADB:-$(command -v adb 2>/dev/null || echo "$ANDROID_SDK/platform-tools/adb")}"
 adb_() {

@@ -9,19 +9,19 @@ class WrongApk implements Exception {
   const WrongApk();
 }
 
-/// The native installer of updates (my.saku.app/update). Port of Koban
+/// The native installer of updates (my.bolui.app/update). Port of Koban
 /// `UpdateInstaller`.
 abstract interface class UpdateInstaller {
   /// The version code of the installed app.
   Future<int> versionCode();
 
-  /// The application id of the installed app (my.saku.app, .dev, .staging).
+  /// The application id of the installed app (my.bolui.app, .dev, .staging).
   Future<String> packageName();
 
-  /// True when Android lets Saku install apps ("Install unknown apps").
+  /// True when Android lets BoLui install apps ("Install unknown apps").
   Future<bool> canInstall();
 
-  /// Opens the "Install unknown apps" page of Saku.
+  /// Opens the "Install unknown apps" page of BoLui.
   Future<void> openInstallSettings();
 
   /// Gives the APK at [path] to the package installer. The native side first
@@ -40,7 +40,7 @@ abstract interface class UpdateInstaller {
 class ChannelUpdateInstaller implements UpdateInstaller {
   ChannelUpdateInstaller([this._channel = const MethodChannel(channelName)]);
 
-  static const channelName = 'my.saku.app/update';
+  static const channelName = 'my.bolui.app/update';
 
   /// The error code of the native ApkCheck refusal.
   static const wrongApkCode = 'WRONG_APK';

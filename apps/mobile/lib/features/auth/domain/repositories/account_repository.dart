@@ -1,6 +1,6 @@
 import '../entities/me.dart';
 
-/// The Saku account on the server (GET/PATCH/DELETE /v1/me, username check).
+/// The BoLui account on the server (GET/PATCH/DELETE /v1/me, username check).
 /// Errors are `Failure`s; a server error is an `ApiFailure` with its code.
 abstract interface class AccountRepository {
   Future<Me> me();

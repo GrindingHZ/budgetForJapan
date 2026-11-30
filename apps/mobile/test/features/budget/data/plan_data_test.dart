@@ -2,14 +2,14 @@ import 'dart:convert';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/di/budget.dart';
-import 'package:saku/core/di/repositories.dart';
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/core/utils/clock.dart';
-import 'package:saku/core/utils/periods.dart';
-import 'package:saku/features/budget/domain/entities/plan_targets.dart';
-import 'package:saku/features/budget/presentation/providers/plan_providers.dart';
-import 'package:saku/features/categories/domain/entities/category.dart';
+import 'package:bolui/core/di/budget.dart';
+import 'package:bolui/core/di/repositories.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/core/utils/periods.dart';
+import 'package:bolui/features/budget/domain/entities/plan_targets.dart';
+import 'package:bolui/features/budget/presentation/providers/plan_providers.dart';
+import 'package:bolui/features/categories/domain/entities/category.dart';
 
 import '../../../support/harness.dart';
 import '../../../support/seed.dart';

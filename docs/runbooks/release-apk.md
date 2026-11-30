@@ -13,13 +13,13 @@ Covers spec 15.6, TR-UPD-01 and TR-VC-14/15. The workflow is `.github/workflows/
    - writes `env/prod.json` from CI variables (TR-NET-01);
    - runs `flutter build apk --release --flavor prod --dart-define-from-file=env/prod.json`;
    - computes the SHA-256;
-   - uploads `s3://<releases bucket>/android/<versionCode>/saku-<versionName>.apk` (and `sha256.txt`). It refuses to overwrite an existing versionCode;
+   - uploads `s3://<releases bucket>/android/<versionCode>/bolui-<versionName>.apk` (and `sha256.txt`). It refuses to overwrite an existing versionCode;
    - **only then** writes `android/latest.json`, so a half-finished upload is never offered:
      ```json
      {
        "versionCode": 12,
        "versionName": "1.2.0",
-       "apkUrl": "https://…/android/12/saku-1.2.0.apk",
+       "apkUrl": "https://…/android/12/bolui-1.2.0.apk",
        "sha256": "…",
        "notes": "…"
      }
@@ -35,7 +35,7 @@ The self-updater reads `latest.json` once a day. Before installing, it checks th
 | GitHub environment `prod` → secrets   | `ANDROID_KEYSTORE_BASE64`                                                | `base64 -i release.jks`                               |
 |                                       | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | release key                                           |
 |                                       | `CLERK_PUBLISHABLE_KEY_PROD`                                             | Clerk production publishable key                      |
-| GitHub environment `prod` → variables | `AWS_RELEASE_ROLE_ARN`                                                   | output `ReleaseRoleArn` of stack `saku-prod-releases` |
+| GitHub environment `prod` → variables | `AWS_RELEASE_ROLE_ARN`                                                   | output `ReleaseRoleArn` of stack `bolui-prod-releases` |
 |                                       | `API_BASE_URL_PROD`                                                      | `https://api.<domain>`                                |
 
 - Keep the release keystore in AWS Secrets Manager or a password manager as well. If it is lost, existing installs can never update.
@@ -49,7 +49,7 @@ The self-updater reads `latest.json` once a day. Before installing, it checks th
 cd apps/mobile
 fvm flutter build apk --release --flavor prod --dart-define-from-file=env/prod.json
 shasum -a 256 build/app/outputs/flutter-apk/app-prod-release.apk
-aws s3 cp build/app/outputs/flutter-apk/app-prod-release.apk s3://<bucket>/android/<code>/saku-<name>.apk \
+aws s3 cp build/app/outputs/flutter-apk/app-prod-release.apk s3://<bucket>/android/<code>/bolui-<name>.apk \
   --content-type application/vnd.android.package-archive
 # write latest.json last
 aws s3 cp latest.json s3://<bucket>/android/latest.json --content-type application/json --cache-control "no-cache, max-age=0"

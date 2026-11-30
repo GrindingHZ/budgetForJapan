@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
-import 'package:saku/features/update/data/services/update_installer.dart';
+import 'package:bolui/features/update/data/services/update_installer.dart';
 
 /// A fake native installer (port of Koban FakeUpdateInstaller).
 class FakeUpdateInstaller implements UpdateInstaller {
@@ -13,7 +13,7 @@ class FakeUpdateInstaller implements UpdateInstaller {
 
   final int code;
   bool allowed;
-  String package = 'my.saku.app.dev';
+  String package = 'my.bolui.app.dev';
 
   /// When set, [canInstall] answers when the test completes it.
   Completer<bool>? canInstallGate;

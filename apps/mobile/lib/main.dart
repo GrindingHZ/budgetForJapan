@@ -38,12 +38,12 @@ Future<void> main() async {
   container.read(sessionControllerProvider);
   container.read(onlineFeaturesEnabledProvider);
   runApp(
-    UncontrolledProviderScope(container: container, child: const SakuApp()),
+    UncontrolledProviderScope(container: container, child: const BoLuiApp()),
   );
 }
 
-class SakuApp extends ConsumerWidget {
-  const SakuApp({super.key});
+class BoLuiApp extends ConsumerWidget {
+  const BoLuiApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(

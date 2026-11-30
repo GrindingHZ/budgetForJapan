@@ -15,7 +15,7 @@ class BlocksScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final blocks = ref.watch(blocksProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.friendsBlockedTitle)),
@@ -25,7 +25,7 @@ class BlocksScreen extends ConsumerWidget {
             child: Text(
               l.friendsBlockedEmpty,
               key: const Key('blocks-empty'),
-              style: SakuType.body.copyWith(color: c.muted),
+              style: BoLuiType.body.copyWith(color: c.muted),
             ),
           ),
           AsyncData(:final value) => ListView(

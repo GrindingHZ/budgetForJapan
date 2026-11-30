@@ -31,17 +31,17 @@ class AccountScreen extends ConsumerWidget {
         ),
         SessionStage.signedIn when me != null => _SignedIn(me: me),
         _ => Padding(
-          padding: const EdgeInsets.all(SakuSpace.m),
+          padding: const EdgeInsets.all(BoLuiSpace.m),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (s.expired)
                 Text(
                   l.signInExpired,
-                  style: TextStyle(color: SakuColors.of(context).danger),
+                  style: TextStyle(color: BoLuiColors.of(context).danger),
                 ),
               Text(l.accountSignedOut, key: const Key('account-signed-out')),
-              const SizedBox(height: SakuSpace.m),
+              const SizedBox(height: BoLuiSpace.m),
               FilledButton(
                 key: const Key('account-sign-in'),
                 onPressed: () => context.push(Routes.signIn),
@@ -202,11 +202,11 @@ class _SignedIn extends ConsumerWidget {
           key: const Key('account-delete'),
           leading: Icon(
             Icons.delete_forever_outlined,
-            color: SakuColors.of(context).danger,
+            color: BoLuiColors.of(context).danger,
           ),
           title: Text(
             l.accountDelete,
-            style: TextStyle(color: SakuColors.of(context).danger),
+            style: TextStyle(color: BoLuiColors.of(context).danger),
           ),
           onTap: () async {
             final typed = await showDialog<String>(
@@ -275,7 +275,7 @@ class _DeleteDialogState extends State<_DeleteDialog> {
         FilledButton(
           key: const Key('delete-confirm'),
           style: FilledButton.styleFrom(
-            backgroundColor: SakuColors.of(context).danger,
+            backgroundColor: BoLuiColors.of(context).danger,
             foregroundColor: Colors.white,
           ),
           onPressed: ok ? () => Navigator.pop(context, _c.text) : null,

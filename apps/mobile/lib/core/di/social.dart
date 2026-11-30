@@ -48,7 +48,7 @@ final postsRepositoryProvider = Provider<PostsRepository>(
   (ref) => PostsRepositoryImpl(PostsRemote(ref.watch(apiDioProvider))),
 );
 
-/// TR-MED-01: the pre-signed upload has its own dio (no Saku auth headers).
+/// TR-MED-01: the pre-signed upload has its own dio (no BoLui auth headers).
 final uploadDioProvider = Provider<Dio>((ref) {
   final dio = PresignedPhotoUploader.buildDio();
   ref.onDispose(dio.close);

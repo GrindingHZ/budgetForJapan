@@ -1,15 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/database/outbox_writer.dart';
-import 'package:saku/core/network/api_client.dart';
-import 'package:saku/core/utils/clock.dart';
-import 'package:saku/core/utils/ids.dart';
-import 'package:saku/features/auth/data/datasources/remote/account_remote.dart';
-import 'package:saku/features/auth/data/models/me_dto.dart';
-import 'package:saku/features/sync/data/datasources/local/sync_local_store.dart';
-import 'package:saku/features/sync/data/datasources/remote/sync_remote.dart';
-import 'package:saku/features/sync/domain/usecases/sync_engine.dart';
+import 'package:bolui/core/database/outbox_writer.dart';
+import 'package:bolui/core/network/api_client.dart';
+import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/core/utils/ids.dart';
+import 'package:bolui/features/auth/data/datasources/remote/account_remote.dart';
+import 'package:bolui/features/auth/data/models/me_dto.dart';
+import 'package:bolui/features/sync/data/datasources/local/sync_local_store.dart';
+import 'package:bolui/features/sync/data/datasources/remote/sync_remote.dart';
+import 'package:bolui/features/sync/domain/usecases/sync_engine.dart';
 
 import '../support/sync_phone.dart';
 import '../support/test_db.dart';
@@ -27,13 +27,13 @@ class _Dev implements ApiCredentials {
   Future<void> onUnauthorized() async {}
 }
 
-/// Talks to a real local API (AUTH_MODE=dev) when SAKU_API_URL is set, e.g.
-/// `SAKU_API_URL=http://localhost:3000 fvm flutter test test/integration`.
-/// SAKU_DEV_USER picks the user (default: a new throwaway username).
+/// Talks to a real local API (AUTH_MODE=dev) when BOLUI_API_URL is set, e.g.
+/// `BOLUI_API_URL=http://localhost:3000 fvm flutter test test/integration`.
+/// BOLUI_DEV_USER picks the user (default: a new throwaway username).
 void main() {
-  final base = Platform.environment['SAKU_API_URL'];
-  final skip = base == null ? 'SAKU_API_URL not set' : null;
-  final given = Platform.environment['SAKU_DEV_USER'];
+  final base = Platform.environment['BOLUI_API_URL'];
+  final skip = base == null ? 'BOLUI_API_URL not set' : null;
+  final given = Platform.environment['BOLUI_DEV_USER'];
   final user =
       given ?? 'it${DateTime.now().millisecondsSinceEpoch % 100000000}';
 

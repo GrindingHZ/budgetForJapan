@@ -35,7 +35,7 @@ abstract interface class PostsRepository {
   });
 }
 
-/// Sends a photo to its pre-signed URL (S3, not the Saku API).
+/// Sends a photo to its pre-signed URL (S3, not the BoLui API).
 abstract interface class PhotoUploader {
   Future<void> upload(PhotoUploadTicket ticket, PreparedPhoto photo);
 }

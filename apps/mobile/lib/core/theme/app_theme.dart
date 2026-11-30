@@ -4,11 +4,11 @@ import 'tokens.dart';
 
 /// Material 3 themes from the tokens (ColorScheme.fromSeed overridden).
 abstract final class AppTheme {
-  static ThemeData light() => _build(SakuColors.light, Brightness.light);
+  static ThemeData light() => _build(BoLuiColors.light, Brightness.light);
 
-  static ThemeData dark() => _build(SakuColors.dark, Brightness.dark);
+  static ThemeData dark() => _build(BoLuiColors.dark, Brightness.dark);
 
-  static ThemeData _build(SakuColors c, Brightness brightness) {
+  static ThemeData _build(BoLuiColors c, Brightness brightness) {
     final scheme =
         ColorScheme.fromSeed(
           seedColor: c.primary,
@@ -24,19 +24,19 @@ abstract final class AppTheme {
           error: c.danger,
         );
     final text = const TextTheme(
-      displaySmall: SakuType.display,
-      titleLarge: SakuType.title,
+      displaySmall: BoLuiType.display,
+      titleLarge: BoLuiType.title,
       titleMedium: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-      bodyLarge: SakuType.body,
-      bodyMedium: SakuType.body,
-      labelLarge: SakuType.label,
-      bodySmall: SakuType.caption,
+      bodyLarge: BoLuiType.body,
+      bodyMedium: BoLuiType.body,
+      labelLarge: BoLuiType.label,
+      bodySmall: BoLuiType.caption,
     ).apply(bodyColor: c.ink, displayColor: c.ink);
     final chipShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(SakuSpace.chipRadius),
+      borderRadius: BorderRadius.circular(BoLuiSpace.chipRadius),
     );
     final cardShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(SakuSpace.cardRadius),
+      borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
       side: BorderSide(color: scheme.outlineVariant),
     );
     return ThemeData(
@@ -52,7 +52,7 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: SakuType.title.copyWith(color: c.ink),
+        titleTextStyle: BoLuiType.title.copyWith(color: c.ink),
       ),
       cardTheme: CardThemeData(
         color: c.surface,
@@ -63,7 +63,7 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
         backgroundColor: c.surfaceVariant,
-        labelStyle: SakuType.label.copyWith(color: c.ink),
+        labelStyle: BoLuiType.label.copyWith(color: c.ink),
         side: BorderSide.none,
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -71,7 +71,7 @@ abstract final class AppTheme {
           backgroundColor: c.accent,
           foregroundColor: c.onAccent,
           minimumSize: const Size(64, 52),
-          textStyle: SakuType.label.copyWith(fontSize: 15),
+          textStyle: BoLuiType.label.copyWith(fontSize: 15),
           shape: chipShape,
         ),
       ),
@@ -79,7 +79,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(64, 52),
           shape: chipShape,
-          textStyle: SakuType.label.copyWith(fontSize: 15),
+          textStyle: BoLuiType.label.copyWith(fontSize: 15),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -88,12 +88,12 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: c.surface,
         indicatorColor: c.primary.withValues(alpha: 0.16),
-        labelTextStyle: WidgetStatePropertyAll(SakuType.caption),
+        labelTextStyle: WidgetStatePropertyAll(BoLuiType.caption),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(SakuSpace.sheetRadius),
+            top: Radius.circular(BoLuiSpace.sheetRadius),
           ),
         ),
         showDragHandle: true,
@@ -102,7 +102,7 @@ abstract final class AppTheme {
         filled: true,
         fillColor: c.surfaceVariant,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SakuSpace.chipRadius),
+          borderRadius: BorderRadius.circular(BoLuiSpace.chipRadius),
           borderSide: BorderSide.none,
         ),
       ),

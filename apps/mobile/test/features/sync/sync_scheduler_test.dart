@@ -1,11 +1,11 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/core/utils/clock.dart';
-import 'package:saku/features/sync/domain/entities/sync_models.dart';
-import 'package:saku/features/sync/domain/rules/sync_rules.dart';
-import 'package:saku/features/sync/domain/usecases/sync_engine.dart';
-import 'package:saku/features/sync/domain/usecases/sync_scheduler.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/features/sync/domain/entities/sync_models.dart';
+import 'package:bolui/features/sync/domain/rules/sync_rules.dart';
+import 'package:bolui/features/sync/domain/usecases/sync_engine.dart';
+import 'package:bolui/features/sync/domain/usecases/sync_scheduler.dart';
 
 void main() {
   test('TR-SYN-02 backoff: 30 s, 1, 2, 4, 8, 15 min, then 15 min (cap)', () {

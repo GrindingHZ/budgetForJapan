@@ -94,7 +94,7 @@ abstract interface class CaptureHost {
 class ChannelCaptureHost implements CaptureHost {
   ChannelCaptureHost() : _channel = const MethodChannel(channelName);
 
-  static const channelName = 'my.saku.app/capture';
+  static const channelName = 'my.bolui.app/capture';
 
   final MethodChannel _channel;
 

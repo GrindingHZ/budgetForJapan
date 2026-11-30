@@ -93,14 +93,14 @@ class _TroubleshootingScreenState extends ConsumerState<TroubleshootingScreen>
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final status = ref.watch(trackingStatusProvider).value;
     final facts = ref.watch(backgroundFactsProvider).value;
     final listener = ref.read(listenerControlProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.troubleshootingTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(SakuSpace.m),
+        padding: const EdgeInsets.all(BoLuiSpace.m),
         children: [
           Card(
             child: Column(
@@ -151,7 +151,7 @@ class _TroubleshootingScreenState extends ConsumerState<TroubleshootingScreen>
               ],
             ),
           ),
-          const SizedBox(height: SakuSpace.m),
+          const SizedBox(height: BoLuiSpace.m),
           _InfoCard(
             key: const Key('ts-force-stop'),
             icon: Icons.warning_amber_outlined,
@@ -159,7 +159,7 @@ class _TroubleshootingScreenState extends ConsumerState<TroubleshootingScreen>
             title: l.forceStopTitle,
             body: l.forceStopBody,
           ),
-          const SizedBox(height: SakuSpace.m),
+          const SizedBox(height: BoLuiSpace.m),
           _InfoCard(
             icon: Icons.battery_charging_full,
             color: facts?.batteryUnrestricted == true ? c.received : c.warn,
@@ -173,7 +173,7 @@ class _TroubleshootingScreenState extends ConsumerState<TroubleshootingScreen>
             ),
           ),
           if (facts?.xiaomi == true) ...[
-            const SizedBox(height: SakuSpace.m),
+            const SizedBox(height: BoLuiSpace.m),
             _InfoCard(
               key: const Key('ts-xiaomi'),
               icon: Icons.rocket_launch_outlined,
@@ -186,20 +186,20 @@ class _TroubleshootingScreenState extends ConsumerState<TroubleshootingScreen>
               ),
             ),
           ],
-          const SizedBox(height: SakuSpace.m),
+          const SizedBox(height: BoLuiSpace.m),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(SakuSpace.m),
+              padding: const EdgeInsets.all(BoLuiSpace.m),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.testNotification, style: SakuType.title),
-                  const SizedBox(height: SakuSpace.s),
+                  Text(l.testNotification, style: BoLuiType.title),
+                  const SizedBox(height: BoLuiSpace.s),
                   Text(
                     l.testNotificationBody,
-                    style: SakuType.body.copyWith(color: c.muted),
+                    style: BoLuiType.body.copyWith(color: c.muted),
                   ),
-                  const SizedBox(height: SakuSpace.s),
+                  const SizedBox(height: BoLuiSpace.s),
                   TextField(
                     key: const Key('ts-sample'),
                     controller: _sample,
@@ -207,7 +207,7 @@ class _TroubleshootingScreenState extends ConsumerState<TroubleshootingScreen>
                     maxLines: null,
                     decoration: InputDecoration(labelText: l.notificationText),
                   ),
-                  const SizedBox(height: SakuSpace.s),
+                  const SizedBox(height: BoLuiSpace.s),
                   OutlinedButton(
                     key: const Key('ts-test'),
                     onPressed: _test,
@@ -215,7 +215,7 @@ class _TroubleshootingScreenState extends ConsumerState<TroubleshootingScreen>
                   ),
                   if (_parserResult != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: SakuSpace.s),
+                      padding: const EdgeInsets.only(top: BoLuiSpace.s),
                       child: Text(_parserResult!, key: const Key('ts-result')),
                     ),
                 ],
@@ -247,19 +247,19 @@ class _InfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
     child: Padding(
-      padding: const EdgeInsets.all(SakuSpace.m),
+      padding: const EdgeInsets.all(BoLuiSpace.m),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, color: color),
-          const SizedBox(width: SakuSpace.m),
+          const SizedBox(width: BoLuiSpace.m),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: SakuType.label),
-                const SizedBox(height: SakuSpace.xs),
-                Text(body, style: SakuType.body),
+                Text(title, style: BoLuiType.label),
+                const SizedBox(height: BoLuiSpace.xs),
+                Text(body, style: BoLuiType.body),
                 ?action,
               ],
             ),

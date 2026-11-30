@@ -1,7 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/leaderboard/domain/entities/leaderboard.dart';
-import 'package:saku/features/leaderboard/presentation/providers/leaderboard_view_model.dart';
+import 'package:bolui/features/leaderboard/domain/entities/leaderboard.dart';
+import 'package:bolui/features/leaderboard/presentation/providers/leaderboard_view_model.dart';
 
 import '../../support/social_fixtures.dart';
 

@@ -17,17 +17,17 @@ class HomePlanCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final month = ref.watch(currentMonthProvider);
     final s = ref.watch(planSummaryProvider(month)).value;
     return Card(
       key: const Key('home-plan-card'),
       margin: EdgeInsets.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(SakuSpace.cardRadius),
+        borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
         onTap: () => context.go(Routes.plan),
         child: Padding(
-          padding: const EdgeInsets.all(SakuSpace.m),
+          padding: const EdgeInsets.all(BoLuiSpace.m),
           child: s == null
               ? const SizedBox(height: 96)
               : Column(
@@ -36,19 +36,19 @@ class HomePlanCard extends ConsumerWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(l.homePlanTitle, style: SakuType.title),
+                          child: Text(l.homePlanTitle, style: BoLuiType.title),
                         ),
                         Icon(Icons.chevron_right, color: c.muted),
                       ],
                     ),
-                    const SizedBox(height: SakuSpace.xs),
+                    const SizedBox(height: BoLuiSpace.xs),
                     Text(
                       s.hasIncome
                           ? '${l.planIncome} ${Money.rm(s.income)}'
                           : l.planNoIncome,
-                      style: SakuType.caption.copyWith(color: c.muted),
+                      style: BoLuiType.caption.copyWith(color: c.muted),
                     ),
-                    const SizedBox(height: SakuSpace.m),
+                    const SizedBox(height: BoLuiSpace.m),
                     PlanBar(
                       key: const Key('home-bar-needs'),
                       name: l.bucketNeeds,
@@ -56,7 +56,7 @@ class HomePlanCard extends ConsumerWidget {
                       line: s.needs,
                       color: c.needs,
                     ),
-                    const SizedBox(height: SakuSpace.s),
+                    const SizedBox(height: BoLuiSpace.s),
                     PlanBar(
                       key: const Key('home-bar-wants'),
                       name: l.bucketWants,
@@ -64,7 +64,7 @@ class HomePlanCard extends ConsumerWidget {
                       line: s.wants,
                       color: c.wants,
                     ),
-                    const SizedBox(height: SakuSpace.s),
+                    const SizedBox(height: BoLuiSpace.s),
                     PlanBar(
                       key: const Key('home-bar-savings'),
                       name: l.bucketSavings,

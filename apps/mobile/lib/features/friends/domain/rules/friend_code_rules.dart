@@ -1,7 +1,7 @@
-/// The friend QR (BR-FRD-01): a link `saku://friend/<code>` that holds the
+/// The friend QR (BR-FRD-01): a link `bolui://friend/<code>` that holds the
 /// friend code, never an email.
 abstract final class FriendCodeRules {
-  static const scheme = 'saku';
+  static const scheme = 'bolui';
   static const host = 'friend';
 
   static final _code = RegExp(r'^[A-Za-z0-9]{4,32}$');
@@ -9,7 +9,7 @@ abstract final class FriendCodeRules {
   /// The link of [code].
   static String link(String code) => '$scheme://$host/$code';
 
-  /// The code of a scanned or typed value: a `saku://friend/<code>` link or a
+  /// The code of a scanned or typed value: a `bolui://friend/<code>` link or a
   /// bare code. Null when it is neither.
   static String? parse(String raw) {
     final v = raw.trim();

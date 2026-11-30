@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/settings/presentation/screens/my_accounts_screen.dart';
+import 'package:bolui/features/settings/presentation/screens/my_accounts_screen.dart';
 
 import '../../support/harness.dart';
 
@@ -48,6 +48,6 @@ void main() {
     await app.pumpRouter(tester, location: '/settings/my-accounts');
     await tester.pumpAndSettle();
     expect(find.byType(MyAccountsScreen), findsOneWidget);
-    expect(find.text('This part of Saku is still being built.'), findsNothing);
+    expect(find.text('This part of BoLui is still being built.'), findsNothing);
   });
 }

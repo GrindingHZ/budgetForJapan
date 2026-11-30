@@ -242,7 +242,7 @@ describe('UsersService', () => {
     });
     expect(svc.friendCode(makeUser())).toEqual({
       friendCode: 'ABCD2345',
-      link: 'saku://friend/ABCD2345',
+      link: 'bolui://friend/ABCD2345',
     });
     repo.listActiveWithUsername.mockResolvedValueOnce([makeUser()]);
     await expect(svc.listDevUsers()).resolves.toEqual([
@@ -261,7 +261,7 @@ describe('UsersService', () => {
     repo.findActiveBy.mockResolvedValue(u);
     await expect(svc.findActiveForFriendRequest({ username: ' MeiLing ' })).resolves.toBe(u);
     expect(repo.findActiveBy).toHaveBeenLastCalledWith({ username: 'meiling' });
-    await svc.findActiveForFriendRequest({ friendCode: 'saku://friend/abcd2345' });
+    await svc.findActiveForFriendRequest({ friendCode: 'bolui://friend/abcd2345' });
     expect(repo.findActiveBy).toHaveBeenLastCalledWith({ friendCode: 'ABCD2345' });
     repo.findActiveBy.mockClear();
     await expect(svc.findActiveForFriendRequest({ username: '1bad' })).resolves.toBeNull();

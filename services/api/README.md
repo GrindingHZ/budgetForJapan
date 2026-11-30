@@ -1,4 +1,4 @@
-# Saku API (`services/api`)
+# BoLui API (`services/api`)
 
 NestJS 11 + TypeScript (strict) + TypeORM 0.3 + PostgreSQL 16. Spec: `docs/spec/full-spec-v1.txt`
 section 13; conventions: `docs/agents/BRIEF.md`.

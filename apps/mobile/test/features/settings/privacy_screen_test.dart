@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/capture/data/services/payment_apps.dart';
-import 'package:saku/features/onboarding/domain/onboarding_rules.dart';
-import 'package:saku/features/settings/presentation/screens/privacy_screen.dart';
+import 'package:bolui/features/capture/data/services/payment_apps.dart';
+import 'package:bolui/features/onboarding/domain/onboarding_rules.dart';
+import 'package:bolui/features/settings/presentation/screens/privacy_screen.dart';
 
 import '../../support/harness.dart';
 

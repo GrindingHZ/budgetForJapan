@@ -80,7 +80,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: saku-dev-debug-apk
+          name: bolui-dev-debug-apk
           path: apps/mobile/build/app/outputs/flutter-apk/app-dev-debug.apk
           retention-days: 7
 
@@ -145,7 +145,7 @@ jobs:
           script: |
             patrol build android --flavor dev --dart-define-from-file=env/local.json
             adb install -r build/app/outputs/apk/dev/debug/app-dev-debug.apk || true
-            adb shell cmd notification allow_listener my.saku.app.dev/my.saku.app.listener.ExpenseNotificationListener || true
+            adb shell cmd notification allow_listener my.bolui.app.dev/my.bolui.app.listener.ExpenseNotificationListener || true
             patrol test --flavor dev --dart-define-from-file=env/local.json
 
       - name: Stack logs on failure

@@ -119,7 +119,7 @@ class PollerService : Service() {
     }
 
     /**
-     * Static on purpose: every update would be another onNotificationPosted for Saku's listener
+     * Static on purpose: every update would be another onNotificationPosted for BoLui's listener
      * (this package is a watched payment app). No amounts in it, so it never becomes a card.
      */
     private fun foregroundNotification(): Notification {

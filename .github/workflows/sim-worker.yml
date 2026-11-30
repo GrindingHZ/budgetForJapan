@@ -32,4 +32,4 @@ jobs:
         run: npm test
       - name: Docker image builds
         working-directory: .
-        run: docker build services/sim-worker -t saku-sim-worker:ci
+        run: docker build services/sim-worker -t bolui-sim-worker:ci

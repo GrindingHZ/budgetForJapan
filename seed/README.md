@@ -1,4 +1,4 @@
-# Saku seed (spec 15.4)
+# BoLui seed (spec 15.4)
 
 Deterministic seed for the local stack: 10 personas with payments, categories, plans,
 My accounts, friends, groups, posts with photos, reactions and crowd votes
@@ -46,7 +46,7 @@ Never run the seed against a database real phones sync with.
 
 | Variable | Default | Notes |
 | --- | --- | --- |
-| `DATABASE_URL` | `postgres://saku:saku@localhost:5433/saku` | host port 5433 (compose) |
+| `DATABASE_URL` | `postgres://bolui:bolui@localhost:5433/bolui` | host port 5433 (compose) |
 | `SEED_NOW` | `2026-11-30T12:00:00+08:00` | all dates are relative to it |
 | `CROWD_HASH_SECRET` | `local-dev-crowd-hash-secret-not-for-prod` | must equal the API's (compose uses this value) |
 | `S3_BUCKET`, `S3_ENDPOINT`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE` | set by `make seed` for LocalStack | unset `S3_BUCKET` = no photos |

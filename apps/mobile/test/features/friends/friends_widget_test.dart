@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/features/friends/domain/entities/friends.dart';
-import 'package:saku/features/friends/presentation/screens/add_friend_screen.dart';
-import 'package:saku/features/friends/presentation/screens/blocks_screen.dart';
-import 'package:saku/features/friends/presentation/screens/friends_tab.dart';
-import 'package:saku/features/friends/presentation/screens/my_qr_screen.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/features/friends/domain/entities/friends.dart';
+import 'package:bolui/features/friends/presentation/screens/add_friend_screen.dart';
+import 'package:bolui/features/friends/presentation/screens/blocks_screen.dart';
+import 'package:bolui/features/friends/presentation/screens/friends_tab.dart';
+import 'package:bolui/features/friends/presentation/screens/my_qr_screen.dart';
 
 import '../../support/fake_social.dart';
 import '../../support/harness.dart';
@@ -149,7 +149,7 @@ void main() {
     ) async {
       await app.pump(
         tester,
-        const AddFriendScreen(code: 'saku://friend/K7Q2MZ9D'),
+        const AddFriendScreen(code: 'bolui://friend/K7Q2MZ9D'),
         extra: s.overrides,
       );
       await tester.pumpAndSettle();
@@ -231,7 +231,7 @@ void main() {
     appTest('a link that is not a friend code is refused', (tester, app) async {
       await app.pump(
         tester,
-        const AddFriendScreen(code: 'saku://post/1'),
+        const AddFriendScreen(code: 'bolui://post/1'),
         extra: s.overrides,
       );
       await tester.pumpAndSettle();
@@ -276,12 +276,12 @@ void main() {
     });
   });
 
-  appTest('My QR shows the saku://friend link code', (tester, app) async {
+  appTest('My QR shows the bolui://friend link code', (tester, app) async {
     await app.pump(tester, const MyQrScreen(), extra: s.overrides);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('my-qr')), findsOneWidget);
     expect(find.text('K7Q2MZ9D'), findsOneWidget);
     await tester.tap(find.byKey(const Key('my-qr-share')));
-    expect(s.shared, ['saku://friend/K7Q2MZ9D']);
+    expect(s.shared, ['bolui://friend/K7Q2MZ9D']);
   });
 }

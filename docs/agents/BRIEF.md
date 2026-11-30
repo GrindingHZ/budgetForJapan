@@ -13,7 +13,7 @@ Koban (the app we port from) is at `/Users/gshbhd/henson/koban` (Flutter app in 
 - Appendix A constants 2260 · B prompts 2366 · C notification templates 2401 · D Koban port map 2480
 
 ## Fixed decisions (do not change)
-- App name **Saku**. Android application id `my.saku.app` (+ `.dev`, `.staging` suffixes per flavor). Kotlin package / namespace `my.saku.app`. Method channel prefix `my.saku.app/` (e.g. `my.saku.app/capture`, `my.saku.app/listener`, `my.saku.app/device`, `my.saku.app/update`).
+- App name **BoLui**. Android application id `my.bolui.app` (+ `.dev`, `.staging` suffixes per flavor). Kotlin package / namespace `my.bolui.app`. Method channel prefix `my.bolui.app/` (e.g. `my.bolui.app/capture`, `my.bolui.app/listener`, `my.bolui.app/device`, `my.bolui.app/update`).
 - UI look: `docs/design/ui-direction.md`. UI is presentation only; it never changes domain/data/API behaviour.
 - Flutter: use **fvm Flutter 3.41.4 (Dart 3.11)**: `apps/mobile/.fvmrc` = `{"flutter":"3.41.4"}`; run `fvm flutter …` / `fvm dart …` from `apps/mobile`. Do not use the global `flutter` (3.27, too old). Pick package versions that resolve on Dart 3.11 (some newest releases need Dart 3.12; pub will pick older ones — e.g. flutter_riverpod 3.1.x, go_router 17.x).
 - Backend: Node (local is v25; Docker images use `node:22-alpine`), NestJS 11, TypeORM 0.3, Postgres 16, npm (one package-lock per service, no workspaces).

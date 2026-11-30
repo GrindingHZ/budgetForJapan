@@ -15,7 +15,7 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
 import { appEnvironment, appSecrets, grantMedia } from './app-container';
-import { SakuConfig, ssmNames } from './config';
+import { BoLuiConfig, ssmNames } from './config';
 import { githubRole, ssmPathArn } from './github-oidc';
 
 /** Jobs of spec 13.10. Times are MYT (Asia/Kuala_Lumpur). Command: node dist/jobs/<name>.js (TR-JOB-01). */
@@ -33,7 +33,7 @@ export const JOBS_TIMEZONE = 'Asia/Kuala_Lumpur';
 export const JOB_CONTAINER = 'job';
 
 export interface JobsStackProps extends StackProps {
-  readonly config: SakuConfig;
+  readonly config: BoLuiConfig;
   readonly vpc: ec2.IVpc;
   readonly appSecurityGroup: ec2.ISecurityGroup;
   readonly cluster: ecs.ICluster;
@@ -64,7 +64,7 @@ export class JobsStack extends Stack {
     const family = `${config.prefix}-jobs`;
 
     const logGroup = new logs.LogGroup(this, 'JobLogs', {
-      logGroupName: `/saku/${config.envName}/jobs`,
+      logGroupName: `/bolui/${config.envName}/jobs`,
       retention: logs.RetentionDays.ONE_MONTH,
       removalPolicy: RemovalPolicy.DESTROY,
     });
@@ -114,7 +114,7 @@ export class JobsStack extends Stack {
       assumedBy: new iam.ServicePrincipal('scheduler.amazonaws.com', {
         conditions: { StringEquals: { 'aws:SourceAccount': this.account } },
       }),
-      description: 'EventBridge Scheduler -> ECS RunTask for Saku jobs',
+      description: 'EventBridge Scheduler -> ECS RunTask for BoLui jobs',
     });
     schedulerRole.addToPolicy(
       new iam.PolicyStatement({
@@ -175,7 +175,7 @@ export class JobsStack extends Stack {
     // 1) Scheduler could not start the task.
     new cloudwatch.Alarm(this, 'SchedulerTargetErrorsAlarm', {
       alarmName: `${config.prefix}-jobs-start-failed`,
-      alarmDescription: 'EventBridge Scheduler failed to start a Saku job task',
+      alarmDescription: 'EventBridge Scheduler failed to start a BoLui job task',
       metric: new cloudwatch.Metric({
         namespace: 'AWS/Scheduler',
         metricName: 'TargetErrorCount',
@@ -192,7 +192,7 @@ export class JobsStack extends Stack {
     // 2) A job task (scheduled or migration) stopped with a non-zero exit code.
     new events.Rule(this, 'JobFailedRule', {
       ruleName: `${config.prefix}-job-failed`,
-      description: 'Saku job task stopped with a non-zero exit code',
+      description: 'BoLui job task stopped with a non-zero exit code',
       eventPattern: {
         source: ['aws.ecs'],
         detailType: ['ECS Task State Change'],
@@ -212,7 +212,7 @@ export class JobsStack extends Stack {
       'DeployRole',
       config,
       props.githubOidcProviderArn,
-      'GitHub Actions deploy of the Saku API (OIDC, no static keys)',
+      'GitHub Actions deploy of the BoLui API (OIDC, no static keys)',
     );
     props.repository.grantPullPush(this.deployRole);
     this.deployRole.addToPolicy(
@@ -235,7 +235,7 @@ export class JobsStack extends Stack {
     this.deployRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ['ssm:GetParameter', 'ssm:GetParameters'],
-        resources: [ssmPathArn(this, `/saku/${config.envName}/*`)],
+        resources: [ssmPathArn(this, `/bolui/${config.envName}/*`)],
       }),
     );
 

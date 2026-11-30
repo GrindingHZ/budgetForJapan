@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/di/repositories.dart';
-import 'package:saku/features/check_payments/presentation/providers/check_payments_controller.dart';
-import 'package:saku/features/payments/domain/entities/payment_type.dart';
-import 'package:saku/features/suggestions/domain/suggestion_provider.dart';
+import 'package:bolui/core/di/repositories.dart';
+import 'package:bolui/features/check_payments/presentation/providers/check_payments_controller.dart';
+import 'package:bolui/features/payments/domain/entities/payment_type.dart';
+import 'package:bolui/features/suggestions/domain/suggestion_provider.dart';
 
 import '../../../support/harness.dart';
 import '../../../support/seed.dart';

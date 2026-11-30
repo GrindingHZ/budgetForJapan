@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/notifications/domain/rules/push_routing.dart';
+import 'package:bolui/features/notifications/domain/rules/push_routing.dart';
 
 /// TR-PSH-10: a tapped push opens the deep link of its {type, id} (spec 7.5).
 void main() {

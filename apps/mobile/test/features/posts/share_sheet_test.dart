@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/di/social.dart';
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/features/posts/domain/entities/post.dart';
-import 'package:saku/features/posts/domain/repositories/posts_repository.dart';
-import 'package:saku/features/posts/presentation/screens/share_sheet_screen.dart';
+import 'package:bolui/core/di/social.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/features/posts/domain/entities/post.dart';
+import 'package:bolui/features/posts/domain/repositories/posts_repository.dart';
+import 'package:bolui/features/posts/presentation/screens/share_sheet_screen.dart';
 
 import '../../support/fake_social.dart';
 import '../../support/harness.dart';

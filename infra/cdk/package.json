@@ -1,11 +1,11 @@
 {
-  "name": "saku-infra",
+  "name": "bolui-infra",
   "version": "0.1.0",
   "private": true,
-  "description": "Saku AWS infrastructure (AWS CDK v2, spec 15.5)",
+  "description": "BoLui AWS infrastructure (AWS CDK v2, spec 15.5)",
   "license": "UNLICENSED",
   "bin": {
-    "saku-infra": "bin/saku.js"
+    "bolui-infra": "bin/bolui.js"
   },
   "scripts": {
     "build": "tsc",

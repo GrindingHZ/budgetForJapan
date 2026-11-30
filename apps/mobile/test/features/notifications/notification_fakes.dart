@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/features/notifications/domain/entities/notification_settings.dart';
-import 'package:saku/features/notifications/domain/repositories/notification_settings_repository.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/features/notifications/domain/entities/notification_settings.dart';
+import 'package:bolui/features/notifications/domain/repositories/notification_settings_repository.dart';
 
 class FakeNotificationSettingsRepository
     implements NotificationSettingsRepository {

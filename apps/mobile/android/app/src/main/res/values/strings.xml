@@ -3,7 +3,7 @@
     <string name="keepalive_channel_name">Payment tracking</string>
     <string name="keepalive_channel_description">Keeps payment notification tracking active in the background</string>
     <string name="keepalive_notification_title">Tracking payments</string>
-    <string name="keepalive_notification_text">Saku is listening for bank and wallet alerts</string>
+    <string name="keepalive_notification_text">BoLui is listening for bank and wallet alerts</string>
     <string name="disconnect_alert_channel">Tracking alerts</string>
     <string name="disconnect_alert_channel_description">Alerts when payment tracking stops</string>
     <string name="disconnect_alert_title">Payment tracking stopped. Tap to fix.</string>

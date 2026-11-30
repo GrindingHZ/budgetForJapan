@@ -15,7 +15,7 @@ class EnvBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!(show ?? Env.showBanner)) return child;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final text = context.l10n.envBanner(Env.envName.toUpperCase(), Env.apiHost);
     return Column(
       children: [
@@ -30,7 +30,7 @@ class EnvBanner extends StatelessWidget {
                 child: Text(
                   text,
                   key: const Key('env-banner'),
-                  style: SakuType.caption.copyWith(
+                  style: BoLuiType.caption.copyWith(
                     color: Colors.white,
                     fontSize: 11,
                   ),

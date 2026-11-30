@@ -25,7 +25,7 @@ class _FeedBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final feed = ref.watch(feedControllerProvider);
     final ctrl = ref.read(feedControllerProvider.notifier);
 
@@ -57,12 +57,12 @@ class _FeedBody extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             Padding(
-              padding: const EdgeInsets.all(SakuSpace.l),
+              padding: const EdgeInsets.all(BoLuiSpace.l),
               child: Text(
                 l.feedEmpty,
                 key: const Key('feed-empty'),
                 textAlign: TextAlign.center,
-                style: SakuType.body.copyWith(color: c.muted),
+                style: BoLuiType.body.copyWith(color: c.muted),
               ),
             ),
           ],
@@ -75,7 +75,7 @@ class _FeedBody extends ConsumerWidget {
       child: ListView.builder(
         key: const Key('feed-list'),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: SakuSpace.xl),
+        padding: const EdgeInsets.only(bottom: BoLuiSpace.xl),
         itemCount: s.posts.length + extra,
         itemBuilder: (context, i) {
           if (i >= s.posts.length) {
@@ -93,7 +93,7 @@ class _FeedBody extends ConsumerWidget {
               ctrl.loadMore();
             });
             return const Padding(
-              padding: EdgeInsets.all(SakuSpace.m),
+              padding: EdgeInsets.all(BoLuiSpace.m),
               child: Center(child: CircularProgressIndicator()),
             );
           }

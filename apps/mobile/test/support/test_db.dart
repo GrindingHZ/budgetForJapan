@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:saku/core/database/app_database.dart';
-import 'package:saku/core/database/open_database.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/database/open_database.dart';
 
 /// An in-memory database with the app's connection setup.
 AppDatabase memoryDb() {

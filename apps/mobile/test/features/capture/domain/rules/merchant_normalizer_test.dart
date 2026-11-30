@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/capture/domain/rules/merchant_normalizer.dart';
+import 'package:bolui/features/capture/domain/rules/merchant_normalizer.dart';
 
 void main() {
   test('strips maybank debit card tail', () {

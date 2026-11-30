@@ -5,12 +5,12 @@ import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/database/app_database.dart';
-import 'package:saku/core/database/default_categories.dart';
-import 'package:saku/core/database/open_database.dart';
-import 'package:saku/core/database/outbox_writer.dart';
-import 'package:saku/core/database/sync_entities.dart';
-import 'package:saku/core/utils/clock.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/database/default_categories.dart';
+import 'package:bolui/core/database/open_database.dart';
+import 'package:bolui/core/database/outbox_writer.dart';
+import 'package:bolui/core/database/sync_entities.dart';
+import 'package:bolui/core/utils/clock.dart';
 
 import '../../support/test_db.dart';
 
@@ -149,7 +149,7 @@ void main() {
 
   group('connection (TR-CAP-01)', () {
     test('a file database opens with WAL and busy_timeout 5000', () async {
-      final dir = Directory.systemTemp.createTempSync('saku_db');
+      final dir = Directory.systemTemp.createTempSync('bolui_db');
       final db = AppDatabase(
         NativeDatabase(File('${dir.path}/s.db'), setup: configureConnection),
       );
@@ -167,7 +167,7 @@ void main() {
     test(
       'migration scaffold: opening a version 1 file again keeps rows and seeds once',
       () async {
-        final dir = Directory.systemTemp.createTempSync('saku_db');
+        final dir = Directory.systemTemp.createTempSync('bolui_db');
         final file = File('${dir.path}/s.db');
         try {
           var db = AppDatabase(

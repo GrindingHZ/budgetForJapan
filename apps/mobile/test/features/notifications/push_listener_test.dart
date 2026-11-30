@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/push/push_inbox.dart';
-import 'package:saku/features/notifications/presentation/widgets/push_listener.dart';
+import 'package:bolui/core/push/push_inbox.dart';
+import 'package:bolui/features/notifications/presentation/widgets/push_listener.dart';
 
 import '../../support/harness.dart';
 

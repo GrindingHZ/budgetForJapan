@@ -4,19 +4,19 @@ import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/database/app_database.dart';
-import 'package:saku/core/database/open_database.dart';
-import 'package:saku/core/utils/clock.dart';
-import 'package:saku/core/utils/ids.dart';
-import 'package:saku/features/capture/data/repositories/pending_payment_repository_impl.dart';
-import 'package:saku/features/capture/domain/entities/capture_input.dart';
-import 'package:saku/features/capture/domain/rules/counterparty_class.dart';
-import 'package:saku/features/capture/domain/rules/counterparty_key.dart';
-import 'package:saku/features/capture/domain/rules/dedup_key_generator.dart';
-import 'package:saku/features/capture/domain/rules/parsed_expense.dart';
-import 'package:saku/features/capture/domain/rules/payment_rules.dart';
-import 'package:saku/features/capture/domain/rules/types.dart';
-import 'package:saku/features/capture/domain/usecases/build_capture_input.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/database/open_database.dart';
+import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/core/utils/ids.dart';
+import 'package:bolui/features/capture/data/repositories/pending_payment_repository_impl.dart';
+import 'package:bolui/features/capture/domain/entities/capture_input.dart';
+import 'package:bolui/features/capture/domain/rules/counterparty_class.dart';
+import 'package:bolui/features/capture/domain/rules/counterparty_key.dart';
+import 'package:bolui/features/capture/domain/rules/dedup_key_generator.dart';
+import 'package:bolui/features/capture/domain/rules/parsed_expense.dart';
+import 'package:bolui/features/capture/domain/rules/payment_rules.dart';
+import 'package:bolui/features/capture/domain/rules/types.dart';
+import 'package:bolui/features/capture/domain/usecases/build_capture_input.dart';
 
 import '../../../support/test_db.dart';
 
@@ -165,7 +165,7 @@ void main() {
 
   group('ported from Koban', () {
     test(
-      'a new payment becomes a waiting card with the Saku columns',
+      'a new payment becomes a waiting card with the BoLui columns',
       () async {
         final id = await repo.capture(input(rm15));
         final row = await db
@@ -468,8 +468,8 @@ void main() {
     test(
       'TC-DUP-06 UI and capture connections insert the same payment at once: exactly one row, 100 runs',
       () async {
-        final dir = Directory.systemTemp.createTempSync('saku_capture');
-        final file = File('${dir.path}/saku.db');
+        final dir = Directory.systemTemp.createTempSync('bolui_capture');
+        final file = File('${dir.path}/bolui.db');
         final a = AppDatabase(
           NativeDatabase.createInBackground(file, setup: configureConnection),
         );
@@ -515,7 +515,7 @@ void main() {
     );
   });
 
-  group('Saku additions', () {
+  group('BoLui additions', () {
     test(
       'TC-SUG-19/12.3 a business key is queued for a lookup in the same transaction',
       () async {

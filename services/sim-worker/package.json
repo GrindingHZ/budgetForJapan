@@ -2,7 +2,7 @@
   "name": "sim-worker",
   "version": "0.1.0",
   "private": true,
-  "description": "Saku notification simulator: renders Appendix C templates, plays scenarios and serves the Fake Bank outbox (spec 15.3).",
+  "description": "BoLui notification simulator: renders Appendix C templates, plays scenarios and serves the Fake Bank outbox (spec 15.3).",
   "type": "module",
   "main": "dist/main.js",
   "engines": {

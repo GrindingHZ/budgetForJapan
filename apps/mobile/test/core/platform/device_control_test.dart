@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/platform/device_control.dart';
+import 'package:bolui/core/platform/device_control.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -31,8 +31,8 @@ void main() {
         .setMockMethodCallHandler(channel, null),
   );
 
-  test('the channel name has the Saku prefix', () {
-    expect(DeviceControl.channelName, 'my.saku.app/device');
+  test('the channel name has the BoLui prefix', () {
+    expect(DeviceControl.channelName, 'my.bolui.app/device');
   });
 
   test('installed apps come back as typed rows', () async {

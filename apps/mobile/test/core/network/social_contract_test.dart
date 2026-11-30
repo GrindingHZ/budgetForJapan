@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/network/api_paths.dart';
-import 'package:saku/core/network/social_endpoints.dart';
-import 'package:saku/core/network/social_json.dart';
-import 'package:saku/features/friends/data/models/friends_dto.dart';
-import 'package:saku/features/groups/data/models/groups_dto.dart';
-import 'package:saku/features/leaderboard/data/models/leaderboard_dto.dart';
-import 'package:saku/features/posts/data/models/posts_dto.dart';
-import 'package:saku/features/posts/domain/entities/post.dart';
+import 'package:bolui/core/network/api_paths.dart';
+import 'package:bolui/core/network/social_endpoints.dart';
+import 'package:bolui/core/network/social_json.dart';
+import 'package:bolui/features/friends/data/models/friends_dto.dart';
+import 'package:bolui/features/groups/data/models/groups_dto.dart';
+import 'package:bolui/features/leaderboard/data/models/leaderboard_dto.dart';
+import 'package:bolui/features/posts/data/models/posts_dto.dart';
+import 'package:bolui/features/posts/domain/entities/post.dart';
 
 /// ADR 0004 for the social routes: endpoints, query parameters and DTO field
 /// names against packages/api-contract/openapi.json.

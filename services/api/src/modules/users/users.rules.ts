@@ -11,7 +11,7 @@ export const CURRENT_CONSENT_VERSION = '1';
 export const FRIEND_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const FRIEND_CODE_LENGTH = 8;
 /** Deep link the QR holds (BR-FRD-01). Never contains the email. */
-export const FRIEND_LINK_PREFIX = 'saku://friend/';
+export const FRIEND_LINK_PREFIX = 'bolui://friend/';
 
 /** Usernames are unique ignoring case and stored in lower case. */
 export function normalizeUsername(input: string): string {
@@ -45,14 +45,14 @@ export function normalizeDisplayName(input: string): string | null {
   return name.length >= 1 && name.length <= DISPLAY_NAME_MAX ? name : null;
 }
 
-/** BR-ACC-04 default: the first name, else the part of the email before @, else "Saku user". */
+/** BR-ACC-04 default: the first name, else the part of the email before @, else "BoLui user". */
 export function defaultDisplayName(firstName: string | null, email: string | null): string {
   const candidates = [firstName, email ? email.split('@')[0] : null];
   for (const c of candidates) {
     const name = c ? normalizeDisplayName(c.slice(0, DISPLAY_NAME_MAX)) : null;
     if (name) return name;
   }
-  return 'Saku user';
+  return 'BoLui user';
 }
 
 /** `randomIndex(n)` returns an integer in [0, n). */

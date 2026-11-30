@@ -1,7 +1,7 @@
 import 'package:decimal/decimal.dart';
-import 'package:saku/features/friends/domain/entities/user_summary.dart';
-import 'package:saku/features/payments/domain/entities/payment_type.dart';
-import 'package:saku/features/posts/domain/entities/post.dart';
+import 'package:bolui/features/friends/domain/entities/user_summary.dart';
+import 'package:bolui/features/payments/domain/entities/payment_type.dart';
+import 'package:bolui/features/posts/domain/entities/post.dart';
 
 /// JSON of the contract DTOs, for remote tests.
 Map<String, Object?> userJson(String id, {String? name}) => {

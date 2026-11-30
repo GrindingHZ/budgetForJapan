@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/capture/domain/rules/top_up.dart';
+import 'package:bolui/features/capture/domain/rules/top_up.dart';
 
 void main() {
   test('wallet reload and top-up texts are top-ups', () {

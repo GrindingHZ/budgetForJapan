@@ -1,6 +1,6 @@
-# @saku/api-contract
+# @bolui/api-contract
 
-`openapi.json` is the REST contract between the Saku Android app and the API (spec 13.3–13.4,
+`openapi.json` is the REST contract between the BoLui Android app and the API (spec 13.3–13.4,
 TR-API-00). It is **generated** from the NestJS controllers and DTOs in `services/api` and committed.
 Never edit it by hand.
 
@@ -83,7 +83,7 @@ means "you can see it but only the owner/author may do this". Lists are `{items,
 **Friends (BR-FRD-01..04)**
 
 - `POST /v1/friend-requests` `{username}` **or** `{friendCode}` (the bare code or the
-  `saku://friend/<code>` QR link) → 201 `FriendRequestDto`. `status: pending, direction: out`
+  `bolui://friend/<code>` QR link) → 201 `FriendRequestDto`. `status: pending, direction: out`
   normally; `status: accepted, direction: in` when the other person had already asked you (both
   asked → friends at once). Errors: 404 (no such user, or they blocked you), 403 `BLOCKED` (you
   blocked them: unblock first), 409 `ALREADY_FRIENDS`, `REQUEST_EXISTS` (pending already, or

@@ -1,18 +1,18 @@
 # Code owners (spec 18.4). Placeholder team handles; replace once the GitHub org exists.
 # Later rules win. Every PR needs an approval from an owner of each touched path (TR-VC-04).
 
-*                          @saku/leads
+*                          @bolui/leads
 
-/apps/mobile/              @saku/mobile
-/apps/fake_bank/           @saku/mobile
-/services/api/             @saku/backend
-/services/sim-worker/      @saku/backend
-/seed/                     @saku/backend
-/infra/                    @saku/infra
-/docker-compose.yml        @saku/infra
-/docker/                   @saku/infra
-/.github/                  @saku/infra @saku/leads
+/apps/mobile/              @bolui/mobile
+/apps/fake_bank/           @bolui/mobile
+/services/api/             @bolui/backend
+/services/sim-worker/      @bolui/backend
+/seed/                     @bolui/backend
+/infra/                    @bolui/infra
+/docker-compose.yml        @bolui/infra
+/docker/                   @bolui/infra
+/.github/                  @bolui/infra @bolui/leads
 
 # Product owner plus both leads
-/docs/                     @saku/product-owner @saku/mobile-lead @saku/backend-lead
-/packages/api-contract/    @saku/product-owner @saku/mobile-lead @saku/backend-lead
+/docs/                     @bolui/product-owner @bolui/mobile-lead @bolui/backend-lead
+/packages/api-contract/    @bolui/product-owner @bolui/mobile-lead @bolui/backend-lead

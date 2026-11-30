@@ -102,7 +102,7 @@ export class NotificationsService {
     await this.deliver(
       tokens.map((t) => ({
         token: t.token,
-        title: 'Saku',
+        title: 'BoLui',
         body: 'Test notification from the dev server',
         data: { type: 'test', id: userId },
       })),

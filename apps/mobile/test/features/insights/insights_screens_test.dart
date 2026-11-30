@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/di/session.dart';
-import 'package:saku/features/insights/domain/entities/insight.dart';
-import 'package:saku/features/insights/presentation/providers/insights_providers.dart';
-import 'package:saku/features/insights/presentation/screens/insight_month_screen.dart';
-import 'package:saku/features/insights/presentation/screens/insights_screen.dart';
+import 'package:bolui/core/di/session.dart';
+import 'package:bolui/features/insights/domain/entities/insight.dart';
+import 'package:bolui/features/insights/presentation/providers/insights_providers.dart';
+import 'package:bolui/features/insights/presentation/screens/insight_month_screen.dart';
+import 'package:bolui/features/insights/presentation/screens/insights_screen.dart';
 
 import '../../support/harness.dart';
 import 'insights_fakes.dart';

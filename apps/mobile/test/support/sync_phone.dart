@@ -1,10 +1,10 @@
 import 'package:decimal/decimal.dart';
-import 'package:saku/core/database/app_database.dart';
-import 'package:saku/core/database/outbox_writer.dart';
-import 'package:saku/core/utils/clock.dart';
-import 'package:saku/core/utils/ids.dart';
-import 'package:saku/features/sync/data/datasources/local/sync_local_store.dart';
-import 'package:saku/features/sync/domain/usecases/sync_engine.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/database/outbox_writer.dart';
+import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/core/utils/ids.dart';
+import 'package:bolui/features/sync/data/datasources/local/sync_local_store.dart';
+import 'package:bolui/features/sync/domain/usecases/sync_engine.dart';
 
 import 'fake_sync_server.dart';
 import 'harness.dart' show testNow;

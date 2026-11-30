@@ -1,6 +1,6 @@
 import '../converters.dart';
 
--- Waiting payments (Koban pending_payments + Saku columns), spec 12.4. Never synced.
+-- Waiting payments (Koban pending_payments + BoLui columns), spec 12.4. Never synced.
 -- transactionType spent|received; format known|unknown; counterpartyClass business|person|unknown.
 -- categoryHint: a canonical category an exact rule suggests (Grab ride → transport).
 CREATE TABLE pending_payments (

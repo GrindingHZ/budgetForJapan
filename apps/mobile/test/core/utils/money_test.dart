@@ -1,8 +1,8 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/utils/amount_input.dart';
-import 'package:saku/core/utils/ids.dart';
-import 'package:saku/core/utils/money.dart';
+import 'package:bolui/core/utils/amount_input.dart';
+import 'package:bolui/core/utils/ids.dart';
+import 'package:bolui/core/utils/money.dart';
 
 Decimal d(String v) => Decimal.parse(v);
 

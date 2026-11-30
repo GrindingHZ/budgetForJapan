@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/capture/domain/rules/card_mask.dart';
+import 'package:bolui/features/capture/domain/rules/card_mask.dart';
 
 void main() {
   test(

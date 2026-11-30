@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/database/app_database.dart';
-import 'package:saku/core/utils/clock.dart';
-import 'package:saku/features/sync/domain/usecases/sync_engine.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/features/sync/domain/usecases/sync_engine.dart';
 
 import '../../support/fake_sync_server.dart';
 import '../../support/sync_phone.dart';

@@ -23,7 +23,7 @@ export function testEnv(
 }
 
 /** A valid svix secret for tests only (base64 of a fixed string). */
-export const WEBHOOK_SECRET = `whsec_${Buffer.from('saku-e2e-webhook-secret-32-bytes!!').toString('base64')}`;
+export const WEBHOOK_SECRET = `whsec_${Buffer.from('bolui-e2e-webhook-secret-32-bytes!!').toString('base64')}`;
 
 export async function startApp(overrides: Record<string, string | undefined> = {}): Promise<{
   app: INestApplication;

@@ -1,11 +1,11 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/utils/periods.dart';
-import 'package:saku/features/budget/domain/entities/plan_targets.dart';
-import 'package:saku/features/budget/domain/rules/plan_calculator.dart';
-import 'package:saku/features/categories/domain/entities/category.dart';
-import 'package:saku/features/payments/domain/entities/payment.dart';
-import 'package:saku/features/payments/domain/entities/payment_type.dart';
+import 'package:bolui/core/utils/periods.dart';
+import 'package:bolui/features/budget/domain/entities/plan_targets.dart';
+import 'package:bolui/features/budget/domain/rules/plan_calculator.dart';
+import 'package:bolui/features/categories/domain/entities/category.dart';
+import 'package:bolui/features/payments/domain/entities/payment.dart';
+import 'package:bolui/features/payments/domain/entities/payment_type.dart';
 
 import '../../../support/categories.dart';
 

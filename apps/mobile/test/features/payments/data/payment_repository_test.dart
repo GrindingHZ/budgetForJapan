@@ -3,16 +3,16 @@ import 'dart:convert';
 import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/database/app_database.dart';
-import 'package:saku/core/database/outbox_writer.dart';
-import 'package:saku/core/utils/clock.dart';
-import 'package:saku/core/utils/ids.dart';
-import 'package:saku/features/capture/data/repositories/my_accounts_repository_impl.dart';
-import 'package:saku/features/capture/domain/rules/counterparty_class.dart';
-import 'package:saku/features/payments/data/repositories/payment_repository_impl.dart';
-import 'package:saku/features/payments/domain/entities/payment.dart';
-import 'package:saku/features/payments/domain/entities/payment_type.dart';
-import 'package:saku/features/payments/domain/usecases/filter_payments.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/database/outbox_writer.dart';
+import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/core/utils/ids.dart';
+import 'package:bolui/features/capture/data/repositories/my_accounts_repository_impl.dart';
+import 'package:bolui/features/capture/domain/rules/counterparty_class.dart';
+import 'package:bolui/features/payments/data/repositories/payment_repository_impl.dart';
+import 'package:bolui/features/payments/domain/entities/payment.dart';
+import 'package:bolui/features/payments/domain/entities/payment_type.dart';
+import 'package:bolui/features/payments/domain/usecases/filter_payments.dart';
 
 import '../../../support/test_db.dart';
 

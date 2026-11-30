@@ -9,28 +9,28 @@ import '../../../../core/widgets/online_gate.dart';
 import '../../../../core/widgets/social_errors.dart';
 import '../providers/friends_providers.dart';
 
-/// My QR (BR-FRD-01): the `saku://friend/<code>` link, never an email.
+/// My QR (BR-FRD-01): the `bolui://friend/<code>` link, never an email.
 class MyQrScreen extends ConsumerWidget {
   const MyQrScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final code = ref.watch(myFriendCodeProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.friendsMyQr)),
       body: OnlineGate(
         child: switch (code) {
           AsyncData(:final value) => ListView(
-            padding: const EdgeInsets.all(SakuSpace.l),
+            padding: const EdgeInsets.all(BoLuiSpace.l),
             children: [
               Center(
                 child: Container(
-                  padding: const EdgeInsets.all(SakuSpace.m),
+                  padding: const EdgeInsets.all(BoLuiSpace.m),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(SakuSpace.cardRadius),
+                    borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
                   ),
                   child: QrImageView(
                     key: const Key('my-qr'),
@@ -40,21 +40,21 @@ class MyQrScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: SakuSpace.m),
+              const SizedBox(height: BoLuiSpace.m),
               Center(
                 child: Text(
                   value.code,
                   key: const Key('my-friend-code'),
-                  style: SakuType.title,
+                  style: BoLuiType.title,
                 ),
               ),
-              const SizedBox(height: SakuSpace.s),
+              const SizedBox(height: BoLuiSpace.s),
               Text(
                 l.friendsMyQrHint,
                 textAlign: TextAlign.center,
-                style: SakuType.body.copyWith(color: c.muted),
+                style: BoLuiType.body.copyWith(color: c.muted),
               ),
-              const SizedBox(height: SakuSpace.m),
+              const SizedBox(height: BoLuiSpace.m),
               OutlinedButton.icon(
                 key: const Key('my-qr-share'),
                 onPressed: () => ref.read(textShareProvider)(value.link),

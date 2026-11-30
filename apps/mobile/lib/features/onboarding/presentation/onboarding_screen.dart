@@ -40,7 +40,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final state = ref.watch(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);
     final n = OnboardingRules.stepNumber(state.step);
@@ -132,7 +132,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
             body: l.forceStopBody,
             color: c.warn,
           ),
-          const SizedBox(height: SakuSpace.m),
+          const SizedBox(height: BoLuiSpace.m),
           FilledButton(
             key: const Key('onb-running-next'),
             onPressed: controller.runningDone,
@@ -159,24 +159,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(SakuSpace.l),
+          padding: const EdgeInsets.all(BoLuiSpace.l),
           children: [
-            const SizedBox(height: SakuSpace.l),
-            Text(l.appTitle, style: SakuType.title.copyWith(color: c.primary)),
+            const SizedBox(height: BoLuiSpace.l),
+            Text(l.appTitle, style: BoLuiType.title.copyWith(color: c.primary)),
             if (n != null)
               Text(
                 l.onbStep(n, OnboardingRules.stepCount),
                 key: const Key('onb-step'),
-                style: SakuType.label.copyWith(color: c.muted),
+                style: BoLuiType.label.copyWith(color: c.muted),
               ),
-            const SizedBox(height: SakuSpace.l),
-            Text(title, style: SakuType.display.copyWith(fontSize: 28)),
-            const SizedBox(height: SakuSpace.m),
-            Text(body, style: SakuType.body.copyWith(color: c.muted)),
-            const SizedBox(height: SakuSpace.l),
+            const SizedBox(height: BoLuiSpace.l),
+            Text(title, style: BoLuiType.display.copyWith(fontSize: 28)),
+            const SizedBox(height: BoLuiSpace.m),
+            Text(body, style: BoLuiType.body.copyWith(color: c.muted)),
+            const SizedBox(height: BoLuiSpace.l),
             ...actions.map(
               (w) => Padding(
-                padding: const EdgeInsets.only(bottom: SakuSpace.s),
+                padding: const EdgeInsets.only(bottom: BoLuiSpace.s),
                 child: w,
               ),
             ),
@@ -207,10 +207,10 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(SakuSpace.m),
+        padding: const EdgeInsets.all(BoLuiSpace.m),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -218,14 +218,14 @@ class _Step extends StatelessWidget {
               done ? Icons.check_circle : icon,
               color: done ? c.received : (color ?? c.primary),
             ),
-            const SizedBox(width: SakuSpace.m),
+            const SizedBox(width: BoLuiSpace.m),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: SakuType.label),
-                  const SizedBox(height: SakuSpace.xs),
-                  Text(body, style: SakuType.body),
+                  Text(title, style: BoLuiType.label),
+                  const SizedBox(height: BoLuiSpace.xs),
+                  Text(body, style: BoLuiType.body),
                   ?action,
                 ],
               ),

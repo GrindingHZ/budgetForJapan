@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:saku/features/capture/data/services/payment_apps.dart';
-import 'package:saku/features/onboarding/domain/onboarding_rules.dart';
-import 'package:saku/main.dart' as app;
+import 'package:bolui/features/capture/data/services/payment_apps.dart';
+import 'package:bolui/features/onboarding/domain/onboarding_rules.dart';
+import 'package:bolui/main.dart' as app;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Device smoke test (spec 17.1, Patrol on the emulator). It needs the local
@@ -13,8 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///   patrol test -t integration_test/app_smoke_test.dart \
 ///     --flavor dev --dart-define-from-file=env/local.json
 ///
-/// SAKU_E2E_USER picks the seeded persona (default meiling).
-const _user = String.fromEnvironment('SAKU_E2E_USER', defaultValue: 'meiling');
+/// BOLUI_E2E_USER picks the seeded persona (default meiling).
+const _user = String.fromEnvironment('BOLUI_E2E_USER', defaultValue: 'meiling');
 
 const _timeout = Duration(seconds: 30);
 

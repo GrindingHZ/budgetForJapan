@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/di/slots.dart';
-import 'package:saku/features/home/presentation/screens/home_screen.dart';
+import 'package:bolui/core/di/slots.dart';
+import 'package:bolui/features/home/presentation/screens/home_screen.dart';
 
 import '../../support/harness.dart';
 import '../../support/seed.dart';

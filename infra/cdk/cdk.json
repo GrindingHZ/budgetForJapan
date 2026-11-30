@@ -1,5 +1,5 @@
 {
-  "app": "npx ts-node --prefer-ts-exts bin/saku.ts",
+  "app": "npx ts-node --prefer-ts-exts bin/bolui.ts",
   "watch": {
     "include": ["**"],
     "exclude": [
@@ -17,8 +17,8 @@
   "context": {
     "region": "ap-southeast-5",
     "availabilityZones": ["ap-southeast-5a", "ap-southeast-5b"],
-    "domain": "saku.example",
-    "githubRepo": "saku-app/saku",
+    "domain": "bolui.example",
+    "githubRepo": "bolui-app/bolui",
     "dev": {
       "account": "111111111111",
       "appEnvName": "staging",

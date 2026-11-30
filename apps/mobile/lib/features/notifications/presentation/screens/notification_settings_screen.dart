@@ -33,19 +33,19 @@ class NotificationSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final settings = ref.watch(notificationSettingsProvider);
     Widget note(String text, {Key? key}) => Padding(
       padding: const EdgeInsets.fromLTRB(
-        SakuSpace.m,
-        SakuSpace.s,
-        SakuSpace.m,
-        SakuSpace.s,
+        BoLuiSpace.m,
+        BoLuiSpace.s,
+        BoLuiSpace.m,
+        BoLuiSpace.s,
       ),
       child: Text(
         text,
         key: key,
-        style: SakuType.caption.copyWith(color: c.muted),
+        style: BoLuiType.caption.copyWith(color: c.muted),
       ),
     );
 
@@ -76,14 +76,14 @@ class NotificationSettingsScreen extends ConsumerWidget {
         ),
         data: (s) => s == null
             ? ListView(
-                padding: const EdgeInsets.all(SakuSpace.m),
+                padding: const EdgeInsets.all(BoLuiSpace.m),
                 children: [
                   Text(
                     l.notifSignedOut,
                     key: const Key('notif-signed-out'),
-                    style: SakuType.body.copyWith(color: c.muted),
+                    style: BoLuiType.body.copyWith(color: c.muted),
                   ),
-                  const SizedBox(height: SakuSpace.m),
+                  const SizedBox(height: BoLuiSpace.m),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: FilledButton(

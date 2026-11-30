@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/capture/domain/rules/types.dart';
+import 'package:bolui/features/capture/domain/rules/types.dart';
 
 void main() {
   test('transaction type names equal the Kotlin constants', () {

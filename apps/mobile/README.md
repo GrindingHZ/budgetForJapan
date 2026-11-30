@@ -1,4 +1,4 @@
-# Saku – mobile app (Flutter, Android)
+# BoLui – mobile app (Flutter, Android)
 
 Flutter 3.41.4 through fvm (`.fvmrc`). Run every command from this folder.
 
@@ -10,7 +10,7 @@ fvm flutter run --flavor dev --dart-define-from-file=env/local.json
 cd android && ./gradlew :app:testDevDebugUnitTest
 ```
 
-Flavors: `dev` (my.saku.app.dev), `staging` (my.saku.app.staging), `prod` (my.saku.app).
+Flavors: `dev` (my.bolui.app.dev), `staging` (my.bolui.app.staging), `prod` (my.bolui.app).
 Environment files: `env/local.json` (emulator), `env/local-usb.json` (USB phone with
 `adb reverse`), `env/staging.json`, `env/prod.json`, read only through `lib/core/config/env.dart`.
 
@@ -26,8 +26,8 @@ Environment files: `env/local.json` (emulator), `env/local-usb.json` (USB phone 
   `lib/core/di/session.dart`. Push is optional: `--dart-define=FCM_ENABLED=true` plus a
   `google-services.json` turn on FCM; without them the app syncs on saves, start/resume, network
   back and every 15 min (workmanager).
-- Live API test: `SAKU_API_URL=http://localhost:3000 fvm flutter test test/integration`
-  (optionally `SAKU_DEV_USER=meiling`; otherwise a throwaway user is created and deleted).
+- Live API test: `BOLUI_API_URL=http://localhost:3000 fvm flutter test test/integration`
+  (optionally `BOLUI_DEV_USER=meiling`; otherwise a throwaway user is created and deleted).
 
 ## Insights, push, deep links and updates (P7)
 
@@ -41,12 +41,12 @@ Environment files: `env/local.json` (emulator), `env/local-usb.json` (USB phone 
 - Push (only with `FCM_ENABLED=true`): pushes in front show a snack bar with Open; a tap (also the
   one that started the app) opens the route for `{type, id}` (`domain/rules/push_routing.dart`,
   `PushListener` in main.dart, `core/push/push_inbox.dart`).
-- Deep links: `saku://friend/<code>`, `saku://post/<id>`, `saku://group/<id>` (intent filter on
+- Deep links: `bolui://friend/<code>`, `bolui://post/<id>`, `bolui://group/<id>` (intent filter on
   MainActivity; go_router redirect in `core/router/deep_links.dart`). Try one:
-  `adb shell am start -a android.intent.action.VIEW -d saku://group/<id> my.saku.app.dev`.
+  `adb shell am start -a android.intent.action.VIEW -d bolui://group/<id> my.bolui.app.dev`.
 - Self-updater (`features/update`, TR-UPD-01): once a day it reads `RELEASES_MANIFEST_URL`
   (`latest.json`); Home shows "Update available" and Settings → Check for updates downloads the
-  APK, checks its SHA-256 and hands it to `my.saku.app/update`, which checks the package name and
+  APK, checks its SHA-256 and hands it to `my.bolui.app/update`, which checks the package name and
   version code (ApkCheck) before the PackageInstaller session.
 - Device tests: `integration_test/` with Patrol and `tool/grant_listener.sh`; see
   `docs/runbooks/e2e-emulator.md`.
@@ -62,5 +62,5 @@ Environment files: `env/local.json` (emulator), `env/local-usb.json` (USB phone 
   uploaded by a separate dio (no auth headers) to the pre-signed URL, then `POST /v1/posts`.
 - BR-PST-05: paymentId → post ids live in shared_preferences (`posts.byPayment`), not drift, so no
   schema migration; the feed also refills it from my own posts' `paymentId`.
-- Live check of E2E-07: `SAKU_API_URL=http://localhost:3000 SAKU_PHOTO=/path/to.jpg
+- Live check of E2E-07: `BOLUI_API_URL=http://localhost:3000 BOLUI_PHOTO=/path/to.jpg
   fvm flutter test test/integration/live_social_test.dart`.

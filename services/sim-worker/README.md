@@ -1,9 +1,9 @@
 # sim-worker
 
-Notification simulator backend for Saku (spec 15.3, TR-SIM-02/04). It renders the Appendix C
+Notification simulator backend for BoLui (spec 15.3, TR-SIM-02/04). It renders the Appendix C
 templates, plays YAML scenarios and keeps one outbox per Fake Bank package. The Fake Bank app
 (`apps/fake_bank`) long-polls the outbox and posts each item as a real Android notification. The
-Saku listener then captures it like a real bank notification.
+BoLui listener then captures it like a real bank notification.
 
 Node + TypeScript (strict), Fastify 5, in-memory store (a restart drops the outbox). Port **7070**.
 

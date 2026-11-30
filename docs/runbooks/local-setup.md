@@ -1,6 +1,6 @@
 # Local setup
 
-This runbook gets the whole Saku stack running on one machine: Docker stack, Android emulator, the dev app, and the Fake Bank simulator. It follows spec 15.1–15.3 and 12.8.
+This runbook gets the whole BoLui stack running on one machine: Docker stack, Android emulator, the dev app, and the Fake Bank simulator. It follows spec 15.1–15.3 and 12.8.
 
 ## 1. Tools
 
@@ -36,9 +36,9 @@ make seed                     # 10 personas (spec 15.4)
 | --------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | api             | 3000            | `AUTH_MODE=dev`, `AI_PROVIDER=fake`, runs migrations on start                                                                       |
 | sim-worker      | 7070            | Fake Bank outbox and scenarios                                                                                                      |
-| localstack (S3) | 4566            | buckets `app-media-local` (media) and `saku-releases` (local updater)                                                               |
-| postgres        | **5433** → 5432 | `postgres://saku:saku@localhost:5433/saku`. Inside Compose it is `postgres:5432`. Set `POSTGRES_HOST_PORT` to change the host port. |
-| adminer         | 8080            | `make up-tools`, then server `postgres`, user/password/db `saku`                                                                    |
+| localstack (S3) | 4566            | buckets `app-media-local` (media) and `bolui-releases` (local updater)                                                               |
+| postgres        | **5433** → 5432 | `postgres://bolui:bolui@localhost:5433/bolui`. Inside Compose it is `postgres:5432`. Set `POSTGRES_HOST_PORT` to change the host port. |
+| adminer         | 8080            | `make up-tools`, then server `postgres`, user/password/db `bolui`                                                                    |
 
 Useful commands: `make logs SERVICE=api`, `make down` (keeps data), `make down-v` (deletes the database volume).
 
@@ -68,7 +68,7 @@ make grant-listener   # notification access without the Settings screen
 ```
 
 `make grant-listener` runs
-`adb shell cmd notification allow_listener my.saku.app.dev/my.saku.app.listener.ExpenseNotificationListener`.
+`adb shell cmd notification allow_listener my.bolui.app.dev/my.bolui.app.listener.ExpenseNotificationListener`.
 
 Sign in with dev auth: in `AUTH_MODE=dev` the app sends `X-Dev-User: <username>`. Use a seeded persona such as `meiling` or `kev.new`.
 

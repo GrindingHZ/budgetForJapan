@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Saku'**
+  /// **'BoLui'**
   String get appTitle;
 
   /// No description provided for @tagline.
@@ -151,13 +151,13 @@ abstract class AppLocalizations {
   /// No description provided for @placeholderBody.
   ///
   /// In en, this message translates to:
-  /// **'This part of Saku is still being built.'**
+  /// **'This part of BoLui is still being built.'**
   String get placeholderBody;
 
   /// No description provided for @loadFailed.
   ///
   /// In en, this message translates to:
-  /// **'Saku could not load your data. Close Saku and open it again.'**
+  /// **'BoLui could not load your data. Close BoLui and open it again.'**
   String get loadFailed;
 
   /// No description provided for @trackingOn.
@@ -181,7 +181,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackingNoAccess.
   ///
   /// In en, this message translates to:
-  /// **'Turn on notification access so Saku can read payments.'**
+  /// **'Turn on notification access so BoLui can read payments.'**
   String get trackingNoAccess;
 
   /// No description provided for @waitingCount.
@@ -823,7 +823,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentAppsBody.
   ///
   /// In en, this message translates to:
-  /// **'Saku reads notifications only from the apps you tick.'**
+  /// **'BoLui reads notifications only from the apps you tick.'**
   String get paymentAppsBody;
 
   /// No description provided for @paymentAppsSearch.
@@ -841,7 +841,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentAppsNone.
   ///
   /// In en, this message translates to:
-  /// **'No apps ticked: Saku reads nothing.'**
+  /// **'No apps ticked: BoLui reads nothing.'**
   String get paymentAppsNone;
 
   /// No description provided for @paymentAppsSaved.
@@ -865,7 +865,7 @@ abstract class AppLocalizations {
   /// No description provided for @restartTrackingBody.
   ///
   /// In en, this message translates to:
-  /// **'Use this when new payments stop showing up in Saku.'**
+  /// **'Use this when new payments stop showing up in BoLui.'**
   String get restartTrackingBody;
 
   /// No description provided for @reconnectAttempted.
@@ -883,25 +883,25 @@ abstract class AppLocalizations {
   /// No description provided for @reconnectThrottled.
   ///
   /// In en, this message translates to:
-  /// **'Saku tried a moment ago. Wait a little and try again.'**
+  /// **'BoLui tried a moment ago. Wait a little and try again.'**
   String get reconnectThrottled;
 
   /// No description provided for @reconnectFailed.
   ///
   /// In en, this message translates to:
-  /// **'Saku could not restart tracking.'**
+  /// **'BoLui could not restart tracking.'**
   String get reconnectFailed;
 
   /// No description provided for @forceStopTitle.
   ///
   /// In en, this message translates to:
-  /// **'Don\'t Force stop Saku'**
+  /// **'Don\'t Force stop BoLui'**
   String get forceStopTitle;
 
   /// No description provided for @forceStopBody.
   ///
   /// In en, this message translates to:
-  /// **'If you Force stop Saku in Android settings, Android stops payment tracking until you open Saku again. This is an Android rule.'**
+  /// **'If you Force stop BoLui in Android settings, Android stops payment tracking until you open BoLui again. This is an Android rule.'**
   String get forceStopBody;
 
   /// No description provided for @batteryTitle.
@@ -913,7 +913,7 @@ abstract class AppLocalizations {
   /// No description provided for @batteryBody.
   ///
   /// In en, this message translates to:
-  /// **'Set Saku\'s battery use to No restrictions, so Android does not stop tracking in the background.'**
+  /// **'Set BoLui\'s battery use to No restrictions, so Android does not stop tracking in the background.'**
   String get batteryBody;
 
   /// No description provided for @batteryDone.
@@ -937,7 +937,7 @@ abstract class AppLocalizations {
   /// No description provided for @xiaomiBody.
   ///
   /// In en, this message translates to:
-  /// **'Turn on Autostart for Saku, set Battery saver to No restrictions, and lock Saku in Recent apps.'**
+  /// **'Turn on Autostart for BoLui, set Battery saver to No restrictions, and lock BoLui in Recent apps.'**
   String get xiaomiBody;
 
   /// No description provided for @openAutostart.
@@ -1033,7 +1033,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbWelcomeBody.
   ///
   /// In en, this message translates to:
-  /// **'Saku reads your bank and wallet notifications, so you do not type payments. You check each one with one swipe.'**
+  /// **'BoLui reads your bank and wallet notifications, so you do not type payments. You check each one with one swipe.'**
   String get onbWelcomeBody;
 
   /// No description provided for @getStarted.
@@ -1057,7 +1057,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbAccessBody.
   ///
   /// In en, this message translates to:
-  /// **'Saku reads notifications only from the payment apps you pick. Nothing counts until you check it.'**
+  /// **'BoLui reads notifications only from the payment apps you pick. Nothing counts until you check it.'**
   String get onbAccessBody;
 
   /// No description provided for @turnOnAccess.
@@ -1117,7 +1117,7 @@ abstract class AppLocalizations {
   /// No description provided for @finishOnboarding.
   ///
   /// In en, this message translates to:
-  /// **'Start using Saku'**
+  /// **'Start using BoLui'**
   String get finishOnboarding;
 
   /// No description provided for @meTitle.
@@ -1189,7 +1189,7 @@ abstract class AppLocalizations {
   /// No description provided for @insightsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No monthly summaries yet. Saku writes one on the 1st of each month for the month before.'**
+  /// **'No monthly summaries yet. BoLui writes one on the 1st of each month for the month before.'**
   String get insightsEmpty;
 
   /// No description provided for @insightsSignedOut.
@@ -1285,7 +1285,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifIntro.
   ///
   /// In en, this message translates to:
-  /// **'Choose which push notifications Saku sends to this phone.'**
+  /// **'Choose which push notifications BoLui sends to this phone.'**
   String get notifIntro;
 
   /// No description provided for @notifFriendRequestReceived.
@@ -1435,7 +1435,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateUpToDate.
   ///
   /// In en, this message translates to:
-  /// **'Saku is up to date.'**
+  /// **'BoLui is up to date.'**
   String get updateUpToDate;
 
   /// No description provided for @updateAvailableTitle.
@@ -1447,7 +1447,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateAvailableBody.
   ///
   /// In en, this message translates to:
-  /// **'Saku {version} is ready to install.'**
+  /// **'BoLui {version} is ready to install.'**
   String updateAvailableBody(String version);
 
   /// No description provided for @updateWhatsNew.
@@ -1513,13 +1513,13 @@ abstract class AppLocalizations {
   /// No description provided for @updateWrongApk.
   ///
   /// In en, this message translates to:
-  /// **'The file is not this Saku app or not the offered version. Nothing was installed.'**
+  /// **'The file is not this BoLui app or not the offered version. Nothing was installed.'**
   String get updateWrongApk;
 
   /// No description provided for @updateAllowInstall.
   ///
   /// In en, this message translates to:
-  /// **'Allow Saku to install apps on the Android screen, then tap Download again.'**
+  /// **'Allow BoLui to install apps on the Android screen, then tap Download again.'**
   String get updateAllowInstall;
 
   /// No description provided for @updateNotConfigured.
@@ -1531,19 +1531,19 @@ abstract class AppLocalizations {
   /// No description provided for @updateBanner.
   ///
   /// In en, this message translates to:
-  /// **'Update available: Saku {version}'**
+  /// **'Update available: BoLui {version}'**
   String updateBanner(String version);
 
   /// No description provided for @updateRequiredNote.
   ///
   /// In en, this message translates to:
-  /// **'The server needs a newer Saku to keep syncing. Install the update below.'**
+  /// **'The server needs a newer BoLui to keep syncing. Install the update below.'**
   String get updateRequiredNote;
 
   /// No description provided for @privacyIntro.
   ///
   /// In en, this message translates to:
-  /// **'Saku follows Malaysia\'s Personal Data Protection Act 2010 (PDPA). This notice says what Saku keeps, where it is kept and who can see it.'**
+  /// **'BoLui follows Malaysia\'s Personal Data Protection Act 2010 (PDPA). This notice says what BoLui keeps, where it is kept and who can see it.'**
   String get privacyIntro;
 
   /// No description provided for @privacyUploadedTitle.
@@ -1555,7 +1555,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyUploadedIntro.
   ///
   /// In en, this message translates to:
-  /// **'Only when you sign in and tap I agree, Saku uploads these to your account:'**
+  /// **'Only when you sign in and tap I agree, BoLui uploads these to your account:'**
   String get privacyUploadedIntro;
 
   /// No description provided for @privacyUploadedSocial.
@@ -1615,7 +1615,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'Saku asks for I agree before the first sync. Without it nothing is uploaded and online features stay off.'**
+  /// **'BoLui asks for I agree before the first sync. Without it nothing is uploaded and online features stay off.'**
   String get privacyConsentBody;
 
   /// No description provided for @privacyDeleteTitle.
@@ -1879,7 +1879,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanCameraDenied.
   ///
   /// In en, this message translates to:
-  /// **'Saku needs the camera to scan a QR code. Allow it in Android Settings.'**
+  /// **'BoLui needs the camera to scan a QR code. Allow it in Android Settings.'**
   String get scanCameraDenied;
 
   /// No description provided for @scanFailed.
@@ -1909,7 +1909,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendsMyQrHint.
   ///
   /// In en, this message translates to:
-  /// **'Friends scan this with Saku to send you a friend request. It holds your friend code, never your email.'**
+  /// **'Friends scan this with BoLui to send you a friend request. It holds your friend code, never your email.'**
   String get friendsMyQrHint;
 
   /// No description provided for @friendsScan.
@@ -1927,13 +1927,13 @@ abstract class AppLocalizations {
   /// No description provided for @friendsScanHint.
   ///
   /// In en, this message translates to:
-  /// **'Point the camera at the QR in your friend\'s Saku (Friends → My QR).'**
+  /// **'Point the camera at the QR in your friend\'s BoLui (Friends → My QR).'**
   String get friendsScanHint;
 
   /// No description provided for @friendsCodeInvalid.
   ///
   /// In en, this message translates to:
-  /// **'This is not a Saku friend code.'**
+  /// **'This is not a BoLui friend code.'**
   String get friendsCodeInvalid;
 
   /// No description provided for @friendsBlockedTitle.
@@ -2113,7 +2113,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendsConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'This code belongs to a Saku user. They see your display name and username, and can accept or decline.'**
+  /// **'This code belongs to a BoLui user. They see your display name and username, and can accept or decline.'**
   String get friendsConfirmBody;
 
   /// No description provided for @friendsCodeLabel.
@@ -2269,13 +2269,13 @@ abstract class AppLocalizations {
   /// No description provided for @groupQrHint.
   ///
   /// In en, this message translates to:
-  /// **'Scan with Saku: Groups → Join group → Scan QR.'**
+  /// **'Scan with BoLui: Groups → Join group → Scan QR.'**
   String get groupQrHint;
 
   /// No description provided for @groupShareText.
   ///
   /// In en, this message translates to:
-  /// **'Join my Saku group {name} with the code {code}.'**
+  /// **'Join my BoLui group {name} with the code {code}.'**
   String groupShareText(String name, String code);
 
   /// No description provided for @groupRequestsTitle.
@@ -3127,13 +3127,13 @@ abstract class AppLocalizations {
   /// No description provided for @consentTitle.
   ///
   /// In en, this message translates to:
-  /// **'What Saku uploads'**
+  /// **'What BoLui uploads'**
   String get consentTitle;
 
   /// No description provided for @consentIntro.
   ///
   /// In en, this message translates to:
-  /// **'To sync, Saku uploads these to your account:'**
+  /// **'To sync, BoLui uploads these to your account:'**
   String get consentIntro;
 
   /// No description provided for @consentPayments.

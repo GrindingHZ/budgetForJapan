@@ -147,7 +147,7 @@ class _AmountSheetState extends State<_AmountSheet> {
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
       decoration: InputDecoration(prefixText: 'RM ', errorText: _error),
-      style: SakuType.title.copyWith(fontFeatures: SakuType.tabular),
+      style: BoLuiType.title.copyWith(fontFeatures: BoLuiType.tabular),
       onSubmitted: (_) => _save(),
     ),
   );
@@ -167,19 +167,19 @@ class _SheetFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.fromLTRB(
-      SakuSpace.m,
+      BoLuiSpace.m,
       0,
-      SakuSpace.m,
-      MediaQuery.viewInsetsOf(context).bottom + SakuSpace.m,
+      BoLuiSpace.m,
+      MediaQuery.viewInsetsOf(context).bottom + BoLuiSpace.m,
     ),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(title, style: SakuType.title),
-        const SizedBox(height: SakuSpace.m),
+        Text(title, style: BoLuiType.title),
+        const SizedBox(height: BoLuiSpace.m),
         child,
-        const SizedBox(height: SakuSpace.s),
+        const SizedBox(height: BoLuiSpace.s),
         FilledButton(
           key: const Key('sheet-save'),
           onPressed: onSave,

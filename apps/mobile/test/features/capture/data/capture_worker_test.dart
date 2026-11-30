@@ -1,16 +1,16 @@
 import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/database/app_database.dart';
-import 'package:saku/core/database/outbox_writer.dart';
-import 'package:saku/core/platform/capture_host.dart';
-import 'package:saku/core/utils/clock.dart';
-import 'package:saku/core/utils/ids.dart';
-import 'package:saku/features/capture/data/repositories/my_accounts_repository_impl.dart';
-import 'package:saku/features/capture/data/repositories/pending_payment_repository_impl.dart';
-import 'package:saku/features/capture/data/services/capture_worker.dart';
-import 'package:saku/features/capture/data/services/payment_apps.dart';
-import 'package:saku/features/capture/domain/rules/counterparty_class.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/database/outbox_writer.dart';
+import 'package:bolui/core/platform/capture_host.dart';
+import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/core/utils/ids.dart';
+import 'package:bolui/features/capture/data/repositories/my_accounts_repository_impl.dart';
+import 'package:bolui/features/capture/data/repositories/pending_payment_repository_impl.dart';
+import 'package:bolui/features/capture/data/services/capture_worker.dart';
+import 'package:bolui/features/capture/data/services/payment_apps.dart';
+import 'package:bolui/features/capture/domain/rules/counterparty_class.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -208,7 +208,7 @@ void main() {
     });
   });
 
-  group('Saku additions (12.3)', () {
+  group('BoLui additions (12.3)', () {
     test('the card gets the key, class and own transfer', () async {
       await prefs.setStringList('payment_app_allowlist', [tng]);
       host.queue.addAll([

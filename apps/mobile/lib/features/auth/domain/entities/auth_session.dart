@@ -10,7 +10,7 @@ enum AuthMethod {
       values.where((m) => m.name == v).firstOrNull;
 }
 
-/// The signed-in identity of the auth provider (not yet the Saku profile).
+/// The signed-in identity of the auth provider (not yet the BoLui profile).
 class AuthSession {
   const AuthSession({
     required this.method,

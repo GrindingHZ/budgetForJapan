@@ -125,7 +125,7 @@ export class FriendCodeDto {
   @ApiProperty({ example: 'K7Q2MZ9D' })
   friendCode!: string;
 
-  @ApiProperty({ example: 'saku://friend/K7Q2MZ9D', description: 'Link the QR code holds.' })
+  @ApiProperty({ example: 'bolui://friend/K7Q2MZ9D', description: 'Link the QR code holds.' })
   link!: string;
 }
 

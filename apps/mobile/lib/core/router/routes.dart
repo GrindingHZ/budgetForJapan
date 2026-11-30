@@ -22,8 +22,8 @@ abstract final class Routes {
   static String payment(String id) => '/payments/$id';
   static String share(String paymentId) => '/share/$paymentId';
 
-  // Social (P5/P6). Deep links: saku://friend/<code> → /friends/add?code=,
-  // saku://post/<id> → /posts/<id>, saku://group/<id> → /groups/<id>.
+  // Social (P5/P6). Deep links: bolui://friend/<code> → /friends/add?code=,
+  // bolui://post/<id> → /posts/<id>, bolui://group/<id> → /groups/<id>.
   static const friends = '/friends';
 
   /// The Social tab with [tab] open: feed | friends | requests | groups.

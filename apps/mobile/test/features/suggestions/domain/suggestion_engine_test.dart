@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/capture/domain/rules/counterparty_class.dart';
-import 'package:saku/features/categories/domain/entities/category.dart';
-import 'package:saku/features/payments/domain/entities/payment_type.dart';
-import 'package:saku/features/suggestions/domain/entities/suggestion_inputs.dart';
-import 'package:saku/features/suggestions/domain/rules/suggestion_engine.dart';
-import 'package:saku/features/suggestions/domain/suggestion_provider.dart';
+import 'package:bolui/features/capture/domain/rules/counterparty_class.dart';
+import 'package:bolui/features/categories/domain/entities/category.dart';
+import 'package:bolui/features/payments/domain/entities/payment_type.dart';
+import 'package:bolui/features/suggestions/domain/entities/suggestion_inputs.dart';
+import 'package:bolui/features/suggestions/domain/rules/suggestion_engine.dart';
+import 'package:bolui/features/suggestions/domain/suggestion_provider.dart';
 
 import '../../../support/categories.dart';
 

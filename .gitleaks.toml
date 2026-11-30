@@ -1,6 +1,6 @@
 # gitleaks config (TR-VC-08). Runs in CI on every PR (pr-hygiene.yml).
 # Local: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 dir /repo --config /repo/.gitleaks.toml
-title = "Saku gitleaks config"
+title = "BoLui gitleaks config"
 
 [extend]
 useDefault = true
@@ -37,7 +37,7 @@ paths = [
 ]
 regexes = [
   '''local-dev-crowd-hash-secret-not-for-prod''',
-  '''postgres://saku:saku@''',
+  '''postgres://bolui:bolui@''',
   '''AWS_(?:ACCESS_KEY_ID|SECRET_ACCESS_KEY)[=:]\s*"?test"?''',
   '''\$RUNNER_TEMP''',
   '''\$(?:STORE|KEY)_PASSWORD''',

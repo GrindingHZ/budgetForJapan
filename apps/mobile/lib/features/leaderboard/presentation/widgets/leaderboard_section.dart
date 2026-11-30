@@ -32,7 +32,7 @@ class _LeaderboardSectionState extends ConsumerState<LeaderboardSection> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final months = ref.watch(leaderboardMonthsProvider);
     final month = _month ?? months.first.wire;
     final query = (widget.groupId, month, _tab);
@@ -43,20 +43,20 @@ class _LeaderboardSectionState extends ConsumerState<LeaderboardSection> {
     return Card(
       key: const Key('leaderboard'),
       margin: const EdgeInsets.symmetric(
-        horizontal: SakuSpace.m,
-        vertical: SakuSpace.s,
+        horizontal: BoLuiSpace.m,
+        vertical: BoLuiSpace.s,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: SakuSpace.m),
+        padding: const EdgeInsets.symmetric(vertical: BoLuiSpace.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: SakuSpace.m),
+              padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.leaderboardTitle, style: SakuType.title),
+                  Text(l.leaderboardTitle, style: BoLuiType.title),
                   DropdownButton<String>(
                     key: const Key('leaderboard-month'),
                     value: month,
@@ -87,11 +87,11 @@ class _LeaderboardSectionState extends ConsumerState<LeaderboardSection> {
                 child: ListView(
                   key: const Key('leaderboard-tabs'),
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: SakuSpace.m),
+                  padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
                   children: [
                     for (final t in _tabs)
                       Padding(
-                        padding: const EdgeInsets.only(right: SakuSpace.s),
+                        padding: const EdgeInsets.only(right: BoLuiSpace.s),
                         child: ChoiceChip(
                           key: Key('leaderboard-tab-${t.id}'),
                           label: Text(t.name),
@@ -111,13 +111,13 @@ class _LeaderboardSectionState extends ConsumerState<LeaderboardSection> {
             switch (board) {
               AsyncData(:final value) => _Rows(board: value),
               AsyncError(:final error) => Padding(
-                padding: const EdgeInsets.all(SakuSpace.m),
+                padding: const EdgeInsets.all(BoLuiSpace.m),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
                         SocialErrors.text(l, error),
-                        style: SakuType.body.copyWith(color: c.muted),
+                        style: BoLuiType.body.copyWith(color: c.muted),
                       ),
                     ),
                     TextButton(
@@ -130,7 +130,7 @@ class _LeaderboardSectionState extends ConsumerState<LeaderboardSection> {
                 ),
               ),
               _ => const Padding(
-                padding: EdgeInsets.all(SakuSpace.l),
+                padding: EdgeInsets.all(BoLuiSpace.l),
                 child: Center(child: CircularProgressIndicator()),
               ),
             },
@@ -149,7 +149,7 @@ class _Rows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final rows = LeaderboardViewModel.rows(board);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,14 +157,14 @@ class _Rows extends StatelessWidget {
         if (board.isCurrentMonth)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              SakuSpace.m,
+              BoLuiSpace.m,
               0,
-              SakuSpace.m,
-              SakuSpace.xs,
+              BoLuiSpace.m,
+              BoLuiSpace.xs,
             ),
             child: Text(
               l.leaderboardSoFarHint,
-              style: SakuType.caption.copyWith(color: c.muted),
+              style: BoLuiType.caption.copyWith(color: c.muted),
             ),
           ),
         for (final r in rows) _RowTile(row: r),
@@ -181,15 +181,15 @@ class _RowTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final r = row;
     final ink = r.ranked ? c.ink : c.muted;
     return Container(
       key: Key('lb-row-${r.userId}'),
       color: r.isMe ? c.primary.withValues(alpha: 0.10) : null,
       padding: const EdgeInsets.symmetric(
-        horizontal: SakuSpace.m,
-        vertical: SakuSpace.s,
+        horizontal: BoLuiSpace.m,
+        vertical: BoLuiSpace.s,
       ),
       child: Row(
         children: [
@@ -198,9 +198,9 @@ class _RowTile extends StatelessWidget {
             child: Text(
               r.rankLabel,
               key: Key('lb-rank-${r.userId}'),
-              style: SakuType.title.copyWith(
+              style: BoLuiType.title.copyWith(
                 color: ink,
-                fontFeatures: SakuType.tabular,
+                fontFeatures: BoLuiType.tabular,
               ),
             ),
           ),
@@ -210,7 +210,7 @@ class _RowTile extends StatelessWidget {
               children: [
                 Text(
                   r.isMe ? l.groupYou(r.name) : r.name,
-                  style: SakuType.body.copyWith(
+                  style: BoLuiType.body.copyWith(
                     color: ink,
                     fontWeight: r.isMe ? FontWeight.w700 : null,
                   ),
@@ -218,7 +218,7 @@ class _RowTile extends StatelessWidget {
                 if (!r.ranked)
                   Text(
                     l.leaderboardNoPayments,
-                    style: SakuType.caption.copyWith(color: c.muted),
+                    style: BoLuiType.caption.copyWith(color: c.muted),
                   ),
               ],
             ),
@@ -227,10 +227,10 @@ class _RowTile extends StatelessWidget {
             Text(
               Money.rm(r.total),
               key: Key('lb-total-${r.userId}'),
-              style: SakuType.body.copyWith(
+              style: BoLuiType.body.copyWith(
                 color: ink,
                 fontWeight: FontWeight.w700,
-                fontFeatures: SakuType.tabular,
+                fontFeatures: BoLuiType.tabular,
               ),
             ),
         ],

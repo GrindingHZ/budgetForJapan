@@ -65,7 +65,7 @@ class _GroupBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final g = group;
     final me = ref.watch(currentUserIdProvider);
     return RefreshIndicator(
@@ -75,21 +75,21 @@ class _GroupBody extends ConsumerWidget {
       },
       child: ListView(
         key: const Key('group-body'),
-        padding: const EdgeInsets.only(bottom: SakuSpace.xl),
+        padding: const EdgeInsets.only(bottom: BoLuiSpace.xl),
         children: [
           _CodeHeader(group: g),
           if (g.isOwner) _JoinRequests(group: g),
           ?leaderboard?.call(g.id),
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              SakuSpace.m,
-              SakuSpace.m,
-              SakuSpace.m,
-              SakuSpace.xs,
+              BoLuiSpace.m,
+              BoLuiSpace.m,
+              BoLuiSpace.m,
+              BoLuiSpace.xs,
             ),
             child: Text(
               l.groupMembersTitle(g.memberCount, g.maxMembers),
-              style: SakuType.label.copyWith(color: c.muted),
+              style: BoLuiType.label.copyWith(color: c.muted),
             ),
           ),
           for (final m in g.members)
@@ -98,14 +98,14 @@ class _GroupBody extends ConsumerWidget {
               leading: UserAvatar(name: m.user.name),
               title: Text(
                 m.user.id == me ? l.groupYou(m.user.name) : m.user.name,
-                style: SakuType.body,
+                style: BoLuiType.body,
               ),
               subtitle: Text(
                 [
                   '@${m.user.username}',
                   if (m.isOwner) l.groupOwnerTag,
                 ].join(' · '),
-                style: SakuType.caption.copyWith(color: c.muted),
+                style: BoLuiType.caption.copyWith(color: c.muted),
               ),
               trailing: g.isOwner && m.user.id != me
                   ? IconButton(
@@ -116,9 +116,9 @@ class _GroupBody extends ConsumerWidget {
                     )
                   : null,
             ),
-          const SizedBox(height: SakuSpace.m),
+          const SizedBox(height: BoLuiSpace.m),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SakuSpace.m),
+            padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
             child: OutlinedButton.icon(
               key: const Key('group-leave'),
               style: OutlinedButton.styleFrom(foregroundColor: c.danger),
@@ -185,28 +185,28 @@ class _CodeHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final g = group;
     return Card(
-      margin: const EdgeInsets.all(SakuSpace.m),
+      margin: const EdgeInsets.all(BoLuiSpace.m),
       child: Padding(
-        padding: const EdgeInsets.all(SakuSpace.m),
+        padding: const EdgeInsets.all(BoLuiSpace.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               l.groupCodeLabel,
-              style: SakuType.caption.copyWith(color: c.muted),
+              style: BoLuiType.caption.copyWith(color: c.muted),
             ),
-            const SizedBox(height: SakuSpace.xs),
+            const SizedBox(height: BoLuiSpace.xs),
             Row(
               children: [
                 Expanded(
                   child: Text(
                     g.code,
                     key: const Key('group-code'),
-                    style: SakuType.title.copyWith(
-                      fontFeatures: SakuType.tabular,
+                    style: BoLuiType.title.copyWith(
+                      fontFeatures: BoLuiType.tabular,
                       letterSpacing: 1.5,
                     ),
                   ),
@@ -242,7 +242,7 @@ class _CodeHeader extends ConsumerWidget {
             ),
             Text(
               l.groupCodeHint,
-              style: SakuType.caption.copyWith(color: c.muted),
+              style: BoLuiType.caption.copyWith(color: c.muted),
             ),
           ],
         ),
@@ -261,37 +261,37 @@ class _JoinRequests extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final requests = ref.watch(joinRequestsProvider(group.id));
     final list = requests.value ?? const <JoinRequest>[];
     if (list.isEmpty) return const SizedBox.shrink();
     final actions = ref.read(groupsActionsProvider);
     return Card(
       key: const Key('join-requests'),
-      margin: const EdgeInsets.symmetric(horizontal: SakuSpace.m),
+      margin: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              SakuSpace.m,
-              SakuSpace.m,
-              SakuSpace.m,
+              BoLuiSpace.m,
+              BoLuiSpace.m,
+              BoLuiSpace.m,
               0,
             ),
             child: Text(
               l.groupRequestsTitle(list.length),
-              style: SakuType.label.copyWith(color: c.muted),
+              style: BoLuiType.label.copyWith(color: c.muted),
             ),
           ),
           for (final r in list)
             ListTile(
               key: Key('join-request-${r.id}'),
               leading: UserAvatar(name: r.user.name),
-              title: Text(r.user.name, style: SakuType.body),
+              title: Text(r.user.name, style: BoLuiType.body),
               subtitle: Text(
                 '@${r.user.username}',
-                style: SakuType.caption.copyWith(color: c.muted),
+                style: BoLuiType.caption.copyWith(color: c.muted),
               ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,

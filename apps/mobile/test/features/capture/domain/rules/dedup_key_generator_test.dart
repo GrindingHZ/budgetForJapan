@@ -1,6 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/capture/domain/rules/dedup_key_generator.dart';
+import 'package:bolui/features/capture/domain/rules/dedup_key_generator.dart';
 
 String _key(String amount, String? merchant, int postTime) =>
     DedupKeyGenerator.generate(

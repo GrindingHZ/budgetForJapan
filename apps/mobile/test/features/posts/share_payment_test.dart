@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/features/posts/domain/entities/post.dart';
-import 'package:saku/features/posts/domain/usecases/share_payment.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/features/posts/domain/entities/post.dart';
+import 'package:bolui/features/posts/domain/usecases/share_payment.dart';
 
 import '../../support/fake_social.dart';
 

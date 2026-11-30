@@ -168,7 +168,7 @@
       "CreateFriendRequestDto": {
         "properties": {
           "friendCode": {
-            "description": "Friend code from the QR (the bare code or the saku://friend/<code> link).",
+            "description": "Friend code from the QR (the bare code or the bolui://friend/<code> link).",
             "example": "K7Q2MZ9D",
             "type": "string"
           },
@@ -457,7 +457,7 @@
           },
           "link": {
             "description": "Link the QR code holds.",
-            "example": "saku://friend/K7Q2MZ9D",
+            "example": "bolui://friend/K7Q2MZ9D",
             "type": "string"
           }
         },
@@ -2327,8 +2327,8 @@
   },
   "info": {
     "contact": {},
-    "description": "REST API for the Saku Android app (spec 13). JSON in camelCase, money as 2-decimal strings, timestamps ISO-8601 UTC. Errors: {error:{code,message,details}}.",
-    "title": "Saku API",
+    "description": "REST API for the BoLui Android app (spec 13). JSON in camelCase, money as 2-decimal strings, timestamps ISO-8601 UTC. Errors: {error:{code,message,details}}.",
+    "title": "BoLui API",
     "version": "0.1.0"
   },
   "openapi": "3.0.0",

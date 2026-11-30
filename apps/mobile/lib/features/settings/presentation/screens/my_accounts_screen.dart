@@ -20,7 +20,7 @@ class MyAccountsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final async = ref.watch(myAccountsProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.settingsMyAccounts)),
@@ -37,15 +37,15 @@ class MyAccountsScreen extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 96),
           children: [
             Padding(
-              padding: const EdgeInsets.all(SakuSpace.m),
+              padding: const EdgeInsets.all(BoLuiSpace.m),
               child: Text(
                 l.myAccountsBody,
-                style: SakuType.body.copyWith(color: c.muted),
+                style: BoLuiType.body.copyWith(color: c.muted),
               ),
             ),
             if (accounts.isEmpty)
               Padding(
-                padding: const EdgeInsets.all(SakuSpace.m),
+                padding: const EdgeInsets.all(BoLuiSpace.m),
                 child: Text(
                   l.myAccountsEmpty,
                   key: const Key('my-accounts-empty'),

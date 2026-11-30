@@ -4,11 +4,11 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as subs from 'aws-cdk-lib/aws-sns-subscriptions';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
-import { SakuConfig, ssmNames } from './config';
+import { BoLuiConfig, ssmNames } from './config';
 import { githubOidcProvider } from './github-oidc';
 
 export interface NetworkStackProps extends StackProps {
-  readonly config: SakuConfig;
+  readonly config: BoLuiConfig;
 }
 
 /**
@@ -47,13 +47,13 @@ export class NetworkStack extends Stack {
 
     this.appSecurityGroup = new ec2.SecurityGroup(this, 'AppSg', {
       vpc: this.vpc,
-      description: 'Saku job tasks',
+      description: 'BoLui job tasks',
       allowAllOutbound: true,
     });
 
     this.dbSecurityGroup = new ec2.SecurityGroup(this, 'DbSg', {
       vpc: this.vpc,
-      description: 'Saku RDS PostgreSQL',
+      description: 'BoLui RDS PostgreSQL',
       allowAllOutbound: false,
     });
     this.dbSecurityGroup.addIngressRule(
@@ -64,7 +64,7 @@ export class NetworkStack extends Stack {
 
     this.alarmTopic = new sns.Topic(this, 'AlarmTopic', {
       topicName: `${config.prefix}-alarms`,
-      displayName: `Saku ${config.envName} alarms`,
+      displayName: `BoLui ${config.envName} alarms`,
     });
     if (config.alarmEmail) {
       this.alarmTopic.addSubscription(new subs.EmailSubscription(config.alarmEmail));

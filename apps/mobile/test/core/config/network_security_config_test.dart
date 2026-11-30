@@ -119,10 +119,10 @@ void main() {
 
   test('TR-NET-02: three flavors with their ids and names', () {
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
-    expect(gradle, contains('applicationId = "my.saku.app"'));
+    expect(gradle, contains('applicationId = "my.bolui.app"'));
     expect(gradle, contains('applicationIdSuffix = ".dev"'));
     expect(gradle, contains('applicationIdSuffix = ".staging"'));
-    for (final name in ['"Saku Dev"', '"Saku Staging"', '"Saku"']) {
+    for (final name in ['"BoLui Dev"', '"BoLui Staging"', '"BoLui"']) {
       expect(gradle, contains(name));
     }
     expect(gradle, contains('minSdk = 26'));
@@ -150,7 +150,7 @@ void main() {
     }
     expect(
       File('env/local.json').readAsStringSync(),
-      contains('http://10.0.2.2:4566/saku-releases/android/latest.json'),
+      contains('http://10.0.2.2:4566/bolui-releases/android/latest.json'),
     );
   });
 }

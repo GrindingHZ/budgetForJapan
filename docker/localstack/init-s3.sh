@@ -5,7 +5,7 @@
 set -euo pipefail
 
 BUCKET="${MEDIA_BUCKET:-app-media-local}"
-RELEASES_BUCKET="${RELEASES_BUCKET:-saku-releases}"
+RELEASES_BUCKET="${RELEASES_BUCKET:-bolui-releases}"
 REGION="${AWS_DEFAULT_REGION:-ap-southeast-5}"
 
 ensure_bucket() {
@@ -19,7 +19,7 @@ ensure_bucket() {
 }
 
 # Releases bucket first: the healthcheck waits on the media bucket, so both exist once healthy.
-# Local self-updater manifest (apps/mobile/env/local.json): http://10.0.2.2:4566/saku-releases/android/latest.json
+# Local self-updater manifest (apps/mobile/env/local.json): http://10.0.2.2:4566/bolui-releases/android/latest.json
 ensure_bucket "$RELEASES_BUCKET"
 awslocal s3api put-bucket-policy --bucket "$RELEASES_BUCKET" --policy "{
   \"Version\": \"2012-10-17\",

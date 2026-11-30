@@ -1,13 +1,13 @@
 import { App, Tags } from 'aws-cdk-lib';
 import { ApiStack } from './api-stack';
-import { loadConfig, SakuConfig } from './config';
+import { loadConfig, BoLuiConfig } from './config';
 import { DataStack } from './data-stack';
 import { JobsStack } from './jobs-stack';
 import { NetworkStack } from './network-stack';
 import { ReleasesStack } from './releases-stack';
 
-export interface SakuStacks {
-  config: SakuConfig;
+export interface BoLuiStacks {
+  config: BoLuiConfig;
   network: NetworkStack;
   data: DataStack;
   api: ApiStack;
@@ -16,7 +16,7 @@ export interface SakuStacks {
 }
 
 /** Builds the five stacks of spec 15.5 (network, data, api, jobs, releases) for one environment. */
-export function buildApp(app: App): SakuStacks {
+export function buildApp(app: App): BoLuiStacks {
   const config = loadConfig(app);
   const env = { account: config.account, region: config.region };
   const p = config.prefix;
@@ -28,7 +28,7 @@ export function buildApp(app: App): SakuStacks {
     app.node.setContext(azKey, config.availabilityZones);
   }
 
-  Tags.of(app).add('app', 'saku');
+  Tags.of(app).add('app', 'bolui');
   Tags.of(app).add('env', config.envName);
 
   const network = new NetworkStack(app, `${p}-network`, { env, config });

@@ -58,7 +58,7 @@ class _EditTargetsSheetState extends State<EditTargetsSheet> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final t = _targets;
     final valid = t != null && t.isValid;
     final total = [
@@ -73,7 +73,7 @@ class _EditTargetsSheetState extends State<EditTargetsSheet> {
       TextEditingController ctl,
       Color color,
     ) => Padding(
-      padding: const EdgeInsets.only(bottom: SakuSpace.s),
+      padding: const EdgeInsets.only(bottom: BoLuiSpace.s),
       child: TextField(
         key: key,
         controller: ctl,
@@ -93,19 +93,19 @@ class _EditTargetsSheetState extends State<EditTargetsSheet> {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        SakuSpace.m,
+        BoLuiSpace.m,
         0,
-        SakuSpace.m,
-        MediaQuery.viewInsetsOf(context).bottom + SakuSpace.m,
+        BoLuiSpace.m,
+        MediaQuery.viewInsetsOf(context).bottom + BoLuiSpace.m,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.editTargets, style: SakuType.title),
-          const SizedBox(height: SakuSpace.xs),
-          Text(l.targetsBody, style: SakuType.caption.copyWith(color: c.muted)),
-          const SizedBox(height: SakuSpace.m),
+          Text(l.editTargets, style: BoLuiType.title),
+          const SizedBox(height: BoLuiSpace.xs),
+          Text(l.targetsBody, style: BoLuiType.caption.copyWith(color: c.muted)),
+          const SizedBox(height: BoLuiSpace.m),
           field(const Key('target-needs'), l.bucketNeeds, _needs, c.needs),
           field(const Key('target-wants'), l.bucketWants, _wants, c.wants),
           field(
@@ -117,17 +117,17 @@ class _EditTargetsSheetState extends State<EditTargetsSheet> {
           Text(
             l.targetsTotal(total),
             key: const Key('targets-total'),
-            style: SakuType.label,
+            style: BoLuiType.label,
           ),
           if (!valid) ...[
-            const SizedBox(height: SakuSpace.xs),
+            const SizedBox(height: BoLuiSpace.xs),
             Text(
               l.targetsMustAddUp,
               key: const Key('targets-error'),
-              style: SakuType.label.copyWith(color: c.danger),
+              style: BoLuiType.label.copyWith(color: c.danger),
             ),
           ],
-          const SizedBox(height: SakuSpace.m),
+          const SizedBox(height: BoLuiSpace.m),
           FilledButton(
             key: const Key('targets-save'),
             onPressed: valid ? () => Navigator.pop(context, t) : null,

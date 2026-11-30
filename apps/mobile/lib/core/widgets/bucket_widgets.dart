@@ -12,7 +12,7 @@ extension BucketLabels on Bucket {
     Bucket.savings => l.bucketSavings,
   };
 
-  Color color(SakuColors c) => switch (this) {
+  Color color(BoLuiColors c) => switch (this) {
     Bucket.needs => c.needs,
     Bucket.wants => c.wants,
     Bucket.savings => c.savings,

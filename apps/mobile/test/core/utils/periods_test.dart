@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/utils/periods.dart';
+import 'package:bolui/core/utils/periods.dart';
 
-/// Ported from Koban periods_test. PeriodCalculator runs in MYT in Saku (Koban
+/// Ported from Koban periods_test. PeriodCalculator runs in MYT in BoLui (Koban
 /// used the phone's local time), so the anchors are MYT instants.
 void main() {
   DateTime myt(int y, int m, int d, [int h = 0, int min = 0]) =>

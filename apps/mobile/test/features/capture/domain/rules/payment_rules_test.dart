@@ -1,7 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/capture/domain/rules/payment_rules.dart';
-import 'package:saku/features/capture/domain/rules/types.dart';
+import 'package:bolui/features/capture/domain/rules/payment_rules.dart';
+import 'package:bolui/features/capture/domain/rules/types.dart';
 
 const maybank = 'com.maybank2u.life';
 const tng = 'my.com.tngdigital.ewallet';
@@ -375,7 +375,7 @@ void main() {
     expect(match.expense.directionClear, true);
   });
 
-  // BR-CAP-01 (Saku): Maybank, Touch 'n Go, Grab and Google Wallet start ticked.
+  // BR-CAP-01 (BoLui): Maybank, Touch 'n Go, Grab and Google Wallet start ticked.
   // Koban ticked only Maybank and TnG.
   test('preselect packages are the four apps with exact rules', () {
     expect(PaymentRules.preselectPackages, {

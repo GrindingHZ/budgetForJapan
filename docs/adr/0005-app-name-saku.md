@@ -1,6 +1,6 @@
 # 0005. App name: Saku
 
-- Status: Accepted
+- Status: Superseded by 0018
 - Date: 30 Nov 2026
 - Deciders: product owner, mobile lead, backend lead
 

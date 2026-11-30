@@ -22,16 +22,16 @@ class InsightMonthScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final insight = ref.watch(insightProvider(month));
     Widget message(String text, Key key) => ListView(
-      padding: const EdgeInsets.all(SakuSpace.l),
+      padding: const EdgeInsets.all(BoLuiSpace.l),
       children: [
         Text(
           text,
           key: key,
           textAlign: TextAlign.center,
-          style: SakuType.body.copyWith(color: c.muted),
+          style: BoLuiType.body.copyWith(color: c.muted),
         ),
       ],
     );
@@ -57,17 +57,17 @@ class InsightMonthScreen extends ConsumerWidget {
               ? message(l.insightsNotFound, const Key('insight-not-found'))
               : message(l.insightsLoadFailed, const Key('insight-error')),
           data: (i) => ListView(
-            padding: const EdgeInsets.all(SakuSpace.m),
+            padding: const EdgeInsets.all(BoLuiSpace.m),
             children: [
               SummaryCard(insight: i),
-              const SizedBox(height: SakuSpace.l),
-              Text(l.insightsFacts, style: SakuType.title),
-              const SizedBox(height: SakuSpace.s),
+              const SizedBox(height: BoLuiSpace.l),
+              Text(l.insightsFacts, style: BoLuiType.title),
+              const SizedBox(height: BoLuiSpace.s),
               if (i.facts.isEmpty)
                 Text(
                   l.insightsNoFacts,
                   key: const Key('insight-no-facts'),
-                  style: SakuType.body.copyWith(color: c.muted),
+                  style: BoLuiType.body.copyWith(color: c.muted),
                 )
               else
                 Card(
@@ -97,16 +97,16 @@ class SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final ai = insight.summarySource == SummarySource.ai;
     return Container(
       key: const Key('insight-summary'),
       decoration: BoxDecoration(
         color: c.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(SakuSpace.cardRadius),
+        borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
         border: Border.all(color: c.primary.withValues(alpha: 0.25)),
       ),
-      padding: const EdgeInsets.all(SakuSpace.m),
+      padding: const EdgeInsets.all(BoLuiSpace.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -117,47 +117,47 @@ class SummaryCard extends StatelessWidget {
                 size: 16,
                 color: c.primary,
               ),
-              const SizedBox(width: SakuSpace.xs),
+              const SizedBox(width: BoLuiSpace.xs),
               Expanded(
                 child: Text(
                   ai ? l.insightsSummaryByAi : l.insightsSummaryByTemplate,
                   key: const Key('insight-summary-label'),
-                  style: SakuType.caption.copyWith(color: c.primary),
+                  style: BoLuiType.caption.copyWith(color: c.primary),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: SakuSpace.s),
+          const SizedBox(height: BoLuiSpace.s),
           Text(
             insight.summary,
             key: const Key('insight-summary-text'),
-            style: SakuType.body.copyWith(color: c.ink),
+            style: BoLuiType.body.copyWith(color: c.ink),
           ),
           if (insight.changedSinceWritten) ...[
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.s),
             Container(
               key: const Key('insight-changed'),
               decoration: BoxDecoration(
                 color: c.warn.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(SakuSpace.chipRadius),
+                borderRadius: BorderRadius.circular(BoLuiSpace.chipRadius),
               ),
-              padding: const EdgeInsets.all(SakuSpace.s),
+              padding: const EdgeInsets.all(BoLuiSpace.s),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(Icons.history, size: 18, color: c.warn),
-                  const SizedBox(width: SakuSpace.s),
+                  const SizedBox(width: BoLuiSpace.s),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           l.insightsChangedNotice,
-                          style: SakuType.label.copyWith(color: c.warn),
+                          style: BoLuiType.label.copyWith(color: c.warn),
                         ),
                         Text(
                           l.insightsChangedBody,
-                          style: SakuType.caption.copyWith(color: c.muted),
+                          style: BoLuiType.caption.copyWith(color: c.muted),
                         ),
                       ],
                     ),
@@ -182,8 +182,8 @@ class FactRow extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     key: Key('insight-fact-${fact.id}'),
     padding: const EdgeInsets.symmetric(
-      horizontal: SakuSpace.m,
-      vertical: SakuSpace.s + 4,
+      horizontal: BoLuiSpace.m,
+      vertical: BoLuiSpace.s + 4,
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,14 +193,14 @@ class FactRow extends StatelessWidget {
           child: Icon(
             Icons.circle,
             size: 6,
-            color: SakuColors.of(context).muted,
+            color: BoLuiColors.of(context).muted,
           ),
         ),
-        const SizedBox(width: SakuSpace.s + 4),
+        const SizedBox(width: BoLuiSpace.s + 4),
         Expanded(
           child: Text(
             fact.text,
-            style: SakuType.body.copyWith(fontFeatures: SakuType.tabular),
+            style: BoLuiType.body.copyWith(fontFeatures: BoLuiType.tabular),
           ),
         ),
       ],

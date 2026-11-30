@@ -22,7 +22,7 @@ class ActivityScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final state = ref.watch(activityControllerProvider);
     final controller = ref.read(activityControllerProvider.notifier);
     final shown = ref.watch(activityShownProvider);
@@ -43,7 +43,7 @@ class ActivityScreen extends ConsumerWidget {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SakuSpace.m),
+            padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
             child: Row(
               children: [
                 SegmentedButton<bool>(
@@ -66,7 +66,7 @@ class ActivityScreen extends ConsumerWidget {
                   Flexible(
                     child: Text(
                       MonthNav.label(state.month),
-                      style: SakuType.label,
+                      style: BoLuiType.label,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -81,9 +81,9 @@ class ActivityScreen extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              SakuSpace.m,
-              SakuSpace.s,
-              SakuSpace.m,
+              BoLuiSpace.m,
+              BoLuiSpace.s,
+              BoLuiSpace.m,
               0,
             ),
             child: TextField(
@@ -101,8 +101,8 @@ class ActivityScreen extends ConsumerWidget {
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(
-                horizontal: SakuSpace.m,
-                vertical: SakuSpace.s,
+                horizontal: BoLuiSpace.m,
+                vertical: BoLuiSpace.s,
               ),
               children: [
                 _FilterChip(
@@ -141,7 +141,7 @@ class ActivityScreen extends ConsumerWidget {
                     child: Text(
                       state.filter.isEmpty ? l.noPaymentsYet : l.noResults,
                       textAlign: TextAlign.center,
-                      style: SakuType.body.copyWith(color: c.muted),
+                      style: BoLuiType.body.copyWith(color: c.muted),
                     ),
                   );
                 }
@@ -151,14 +151,14 @@ class ActivityScreen extends ConsumerWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: SakuSpace.m,
-                        vertical: SakuSpace.s,
+                        horizontal: BoLuiSpace.m,
+                        vertical: BoLuiSpace.s,
                       ),
                       child: Text(
                         '${l.spentTotal(Money.rm(totals.spent))} · '
                         '${l.receivedTotal(Money.rm(totals.received))}',
                         key: const Key('activity-totals'),
-                        style: SakuType.label.copyWith(color: c.muted),
+                        style: BoLuiType.label.copyWith(color: c.muted),
                       ),
                     ),
                     for (final p in payments)
@@ -195,7 +195,7 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(right: SakuSpace.s),
+    padding: const EdgeInsets.only(right: BoLuiSpace.s),
     child: FilterChip(
       avatar: category == null ? null : CategoryDot(category: category),
       label: Text(label),

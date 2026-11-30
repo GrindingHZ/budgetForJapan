@@ -121,7 +121,7 @@ class ListenerState {
 class ListenerControl {
   ListenerControl() : _channel = const MethodChannel(channelName);
 
-  static const channelName = 'my.saku.app/listener';
+  static const channelName = 'my.bolui.app/listener';
 
   final MethodChannel _channel;
 

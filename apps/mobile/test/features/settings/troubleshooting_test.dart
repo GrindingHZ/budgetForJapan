@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/platform/listener_control.dart';
-import 'package:saku/features/settings/presentation/screens/troubleshooting_screen.dart';
+import 'package:bolui/core/platform/listener_control.dart';
+import 'package:bolui/features/settings/presentation/screens/troubleshooting_screen.dart';
 
 import '../../support/harness.dart';
 
@@ -14,10 +14,10 @@ void main() {
       await app.pump(tester, const TroubleshootingScreen());
       await tester.pumpAndSettle();
       expect(find.text('On'), findsOneWidget);
-      expect(find.text("Don't Force stop Saku"), findsOneWidget);
+      expect(find.text("Don't Force stop BoLui"), findsOneWidget);
       expect(
         find.textContaining(
-          'Android stops payment tracking until you open Saku again',
+          'Android stops payment tracking until you open BoLui again',
         ),
         findsOneWidget,
       );

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/onboarding/domain/onboarding_rules.dart';
+import 'package:bolui/features/onboarding/domain/onboarding_rules.dart';
 
 // One test for each case of `OnboardingRulesTest.kt` of 0.1.1.
 void main() {

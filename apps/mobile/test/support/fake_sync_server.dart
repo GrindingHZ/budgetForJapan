@@ -1,6 +1,6 @@
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/features/sync/domain/entities/sync_models.dart';
-import 'package:saku/features/sync/domain/repositories/sync_repositories.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/features/sync/domain/entities/sync_models.dart';
+import 'package:bolui/features/sync/domain/repositories/sync_repositories.dart';
 
 /// One stored record of the fake server.
 class _Stored {

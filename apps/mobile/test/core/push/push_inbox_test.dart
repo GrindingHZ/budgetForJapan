@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/push/push_inbox.dart';
+import 'package:bolui/core/push/push_inbox.dart';
 
 void main() {
   test('a tap before anyone listens is kept once (getInitialMessage)', () {

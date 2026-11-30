@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/database/outbox_writer.dart';
-import 'package:saku/core/di/session.dart';
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/features/auth/data/repositories/prefs_session_store.dart';
-import 'package:saku/features/auth/domain/entities/auth_session.dart';
-import 'package:saku/features/auth/domain/entities/me.dart';
-import 'package:saku/features/auth/presentation/providers/session_controller.dart';
-import 'package:saku/features/capture/data/services/payment_apps.dart';
+import 'package:bolui/core/database/outbox_writer.dart';
+import 'package:bolui/core/di/session.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/features/auth/data/repositories/prefs_session_store.dart';
+import 'package:bolui/features/auth/domain/entities/auth_session.dart';
+import 'package:bolui/features/auth/domain/entities/me.dart';
+import 'package:bolui/features/auth/presentation/providers/session_controller.dart';
+import 'package:bolui/features/capture/data/services/payment_apps.dart';
 
 import '../../support/fake_auth.dart';
 import '../../support/harness.dart';

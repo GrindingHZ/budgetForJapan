@@ -41,7 +41,7 @@ describe('users.rules (BR-ACC-03/04/05)', () => {
     expect(normalizeDisplayName('x'.repeat(41))).toBeNull();
     expect(defaultDisplayName('Siti', 'siti@example.com')).toBe('Siti');
     expect(defaultDisplayName(null, 'raj.k@example.com')).toBe('raj.k');
-    expect(defaultDisplayName('  ', null)).toBe('Saku user');
+    expect(defaultDisplayName('  ', null)).toBe('BoLui user');
     expect(defaultDisplayName('x'.repeat(60), null)).toHaveLength(40);
   });
 
@@ -49,6 +49,6 @@ describe('users.rules (BR-ACC-03/04/05)', () => {
     const code = generateFriendCode((n) => n - 1);
     expect(code).toHaveLength(8);
     expect([...code].every((c) => FRIEND_CODE_ALPHABET.includes(c))).toBe(true);
-    expect(friendLink('ABCD2345')).toBe('saku://friend/ABCD2345');
+    expect(friendLink('ABCD2345')).toBe('bolui://friend/ABCD2345');
   });
 });

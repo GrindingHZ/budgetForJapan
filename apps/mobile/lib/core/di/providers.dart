@@ -50,7 +50,7 @@ final externalWritesProvider = Provider<ExternalWrites>((ref) {
   return w;
 });
 
-/// Platform channels (my.saku.app/capture | listener | device).
+/// Platform channels (my.bolui.app/capture | listener | device).
 final captureHostProvider = Provider<CaptureHost>(
   (ref) => ChannelCaptureHost(),
 );

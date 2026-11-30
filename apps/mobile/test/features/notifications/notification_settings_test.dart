@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/di/session.dart';
-import 'package:saku/features/notifications/data/models/notification_settings_dto.dart';
-import 'package:saku/features/notifications/domain/entities/notification_settings.dart';
-import 'package:saku/features/notifications/presentation/providers/notification_settings_controller.dart';
-import 'package:saku/features/notifications/presentation/screens/notification_settings_screen.dart';
+import 'package:bolui/core/di/session.dart';
+import 'package:bolui/features/notifications/data/models/notification_settings_dto.dart';
+import 'package:bolui/features/notifications/domain/entities/notification_settings.dart';
+import 'package:bolui/features/notifications/presentation/providers/notification_settings_controller.dart';
+import 'package:bolui/features/notifications/presentation/screens/notification_settings_screen.dart';
 
 import '../../support/harness.dart';
 import 'notification_fakes.dart';

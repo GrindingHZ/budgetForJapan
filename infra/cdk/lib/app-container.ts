@@ -2,11 +2,11 @@ import * as ecs from 'aws-cdk-lib/aws-ecs';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
-import { SakuConfig } from './config';
+import { BoLuiConfig } from './config';
 import { APP_SECRET_KEYS } from './data-stack';
 
 export interface AppContainerInputs {
-  readonly config: SakuConfig;
+  readonly config: BoLuiConfig;
   readonly mediaBucket: s3.IBucket;
   readonly databaseUrlSecret: secretsmanager.ISecret;
   readonly appSecret: secretsmanager.ISecret;
