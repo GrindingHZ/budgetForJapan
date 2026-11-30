@@ -110,22 +110,11 @@ class ClerkAuthGateway implements AuthGateway {
   }
 
   @override
-  Future<List<DevUser>> devUsers() async =>
-      throw const AuthException(AuthError.unsupported);
-
-  @override
-  Future<AuthSession> signInAsDevUser(String username) async =>
-      throw const AuthException(AuthError.unsupported);
-
-  @override
   Future<String?> sessionToken({bool forceRefresh = false}) async {
     if (!_configured || _current == null) return null;
     await _init();
     return _map(() => _client.sessionToken(forceRefresh: forceRefresh));
   }
-
-  @override
-  String? get devUser => null;
 
   @override
   Future<void> signOut() async {

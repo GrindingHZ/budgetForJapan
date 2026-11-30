@@ -50,7 +50,7 @@ void main() {
 
   test('a container disposed during the restore writes nothing', () async {
     gateway = FakeAuthGateway(
-      restored: const AuthSession(method: AuthMethod.dev, subject: 'meiling'),
+      restored: const AuthSession(method: AuthMethod.clerk, subject: 'clerk_1'),
     );
     final c = ProviderContainer(
       overrides: [
@@ -75,7 +75,7 @@ void main() {
     () async {
       final c = await start();
       expect(stage(c), SessionStage.signedOut);
-      await ctl(c).signInAsDevUser('meiling');
+      await ctl(c).verifyEmailCode('424242');
       expect(stage(c), SessionStage.consent);
       expect(hooks.events, isEmpty);
       expect(c.read(onlineFeaturesEnabledProvider), isFalse);
@@ -93,7 +93,7 @@ void main() {
     'TC-AUTH-06 consent, then the username step once, then signed in',
     () async {
       final c = await start();
-      await ctl(c).signInAsDevUser('meiling');
+      await ctl(c).verifyEmailCode('424242');
       await ctl(c).agreeToUpload();
       expect(repo.updates.single['consentVersion'], '1');
       expect(stage(c), SessionStage.profile);
@@ -126,7 +126,7 @@ void main() {
       expect(hooks.events, ['in', 'out+device']);
       expect(await SessionFlags.isSignedIn(app.prefs), isFalse);
       final updates = repo.updates.length;
-      await ctl(c).signInAsDevUser('meiling');
+      await ctl(c).verifyEmailCode('424242');
       expect(stage(c), SessionStage.signedIn);
       expect(repo.updates.length, updates);
     },
@@ -137,12 +137,12 @@ void main() {
     () async {
       repo.current = testMe(username: 'meiling', needsConsent: false);
       var c = await start();
-      await ctl(c).signInAsDevUser('meiling');
+      await ctl(c).verifyEmailCode('424242');
       expect(stage(c), SessionStage.signedIn);
       c.dispose();
 
       gateway = FakeAuthGateway(
-        restored: const AuthSession(method: AuthMethod.dev, subject: 'meiling'),
+        restored: const AuthSession(method: AuthMethod.clerk, subject: 'clerk_1'),
       );
       repo.meFails = const NetworkFailure('offline');
       hooks = RecordingHooks();
@@ -163,7 +163,7 @@ void main() {
         needsConsent: false,
       );
       final c = await start();
-      await ctl(c).signInAsDevUser('meiling');
+      await ctl(c).verifyEmailCode('424242');
       expect(stage(c), SessionStage.signedIn);
       await ctl(c).signOut();
 
@@ -172,7 +172,7 @@ void main() {
         username: 'arif',
         needsConsent: false,
       );
-      await ctl(c).signInAsDevUser('arif');
+      await ctl(c).verifyEmailCode('424242');
       expect(stage(c), SessionStage.differentAccount);
       await ctl(c).removePhoneData();
       expect(stage(c), SessionStage.signedIn);
@@ -193,7 +193,7 @@ void main() {
         needsConsent: false,
       );
       final c = await start();
-      await ctl(c).signInAsDevUser('arif');
+      await ctl(c).verifyEmailCode('424242');
       expect(stage(c), SessionStage.differentAccount);
       await ctl(c).keepAndMerge();
       expect(stage(c), SessionStage.signedIn);
@@ -208,7 +208,7 @@ void main() {
       await _withLocalData(app);
       repo.current = testMe(username: 'meiling', needsConsent: false);
       final c = await start();
-      await ctl(c).signInAsDevUser('meiling');
+      await ctl(c).verifyEmailCode('424242');
       expect(stage(c), SessionStage.signedIn);
       expect(await countRows(app.db, 'sync_outbox'), 1);
     },
@@ -220,7 +220,7 @@ void main() {
       await _withLocalData(app);
       repo.current = testMe(username: 'meiling', needsConsent: false);
       final c = await start();
-      await ctl(c).signInAsDevUser('meiling');
+      await ctl(c).verifyEmailCode('424242');
       await ctl(c).onUnauthorized();
       final s = c.read(sessionControllerProvider);
       expect(s.stage, SessionStage.signedOut);
@@ -235,7 +235,7 @@ void main() {
     await _withLocalData(app);
     repo.current = testMe(username: 'meiling', needsConsent: false);
     final c = await start();
-    await ctl(c).signInAsDevUser('meiling');
+    await ctl(c).verifyEmailCode('424242');
     await expectLater(
       ctl(c).deleteAccount('meilin'),
       throwsA(isA<ValidationFailure>()),
@@ -254,7 +254,7 @@ void main() {
       usernameChangeAllowedAt: testNow.add(const Duration(days: 3)),
     );
     final c = await start();
-    await ctl(c).signInAsDevUser('meiling');
+    await ctl(c).verifyEmailCode('424242');
     await expectLater(
       ctl(c).changeUsername('mei.ling'),
       throwsA(isA<ValidationFailure>()),

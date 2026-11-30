@@ -7,7 +7,6 @@ import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../domain/entities/insight.dart';
 import '../providers/insights_providers.dart';
-import '../widgets/generate_now_action.dart';
 
 /// One month of Insights (BR-INS-05): the summary first in a tinted card with
 /// its label, then every fact as its own row, so the facts stand without the
@@ -36,18 +35,7 @@ class InsightMonthScreen extends ConsumerWidget {
       ],
     );
     return Scaffold(
-      appBar: AppBar(
-        title: Text(insight.value?.monthLabel ?? month),
-        actions: [
-          GenerateNowAction(
-            month: () => month,
-            onDone: (m) {
-              ref.invalidate(insightProvider(m));
-              ref.invalidate(insightsListProvider);
-            },
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(insight.value?.monthLabel ?? month)),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(insightProvider(month).future),
         child: insight.when(

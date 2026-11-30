@@ -1270,18 +1270,6 @@ abstract class AppLocalizations {
   /// **'From the facts'**
   String get insightsSourceTemplate;
 
-  /// No description provided for @insightsGenerateNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Generate now'**
-  String get insightsGenerateNow;
-
-  /// No description provided for @insightsGenerated.
-  ///
-  /// In en, this message translates to:
-  /// **'{month}: {written} written, {ai} by AI, {template} from the template.'**
-  String insightsGenerated(String month, int written, int ai, int template);
-
   /// No description provided for @notifIntro.
   ///
   /// In en, this message translates to:
@@ -3015,24 +3003,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'or'**
   String get signInOr;
-
-  /// No description provided for @signInDevTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in as a seeded user'**
-  String get signInDevTitle;
-
-  /// No description provided for @signInDevBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Dev servers only (AUTH_MODE=dev).'**
-  String get signInDevBody;
-
-  /// No description provided for @signInDevEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No seeded users on this server.'**
-  String get signInDevEmpty;
 
   /// No description provided for @signInClerkMissing.
   ///

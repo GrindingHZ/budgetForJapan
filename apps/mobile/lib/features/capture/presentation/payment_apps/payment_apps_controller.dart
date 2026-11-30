@@ -1,18 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/config/constants.dart';
-import '../../../../core/config/env.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/di/repositories.dart';
 import '../../../../core/platform/device_control.dart';
 import '../../domain/rules/payment_rules.dart';
-
-/// The apps ticked on first open (BR-CAP-01): the known payment apps, plus the
-/// Fake Bank generic flavor in dev builds (TR-SIM-01).
-Set<String> preselectPackages({required bool dev}) => {
-  ...PaymentRules.preselectPackages,
-  if (dev) PaymentPackages.fakeGeneric,
-};
 
 /// Installed preselected apps first, then by label (Koban sortApps).
 List<InstalledApp> sortApps(List<InstalledApp> apps, Set<String> preselect) =>
@@ -73,7 +64,7 @@ class PaymentAppsController extends Notifier<PaymentAppsState> {
   }
 
   Future<void> _load() async {
-    final preselect = preselectPackages(dev: !Env.isProd);
+    const preselect = PaymentRules.preselectPackages;
     List<InstalledApp> installed;
     try {
       installed = await ref.read(deviceControlProvider).installedApps();

@@ -78,18 +78,3 @@ class Insight {
   /// BR-INS-05: in priority order.
   final List<InsightFact> facts;
 }
-
-/// The result of the dev "Generate now" (POST /v1/dev/insights/{month}/generate).
-class GenerateResult {
-  const GenerateResult({
-    required this.month,
-    required this.written,
-    required this.ai,
-    required this.template,
-  });
-
-  final String month;
-  final int written;
-  final int ai;
-  final int template;
-}

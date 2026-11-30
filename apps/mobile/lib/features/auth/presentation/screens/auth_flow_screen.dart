@@ -4,11 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
-import '../../domain/entities/auth_session.dart';
 import '../../domain/entities/me.dart';
 import '../../domain/repositories/auth_gateway.dart';
 import '../../domain/rules/account_rules.dart';
@@ -84,7 +82,7 @@ mixin _Busy<T extends StatefulWidget> on State<T> {
   }
 }
 
-/// BR-ACC-02: Google, email + one-time code; TR-AUT-02: the dev list.
+/// BR-ACC-02: Google, or email + one-time code.
 class SignInView extends ConsumerStatefulWidget {
   const SignInView({super.key, this.expired = false});
 
@@ -98,7 +96,6 @@ class _SignInViewState extends ConsumerState<SignInView> with _Busy {
   final _email = TextEditingController();
   final _code = TextEditingController();
   String? _codeSentTo;
-  Future<List<DevUser>>? _devUsers;
 
   @override
   void dispose() {
@@ -133,8 +130,6 @@ class _SignInViewState extends ConsumerState<SignInView> with _Busy {
     final clerk =
         options.contains(SignInOption.google) ||
         options.contains(SignInOption.emailCode);
-    final dev = options.contains(SignInOption.devUser);
-    if (dev) _devUsers ??= _c.devUsers();
     return ListView(
       padding: const EdgeInsets.all(BoLuiSpace.m),
       children: [
@@ -193,58 +188,6 @@ class _SignInViewState extends ConsumerState<SignInView> with _Busy {
             ),
           ],
         ],
-        if (dev)
-          FutureBuilder<List<DevUser>>(
-            future: _devUsers,
-            builder: (context, snap) {
-              final error = snap.error;
-              // The server runs AUTH_MODE=clerk: the dev route does not exist,
-              // so the section is hidden instead of showing an error.
-              if (error is ApiFailure && error.statusCode == 404) {
-                return const SizedBox.shrink();
-              }
-              final Widget body;
-              final users = snap.data;
-              if (error != null) {
-                body = Padding(
-                  padding: const EdgeInsets.all(BoLuiSpace.s),
-                  child: Text(authErrorText(l, error)),
-                );
-              } else if (users == null) {
-                body = const Padding(
-                  padding: EdgeInsets.all(BoLuiSpace.m),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              } else if (users.isEmpty) {
-                body = Text(l.signInDevEmpty);
-              } else {
-                body = Column(
-                  children: [
-                    for (final u in users)
-                      ListTile(
-                        key: Key('dev-user-${u.username}'),
-                        leading: const Icon(Icons.person_outline),
-                        title: Text(u.displayName),
-                        subtitle: Text('@${u.username}'),
-                        enabled: !busy,
-                        onTap: () => run(() => _c.signInAsDevUser(u.username)),
-                      ),
-                  ],
-                );
-              }
-              return Column(
-                key: const Key('dev-sign-in-section'),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: BoLuiSpace.l),
-                  const Divider(),
-                  Text(l.signInDevTitle, style: BoLuiType.title),
-                  Text(l.signInDevBody, style: BoLuiType.caption),
-                  body,
-                ],
-              );
-            },
-          ),
       ],
     );
   }

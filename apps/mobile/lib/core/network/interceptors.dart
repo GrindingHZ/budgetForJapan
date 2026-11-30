@@ -6,15 +6,12 @@ import 'package:dio/dio.dart';
 
 import '../utils/clock.dart';
 
-/// What the network layer needs from the signed-in session (TR-AUT-01/02).
-/// The auth feature implements it; core/network knows nothing else of auth.
+/// What the network layer needs from the signed-in session. The auth feature
+/// implements it; core/network knows nothing else of auth.
 abstract interface class ApiCredentials {
-  /// A fresh Clerk session token, or null (dev session, signed out).
-  /// [forceRefresh] asks the SDK for a new one (after a 401).
+  /// A fresh Clerk session token, or null when signed out. [forceRefresh]
+  /// asks the SDK for a new one (after a 401).
   Future<String?> bearerToken({bool forceRefresh = false});
-
-  /// The X-Dev-User username of a dev session, else null (TR-AUT-02).
-  String? get devUser;
 
   /// A second 401: sign out of online features (local data stays).
   Future<void> onUnauthorized();
@@ -28,9 +25,6 @@ class NoCredentials implements ApiCredentials {
   Future<String?> bearerToken({bool forceRefresh = false}) async => null;
 
   @override
-  String? get devUser => null;
-
-  @override
   Future<void> onUnauthorized() async {}
 }
 
@@ -38,9 +32,6 @@ class NoCredentials implements ApiCredentials {
 abstract final class ApiExtra {
   /// A POST with a client-generated id that may be sent again (TR-API-02).
   static const idempotent = 'bolui.idempotent';
-
-  /// No auth headers (public routes such as /v1/dev/users).
-  static const noAuth = 'bolui.noAuth';
 
   static const _authRetried = 'bolui.authRetried';
   static const _retryAttempt = 'bolui.retryAttempt';
@@ -74,7 +65,7 @@ class AppHeadersInterceptor extends Interceptor {
 
 /// TR-AUT-01: a fresh token per request (`Authorization: Bearer`). On 401 it
 /// refreshes once and retries once; a second 401 calls
-/// [ApiCredentials.onUnauthorized]. TR-AUT-02: a dev session sends X-Dev-User.
+/// [ApiCredentials.onUnauthorized].
 class AuthInterceptor extends Interceptor {
   AuthInterceptor(this._credentials, this._dio);
 
@@ -86,18 +77,11 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    if (options.extra[ApiExtra.noAuth] == true) return handler.next(options);
-    final c = _credentials();
-    final dev = c.devUser;
-    if (dev != null) {
-      options.headers['X-Dev-User'] = dev;
-    } else {
-      try {
-        final token = await c.bearerToken();
-        if (token != null) options.headers['Authorization'] = 'Bearer $token';
-      } catch (_) {
-        // No token: the server answers 401 and onError handles it.
-      }
+    try {
+      final token = await _credentials().bearerToken();
+      if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    } catch (_) {
+      // No token: the server answers 401 and onError handles it.
     }
     handler.next(options);
   }
@@ -108,10 +92,7 @@ class AuthInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final options = err.requestOptions;
-    if (err.response?.statusCode != 401 ||
-        options.extra[ApiExtra.noAuth] == true) {
-      return handler.next(err);
-    }
+    if (err.response?.statusCode != 401) return handler.next(err);
     final c = _credentials();
     if (options.extra[ApiExtra._authRetried] == true) {
       await c.onUnauthorized();
@@ -119,14 +100,12 @@ class AuthInterceptor extends Interceptor {
     }
     options.extra[ApiExtra._authRetried] = true;
     try {
-      if (c.devUser == null) {
-        final token = await c.bearerToken(forceRefresh: true);
-        if (token == null) {
-          await c.onUnauthorized();
-          return handler.next(err);
-        }
-        options.headers['Authorization'] = 'Bearer $token';
+      final token = await c.bearerToken(forceRefresh: true);
+      if (token == null) {
+        await c.onUnauthorized();
+        return handler.next(err);
       }
+      options.headers['Authorization'] = 'Bearer $token';
       final response = await _dio().fetch<dynamic>(options);
       handler.resolve(response);
     } on DioException catch (e) {

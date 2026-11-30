@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bolui/core/network/api_paths.dart';
-import 'package:bolui/dev/dev_insights.dart';
 import 'package:bolui/features/insights/data/datasources/remote/insights_remote.dart';
 import 'package:bolui/features/insights/data/models/insight_dto.dart';
 import 'package:bolui/features/insights/domain/entities/insight.dart';
@@ -34,7 +33,6 @@ void main() {
     for (final e in [
       ApiEndpoints.listInsights,
       ApiEndpoints.getInsight,
-      ApiEndpoints.devGenerateInsight,
       ApiEndpoints.getNotificationSettings,
       ApiEndpoints.updateNotificationSettings,
     ]) {
@@ -58,10 +56,6 @@ void main() {
     expect(props(InsightDto.listItemSchema), InsightDto.listItemFields.toSet());
     expect(props(InsightDto.insightSchema), InsightDto.insightFields.toSet());
     expect(props(InsightDto.factSchema), InsightDto.factFields.toSet());
-    expect(
-      props(InsightDto.generateSchema),
-      containsAll(InsightDto.generateFields),
-    );
     expect(
       InsightDto.insightFields.toSet(),
       containsAll(required(InsightDto.insightSchema)),
@@ -124,24 +118,6 @@ void main() {
     expect(i.changedSinceWritten, isTrue);
     expect(i.facts.map((f) => f.id), ['F01', 'F03']);
     expect(i.facts.last.display, ['x']);
-  });
-
-  test('dev generate posts to the dev route', () async {
-    final spy = HttpSpy(
-      respond: (_) async => {
-        'month': '2026-10',
-        'users': 1,
-        'skipped': 0,
-        'written': 1,
-        'ai': 1,
-        'template': 0,
-        'failed': 0,
-      },
-    );
-    final r = await generateInsightNow(spy.dio(), '2026-10');
-    expect(spy.requests.single.method, 'POST');
-    expect(spy.requests.single.path, '/v1/dev/insights/2026-10/generate');
-    expect(r.written, 1);
   });
 
   test('notification settings: GET and a PATCH with only the change', () async {

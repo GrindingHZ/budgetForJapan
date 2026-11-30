@@ -10,7 +10,6 @@ import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../domain/entities/insight.dart';
 import '../providers/insights_providers.dart';
-import '../widgets/generate_now_action.dart';
 
 /// Me → Insights (spec 10.1): the months with a summary, newest first.
 class InsightsScreen extends ConsumerWidget {
@@ -90,19 +89,7 @@ class InsightsScreen extends ConsumerWidget {
       );
     }
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.insights),
-        actions: [
-          if (online)
-            GenerateNowAction(
-              month: () => ref.read(previousMonthProvider),
-              onDone: (month) {
-                ref.invalidate(insightsListProvider);
-                ref.invalidate(insightProvider(month));
-              },
-            ),
-        ],
-      ),
+      appBar: AppBar(title: Text(l.insights)),
       body: body,
     );
   }

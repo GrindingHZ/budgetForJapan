@@ -510,7 +510,6 @@ void main() {
     final c = spy.last;
     expect(c.method, 'POST');
     expect(c.options.uri.toString(), 'http://10.0.2.2:4566/app-media-local');
-    expect(c.headers.keys, isNot(contains('X-Dev-User')));
     expect(c.headers.keys, isNot(contains('Authorization')));
     expect(c.options.sendTimeout, ApiTimeouts.upload);
     final body = c.rawBody;

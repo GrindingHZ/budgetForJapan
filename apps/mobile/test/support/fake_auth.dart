@@ -34,17 +34,9 @@ class FakeAuthGateway implements AuthGateway {
   AuthSession? _current;
   AuthException? failWith;
   int signOuts = 0;
-  final users = const [
-    DevUser(username: 'meiling', displayName: 'Mei Ling'),
-    DevUser(username: 'arif', displayName: 'Arif'),
-  ];
 
   @override
-  Set<SignInOption> options = {
-    SignInOption.google,
-    SignInOption.emailCode,
-    SignInOption.devUser,
-  };
+  Set<SignInOption> options = {SignInOption.google, SignInOption.emailCode};
 
   @override
   AuthSession? get current => _current;
@@ -88,27 +80,9 @@ class FakeAuthGateway implements AuthGateway {
     ),
   );
 
-  /// When set, [devUsers] fails with it (e.g. a 404 from a Clerk-mode server).
-  Object? devUsersError;
-
-  @override
-  Future<List<DevUser>> devUsers() async {
-    final e = devUsersError;
-    if (e != null) throw e;
-    return users;
-  }
-
-  @override
-  Future<AuthSession> signInAsDevUser(String username) async =>
-      _ok(AuthSession(method: AuthMethod.dev, subject: username));
-
   @override
   Future<String?> sessionToken({bool forceRefresh = false}) async =>
-      _current?.method == AuthMethod.clerk ? 'token' : null;
-
-  @override
-  String? get devUser =>
-      _current?.method == AuthMethod.dev ? _current!.subject : null;
+      _current == null ? null : 'token';
 
   @override
   Future<void> signOut() async {

@@ -130,7 +130,6 @@ internal class DeviceChannel(
             "my.com.tngdigital.ewallet",
             "com.grabtaxi.passenger",
             "com.google.android.apps.walletnfcrel",
-            "dev.fakebank.generic",
         )
     }
 }

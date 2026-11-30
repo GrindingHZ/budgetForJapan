@@ -111,8 +111,6 @@ void main() {
       props(UsernameAvailabilityDto.schema),
       containsAll(UsernameAvailabilityDto.readFields),
     );
-    expect(props(DevUsersDto.schema), containsAll(DevUsersDto.readFields));
-    expect(props(DevUsersDto.itemSchema), containsAll(DevUsersDto.itemFields));
   });
 
   test('sync and devices DTO field names match the contract', () {

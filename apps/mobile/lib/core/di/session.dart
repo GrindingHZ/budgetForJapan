@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../dev/dev_only.dart';
 import '../../features/auth/data/datasources/remote/account_remote.dart';
 import '../../features/auth/data/gateways/clerk_auth_gateway.dart';
 import '../../features/auth/data/gateways/session_auth_gateway.dart';
@@ -48,24 +47,9 @@ final clerkGatewayProvider = Provider<AuthGateway>(
   (ref) => ClerkAuthGateway(publishableKey: Env.clerkPublishableKey),
 );
 
-/// TR-AUT-02: the dev gateway exists only in dev builds (compile-time const).
-final Provider<AuthGateway?> devGatewayProvider = Provider<AuthGateway?>((ref) {
-  if (Env.isDevBuild) {
-    return devAuthGatewayFactory(
-      prefs: ref.watch(prefsProvider),
-      // Read lazily: the API dio reads the credentials, which hold this
-      // gateway, so watching the dio here would be a dependency cycle.
-      listUsers: () => ref.read(accountRemoteProvider).devUsers(),
-    );
-  }
-  return null;
-});
-
-/// The app's [AuthGateway] (Clerk + dev in dev builds).
 final Provider<AuthGateway> authGatewayProvider = Provider<AuthGateway>(
   (ref) => SessionAuthGateway(
     clerk: ref.watch(clerkGatewayProvider),
-    dev: ref.watch(devGatewayProvider),
     store: ref.watch(sessionStoreProvider),
   ),
 );
@@ -92,9 +76,6 @@ class GatewayCredentials implements ApiCredentials {
   @override
   Future<String?> bearerToken({bool forceRefresh = false}) =>
       _gateway.sessionToken(forceRefresh: forceRefresh);
-
-  @override
-  String? get devUser => _gateway.devUser;
 
   @override
   Future<void> onUnauthorized() => _onUnauthorized();

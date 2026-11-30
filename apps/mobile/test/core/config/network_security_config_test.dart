@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -100,7 +101,6 @@ void main() {
         'my.com.tngdigital.ewallet',
         'com.grabtaxi.passenger',
         'com.google.android.apps.walletnfcrel',
-        'dev.fakebank.generic',
       });
       for (final p in [
         'BIND_NOTIFICATION_LISTENER_SERVICE',
@@ -136,17 +136,16 @@ void main() {
       'prod': 'prod',
     };
     for (final MapEntry(key: name, value: env) in expected.entries) {
-      final text = File('env/$name.json').readAsStringSync();
-      for (final k in [
+      final json =
+          jsonDecode(File('env/$name.json').readAsStringSync())
+              as Map<String, Object?>;
+      expect(json.keys.toSet(), {
         'API_BASE_URL',
         'CLERK_PUBLISHABLE_KEY',
         'ENV_NAME',
         'RELEASES_MANIFEST_URL',
-        'SIM_WORKER_URL',
-      ]) {
-        expect(text, contains('"$k"'), reason: '$name $k');
-      }
-      expect(text, contains('"ENV_NAME": "$env"'), reason: name);
+      }, reason: name);
+      expect(json['ENV_NAME'], env, reason: name);
     }
     expect(
       File('env/local.json').readAsStringSync(),

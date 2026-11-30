@@ -47,9 +47,6 @@ abstract final class ApiEndpoints {
   static const syncPush = ApiEndpoint('POST', '/v1/sync/push');
   static const syncPull = ApiEndpoint('GET', '/v1/sync/pull');
 
-  // Dev only (TR-AUT-02).
-  static const devUsers = ApiEndpoint('GET', '/v1/dev/users');
-
   // Suggestions (TR-SUG-03), used by features/suggestions.
   static const suggestionsLookup = ApiEndpoint(
     'POST',
@@ -59,12 +56,6 @@ abstract final class ApiEndpoints {
   // Insights (spec 9), used by features/insights.
   static const listInsights = ApiEndpoint('GET', '/v1/insights');
   static const getInsight = ApiEndpoint('GET', '/v1/insights/{month}');
-
-  /// Dev only: reached behind `Env.isDevBuild` (lib/dev/).
-  static const devGenerateInsight = ApiEndpoint(
-    'POST',
-    '/v1/dev/insights/{month}/generate',
-  );
 
   // Push toggles (BR-PSH-01), used by features/notifications.
   static const getNotificationSettings = ApiEndpoint(
@@ -86,13 +77,11 @@ abstract final class ApiEndpoints {
     deleteDevice,
     syncPush,
     syncPull,
-    devUsers,
     suggestionsLookup,
     // Friends, groups, leaderboard, posts and feed (social_endpoints.dart).
     ...SocialEndpoints.all,
     listInsights,
     getInsight,
-    devGenerateInsight,
     getNotificationSettings,
     updateNotificationSettings,
   ];
