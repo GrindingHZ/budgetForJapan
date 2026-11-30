@@ -135,6 +135,7 @@ class PaymentDetailScreen extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(
       SnackBar(
+        persist: false,
         content: Text(l.paymentDeleted),
         action: undo == null
             ? null
@@ -393,6 +394,7 @@ class _Body extends ConsumerWidget {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        persist: false,
         content: Text(
           undo.changed > 0 ? l.pastChanged(undo.changed) : l.categoryChanged,
         ),

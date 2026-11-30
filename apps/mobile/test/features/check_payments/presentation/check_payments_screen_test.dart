@@ -102,6 +102,19 @@ void main() {
     expect(await countRows(app.db, 'pending_payments'), 3);
   });
 
+  check('BR-CHK-02 the Undo bar does not persist, so it never hides Save', (
+    tester,
+  ) async {
+    await threeCards();
+    await open(tester);
+    await tester.tap(find.byKey(const Key('save-payment')));
+    await tester.pumpAndSettle();
+    final bar = tester.widget<SnackBar>(find.byKey(const Key('undo-snack')));
+    expect(bar.persist, isFalse);
+    expect(bar.duration, const Duration(seconds: 6));
+    await endHold(tester);
+  });
+
   check('swipe left is Not a payment: a drop marker, no payment', (
     tester,
   ) async {

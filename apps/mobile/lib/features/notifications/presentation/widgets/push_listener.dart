@@ -72,6 +72,7 @@ class _PushListenerState extends ConsumerState<PushListener> {
     ].whereType<String>().where((s) => s.trim().isNotEmpty).join(' · ');
     messenger.showSnackBar(
       SnackBar(
+        persist: false,
         key: const Key('push-snack'),
         content: Text(text.isEmpty ? l.pushNewMessage : text),
         action: action is OpenLocation
