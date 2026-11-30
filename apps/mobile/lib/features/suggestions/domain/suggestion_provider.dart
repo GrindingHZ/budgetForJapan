@@ -113,8 +113,8 @@ class SuggestionRequest {
 /// The stream emits at once with what is known, then again when late answers
 /// (crowd, AI) arrive (BR-SUG-02). It never blocks a card.
 ///
-/// The app wires it in `suggestionProviderProvider` (core/di/repositories.dart).
-/// The full SuggestionEngine replaces [MostUsedSuggestionProvider] there.
+/// The app wires it in `suggestionProviderProvider` (core/di/repositories.dart)
+/// with the engine-backed provider (SuggestionEngine, TR-SUG-01).
 abstract interface class SuggestionProvider {
   Stream<CardSuggestion> watch(SuggestionRequest request);
 }
