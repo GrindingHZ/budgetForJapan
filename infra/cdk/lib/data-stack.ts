@@ -16,7 +16,7 @@ export interface DataStackProps extends StackProps {
   readonly alarmTopic: sns.ITopic;
 }
 
-/** Keys of the application secret, injected as ECS task secrets (spec 13.11, 15.5). */
+/** Keys of the application secret, injected as ECS task secrets. */
 export const APP_SECRET_KEYS = [
   'CLERK_SECRET_KEY',
   'CLERK_JWT_KEY',
@@ -29,12 +29,6 @@ export const APP_SECRET_KEYS = [
 // RDS default exclusions plus characters that need escaping in a URL userinfo.
 const DB_PASSWORD_EXCLUDE = ' %+~`#$&*()|[]{}:;<>?!\'/@"\\=^,.';
 
-/**
- * Spec 15.5 Database + Storage + Secrets:
- * RDS PostgreSQL 16 db.t4g.small, encrypted, 7-day backups, single AZ;
- * Secrets Manager for DB credentials, DATABASE_URL and app secrets;
- * S3 media bucket, private, SSE-S3, orphan lifecycle (TR-MED-02).
- */
 export class DataStack extends Stack {
   readonly database: rds.DatabaseInstance;
   /** Full DATABASE_URL, built from the generated credentials (never in the template). */
@@ -117,7 +111,7 @@ export class DataStack extends Stack {
       removalPolicy: RemovalPolicy.RETAIN,
       lifecycleRules: [
         {
-          // TR-MED-02: uploads are tagged orphan=true; the tag is removed when the post is created.
+          // Uploads are tagged orphan=true; the tag is removed when the post is created.
           id: 'expire-orphan-post-photos',
           enabled: true,
           prefix: 'posts/',
@@ -132,7 +126,6 @@ export class DataStack extends Stack {
       ],
     });
 
-    // Monitoring (15.5): RDS CPU > 80%.
     new cloudwatch.Alarm(this, 'RdsCpuAlarm', {
       alarmName: `${config.prefix}-rds-cpu-high`,
       alarmDescription: 'RDS CPU above 80% for 15 minutes',

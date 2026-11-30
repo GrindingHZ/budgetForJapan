@@ -1,37 +1,5 @@
-# BoLui local stack (spec 15.1).
-#   make up        -> postgres, localstack, api, sim-worker
-#   make up-tools  -> same + adminer (profile "tools")
-# Containers reach each other by service name (postgres:5432, localstack:4566).
-# The phone/emulator reaches the host as 10.0.2.2 (TR-NET-04, TR-NET-05).
-# Host port for Postgres defaults to 5433 because 5432 is often taken by a local install.
-
+# Local stack: Postgres, S3 (LocalStack) and the API. Secrets come from the root .env.
 name: bolui
-
-x-api-env: &api-env
-  NODE_ENV: development
-  PORT: '3000'
-  DATABASE_URL: postgres://bolui:bolui@postgres:5432/bolui
-  AUTH_MODE: ${AUTH_MODE:-dev}
-  CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
-  CLERK_JWT_KEY: ${CLERK_JWT_KEY:-}
-  CLERK_AUTHORIZED_PARTIES: ${CLERK_AUTHORIZED_PARTIES:-}
-  CLERK_WEBHOOK_SECRET: ${CLERK_WEBHOOK_SECRET:-}
-  S3_BUCKET: app-media-local
-  AWS_REGION: ap-southeast-5
-  AWS_ACCESS_KEY_ID: test
-  AWS_SECRET_ACCESS_KEY: test
-  S3_ENDPOINT: http://localstack:4566
-  S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://10.0.2.2:4566}
-  S3_FORCE_PATH_STYLE: 'true'
-  APP_ENV: dev # must equal ENV_NAME in apps/mobile/env/local.json (TR-NET-08)
-  MIN_APP_VERSION: '1'
-  AI_PROVIDER: ${AI_PROVIDER:-fake}
-  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-  AI_GUESS_MODEL: claude-haiku-5-5
-  AI_INSIGHT_MODEL: claude-opus-5-5
-  CROWD_HASH_SECRET: local-dev-crowd-hash-secret-not-for-prod
-  FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
-  LOG_LEVEL: ${LOG_LEVEL:-debug}
 
 services:
   postgres:
@@ -41,47 +9,45 @@ services:
       POSTGRES_DB: bolui
       POSTGRES_USER: bolui
       POSTGRES_PASSWORD: bolui
-      TZ: UTC
     ports:
-      - '${POSTGRES_HOST_PORT:-5433}:5432'
+      - '5433:5432' # 5432 is often taken by a local Postgres
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U bolui -d bolui']
       interval: 5s
-      timeout: 5s
       retries: 20
-      start_period: 5s
 
   localstack:
-    # Pinned: newer LocalStack images may require an auth token.
-    image: localstack/localstack:4.9
+    image: localstack/localstack:4.9 # newer images need an auth token
     restart: unless-stopped
     environment:
       SERVICES: s3
       AWS_DEFAULT_REGION: ap-southeast-5
-      EAGER_SERVICE_LOADING: '1'
-      DEBUG: '0'
     ports:
       - '4566:4566'
     volumes:
       - ./docker/localstack/init-s3.sh:/etc/localstack/init/ready.d/init-s3.sh:ro
       - localstack-data:/var/lib/localstack
     healthcheck:
-      # Healthy only once the init script has created the bucket.
       test: ['CMD-SHELL', 'awslocal s3api head-bucket --bucket app-media-local >/dev/null 2>&1']
       interval: 5s
-      timeout: 5s
       retries: 30
-      start_period: 10s
 
   api:
     build:
       context: ./services/api
-      dockerfile: Dockerfile
       target: dev
     restart: unless-stopped
-    environment: *api-env
+    environment:
+      DATABASE_URL: postgres://bolui:bolui@postgres:5432/bolui
+      S3_ENDPOINT: http://localstack:4566
+      S3_PUBLIC_ENDPOINT: http://10.0.2.2:4566 # the emulator's address for this machine
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
     ports:
       - '3000:3000'
     depends_on:
@@ -90,42 +56,13 @@ services:
       localstack:
         condition: service_healthy
     volumes:
-      # Source bind-mounted for watch mode; node_modules stays in the image.
       - ./services/api:/app
       - api-node-modules:/app/node_modules
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://localhost:3000/health >/dev/null 2>&1 || exit 1']
       interval: 10s
-      timeout: 5s
       retries: 30
       start_period: 30s
-
-  sim-worker:
-    build:
-      context: ./services/sim-worker
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    environment:
-      NODE_ENV: development
-      PORT: '7070'
-      HOST: 0.0.0.0
-      LOG_LEVEL: ${LOG_LEVEL:-debug}
-    ports:
-      - '7070:7070'
-    volumes:
-      - ./services/sim-worker/scenarios:/app/scenarios:ro
-
-  adminer:
-    image: adminer:4
-    profiles: ['tools']
-    restart: unless-stopped
-    environment:
-      ADMINER_DEFAULT_SERVER: postgres
-    ports:
-      - '8080:8080'
-    depends_on:
-      postgres:
-        condition: service_healthy
 
 volumes:
   pgdata:

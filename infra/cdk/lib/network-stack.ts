@@ -11,11 +11,6 @@ export interface NetworkStackProps extends StackProps {
   readonly config: BoLuiConfig;
 }
 
-/**
- * Spec 15.5 Network: VPC with 2 AZs, public subnets for the ALB, private subnets
- * for ECS and RDS, one NAT gateway for outbound calls (Clerk, Anthropic, FCM).
- * Also holds the shared security groups and the alarm topic used by the other stacks.
- */
 export class NetworkStack extends Stack {
   readonly vpc: ec2.Vpc;
   /** Job tasks (scheduled jobs and migrations). API tasks have their own group in the api stack. */

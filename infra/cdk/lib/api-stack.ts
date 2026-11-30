@@ -30,15 +30,6 @@ export interface ApiStackProps extends StackProps {
 /** Name of the API container in the task definition. */
 export const API_CONTAINER = 'api';
 
-/**
- * Spec 15.5 API + Images + Monitoring, TR-NET-07:
- * ECR repository "api"; ECS Fargate service (2 tasks, 0.5 vCPU / 1 GB) behind an
- * internet-facing ALB with ACM certificate, TLS 1.2+, HTTP -> HTTPS redirect,
- * health check /health; logs 30 days; alarms 5xx > 2% and p95 > 1 s.
- *
- * The task definition uses the mutable image tag :<env>. deploy.yml pushes that tag
- * and forces a new deployment, so CDK stays the owner of the task definition.
- */
 export class ApiStack extends Stack {
   readonly repository: ecr.Repository;
   readonly cluster: ecs.Cluster;
@@ -201,8 +192,6 @@ export class ApiStack extends Stack {
         ),
       });
     }
-
-    // ----- Alarms (15.5) -----
     const alarmAction = new cwActions.SnsAction(props.alarmTopic);
     const period = Duration.minutes(5);
     const lbMetric = (metricName: string) =>
@@ -237,8 +226,6 @@ export class ApiStack extends Stack {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
     }).addAlarmAction(alarmAction);
-
-    // ----- Outputs for deploy.yml -----
     new ssm.StringParameter(this, 'ClusterNameParam', {
       parameterName: names.clusterName,
       stringValue: this.cluster.clusterName,

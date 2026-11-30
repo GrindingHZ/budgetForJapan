@@ -18,7 +18,7 @@ import { appEnvironment, appSecrets, grantMedia } from './app-container';
 import { BoLuiConfig, ssmNames } from './config';
 import { githubRole, ssmPathArn } from './github-oidc';
 
-/** Jobs of spec 13.10. Times are MYT (Asia/Kuala_Lumpur). Command: node dist/jobs/<name>.js (TR-JOB-01). */
+/** Scheduled jobs, in Malaysia time. Each runs `node dist/jobs/<name>.js`. */
 export const JOBS = [
   {
     name: 'insights-monthly',
@@ -46,13 +46,6 @@ export interface JobsStackProps extends StackProps {
   readonly githubOidcProviderArn: string;
 }
 
-/**
- * Spec 15.5 Jobs, TR-JOB-01: EventBridge Scheduler (Asia/Kuala_Lumpur) -> ECS RunTask
- * with a command override, using a jobs task definition built from the API image.
- * Each job takes a Postgres advisory lock, so a double start is harmless.
- * Also: job-failure alarms, and the GitHub OIDC deploy role used by deploy.yml
- * (migrations run as a one-off task of this task definition).
- */
 export class JobsStack extends Stack {
   readonly taskDefinition: ecs.FargateTaskDefinition;
   readonly deployRole: iam.Role;
@@ -104,8 +97,6 @@ export class JobsStack extends Stack {
       this.taskDefinition.taskRole.roleArn,
       this.taskDefinition.executionRole!.roleArn,
     ];
-
-    // ----- Scheduler -----
     const group = new scheduler.CfnScheduleGroup(this, 'ScheduleGroup', {
       name: `${config.prefix}-jobs`,
     });
@@ -170,8 +161,6 @@ export class JobsStack extends Stack {
       });
       schedule.addResourceDependency(group);
     }
-
-    // ----- Job failure alarms (15.5) -----
     // 1) Scheduler could not start the task.
     new cloudwatch.Alarm(this, 'SchedulerTargetErrorsAlarm', {
       alarmName: `${config.prefix}-jobs-start-failed`,
@@ -205,8 +194,6 @@ export class JobsStack extends Stack {
       },
       targets: [new eventsTargets.SnsTopic(props.alarmTopic)],
     });
-
-    // ----- GitHub OIDC deploy role (deploy.yml): push image, run migrations, roll service -----
     this.deployRole = githubRole(
       this,
       'DeployRole',
@@ -238,8 +225,6 @@ export class JobsStack extends Stack {
         resources: [ssmPathArn(this, `/bolui/${config.envName}/*`)],
       }),
     );
-
-    // ----- Outputs for deploy.yml -----
     new ssm.StringParameter(this, 'JobsFamilyParam', {
       parameterName: names.jobsTaskFamily,
       stringValue: family,

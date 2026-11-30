@@ -11,11 +11,6 @@ export interface ReleasesStackProps extends StackProps {
   readonly githubOidcProviderArn: string;
 }
 
-/**
- * Spec 15.5 Storage (releases) and 15.6: S3 bucket for APKs and android/latest.json.
- * Public read on android/* only; everything else stays private. SSE-S3.
- * The self-updater reads https://<bucket>/android/latest.json (TR-UPD-01).
- */
 export class ReleasesStack extends Stack {
   readonly bucket: s3.Bucket;
   readonly releaseRole: iam.Role;

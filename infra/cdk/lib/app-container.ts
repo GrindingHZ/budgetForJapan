@@ -12,25 +12,15 @@ export interface AppContainerInputs {
   readonly appSecret: secretsmanager.ISecret;
 }
 
-/**
- * Environment for the API and job containers (spec 13.11). Same image, same config.
- * S3_ENDPOINT / S3_PUBLIC_ENDPOINT / S3_FORCE_PATH_STYLE are LocalStack-only and stay unset
- * on AWS, so the SDK uses the regional S3 host (TR-NET-04).
- */
+/** Container environment; S3 endpoint overrides are LocalStack-only and stay unset on AWS. */
 export function appEnvironment(i: AppContainerInputs): Record<string, string> {
   return {
     NODE_ENV: 'production',
-    PORT: '3000',
-    AUTH_MODE: 'clerk',
     CLERK_AUTHORIZED_PARTIES: i.config.clerkAuthorizedParties,
     S3_BUCKET: i.mediaBucket.bucketName,
     AWS_REGION: i.config.region,
     APP_ENV: i.config.appEnvName,
     MIN_APP_VERSION: i.config.minAppVersion,
-    AI_PROVIDER: 'anthropic',
-    AI_GUESS_MODEL: 'claude-haiku-5-5',
-    AI_INSIGHT_MODEL: 'claude-opus-5-5',
-    LOG_LEVEL: 'info',
   };
 }
 
