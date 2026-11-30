@@ -1,0 +1,105 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits", ":semanticCommitScope(deps)"],
+  "timezone": "Asia/Kuala_Lumpur",
+  "schedule": ["before 9am on monday"],
+  "labels": ["dependencies"],
+  "prConcurrentLimit": 8,
+  "rangeStrategy": "pin",
+  "lockFileMaintenance": { "enabled": true, "schedule": ["before 9am on monday"] },
+  "packageRules": [
+    {
+      "description": "Mobile: pub packages, one weekly PR",
+      "matchManagers": ["pub"],
+      "matchFileNames": ["apps/mobile/**"],
+      "groupName": "mobile pub",
+      "addLabels": ["area:mobile"]
+    },
+    {
+      "description": "Mobile: Gradle / Android plugin",
+      "matchManagers": ["gradle", "gradle-wrapper"],
+      "matchFileNames": ["apps/mobile/**"],
+      "groupName": "mobile gradle",
+      "addLabels": ["area:mobile"]
+    },
+    {
+      "description": "Fake Bank: Gradle",
+      "matchManagers": ["gradle", "gradle-wrapper"],
+      "matchFileNames": ["apps/fake_bank/**"],
+      "groupName": "fake-bank gradle",
+      "addLabels": ["area:sim"]
+    },
+    {
+      "description": "API: npm",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["services/api/**"],
+      "groupName": "api npm",
+      "addLabels": ["area:api"]
+    },
+    {
+      "description": "sim-worker: npm",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["services/sim-worker/**"],
+      "groupName": "sim-worker npm",
+      "addLabels": ["area:sim"]
+    },
+    {
+      "description": "Seed: npm",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["seed/**"],
+      "groupName": "seed npm",
+      "addLabels": ["area:api"]
+    },
+    {
+      "description": "Infra: CDK npm (aws-cdk and aws-cdk-lib move together)",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["infra/**"],
+      "groupName": "infra npm",
+      "addLabels": ["area:infra"]
+    },
+    {
+      "description": "Root tooling: npm",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["package.json"],
+      "groupName": "repo tooling npm"
+    },
+    {
+      "description": "GitHub Actions",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions",
+      "addLabels": ["area:infra"]
+    },
+    {
+      "description": "Docker images (compose and Dockerfiles)",
+      "matchManagers": ["docker-compose", "dockerfile"],
+      "groupName": "docker images",
+      "addLabels": ["area:infra"]
+    },
+    {
+      "description": "Postgres stays on 16 to match RDS (spec 15.1, 15.5)",
+      "matchDepNames": ["postgres"],
+      "allowedVersions": "16.x"
+    },
+    {
+      "description": "Node stays on 22 in images (BRIEF)",
+      "matchDepNames": ["node"],
+      "matchManagers": ["dockerfile"],
+      "allowedVersions": "22.x"
+    },
+    {
+      "description": "Flutter SDK is pinned by ADR 0006; bump it in a deliberate PR",
+      "matchManagers": ["fvm"],
+      "enabled": false
+    },
+    {
+      "description": "Flutter in CI workflows is pinned with .fvmrc (ADR 0006)",
+      "matchDepNames": ["flutter"],
+      "enabled": false
+    },
+    {
+      "description": "LocalStack is pinned (newer images may need an auth token)",
+      "matchDepNames": ["localstack/localstack"],
+      "enabled": false
+    }
+  ]
+}
