@@ -31,6 +31,7 @@ jobs:
       fake_bank: ${{ steps.filter.outputs.fake_bank }}
       sim_worker: ${{ steps.filter.outputs.sim_worker }}
       infra: ${{ steps.filter.outputs.infra }}
+      seed: ${{ steps.filter.outputs.seed }}
       ci: ${{ steps.filter.outputs.ci }}
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +51,11 @@ jobs:
               - 'services/sim-worker/**'
             infra:
               - 'infra/**'
+            seed:
+              - 'seed/**'
+              - 'services/api/src/modules/categories/**'
+              - 'services/api/src/modules/suggestions/crowd.rules.ts'
+              - 'services/sim-worker/src/templates.ts'
             ci:
               - '.github/workflows/**'
 
@@ -80,6 +86,11 @@ jobs:
     if: needs.changes.outputs.infra == 'true' || needs.changes.outputs.ci == 'true'
     uses: ./.github/workflows/infra.yml
 
+  seed:
+    needs: changes
+    if: needs.changes.outputs.seed == 'true' || needs.changes.outputs.ci == 'true'
+    uses: ./.github/workflows/seed.yml
+
   hygiene:
     if: github.event_name == 'pull_request'
     uses: ./.github/workflows/pr-hygiene.yml
@@ -87,7 +98,7 @@ jobs:
   all-green:
     name: all-green
     if: always()
-    needs: [changes, mobile, api, fake-bank, sim-worker, infra, hygiene]
+    needs: [changes, mobile, api, fake-bank, sim-worker, infra, seed, hygiene]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any triggered job failed or was cancelled
