@@ -47,6 +47,9 @@ class WorkmanagerBackgroundSync implements BackgroundSync {
         BackgroundTasks.periodicSync,
         BackgroundTasks.periodicSync,
         frequency: AppConstants.syncPeriodic,
+        // The app syncs in the foreground at sign-in; a second engine right
+        // away doubles memory on small phones, so the first run waits a period.
+        initialDelay: AppConstants.syncPeriodic,
         constraints: Constraints(networkType: NetworkType.connected),
         existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
       );
