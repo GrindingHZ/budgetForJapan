@@ -6,7 +6,7 @@
 
 export type CounterpartyClass = 'business' | 'person' | 'unknown';
 /** The exact rule's kind (BR-KEY-02 second check); null when the rule does not say. */
-export type RuleKind = 'business' | 'person' | null;
+export type RuleKind = 'business' | 'person' | 'merchantPayment' | null;
 
 /** Appendix A business words (whole words, any case). */
 export const BUSINESS_WORDS: readonly string[] = [
@@ -117,6 +117,8 @@ export function classify(args: {
   if (args.override) return args.override;
   if (args.kind === 'business') return 'business';
   if (args.kind === 'person') return 'person';
+  // ADR 0017: a "paid … to" merchant payment is a business unless the name is a person's.
+  if (args.kind === 'merchantPayment') return PERSON_RE.test(args.rawName ?? '') ? 'person' : 'business';
   const name = args.rawName ?? '';
   if (name.trim() === '') return 'unknown';
   if (BUSINESS_RE.test(name)) return 'business';
