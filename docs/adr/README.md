@@ -1,0 +1,26 @@
+# Architecture Decision Records
+
+Each record follows the format Status / Context / Decision / Consequences. Section 0.1 decisions of the spec are recorded first (spec 18.4). Any change to the spec gets a new ADR (TR-PH-02). An accepted ADR is not edited later: a new ADR supersedes it.
+
+| #                                                       | Decision                                                              | Status                              |
+| ------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------- |
+| [0001](0001-drift-not-objectbox.md)                     | Local database: drift (SQLite), not ObjectBox                         | Accepted                            |
+| [0002](0002-rest-not-graphql.md)                        | API style: REST with OpenAPI, not GraphQL                             | Accepted                            |
+| [0003](0003-full-sync-with-raw-text.md)                 | Full sync, including the raw notification text                        | Accepted                            |
+| [0004](0004-hand-written-dart-client.md)                | Hand-written typed dio client, checked against openapi.json           | Accepted (changes TR-API-00 / 11.3) |
+| [0005](0005-app-name-saku.md)                           | App name: Saku                                                        | Accepted                            |
+| [0006](0006-flutter-sdk-via-fvm.md)                     | Flutter SDK pinned to 3.41.4 with fvm                                 | Accepted                            |
+| [0007](0007-direct-commits-to-main-during-hackathon.md) | Direct commits to main during the hackathon                           | Accepted (temporary)                |
+| [0008](0008-clerk-auth.md)                              | Authentication with Clerk, plus a dev mode                            | Accepted                            |
+| [0009](0009-aws-ap-southeast-5.md)                      | Cloud: AWS ap-southeast-5 (Malaysia) with CDK                         | Accepted                            |
+| [0010](0010-outbox-lww-sync.md)                         | Sync model: local outbox, last write wins, soft deletes               | Accepted                            |
+| [0011](0011-crowd-directory-businesses-only.md)         | Crowd category directory: businesses only                             | Accepted                            |
+| [0012](0012-ai-suggest-never-pick.md)                   | AI suggests categories and never picks them                           | Accepted                            |
+| [0013](0013-monorepo-and-pr-rules.md)                   | One monorepo, Conventional Commits, PR rules and per-package releases | Accepted                            |
+| [0014](0014-aws-deploy-pipeline.md)                     | AWS deploy pipeline conventions                                       | Accepted                            |
+
+## Adding an ADR
+
+1. Copy the newest file, take the next number, and use a short kebab-case slug.
+2. Fill in Status (Proposed, Accepted, Superseded by NNNN), Date, Context, Decision and Consequences.
+3. Add a row to the table above, and link the ADR from the PR description.
