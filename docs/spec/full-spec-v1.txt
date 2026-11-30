@@ -1,0 +1,2626 @@
+
+[App name]
+Product and technical specification
+Android money app for Malaysia: payment capture from notifications, category suggestions, 50/30/20 plan, friends, groups, leaderboard and monthly insights.
+Version 1.0  ·  Date 30 November 2026  ·  Status Ready for build
+Based on “ytl ai hack specs” (owner’s brief) and the Koban app (koban/), with decisions from the owner Q&A of 30 November 2026.
+Readers Developers and AI coding agents building the app, API and infrastructure.
+Contents
+0. How to read this document	2
+0.1 Decisions already made	3
+PART A – BUSINESS RULES	5
+1. Product overview	5
+2. Accounts and sign-in	6
+3. Payment capture	7
+4. Check payments (the swipe)	8
+5. Categories and suggestions	9
+6. Income vs spending: the 50/30/20 plan	12
+7. Friends, groups and posts	13
+8. Group leaderboard	14
+9. Monthly insights	15
+10. Privacy and data	16
+PART B – TECHNICAL DESIGN	18
+11. Architecture	18
+12. Mobile app (Flutter, Android)	18
+13. Backend (NestJS)	25
+14. AI integration	31
+15. Infrastructure, local stack and test tooling	32
+16. Delivery phases (for coding agents)	37
+17. Test plan	39
+18. Version control and pull requests	48
+Appendix A – Constants and word lists	51
+Appendix B – AI prompts	53
+Appendix C – Notification formats and simulator templates	54
+Appendix D – What to port from Koban	55
+Appendix E – Traceability to the original brief	56
+Appendix F – Risks and open items	57
+
+0. How to read this document
+This is the build specification for [App name], an Android money app for Malaysia. It turns bank and e-wallet notifications into payments, suggests the category, compares the month with the 50/30/20 plan, and lets friends and groups see each other’s payments and a spending leaderboard.
+[App name] is inspired by Koban, an existing Flutter app in koban/ that already captures payments from notifications. Many rules here are Koban’s rules, kept on purpose because they are tested. When a rule says (Koban), port the behaviour from the Koban file named in Appendix D. When it says (new), Koban has no equivalent.
+The document has two parts:
+	•	Part A – Business rules (sections 1–10). What the app does, in terms a product owner can check. No framework names.
+	•	Part B – Technical design (sections 11–18). How it is built: architecture, data models, APIs, AI calls, how the phone reaches the server in each environment, infrastructure, phases, tests and version control.
+Rules have IDs so code, tests and reviews can point at them: BR- for business rules, TR- for technical rules and TC- for test cases. The words must, must not and should have their usual meaning: must is required, should is the default unless there is a written reason.
+Two terms appear everywhere:
+	•	MYT means Malaysia time (Asia/Kuala_Lumpur, UTC+8). Every day, week and month boundary in this document is in MYT.
+	•	Money is always Malaysian Ringgit, stored as an exact decimal with 2 places, never as a float. It shows as RM 12.50, and a received amount as + RM 12.50.
+0.1 Decisions already made
+These were settled with the product owner on 30 Nov 2026. Do not reopen them without the owner.
+Topic
+Decision
+Platform
+Android only (API 26+), distributed as an APK. No iPhone.
+Mobile stack
+Flutter + Riverpod, clean architecture (core/ + features/). Local database: drift (SQLite), not ObjectBox, so Koban’s tested capture and duplicate logic carries over.
+Backend
+NestJS + TypeORM + PostgreSQL. REST API (not GraphQL), documented with OpenAPI.
+Auth
+Clerk: Google sign-in, or email with a one-time code. Flutter SDK clerk_flutter (beta) is accepted.
+Cloud
+AWS ap-southeast-5 (Malaysia): RDS PostgreSQL, S3, ECS Fargate. Local: Docker Compose. Testing: Android emulator.
+Data location
+Full sync. Every saved payment, including the raw notification text, goes to the server. Waiting (unchecked) payments stay on the phone.
+Sync model
+Local outbox, last write wins per record, soft deletes.
+50/30/20
+Needs 50 / Wants 30 / Savings 20, of income. Savings = income minus spending (leftover). Calendar month in MYT.
+Own-account moves
+Top-ups and transfers between the user’s own accounts are left out of income and spending by default.
+Bank rules at launch
+Exact rules for Maybank, Touch ’n Go, Grab and Google Wallet. All other apps use the generic RM/MYR rule.
+Categories
+Koban’s 7 plus extras, each in a 50/30/20 bucket the user can change. Income categories included.
+Category memory
+Keyed by counterparty + Spent/Received. ≥ 70% share → picked for you; 30–70% → tap options; needs at least 3 saved payments in the last 90 days.
+AI category guess
+Claude Haiku via the backend, for shops with too little history. Sends only the cleaned shop name and direction. Shown as an option only, never picked for you.
+Crowd memory
+A shared shop → category directory across users, for businesses only. Personal names are never shared.
+Save all
+Allowed when every waiting card is sure (Koban’s rule, plus a picked category).
+Insights
+Monthly. Rule-based facts first; AI only connects the facts and writes the words, and every number it writes is checked.
+Posts
+Shared from a saved payment. Always show the exact amount and shop. Optional photo and caption. Audience: friends and/or chosen groups. No public feed.
+Connections
+Mutual friends (QR or username). Groups are separate (Koban rules: 5 groups, 10 members, the group owner approves).
+Leaderboard
+Per group, per calendar month. Lowest spending ranks first, with a Total tab and a tab per category.
+Interactions
+Reactions and push notifications. No comments.
+Language
+English only, with every string in translation files so Bahasa Melayu can be added later.
+AI limits
+No per-user limits during the hackathon. Caching still applies.
+Delete account
+Deletes everything on the server; payments on the phone stay.
+UI/UX
+Visual design is out of scope for this spec. Screens and flows are listed; look and feel come later.
+Updates
+Koban-style self-updater for the APK.
+Simulator
+A debug-only “Fake Bank” APK on the emulator, driven by a Docker Compose worker.
+Repository
+One GitHub monorepo for app, API, simulator, seed and infrastructure. Every change goes through a reviewed pull request with Conventional Commits, squash merge and green checks (section 18).
+Environments
+Three app flavors (dev, staging, prod) with separate API URLs, Clerk instances and Firebase projects. CORS does not apply to the Android app (section 12.8).
+Testing
+Patrol integration tests on the emulator + a manual device checklist; backend Jest unit tests + e2e tests on real Postgres in Docker, 80% service coverage; 10 seeded personas.
+
+PART A – BUSINESS RULES
+1. Product overview
+1.1 Problem
+People in Malaysia pay with many apps: bank apps, DuitNow QR, Touch ’n Go, Grab. Tracking that by hand takes typing, so people stop. Budgets like 50/30/20 need every payment in the right bucket, and doing that by hand is the same chore again.
+1.2 What the app does
+	•	Captures each payment from the bank or wallet notification, in the background, without the user typing.
+	•	Suggests the category from the user’s own history, from what other users chose for the same shop, and from AI for shops nobody has seen. It asks only when it is not sure.
+	•	Asks for one swipe per payment: right to save, left for “Not a payment”. Nothing counts in totals before that swipe.
+	•	Compares the month with 50/30/20: needs, wants and what is left over as savings.
+	•	Makes it social: share a payment with friends or groups, react to friends’ posts, and see who in a group spent the least this month.
+	•	Explains the month: a monthly insight built from exact, rule-based facts, with AI writing the summary.
+1.3 Goals
+	•	Lowest friction. The user types only when nothing else works. The target is under 2 seconds of user time per payment for a known shop.
+	•	No wrong money in totals. Every payment is checked by the user (Koban principle).
+	•	Capture keeps working with the app closed, after a phone restart and after an app update.
+	•	Honest AI. AI never invents a number, and never picks a category without the user’s tap.
+1.4 Out of scope for version 1
+	•	iPhone, other currencies, a public feed, comments, direct messages.
+	•	Koban’s bill splitting, receipt reading and “who owes you” features. They can be ported later.
+	•	Open banking or bank APIs: the only automatic data source is notifications.
+	•	Visual design (colours, type, mascot). A later design spec covers it.
+1.5 Glossary
+Use these words in code, UI text and tests, one word for one thing.
+Term
+Meaning
+Payment
+One money movement. It is Spent (money out) or Received (money in).
+Counterparty
+Who the money went to or came from: a shop or a person. Shown as Shop in the UI.
+Counterparty key
+The normalised counterparty name used for memory and matching (section 5.4).
+Counterparty class
+business, person or unknown. Decides what may leave the phone for crowd memory and AI.
+Waiting payment
+A payment the app found in a notification but the user has not checked yet. Not in any total. Never synced.
+Check payments
+The swipe screen for waiting payments.
+Saved payment
+A payment the user kept. It counts in totals and syncs.
+Own transfer
+Money moved between the user’s own accounts or wallets, such as a TnG top-up. Left out of income and spending by default.
+Category
+A label like Food or Salary. Each category is for Spent or for Received payments.
+Bucket
+Needs, Wants or Savings. Every Spent category is in exactly one bucket.
+Category memory
+What this user chose before for a counterparty.
+Crowd directory
+What all users chose for a business, aggregated without user identities.
+Friend
+A mutual connection: both users accepted.
+Group
+A small circle (up to 10) with a group owner, a group code and a leaderboard.
+Post
+A shared snapshot of one saved payment, with an optional photo and caption.
+Leaderboard
+The ranking of group members by total spent in a month, lowest first.
+Insight
+The monthly summary: a list of facts and one AI-written paragraph.
+
+2. Accounts and sign-in
+BR-ACC-01  The user can use capture, Check payments, categories and the 50/30/20 view without signing in. Signing in is required for sync, friends, groups, posts, leaderboards, AI suggestions and insights. (new)
+BR-ACC-02  Sign-in offers two methods: Google, and email with a one-time code sent to that email. There are no passwords.
+BR-ACC-03  At first sign-in the user picks a username: 3–20 characters from a–z, 0–9, _ and .; it starts with a letter; it is unique, ignoring case. The app checks availability as the user types.
+BR-ACC-04  The user also has a display name (1–40 characters, default: the first name from Google or the email part before @). Friends and group members see the display name and the username.
+BR-ACC-05  The username can be changed at most once every 30 days. The old username is free again after 30 days.
+BR-ACC-06  When a user signs in on a phone that already has local data from before sign-in, that data is uploaded to the account. When the account already has data and the phone is empty (a new phone), the app downloads it. When both have data, they are merged (section 12.6).
+BR-ACC-07  Sign out keeps local data on the phone but stops sync. Signing in with a different account on the same phone asks: “Remove this phone’s data first?” with Remove and Keep and merge.
+BR-ACC-08  Delete account asks for confirmation by typing the username. Within 24 hours the server deletes the user’s profile, every synced payment, category, post, post photo, reaction, friendship, friend request, block, group membership, insight and crowd vote, and the Clerk user. Groups the user owned pass to the longest-standing member, or are deleted when empty. Payments on the phone stay until the app is uninstalled. (Koban rule, extended)
+3. Payment capture
+3.1 Which notifications are read
+BR-CAP-01  The app reads notifications only from the apps the user ticked in Payment apps. On first start, Maybank, Touch ’n Go, Grab and Google Wallet are ticked if they are installed. An empty list means the app reads nothing. (Koban)
+BR-CAP-02  The app ignores group summary notifications, notifications with no text, and reposts of a notification it has already seen. (Koban)
+BR-CAP-03  Every notification from a ticked app goes in the Notification log (the latest 200), with what the app did with it: waiting in Check payments, duplicate, no amount, and so on. (Koban)
+3.2 Reading the payment
+BR-CAP-04  A notification becomes a waiting payment only if its text has an amount written as RM or MYR followed by a number. Text with no amount is skipped. (Koban)
+BR-CAP-05  Apps with an exact rule (Maybank, Touch ’n Go, Grab, Google Wallet; patterns in Appendix C) give the amount, the counterparty and Spent or Received with high confidence. Any other app, or a text no exact rule matches, goes to the generic rule. It takes the first amount, guesses Spent or Received from words like “paid” or “received”, and guesses the counterparty from “to …” or “at …”. (Koban; Grab and Google Wallet rules new)
+BR-CAP-06  When the generic rule cannot tell Spent from Received (no payment word, or both kinds), the card is marked direction unclear and the user must confirm the type before saving. (Koban)
+BR-CAP-07  The counterparty name is cleaned before it is shown: card and account tails (“with your Maybank Debit Card ending 3729”), reference numbers, dates and times are removed. A name shorter than 2 characters becomes empty. (Koban)
+BR-CAP-08  Promotions that contain an amount (for example “Spend RM 50 to join”) still become cards. The user swipes them away. Nothing with an amount is silently dropped, so no real payment is lost. (Koban)
+3.3 Duplicates
+Banks and wallets often send the same payment twice, or the bank and the wallet both report it. A new waiting payment is not created when any of these is true (Koban):
+BR-DUP-01  A saved or waiting payment came from the same notification (same Android notification key and post time).
+BR-DUP-02  A saved or waiting payment has the same app + amount in the same 30-minute time bucket.
+BR-DUP-03  A saved or waiting payment has the same amount and type within 5 minutes before or after. For Received payments the counterparty must also match, because two friends can send the same amount.
+BR-DUP-04  The user swiped the same payment away (“Not a payment”) in the last 30 days.
+BR-DUP-05  Accepted risk: two real Spent payments of the same amount within 5 minutes are merged into one. The user can add the second by hand. (Koban FAQ)
+3.4 Own transfers
+BR-OWN-01  A payment is marked own transfer when (a) its text is a wallet reload or top-up (“reload”, “top up”, “topped up”), or (b) its counterparty key is in the user’s My accounts list. (new; top-up detection from Koban)
+BR-OWN-02  My accounts is a list of names the user’s own transfers show, for example the user’s full name as banks print it, or “TNG EWALLET”. The user edits it in Settings. When the user marks a card as “My own money”, the app offers to add that counterparty to My accounts.
+BR-OWN-03  Own transfers are saved like other payments but count in no income, spending, bucket, leaderboard or insight total. They show in Activity with an “Own transfer” label. The user can switch any payment to or from own transfer.
+3.5 Background tracking
+BR-BG-01  Capture works with the app closed, after the user swipes it away from Recents, after a phone restart and after an app update. A small persistent “Tracking payments” notification is shown, because Android needs it to keep the listener alive. (Koban)
+BR-BG-02  If the user Force stops the app, Android stops everything until the app is opened again. This is an Android rule. The app must say so in onboarding and in Troubleshooting.
+BR-BG-03  Onboarding walks the user through notification access, Payment apps, and the battery steps their phone needs (battery “No restrictions”; Autostart on Xiaomi/HyperOS). (Koban)
+BR-BG-04  When the listener is disconnected and cannot reconnect, the app shows a notification “Payment tracking stopped” with a fix, and Home shows the same state. (Koban)
+4. Check payments (the swipe)
+BR-CHK-01  Every waiting payment is a card showing the amount, Spent or Received, counterparty, date and time, source app, and the category suggestion (section 5). (Koban)
+BR-CHK-02  Swipe right or tap Save payment to save. Swipe left or tap Not a payment to drop. Both show an Undo for 6 seconds. The change is written when the 6 seconds end, when the next card is swiped, or when the app goes to the background. (Koban)
+BR-CHK-03  The user can tap any field to fix it before saving: amount, counterparty, category, date and time, Spent/Received, own transfer, note. An edited card is still checked for duplicates when saved. (Koban)
+BR-CHK-04  A card with direction unclear cannot be saved until the user picks Spent or Received. A card with no category can be saved; it shows as “Uncategorized” and counts in no bucket until categorised.
+BR-CHK-05  A card is sure when: the direction is clear, an exact rule read it, it is not a top-up, it has a counterparty, and it has a picked category (from memory or the crowd directory; an AI option alone is not enough). (Koban, extended)
+BR-CHK-06  Save all shows when 2 or more cards wait and every card is sure. It saves them all with one Undo. (Koban)
+BR-CHK-07  Opening the app after a capture goes straight to Check payments when cards are waiting. Home shows the waiting count. (Koban)
+BR-CHK-08  A payment saved from a notification records the notification’s post time as the payment time. The user can add a payment by hand (cash) with a number pad: amount, type, counterparty, category, date and note. (Koban)
+5. Categories and suggestions
+5.1 Default categories
+On first start the app creates these categories. Their ids are fixed text slugs, the same on every phone, so they can be compared across users (the canonical id). Colours follow Koban’s ringgit-note scheme where Koban has the category.
+Canonical id
+Name
+Type
+Bucket
+Counts as income
+food
+Food & Dining
+Spent
+Wants
+–
+groceries
+Groceries
+Spent
+Needs
+–
+transport
+Transport
+Spent
+Needs
+–
+bills
+Bills & Utilities
+Spent
+Needs
+–
+housing
+Rent & Housing
+Spent
+Needs
+–
+health
+Health
+Spent
+Needs
+–
+shopping
+Shopping
+Spent
+Wants
+–
+entertainment
+Entertainment
+Spent
+Wants
+–
+transfer_out
+Transfer to people
+Spent
+Wants
+–
+savings
+Savings & Investments
+Spent
+Savings
+–
+other
+Other
+Spent
+Wants
+–
+salary
+Salary
+Received
+–
+Yes
+side_income
+Freelance & Side income
+Received
+–
+Yes
+gift_in
+Gifts & Transfers in
+Received
+–
+Yes
+refund
+Refund
+Received
+–
+No
+repayment
+Repayment from people
+Received
+–
+No
+other_income
+Other income
+Received
+–
+Yes
+
+BR-CAT-01  A category is for Spent or for Received, never both. The card’s category list shows only categories of the card’s type.
+BR-CAT-02  Every Spent category is in exactly one bucket. The user can move any Spent category to another bucket. The change applies to all months, past ones included, because the bucket belongs to the category.
+BR-CAT-03  Every Received category has Counts as income on or off. Refund and Repayment start off, so getting money back is not counted as earning it.
+BR-CAT-04  The user can add a category: name (1–30 characters, unique per type, ignoring case), type, bucket (Spent) or counts-as-income (Received), and optionally “Works like…” one default category. That link gives the new category a canonical id, which is used for the crowd directory, AI guesses and leaderboard category tabs. Without the link, the category is personal: it counts in Total and in its bucket only.
+BR-CAT-05  The user can rename any category and archive a custom one. Archived categories keep their past payments but are not offered for new ones. Default categories cannot be deleted, only renamed.
+BR-CAT-06  Changing a saved payment’s category asks: “Also change the past N payments to <counterparty>?” with Change all and Only this one, and Undo (Koban applyToPast). N counts the same counterparty key and type.
+5.2 Where a suggestion comes from
+For each waiting card the app works out a picked category (the card shows it as chosen) and up to 3 options (one-tap chips). The sources are checked in this order, and the first one that picks a category wins (new):
+Order
+Source
+Can pick?
+Shown as
+1
+The user already chose a category on this card
+Yes
+Chosen
+2
+Personal category memory (5.3)
+Yes, at ≥ 70%
+Chosen, or “You usually pick” chips
+3
+Crowd directory, businesses only (5.5)
+Yes, at ≥ 70%
+Chosen with “Most people pick”, or chips
+4
+AI guess, businesses only (5.6)
+Never
+One chip labelled “Suggested”
+5
+Nothing
+–
+Uncategorized + the user’s most used categories as chips
+
+BR-SUG-01  Options from lower sources fill the remaining chip slots after higher ones, with duplicates removed, up to 3 chips. A More button always opens the full category sheet, with the user’s most used categories at the top. (Koban sheet)
+BR-SUG-02  Suggestions never block capture or the card. If the crowd or AI answer is not back within 3 seconds of the card showing, the card shows what it has; late answers are added when they arrive, without moving a category the user already tapped.
+5.3 Personal category memory: the 70/30 rule
+Memory is calculated from the user’s saved payments. It is not a separate list that could drift from the payments: editing, recategorising or deleting a payment changes the memory at once.
+BR-MEM-01  The memory for a card uses saved payments with the same counterparty key and the same type (Spent or Received), with a payment time in the last 90 days (MYT, counted from now), that are not own transfers, not deleted, and have a category. Call their count n.
+BR-MEM-02  If n ≥ 3: for each category, share = (payments with that category) ÷ n. Then:
+	•	If the top category’s share is ≥ 0.70, it is picked.
+	•	Every other category with share ≥ 0.30 becomes a chip, highest share first; ties go to the most recently used.
+	•	Categories with share < 0.30 are not shown from memory.
+BR-MEM-03  If n is 1 or 2: nothing is picked from memory, but each category used (at most 3, most recent first) becomes a chip. The crowd directory and AI may still run.
+BR-MEM-04  If n = 0: memory gives nothing.
+BR-MEM-05  Archived categories are skipped in the share list, but they still count in n. So a habit that moved to an archived category does not get picked.
+BR-MEM-06  Worked examples (n = 10): 7 Food + 3 Groceries → Food picked (0.70), Groceries chip (0.30). 6 Food + 4 Groceries → nothing picked, chips Food then Groceries. 5 Food + 3 Groceries + 2 Shopping → nothing picked, chips Food, Groceries; Shopping (0.20) hidden.
+BR-MEM-07  Spent and Received are learned apart. Paying ALI BIN ABU for nasi lemak and getting a repayment from ALI BIN ABU never mix.
+BR-MEM-08  Memory works for every counterparty class, persons included, because it never leaves the phone’s own data. Example from the original brief: a food stall that takes payment on the owner’s personal TnG shows up as a person. After the user saves 3 or more payments to it, mostly as Food, memory picks Food. A friend who is paid for many reasons stays below 70%, so the user gets chips instead of a wrong pick.
+5.4 Counterparty key and class
+BR-KEY-01  The counterparty key is the cleaned name (BR-CAP-07), then: lower case; accents removed; “&” kept and other punctuation turned into spaces; anything after “ - ”, “ @ ”, “ | ” or “(” removed (branch names); legal endings “sdn bhd”, “s/b”, “bhd”, “berhad”, “plt” removed; spaces collapsed. Example: “JAYA GROCER - PUBLIKA” and “Jaya Grocer” share the key jaya grocer.
+BR-KEY-02  Each payment gets a counterparty class. The first check that applies decides:
+	•	The user’s own setting for this key (“This is a shop” / “This is a person”) always wins.
+	•	The exact rule’s kind: card purchase, “spent at”, Grab merchant, Google Wallet tap → business; a transfer to or from a name → person.
+	•	A business word in the raw name (Appendix A list: SDN BHD, ENTERPRISE, RESTORAN, MART, CAFE, KEDAI, PHARMACY, …) → business.
+	•	A personal-name marker (BIN, BINTI, BTE, A/L, A/P) → person.
+	•	Otherwise unknown.
+BR-KEY-03  Only business counterparties leave the phone for the crowd directory and AI. Person and unknown counterparties are never sent to those features. (Synced payments still hold every name on the server; see section 10.)
+5.5 Crowd directory
+BR-CRD-01  For each business counterparty key and type, each signed-in user has one vote: the canonical id of the category they used most for it in their saved payments (ties: most recent). Custom categories without a canonical id give no vote. Own transfers give no vote.
+BR-CRD-02  The directory entry for a key counts votes from distinct users. If there are at least 5 voters and the top canonical category has ≥ 70% of the votes, it is picked for users with no personal pick, and the card shows “Most people pick this”. Categories with ≥ 30% become chips.
+BR-CRD-03  The directory stores counts per key and category only, never which user voted. Users are counted through a one-way keyed hash of their id, so a user’s vote can be changed or removed without storing who they are.
+BR-CRD-04  A user’s picked category from the crowd maps to the user’s own category with that canonical id. If the user renamed it, the user’s name shows. If they have no category with that canonical id, the crowd result is ignored.
+5.6 AI category guess
+BR-AIG-01  The AI guess runs only for a business counterparty when personal memory picked nothing and the crowd directory picked nothing. The user must be signed in and online.
+BR-AIG-02  Only the cleaned counterparty name and Spent/Received are sent. Never the raw notification text, the amount, the time, the user’s id or any person’s name.
+BR-AIG-03  AI answers with one canonical category id and a confidence from 0 to 1. A confidence below 0.5, an id that is not a default category of the card’s type, or no answer at all gives no chip.
+BR-AIG-04  The AI guess is always a chip, never picked, labelled “Suggested”. Saving the card with that chip teaches personal memory like any other choice.
+BR-AIG-05  AI answers are cached on the server per counterparty key and type for 30 days. All users share the cache, because it holds no personal data. A cached answer costs nothing.
+6. Income vs spending: the 50/30/20 plan
+BR-BUD-01  The plan period is the calendar month in MYT. A payment belongs to the month of its payment time.
+BR-BUD-02  Counted payments are saved, not deleted, and not own transfers. Waiting payments never count.
+BR-BUD-03  Income = sum of counted Received payments whose category counts as income. Uncategorized Received payments are not income; they show a prompt “Categorise N payments to see your full income”.
+BR-BUD-04  Needs and Wants = sum of counted Spent payments in categories of that bucket.
+BR-BUD-05  Moved to savings = sum of counted Spent payments in Savings-bucket categories (for example an ASB deposit). This is not spending.
+BR-BUD-06  Spending = Needs + Wants + Uncategorized Spent. Savings (leftover) = Income − Spending. It can be negative; then it shows as “Over by RM X”.
+BR-BUD-07  Targets are percentages of Income: Needs 50, Wants 30, Savings 20 by default. The user can change them in whole numbers from 0 to 100; the three must add up to 100, or Save is disabled with the line “The three parts must add up to 100%.”
+BR-BUD-08  Status per bucket. For Needs and Wants, used = actual ÷ (target% × Income). Under 80%: on track. 80–99%: close to limit. 100% or more: over, always with the word “over”. For Savings: actual ≥ target amount = on track, otherwise short by the difference.
+BR-BUD-09  When Income for the month is RM 0, the screen shows the amounts only, shows percentages as “–”, and says “No income recorded this month.” No status is given.
+BR-BUD-10  Uncategorized Spent counts in Spending but in no bucket. The screen shows it as a separate line with “Categorise” as the action.
+BR-BUD-11  The current month shows as “so far”, with a pace line: Spending ÷ days passed × days in month, labelled “At this pace: RM X by month end”. The pace line shows only from day 5 of the month.
+BR-BUD-12  Worked example: Income RM 5,000. Needs RM 2,300 (target RM 2,500, 92%: close to limit). Wants RM 1,700 (target RM 1,500, 113%: over by RM 200). Uncategorized RM 0. Moved to savings RM 500. Spending = RM 4,000. Savings (leftover) = RM 1,000 (target RM 1,000: on track); of which RM 500 moved to savings.
+7. Friends, groups and posts
+7.1 Friends
+BR-FRD-01  A user adds a friend by username search (exact match, ignoring case) or by scanning the friend’s QR code. The QR holds a link with the user’s friend code; it never holds their email.
+BR-FRD-02  A friend request must be accepted. The receiver sees Accept and Decline. A declined request can be sent again after 7 days. A request expires after 30 days. Two users who both sent a request become friends at once.
+BR-FRD-03  A user can have up to 500 friends. Either side can remove the friendship at any time, with no notice to the other.
+BR-FRD-04  Block: the blocked user cannot find the blocker by username or QR, cannot send requests, and both users stop seeing each other’s posts and reactions. Blocking removes the friendship. Groups they share stay; inside a group, posts between them are hidden, but the leaderboard still shows both.
+7.2 Groups (Koban rules)
+BR-GRP-01  Any signed-in user can make a group (name 1–40 characters) and becomes its group owner. A user can be in at most 5 groups; a group has at most 10 members, the owner included.
+BR-GRP-02  Each group has a group code like GRP-7KQ2: 4 characters from an alphabet without 0, O, 1 and I. It stays valid until the owner makes a new one. The code can also be shared as a QR.
+BR-GRP-03  A person asks to join with the code. The group owner approves or declines. A request expires after 7 days. A full group or a user already in 5 groups cannot get new requests approved; the app says why.
+BR-GRP-04  Only the group owner can rename the group, remove members, approve or decline requests and make a new code. Any member can leave. When the owner leaves, the member who joined earliest becomes owner. A group with no members is deleted.
+BR-GRP-05  A removed member sees “You were removed from <group>” once.
+7.3 Posts
+BR-PST-01  A post is made from a saved payment (Spent or Received, not own transfer), from that payment’s screen, with Share.
+BR-PST-02  A post always shows the exact amount, the counterparty name, the category, Spent/Received and the payment date (not the time). The raw notification text is never shown.
+BR-PST-03  Optional: one photo (camera or gallery; JPEG or PNG; the app shrinks it to at most 1600 px on the long side, and the upload must be 5 MB or less) and a caption of up to 280 characters.
+BR-PST-04  Audience is chosen per post: Friends, any of the user’s groups, or both. At least one is required. There is no public audience.
+BR-PST-05  A post is a snapshot: editing the payment later does not change the post. Deleting the payment asks “Also delete the post?”. The author can delete a post at any time; it then disappears for everyone.
+BR-PST-06  Who sees a post, checked every time the feed loads: the author, plus (if Friends was chosen) users who are friends with the author now, plus (for each chosen group) users who are members of that group now. Blocked users in either direction never see it.
+BR-PST-07  The feed shows visible posts, newest first, each post once even if it reaches the viewer by several audiences.
+7.4 Reactions
+BR-REA-01  A viewer can give one reaction per post from a fixed set: like, wow, same, ouch, smart. Tapping another reaction replaces it; tapping the same one removes it.
+BR-REA-02  The post shows a count per reaction. The author can see who reacted. Other viewers see only the counts.
+7.5 Push notifications
+Event
+Who gets it
+Text
+Friend request received
+Receiver
+<name> wants to be friends
+Friend request accepted
+Sender
+<name> accepted your friend request
+Join request
+Group owner
+<name> asked to join <group>
+Join approved
+Requester
+You joined <group>
+New post
+Everyone in the audience except the author
+<name> shared a payment: RM 12.50 at <shop>
+Reaction on your post
+Author; at most one push per post per 10 minutes
+<name> and N others reacted to your post
+Monthly insight ready
+User
+Your <month> summary is ready
+Payment tracking stopped
+User (local, not push)
+Payment tracking stopped. Tap to fix.
+
+BR-PSH-01  Each event type can be turned off in Settings. Default: all on.
+BR-PSH-02  Push text never contains the raw notification text. A post push contains the amount and shop, because the post shows them anyway.
+8. Group leaderboard
+BR-LB-01  Each group has a leaderboard per calendar month (MYT). The current month is “so far”. Past months stay available.
+BR-LB-02  A member’s total for the month = sum of their counted Spent payments (BR-BUD-02), excluding Savings-bucket categories (saving is not spending) and payments marked Hide from leaderboards. Uncategorized Spent counts in Total.
+BR-LB-03  Lowest total ranks first. Equal totals share a rank, and the next rank skips (1, 1, 3). Within a tie, order by display name.
+BR-LB-04  A member is ranked only if they have at least one saved payment of any kind in that month. Other members are listed below as “No payments yet this month”, so not using the app does not win.
+BR-LB-05  Category tabs: Total, then one tab per default Spent category except Savings (Food, Groceries, Transport, Bills, Housing, Health, Shopping, Entertainment, Transfer to people, Other). A category tab sums by canonical id, so custom categories linked by “Works like…” count in their default category’s tab. In a category tab, ranked members with RM 0 rank first.
+BR-LB-06  Members see each other’s total per tab and rank, not single payments. Single payments are visible only through posts.
+BR-LB-07  Every payment has Hide from leaderboards (default off). Hidden payments still count in the user’s own totals. (Koban “Count in group totals”)
+BR-LB-08  A member’s whole month counts, even if they joined the group mid-month. A member who left is not shown, past months included.
+9. Monthly insights
+Insights are rule-based first. Code calculates every fact with fixed formulas. AI then picks which facts belong together, finds the links between them and writes a short summary. AI never calculates and never adds a number. If the AI text fails a check, the user gets a plain template summary built from the same facts. (new)
+9.1 Facts (rules)
+All facts use counted payments of the month being summarised. “Average” means the mean of the previous 3 calendar months that have at least one counted payment; a fact needing an average needs at least 2 such months.
+Fact id
+Rule
+Shown when
+F01 bucket_status
+For each bucket: actual, target, used % and status (BR-BUD-08).
+Income > 0
+F02 savings_rate
+Savings (leftover) ÷ Income, as %, and the same for last month.
+Income > 0 both months
+F03 category_change
+Per Spent category: this month vs average. Change ≥ +25% and ≥ RM 50 → “up”; ≤ −25% and ≥ RM 50 → “down”. At most the 3 largest by RM.
+Average exists
+F04 top_counterparties
+The 3 business counterparties with the most Spent, with total and count. Person counterparties are left out.
+≥ 1 business
+F05 frequent_small
+A counterparty with ≥ 8 Spent payments in the month, each under RM 30: count, total.
+Rule matches
+F06 recurring
+Same counterparty key, a Spent amount within ±5% each month, in each of the last 3 months: a probable subscription or bill.
+Rule matches
+F07 weekend_share
+Share of Spending made on Saturday and Sunday.
+Spending > 0
+F08 largest_payment
+The largest single Spent payment: amount, category, counterparty if business.
+Spending > 0
+F09 uncategorized
+Count and total of uncategorized payments.
+Count > 0
+F10 leaderboard
+The user’s final rank in each group, Total tab.
+In ≥ 1 group and ranked
+F11 income_change
+Income vs average: ≥ ±15% → up/down.
+Average exists
+
+9.2 Summary (AI)
+BR-INS-01  On the 1st of each month at 00:30 MYT, the server makes the previous month’s insight for every user with at least one counted payment in that month.
+BR-INS-02  AI receives only the facts list (ids, numbers already formatted as the app shows them, category names, business names). Never single payments, raw text, person names, or the user’s name or id.
+BR-INS-03  The summary must: be 2 to 4 sentences and at most 120 words; use at least 2 facts and say how they relate (for example “Food went up mostly from GrabFood”); use only numbers that appear in the facts, written exactly as they appear there; use only category and business names from the facts; no exclamation marks, no emoji, no advice beyond the facts (no investment, loan or product suggestions), no guesses about the user’s life.
+BR-INS-04  The server checks every rule in BR-INS-03 in code (TR-AI-12). On failure it asks AI once more with the list of problems. If that also fails, the summary is built from a template with the top 3 facts by priority (F01, F03, F02, …).
+BR-INS-05  The insight screen shows the summary first, then every fact as its own line, so the facts stand without the AI text. A label says “Summary written by AI from the facts below.”
+BR-INS-06  An insight is made once per month and stored. If the user edits payments of that month later, the facts on screen are recalculated live, and the stored summary shows “Written before later changes” when any fact changed.
+10. Privacy and data
+BR-PRV-01  At first sign-in the app explains, on one screen, what is uploaded: saved payments including the bank notification text, categories and settings. It must get an explicit I agree before the first sync. Without it the user stays signed out.
+BR-PRV-02  Waiting (unchecked) payments, the notification log and dropped notifications stay on the phone and are never uploaded.
+BR-PRV-03  Raw notification text is visible only to its owner. It is never in a post, push, AI request, insight, crowd vote, log line or analytics event.
+BR-PRV-04  Other users see only: display name, username, posts they are in the audience of, reactions on those posts, and group leaderboard totals.
+BR-PRV-05  Data is encrypted in transit (TLS 1.2+) and at rest (RDS and S3 encryption). Photos are private in S3 and served through links that expire.
+BR-PRV-06  The app follows Malaysia’s Personal Data Protection Act: the consent in BR-PRV-01, deletion in BR-ACC-08, and a Privacy notice reachable from Settings.
+10.1 Screens (flows only, no visual design)
+Screen
+Purpose
+Main actions
+Onboarding
+Notification access, Payment apps, battery steps, Force-stop warning
+Turn on access, tick apps, open battery settings
+Home
+Tracking status, waiting count, this month’s 50/30/20 card, latest payments
+Check payments, add payment
+Check payments
+Swipe cards with suggestions
+Save, Not a payment, edit, Save all, Undo
+Activity
+Month or all payments, search, category filter
+Open payment
+Payment
+All fields, own transfer, hide from leaderboards, share
+Edit, delete, Share
+Plan (50/30/20)
+Buckets, targets, pace, uncategorized line
+Edit targets, categorise
+Feed
+Friends’ and groups’ posts
+React
+Share sheet
+Photo, caption, audience
+Post
+Friends
+List, requests in/out, my QR, search
+Add, accept, decline, remove, block
+Groups / Group
+Groups list; one group: members, leaderboard (month, tabs), requests (owner)
+Create, join by code, approve, remove, leave, new code
+Insights
+Monthly summary and facts, past months
+Open month
+Settings
+Account, Payment apps, My accounts, categories and buckets, notifications, sync status and sync issues, notification log, troubleshooting, check for updates, privacy, sign out, delete account
+—
+
+PART B – TECHNICAL DESIGN
+11. Architecture
+11.1 Components
+ANDROID PHONE
+  Bank / wallet app ── posts a notification ──►
+  Kotlin NotificationListenerService
+    → CaptureQueue (native SQLite)
+    → headless Flutter engine: CaptureWorker (rules, duplicate checks)
+    → drift database (waiting payments)
+  Flutter UI (Riverpod): Check payments, plan, social screens
+    → Sync engine (outbox) ─────────── HTTPS REST /v1 ──────────►  API
+    → clerk_flutter ────────────────── sign-in ─────────────────►  Clerk
+    ◄── FCM push (friend requests, posts, "sync") ────────────────  API
+ 
+AWS ap-southeast-5
+  ALB (HTTPS, ACM certificate)
+    → ECS Fargate: NestJS API (2 tasks)
+        → RDS PostgreSQL 16          → S3 (post photos, APK releases)
+        → Claude API (Anthropic)     → Firebase Cloud Messaging
+        → Clerk (token keys, webhooks in)
+  EventBridge Scheduler → ECS one-off tasks (insights, cleanup, deletions)
+
+11.2 API style: REST
+TR-API-00  The API is REST over HTTPS with JSON, not GraphQL. Reasons: the NestJS module/controller/service pattern is REST-shaped; sync is two batch endpoints (push, pull); photo upload uses S3 pre-signed URLs; Clerk webhooks are plain HTTP; feed and leaderboard are fixed shapes, so GraphQL’s flexible queries add a schema, resolvers, batching against N+1 queries and harder HTTP caching without a gain. Typed contracts come from OpenAPI: NestJS @nestjs/swagger decorators generate openapi.json, and the Dart client and models are generated from it (openapi-generator, dart-dio). CI fails if the committed openapi.json differs from the generated one.
+11.3 Repository layout (monorepo)
+/apps/mobile            Flutter app (Android)
+/apps/fake_bank         Debug-only notification simulator (Kotlin; one product flavor per bank)
+/services/api           NestJS API (+ jobs entry points)
+/services/sim-worker    Scenario runner that drives Fake Bank (Node, TypeScript)
+/packages/api-contract  openapi.json (generated, committed) + Dart client (generated)
+/infra/cdk              AWS CDK app (TypeScript)
+/seed                   Persona definitions (YAML) + deterministic generator
+/docker-compose.yml     Local stack
+/docs                   This spec, ADRs, runbooks
+
+12. Mobile app (Flutter, Android)
+12.1 Packages
+Need
+Package
+Note
+State and DI
+flutter_riverpod, riverpod_annotation, riverpod_generator
+Providers are the only DI mechanism.
+Local database
+drift, drift_flutter, sqlite3_flutter_libs
+Same engine as Koban; WAL mode.
+Entities
+freezed, json_serializable
+Immutable domain entities.
+Navigation
+go_router
+Deep links: app://add-friend?code=…, app://post/<id>, app://group/<id>.
+HTTP
+dio + generated client from packages/api-contract
+Interceptors: auth token, retry, logging (no bodies).
+Auth
+clerk_flutter
+Beta. Wrapped behind an AuthGateway interface so it can be swapped.
+Push
+firebase_core, firebase_messaging
+
+Background work
+workmanager
+Periodic sync.
+Photos and QR
+image_picker, flutter_image_compress, mobile_scanner, qr_flutter
+
+Money and ids
+decimal, crypto, uuid (v7)
+Never double for money.
+Text
+intl, flutter_localizations with ARB files
+English now, BM later.
+Settings
+shared_preferences (async API)
+Same as Koban.
+Tests
+flutter_test, mocktail, patrol
+
+
+12.2 Folder structure (clean architecture)
+lib/
+  main.dart                     UI entry point
+  capture_main.dart             @pragma('vm:entry-point') captureMain(): headless capture engine
+  core/
+    config/        env, flavors (dev, prod), constants (Appendix A)
+    database/      drift AppDatabase, tables/*.drift, daos/, migrations/
+    network/       dio setup, auth interceptor, error mapping → Failure
+    di/            root providers (database, clock, api client, auth gateway)
+    error/         Failure sealed class, Result<T>
+    utils/         money.dart (Decimal, RM format), periods.dart (MYT months/weeks), ids.dart (uuid v7)
+    platform/      MethodChannel wrappers (capture host, device control, updater)
+    router/        go_router config
+    l10n/          ARB files
+  features/
+    capture/          domain/rules (PaymentRules, NotificationParser, MerchantNormalizer,
+                      DedupKeyGenerator, TopUp, CounterpartyKey, CounterpartyClassifier)
+                      data/ (capture worker, pending repository impl)  presentation/ (notification log, payment apps)
+    check_payments/   domain/ (SwipeHold, isSure)  presentation/ (cards, Save all)
+    payments/         domain/ entities Payment, repositories  data/  presentation/ (activity, payment, add)
+    categories/       domain/ Category, Bucket  data/  presentation/
+    suggestions/      domain/ SuggestionEngine (pure)  data/ (memory query, lookup client, cache)
+    budget/           domain/ PlanCalculator (pure)  presentation/
+    sync/             domain/ SyncEngine  data/ (outbox dao, sync api)
+    auth/  friends/  groups/  posts/  feed/  leaderboard/  insights/  notifications/
+    settings/  onboarding/  update/
+  Each feature:  domain/{entities, repositories (abstract), usecases, rules}
+                 data/{datasources/{local,remote}, models (DTO ↔ entity mappers), repositories (impl)}
+                 presentation/{providers, screens, widgets}
+android/app/src/main/kotlin/…/listener/   ported Koban listener, queue, keep-alive, watchdog, boot receiver
+
+TR-ARC-01  domain/ is pure Dart: no Flutter, drift, dio or platform imports. Rules (domain/rules) are pure functions with no I/O, so they run in both isolates and in plain unit tests.
+TR-ARC-02  data/ implements the abstract repositories from domain/. Drift row classes and API DTOs never leave data/; mappers turn them into domain entities.
+TR-ARC-03  presentation/ reads state only through Riverpod providers that call use cases or repositories. Widgets hold no business logic.
+TR-ARC-04  A feature may import another feature’s domain/ only, never its data/ or presentation/. Shared code goes in core/.
+TR-ARC-05  Time comes from a Clock provider and ids from an IdGenerator provider, so tests control both.
+12.3 Capture pipeline (port of Koban)
+The steps match Koban; Appendix D lists the Koban file for each part. Changes for [App name] are marked new.
+	•	Listener (Kotlin NotificationListenerService): skip apps not in the Payment apps mirror, group summaries, empty text and reposts; write a log row; add a queue row.
+	•	CaptureQueue (native SQLite capture_queue.db): unique key notificationKey|postTime|textHash; a row stays until Dart finishes it; at most 5 attempts, then the log says “Gave up”.
+	•	CaptureEngine starts a headless FlutterEngine at captureMain on the first notification; later notifications ask it to read the queue again.
+	•	CaptureWorker takes one row at a time: allowlist check → PaymentRules.match → if no amount: skip.
+	•	new: compute counterpartyKey (BR-KEY-01) and counterpartyClass (BR-KEY-02); set ownTransfer (BR-OWN-01). Google Wallet: the shop is the notification title, the amount is in the body.
+	•	PendingPaymentRepository.capture: one drift transaction runs the duplicate checks BR-DUP-01…04, then inserts the waiting payment.
+	•	new: if the class is business and the user is signed in, add the key to suggestion_lookup_queue; the UI isolate (or the next sync) asks the server.
+	•	Finish the queue row with the outcome (waiting, duplicate, no rule, error).
+TR-CAP-01  Both isolates (UI and capture) open the same drift database file with WAL mode and busy_timeout = 5000 ms. Every check-then-insert is one transaction that starts with a write (Koban starts with the expired-drop delete), so two isolates cannot both insert the same payment.
+TR-CAP-02  The capture isolate never calls the network and never holds UI timers. Swipe holds and Undo live only in the UI isolate (Koban PaymentChecks).
+TR-CAP-03  Keep-alive is ported unchanged: foreground service with type specialUse, health check every 90 s, rebind burst at 0/2/5/15/30/60 s, AlarmManager watchdog every 15 min (30 min on Xiaomi), boot and package-replaced receiver, Xiaomi/HyperOS battery and autostart shortcuts.
+TR-CAP-04  Android manifest: BIND_NOTIFICATION_LISTENER_SERVICE service, FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE, RECEIVE_BOOT_COMPLETED, POST_NOTIFICATIONS, REQUEST_INSTALL_PACKAGES (updater), INTERNET, CAMERA. QUERY_ALL_PACKAGES is not used; <queries> lists the known payment app packages.
+12.4 Local database (drift)
+Money columns are TEXT holding a 2-decimal string, mapped to Decimal by a converter (Koban MoneyConverter). Times are INTEGER milliseconds since 1970 UTC. Ids are UUID v7 text, except default category ids (canonical slugs).
+Table
+Columns
+Notes
+payments
+id, amount, currency, type (spent|received), ownTransfer, counterpartyName, counterpartyKey, counterpartyClass, categoryId?, note?, paidAt, source (notification|manual), sourcePackage?, rawNotificationText?, notificationKey?, dedupKey, captureFormat (known|unknown), edited, hiddenFromLeaderboards, createdAt, updatedAt, deletedAt?, syncState (dirty|synced)
+Saved payments (Koban expenses). Unique index on dedupKey; index (counterpartyKey, type, paidAt).
+pending_payments
+Koban columns + counterpartyKey, counterpartyClass, ownTransfer, categoryId?, directionUnclear
+Waiting payments. Never synced.
+dropped_notifications
+dedupKey PK, notificationKey?, droppedAt
+30-day drop memory (Koban).
+categories
+id, name, type, bucket?, countsAsIncome, canonicalId?, colorHex, isDefault, archived, sortOrder, updatedAt, deletedAt?, syncState
+
+plan_targets
+id = "plan", needsPct, wantsPct, savingsPct, updatedAt, syncState
+One row.
+my_accounts
+id, counterpartyKey, label, updatedAt, deletedAt?, syncState
+BR-OWN-02.
+counterparty_overrides
+counterpartyKey PK, class, updatedAt, syncState
+User’s shop/person setting.
+suggestion_cache
+counterpartyKey, type, crowdJson?, aiCategoryId?, aiConfidence?, fetchedAt
+PK (key, type). Expires after 7 days.
+suggestion_lookup_queue
+counterpartyKey, type, enqueuedAt
+Business keys waiting for a server lookup.
+sync_outbox
+seq INTEGER PK AUTOINCREMENT, entity, entityId, op (upsert|delete), payloadJson, enqueuedAt, attempts, lastError?
+One row per (entity, entityId): a new change replaces the old row.
+sync_state
+key PK, value
+pullCursor, lastPushAt, lastPullAt, deviceId.
+
+12.5 Suggestion engine
+TR-SUG-01  SuggestionEngine.suggest(input) → Suggestion is a pure function. Input: the card type, the memory rows, the crowd result (or null), the AI result (or null), the user’s categories and the most-used list. Output: pickedCategoryId?, pickedSource (card|memory|crowd|none), chips: [{categoryId, source (memory|crowd|ai|recent), share?}].
+TR-SUG-02  Memory rows come from one indexed query in the UI isolate when the card list builds:
+SELECT categoryId, COUNT(*) AS n, MAX(paidAt) AS lastAt
+FROM payments
+WHERE counterpartyKey = :key AND type = :type
+  AND ownTransfer = 0 AND deletedAt IS NULL AND categoryId IS NOT NULL
+  AND paidAt >= :nowMinus90Days
+GROUP BY categoryId;
+
+TR-SUG-03  Server lookups are batched: POST /v1/suggestions/lookup with up to 50 {key, type} items. They are sent when Check payments opens, and when the capture worker queued keys and the app comes to the foreground. Results go into suggestion_cache. A key already cached in the last 7 days is not asked again.
+TR-SUG-04  Thresholds come from core/config/constants.dart (Appendix A), not from literals in code. The 0.70 comparison is >= on exact fractions: count * 100 >= n * 70 in integers, not floating point.
+12.6 Sync engine
+TR-SYN-01  Synced entities: payment, category, plan_targets, my_account, counterparty_override. Every write to these tables in the app goes through its repository, which sets updatedAt = clock.now(), syncState = dirty and puts an outbox row in the same transaction.
+TR-SYN-02  Push: take up to 200 outbox rows, oldest first, and send POST /v1/sync/push. For each result: applied → delete the outbox row and set syncState = synced; stale → overwrite the local row with the returned server record, then delete the outbox row; rejected → keep the row, set lastError, and show it in Settings → Sync issues. Network or 5xx errors: retry with backoff 30 s, 1, 2, 4, 8, 15 min (cap).
+TR-SYN-03  Pull: GET /v1/sync/pull?since=<cursor>&limit=500 until hasMore = false. Each change is applied in a transaction: a record whose local copy is dirty with a later updatedAt is kept (its push will win or come back stale); otherwise the server copy is written. Tombstones set deletedAt. Then save nextCursor.
+TR-SYN-04  Triggers: after every save or edit (debounced 3 s); on app start and resume; every 15 min through workmanager with a network constraint; and on an FCM data message {type: "sync"}.
+TR-SYN-05  First sign-in on a phone (BR-ACC-06): pull everything first, then push all local records that have syncState = dirty or were made before sign-in. Default categories have the same ids on every phone, so they merge by last write; custom records have UUIDs and cannot clash.
+TR-SYN-06  Deletes are soft: deletedAt is set and synced. The server removes tombstones older than 90 days. A phone whose cursor is older than that does a full re-pull.
+POST /v1/sync/push
+{ "deviceId": "0193f6b2-…",
+  "changes": [
+    { "entity": "payment", "op": "upsert", "id": "0193f6c1-…", "updatedAt": "2026-11-30T04:12:09.120Z",
+      "data": { "amount": "12.50", "currency": "MYR", "type": "spent", "ownTransfer": false,
+                "counterpartyName": "Jaya Grocer", "counterpartyKey": "jaya grocer",
+                "counterpartyClass": "business", "categoryId": "groceries", "note": null,
+                "paidAt": "2026-11-30T04:10:55.000Z", "source": "notification",
+                "sourcePackage": "com.maybank2u.life", "rawNotificationText": "You have SPENT RM 12.50 AT …",
+                "dedupKey": "9f2c…", "captureFormat": "known", "edited": false,
+                "hiddenFromLeaderboards": false } } ] }
+ 
+200 { "results": [ { "id": "0193f6c1-…", "status": "applied", "serverVersion": 41 } ] }
+
+12.7 Auth, push and updates
+TR-AUT-01  clerk_flutter handles Google and email-code sign-in. The dio interceptor asks the SDK for a fresh session token before each request (Clerk tokens live about 60 s) and sends Authorization: Bearer <token>. On 401 it refreshes once and retries once; a second 401 signs the user out of online features.
+TR-AUT-02  The dev flavor adds “Sign in as a seeded user” on the sign-in screen. It works only against a server with AUTH_MODE=dev and sends X-Dev-User: <username>. The staging and prod flavors do not contain this code (separate source set per flavor).
+TR-PSH-10  After sign-in and on FCM token refresh, the app calls PUT /v1/devices/{deviceId} with the FCM token. Push payloads carry {type, id}; tapping one opens the matching deep link.
+TR-UPD-01  Self-updater (port of Koban lib/update/): once a day it reads https://<releases bucket>/android/latest.json {versionCode, versionName, apkUrl, sha256, notes}. If versionCode is higher, it shows Update available. After download it checks the SHA-256, the package name and the version code before it gives the APK to the Android installer.
+12.8 Connecting the phone to the backend (all environments)
+CORS does not apply here. CORS is a rule that web browsers enforce on JavaScript pages. A Flutter Android app calls the API directly over HTTP, so there is no preflight, no Origin check and nothing to allow-list. The API has CORS turned off. If a web admin page is added later, it gets an explicit origin allow-list, never *. The problems that do break phone-to-server traffic between testing and production are listed below, with the rule for each.
+Environment
+App flavor and id
+API base URL
+S3 / photos
+Clerk
+Firebase (FCM)
+Local, emulator
+dev · …app.dev
+http://10.0.2.2:3000 (the emulator’s name for the host PC)
+LocalStack, signed for http://10.0.2.2:4566
+Dev instance, or AUTH_MODE=dev
+Dev project
+Local, real phone on USB
+dev
+http://localhost:3000 after adb reverse tcp:3000 tcp:3000 (and 4566, 7070)
+Signed for http://localhost:4566
+Dev instance
+Dev project
+Local, real phone on Wi-Fi
+dev
+http://<PC LAN IP>:3000 (firewall open)
+Signed for the LAN IP
+Dev instance
+Dev project
+CI (emulator job)
+dev
+http://10.0.2.2:3000
+As local emulator
+AUTH_MODE=dev
+FCM mocked
+AWS dev
+staging · …app.staging
+https://api-dev.<domain>
+Real S3, HTTPS
+Dev instance
+Dev project
+AWS prod
+prod · …app
+https://api.<domain>
+Real S3, HTTPS
+Production instance
+Prod project
+
+TR-NET-01  One build-time config per environment. apps/mobile/env/{local,local-usb,staging,prod}.json holds API_BASE_URL, CLERK_PUBLISHABLE_KEY, ENV_NAME and the releases manifest URL. It is passed with flutter run --flavor dev --dart-define-from-file=env/local.json and read through core/config/env.dart. No URL is hard-coded anywhere else. These files hold no secrets (publishable keys only); the real values for staging and prod are injected by CI.
+TR-NET-02  Android flavors dev, staging and prod have different application ids (.dev and .staging suffixes), app names and icons. All three can sit on one phone, and test data never mixes with real data. Each flavor has its own google-services.json (Firebase project) under android/app/src/<flavor>/.
+TR-NET-03  Clear-text HTTP. Android blocks http:// by default (API 28+). The dev flavor has a network_security_config.xml that allows clear text only for 10.0.2.2, localhost and the configured LAN IP, and trusts user-installed certificates so testers can inspect traffic with a proxy (mitmproxy, Charles). Staging and prod allow HTTPS only and trust only system certificates. A unit test reads the merged manifest of each flavor and fails if prod allows clear text.
+TR-NET-04  Pre-signed URLs must be reachable from the phone. The API container reaches LocalStack as http://localstack:4566, but the phone cannot resolve that name. The API therefore has two settings: S3_ENDPOINT (internal, used for HeadObject and deletes) and S3_PUBLIC_ENDPOINT (used only to sign URLs given to the app, for example http://10.0.2.2:4566). On AWS both are unset and the SDK uses the regional S3 host. Path-style addressing is on for LocalStack only. TC-NET-03 checks that an upload URL from the local stack works from the emulator.
+TR-NET-05  Sim-worker and Fake Bank read the worker URL from the same idea: http://10.0.2.2:7070 on the emulator, localhost:7070 with adb reverse on a USB phone.
+TR-NET-06  Auth per environment. Clerk dev and prod instances have different publishable keys, JWT keys and webhook secrets. The API’s CLERK_AUTHORIZED_PARTIES lists the values that instance’s tokens carry, and a token from the other instance is rejected (TC-AUTH-01). Google sign-in needs an OAuth Android client for each application id and signing key pair: dev and staging with the debug key, prod with the release key (SHA-1 registered in Google Cloud).
+TR-NET-07  HTTPS on AWS. ALB with an ACM certificate for api.<domain> and api-dev.<domain>, TLS 1.2+, HTTP redirected to HTTPS, HSTS header. The app does not pin certificates in v1 (ACM rotates them); it relies on system trust and HTTPS-only config.
+TR-NET-08  App version check. Every request sends X-App-Version: <versionCode> and X-App-Env: <ENV_NAME>. The API has MIN_APP_VERSION; older apps get 426 UPGRADE_REQUIRED, and the app shows “Update the app to keep syncing” with the updater. An X-App-Env that does not match the server’s environment returns 400 WRONG_ENVIRONMENT, which catches a staging build pointed at prod.
+TR-NET-09  Timeouts and retries. Connect 10 s, receive 30 s (photo upload 60 s). Only safe requests are retried automatically: GET, and POSTs with client-generated ids (idempotent, TR-API-02), with backoff 1, 2, 4 s. The app watches connectivity and runs the sync trigger when the network returns.
+TR-NET-10  Clock differences. The API accepts Clerk tokens with a 10 s clock-skew allowance. Sync uses its own clamp (TR-SYN-11). The app shows the device time warning “Your phone’s clock is off” when Date in API responses differs by more than 5 minutes.
+TR-NET-11  Visible environment. Non-prod builds show a small banner with ENV_NAME and the API host on every screen, and Settings → About shows the API host, app version and last successful sync in all builds.
+<!-- android/app/src/dev/res/xml/network_security_config.xml -->
+<network-security-config>
+  <domain-config cleartextTrafficPermitted="true">
+    <domain includeSubdomains="false">10.0.2.2</domain>
+    <domain includeSubdomains="false">localhost</domain>
+  </domain-config>
+  <debug-overrides><trust-anchors><certificates src="user"/></trust-anchors></debug-overrides>
+  <base-config cleartextTrafficPermitted="false"><trust-anchors><certificates src="system"/></trust-anchors></base-config>
+</network-security-config>
+<!-- staging and prod: no domain-config; base-config is HTTPS only, system CAs only -->
+
+13. Backend (NestJS)
+13.1 Stack
+	•	Node.js 22 LTS, NestJS 11, TypeScript strict mode, TypeORM 0.3 with migrations only (synchronize: false everywhere), PostgreSQL 16.
+	•	class-validator + class-transformer (global ValidationPipe with whitelist, forbidNonWhitelisted, transform), @nestjs/swagger, @nestjs/config with schema validation of env vars, @nestjs/throttler, nestjs-pino.
+	•	@clerk/backend (token check, webhooks via svix), @aws-sdk/client-s3 + @aws-sdk/s3-presigned-post, firebase-admin, @anthropic-ai/sdk + zod.
+	•	Tests: Jest, Supertest, Testcontainers (Postgres, LocalStack).
+13.2 Modules
+src/
+  main.ts  app.module.ts
+  config/            env schema, typed config
+  common/            filters (error format), guards (ClerkAuthGuard, DevAuthGuard), decorators (@CurrentUser),
+                     interceptors (logging), pagination (cursor), money (decimal string helpers), time (MYT periods)
+  database/          data-source.ts, migrations/, base entity (id uuid, createdAt, updatedAt)
+  modules/
+    auth/            guard wiring, Clerk webhook controller
+    users/           me, username, notification settings, account deletion
+    devices/         FCM tokens
+    sync/            push/pull controller + SyncService (payments, categories, plan, my accounts, overrides)
+    payments/        Payment entity + repository (used by sync, posts, leaderboard, insights)
+    categories/      defaults (canonical taxonomy), category entity
+    suggestions/     lookup controller, CrowdDirectoryService, AiCategoryService
+    ai/              CategoryGuesser + InsightWriter interfaces, Anthropic + Fake implementations
+    friends/         requests, friendships, blocks, friend codes
+    groups/          groups, members, join requests, codes
+    posts/           posts, audiences, feed, reactions
+    media/           pre-signed upload/download
+    leaderboard/     monthly group leaderboard
+    insights/        fact rules (pure), generator job, controller
+    notifications/   FCM sender, event → message mapping, throttling
+    jobs/            scheduled entry points (insights, cleanup, account deletion)
+    health/
+  Each module: *.module.ts, *.controller.ts, *.service.ts, entities/, dto/, *.repository.ts, __tests__/
+
+TR-BE-01  Controllers only map HTTP to service calls and DTOs. Services hold business rules and call repositories. Repositories hold all TypeORM queries. No service imports another module’s repository; it uses that module’s exported service.
+TR-BE-02  Pure calculations (period boundaries, plan math, leaderboard ranking, insight facts, crowd thresholds, AI output validation) are plain functions in *.rules.ts files with unit tests and no Nest or TypeORM imports.
+13.3 API conventions
+TR-API-01  Base path /v1. JSON in camelCase. Timestamps in ISO-8601 UTC with Z. Money as a string with exactly 2 decimals ("12.50"). Months as YYYY-MM (MYT).
+TR-API-02  Ids are UUID v7 chosen by the client for records the client creates (payments, categories, posts). A repeated create with the same id and the same body returns 200 with the same record (idempotent); the same id with a different owner returns 409.
+TR-API-03  Lists use cursor pagination: ?cursor=<opaque>&limit=<1–50, default 20>, response {items, nextCursor}; nextCursor is null at the end.
+TR-API-04  Errors are { "error": { "code": "GROUP_FULL", "message": "This group already has 10 members.", "details": {…} } } with the HTTP status in the table below. The app maps codes, never messages.
+HTTP
+Codes
+400
+VALIDATION_FAILED, WRONG_ENVIRONMENT
+426
+UPGRADE_REQUIRED
+401
+UNAUTHENTICATED
+403
+FORBIDDEN, BLOCKED, CONSENT_REQUIRED, USERNAME_REQUIRED
+404
+NOT_FOUND (also used when a resource exists but the caller may not see it)
+409
+USERNAME_TAKEN, USERNAME_CHANGE_TOO_SOON, ALREADY_FRIENDS, REQUEST_EXISTS, FRIEND_LIMIT_REACHED, GROUP_FULL, GROUP_LIMIT_REACHED, ALREADY_MEMBER, PAYMENT_NOT_SYNCED, ID_CONFLICT
+410
+REQUEST_EXPIRED
+413
+PAYLOAD_TOO_LARGE
+429
+RATE_LIMITED
+500 / 503
+INTERNAL, UPSTREAM_UNAVAILABLE
+
+13.4 Endpoints
+Method and path
+Purpose
+Rules
+GET /health
+Liveness and DB check
+No auth
+GET /v1/me
+Profile, consent, username state
+
+PATCH /v1/me
+Set username, display name; give consent {consentVersion}
+BR-ACC-03/04/05, BR-PRV-01
+GET /v1/users/username-available?u=
+Live check
+
+DELETE /v1/me
+Start account deletion
+BR-ACC-08; 202
+GET/PATCH /v1/me/notification-settings
+Push toggles per event
+BR-PSH-01
+PUT /v1/devices/{deviceId}
+Register or update an FCM token
+
+DELETE /v1/devices/{deviceId}
+Remove on sign out
+
+POST /v1/webhooks/clerk
+Clerk user.created / updated / deleted
+Svix signature; no user auth
+POST /v1/sync/push
+Push changes (≤ 200)
+TR-SYN, 13.6
+GET /v1/sync/pull?since&limit
+Pull changes (≤ 500)
+
+POST /v1/suggestions/lookup
+Crowd + AI for ≤ 50 business keys
+BR-CRD, BR-AIG
+GET /v1/users/search?username=
+Exact username search
+Hides blockers
+GET /v1/me/friend-code
+Code + link for the QR
+
+POST /v1/friend-requests
+{username} or {friendCode}
+BR-FRD-01/02
+GET /v1/friend-requests?direction=in|out
+Pending requests
+
+POST /v1/friend-requests/{id}/accept | /decline
+
+
+DELETE /v1/friend-requests/{id}
+Cancel own request
+
+GET /v1/friends
+Friend list
+
+DELETE /v1/friends/{userId}
+Remove friend
+
+GET /v1/blocks, POST /v1/blocks, DELETE /v1/blocks/{userId}
+Block list and changes
+BR-FRD-04
+POST /v1/groups
+Create {name}
+BR-GRP-01
+GET /v1/groups, GET /v1/groups/{id}
+My groups; one group with members
+Members only
+PATCH /v1/groups/{id}
+Rename
+Owner
+POST /v1/groups/{id}/code
+New group code
+Owner
+POST /v1/join-requests
+Ask to join {code}
+BR-GRP-03
+GET /v1/groups/{id}/join-requests
+Pending requests
+Owner
+POST /v1/join-requests/{id}/approve | /decline
+
+Owner; limits
+DELETE /v1/groups/{id}/members/{userId}
+Remove (owner) or leave (self)
+BR-GRP-04
+GET /v1/groups/{id}/leaderboard?month&tab
+Ranked list
+Section 8, 13.7
+POST /v1/media/post-photo
+Pre-signed POST {contentType, sizeBytes}
+≤ 5 MB; 15 min
+POST /v1/posts
+Create {id, paymentId, caption?, photoKey?, audience:{friends, groupIds[]}}
+BR-PST; snapshot from the server copy of the payment
+GET /v1/feed?cursor&limit
+Visible posts, newest first
+BR-PST-06/07
+GET /v1/posts/{id}, DELETE /v1/posts/{id}
+One post; delete own
+
+PUT /v1/posts/{id}/reaction, DELETE …/reaction
+{kind}
+BR-REA
+GET /v1/posts/{id}/reactions
+Who reacted
+Author only
+GET /v1/insights, GET /v1/insights/{month}
+List; one month (summary + live facts)
+BR-INS
+POST /v1/dev/insights/{month}/generate
+Run the insight job for the caller now
+Dev only
+POST /v1/dev/push-test
+Send a test push to the caller
+Dev only
+
+13.5 Database (PostgreSQL)
+All tables have created_at and updated_at (timestamptz). User-owned tables carry user_id and every query filters by it. Money is numeric(14,2). Enum-like columns are text with a CHECK constraint.
+Table
+Key columns
+Keys and indexes
+users
+id uuid, clerk_user_id, email, username (citext), display_name, username_changed_at, consent_version, consent_at, friend_code, deletion_requested_at, status (active|deleting)
+unique clerk_user_id, unique username, unique friend_code
+devices
+id (client device id), user_id, fcm_token, app_version, last_seen_at
+unique fcm_token
+payments
+id, user_id, amount, currency, type, own_transfer, counterparty_name, counterparty_key, counterparty_class, category_id, note, paid_at, source, source_package, raw_notification_text, notification_key, dedup_key, capture_format, edited, hidden_from_leaderboards, client_updated_at, device_id, version, change_seq, deleted_at
+PK (id); index (user_id, paid_at); index (user_id, change_seq); index (counterparty_key, type) where class = business
+categories
+id text, user_id, name, type, bucket, counts_as_income, canonical_id, color_hex, is_default, archived, sort_order, client_updated_at, version, change_seq, deleted_at
+PK (user_id, id)
+plan_targets, my_accounts, counterparty_overrides
+Same pattern as the local tables + user_id, client_updated_at, version, change_seq, deleted_at
+PK includes user_id
+crowd_votes
+voter_hash (HMAC-SHA256 of user id), counterparty_key, type, canonical_id, updated_at
+PK (voter_hash, counterparty_key, type)
+crowd_directory
+counterparty_key, type, canonical_id, votes
+PK (key, type, canonical_id). Updated in the same transaction as crowd_votes.
+ai_category_cache
+counterparty_key, type, canonical_id, confidence, model, created_at
+PK (key, type); 30-day expiry
+friend_requests
+id, from_user_id, to_user_id, status (pending|accepted|declined|cancelled|expired), created_at, decided_at
+unique pending pair
+friendships
+user_a_id, user_b_id (a < b), created_at
+PK (a, b)
+blocks
+blocker_id, blocked_id, created_at
+PK (blocker, blocked)
+groups
+id, name, owner_id, code, code_created_at
+unique code
+group_members
+group_id, user_id, joined_at
+PK (group, user); index user_id
+join_requests
+id, group_id, user_id, status, created_at, expires_at, decided_at
+unique pending (group, user)
+removed_notices
+user_id, group_name, created_at
+Shown once
+posts
+id, author_id, payment_id (nullable), amount, currency, type, counterparty_name, category_name, category_canonical_id, color_hex, paid_on (date, MYT), caption, photo_key, deleted_at
+index (author_id, created_at desc)
+post_audiences
+post_id, audience (friends|group), group_id
+PK (post, audience, group); index (group_id)
+reactions
+post_id, user_id, kind, created_at
+PK (post, user)
+insights
+user_id, month, facts jsonb, summary, summary_source (ai|template), model, created_at
+PK (user, month)
+notification_settings
+user_id, event, enabled
+PK (user, event)
+change_seq
+Postgres SEQUENCE sync_change_seq
+nextval on every synced write
+
+13.6 Sync on the server
+TR-SYN-10  Push applies each change in its own savepoint. Rule: if no row exists → insert. If the stored row belongs to another user → rejected with ID_CONFLICT. If incoming updatedAt is later than the stored client_updated_at, or equal and the incoming deviceId sorts higher → apply. Otherwise → stale, and return the stored record. Applying sets version = version + 1 and change_seq = nextval(...).
+TR-SYN-11  An incoming updatedAt more than 5 minutes after server time is clamped to server time, so a phone with a wrong clock cannot win every conflict.
+TR-SYN-12  Validation per entity: amount > 0 with 2 decimals; currency MYR; a category id that is not a known category of the same type is rejected; raw text ≤ 4,000 characters; counterparty name ≤ 120 characters.
+TR-SYN-13  Pull returns rows of the caller with change_seq > since, ordered by change_seq, at most limit, across all synced entities. nextCursor is the last change_seq.
+TR-SYN-14  After each applied payment change, CrowdDirectoryService.recomputeVote(userId, key, type) runs in the same transaction for business payments (and for the old key when the key or class changed).
+13.7 Leaderboard query
+-- :group_id, :month_start, :next_month_start are MYT month bounds converted to UTC
+WITH members AS (
+  SELECT u.id, u.display_name FROM group_members gm JOIN users u ON u.id = gm.user_id
+  WHERE gm.group_id = :group_id AND u.status = 'active'),
+active AS (
+  SELECT DISTINCT p.user_id FROM payments p JOIN members m ON m.id = p.user_id
+  WHERE p.deleted_at IS NULL AND p.paid_at >= :month_start AND p.paid_at < :next_month_start),
+spent AS (
+  SELECT p.user_id, COALESCE(c.canonical_id, 'uncategorized') AS tab, SUM(p.amount) AS total
+  FROM payments p JOIN members m ON m.id = p.user_id
+  LEFT JOIN categories c ON c.user_id = p.user_id AND c.id = p.category_id
+  WHERE p.type = 'spent' AND p.own_transfer = false AND p.hidden_from_leaderboards = false
+    AND p.deleted_at IS NULL AND p.paid_at >= :month_start AND p.paid_at < :next_month_start
+    AND COALESCE(c.bucket, 'none') <> 'savings'
+  GROUP BY 1, 2)
+SELECT m.id, m.display_name, (a.user_id IS NOT NULL) AS ranked,
+       COALESCE(SUM(s.total) FILTER (WHERE :tab = 'total' OR s.tab = :tab), 0) AS total
+FROM members m LEFT JOIN active a ON a.user_id = m.id LEFT JOIN spent s ON s.user_id = m.id
+GROUP BY m.id, m.display_name, a.user_id;
+-- Ranking (1,1,3) and tie order by display name are applied in leaderboard.rules.ts.
+
+13.8 Feed visibility
+TR-FED-01  The feed query selects posts that are not deleted where the author is the viewer, OR (audience = friends AND a friendship exists now between author and viewer), OR (audience = group AND the viewer is a member of that group now). It excludes authors the viewer blocked or who blocked the viewer, de-duplicates by post id, orders by (created_at desc, id desc), and pages by that pair.
+TR-FED-02  Each post in the response has photoUrl (pre-signed GET, 60 min) or null, reaction counts by kind, and the viewer’s own reaction.
+TR-FED-03  GET /v1/posts/{id} applies the same visibility rule and returns 404 when the viewer may not see the post.
+13.9 Media
+TR-MED-01  Upload: the server returns an S3 pre-signed POST for key posts/{userId}/{uuid}.{jpg|png} with conditions content-length-range 1..5242880 and the exact content type; it expires in 15 minutes. The client uploads, then sends photoKey with the post. The server checks with HeadObject that the key exists, belongs to the caller’s prefix and has an allowed size and type.
+TR-MED-02  The bucket blocks all public access, uses SSE-S3 encryption, and has a lifecycle rule that deletes objects under posts/ with no post after 24 hours (tagged orphan=true at upload, untagged when the post is created).
+13.10 Jobs
+Job
+When (MYT)
+What
+insights-monthly
+1st of month, 00:30
+Build facts for every user with a counted payment last month; send AI requests as one Message Batch; validate; store; push “summary ready”.
+cleanup-daily
+Every day, 03:00
+Expire join requests (7 d) and friend requests (30 d); purge tombstones older than 90 days; purge ai_category_cache older than 30 days.
+account-deletion
+Every 15 min
+Process users with status deleting (BR-ACC-08), including S3 objects and the Clerk user.
+
+TR-JOB-01  Jobs run as one-off ECS tasks started by EventBridge Scheduler, from the same image with a different command (node dist/jobs/<name>.js). Each job takes a Postgres advisory lock first, so a double start does nothing.
+13.11 Configuration
+Variable
+Purpose
+NODE_ENV, PORT
+Runtime
+DATABASE_URL
+Postgres connection
+AUTH_MODE
+clerk (default) or dev. The app refuses to start with dev when NODE_ENV=production.
+CLERK_SECRET_KEY, CLERK_JWT_KEY, CLERK_AUTHORIZED_PARTIES, CLERK_WEBHOOK_SECRET
+Clerk
+S3_BUCKET, AWS_REGION
+Media
+S3_ENDPOINT, S3_PUBLIC_ENDPOINT, S3_FORCE_PATH_STYLE
+LocalStack only: internal endpoint, endpoint used in URLs given to the phone (TR-NET-04)
+APP_ENV, MIN_APP_VERSION
+Environment name checked against X-App-Env; oldest app version allowed (TR-NET-08)
+ANTHROPIC_API_KEY, AI_PROVIDER (anthropic|fake)
+AI
+AI_GUESS_MODEL (= claude-haiku-5-5), AI_INSIGHT_MODEL (= claude-opus-5-5)
+Models
+CROWD_HASH_SECRET
+HMAC key for voter hashes
+FCM_SERVICE_ACCOUNT_JSON
+Push
+
+13.12 Security and logging
+TR-SEC-01  Every endpoint except /health and the Clerk webhook needs a valid token. Every query on user data filters by the caller’s id; a record the caller may not see returns 404, never 403, so ids cannot be probed.
+TR-SEC-02  General rate limit: 120 requests per minute per user (@nestjs/throttler), sync push 30 per minute. Body limit 1 MB, sync push 5 MB. helmet headers. CORS off; see 12.8 for why it does not apply to the app.
+TR-SEC-03  Logs are JSON (pino) with request id, user id, route, status and duration. Request and response bodies are never logged. Fields named rawNotificationText, caption, email and token are redacted by the logger config.
+14. AI integration
+TR-AI-01  The ai module exposes two interfaces: CategoryGuesser.guess(items) → results and InsightWriter.write(facts) → {summary, factIdsUsed}. AnthropicCategoryGuesser and AnthropicInsightWriter use @anthropic-ai/sdk. FakeCategoryGuesser and FakeInsightWriter return fixed answers from a table, for local runs and tests (AI_PROVIDER=fake). No other module imports the SDK.
+TR-AI-02  Requests never include temperature, top_p or top_k; the current API version rejects them. Responses are read through structured outputs (client.messages.parse with output_config.format = zodOutputFormat(schema)), and parsed_output is checked for null.
+TR-AI-03  Every response is checked for stop_reason === "refusal" before its content is read. A refusal counts as “no answer”.
+TR-AI-04  The SDK client is made once (new Anthropic() reading ANTHROPIC_API_KEY), with maxRetries: 2. Errors are caught most-specific first (rate limit, then API status, then connection), and each maps to “no answer”. AI failure never fails the user’s request.
+TR-AI-05  Logs per call: model, purpose, input and output token counts, duration, outcome. Never the prompt or the answer text in production.
+14.1 Category guess (Claude Haiku)
+TR-AI-06  Model claude-haiku-5-5 (AI_GUESS_MODEL). output_config.effort = "low" (classification). max_tokens = 2048. Request timeout 8 s.
+TR-AI-07  One request per lookup call, with up to 50 not-cached business keys of one type. Schema: { results: [ { key: string, categoryId: enum(default canonical ids of that type), confidence: number } ] }. The prompt is in Appendix B.1.
+TR-AI-08  Code checks every result: key must be one of the keys sent (others dropped); confidence must be between 0 and 1; below 0.5 → no chip. Valid results go into ai_category_cache. Keys missing from the answer get no chip and are not cached, so they are asked again next time.
+const Guess = z.object({ results: z.array(z.object({
+  key: z.string(), categoryId: z.enum(SPENT_CANONICAL_IDS), confidence: z.number() })) });
+ 
+const res = await client.messages.parse({
+  model: cfg.aiGuessModel,                // claude-haiku-5-5
+  max_tokens: 2048,
+  output_config: { effort: 'low', format: zodOutputFormat(Guess) },
+  system: GUESS_SYSTEM_PROMPT,             // Appendix B.1
+  messages: [{ role: 'user', content: JSON.stringify({ type: 'spent', shops: keys }) }],
+}, { timeout: 8_000 });
+if (res.stop_reason === 'refusal' || !res.parsed_output) return [];
+
+14.2 Insight summary (Claude Opus)
+TR-AI-09  Model claude-opus-5-5 (AI_INSIGHT_MODEL), output_config.effort = "medium", max_tokens = 16000. Schema: { summary: string, factIdsUsed: string[] }. Prompt in Appendix B.2.
+TR-AI-10  The monthly job sends all users’ requests as one Message Batch (client.messages.batches.create; half the price, results within 24 h), custom_id = insight:<userId>:<YYYY-MM>. It polls processing_status every 5 minutes until ended, then reads results by `custom_id`, never by position.
+TR-AI-11  A failed, refused, expired or invalid batch result gets one direct retry with client.messages.parse on the same model, adding a message listing the validation problems. That retry uses server-side refusal fallbacks (fallbacks: "default", beta server-side-fallback-2026-07-01; batches do not accept this parameter). If the retry fails validation too, the template summary is stored (summary_source = template).
+14.3 Insight validation (no sloppy AI)
+TR-AI-12  validateSummary(summary, factIdsUsed, facts) in insights/validate.rules.ts returns a list of problems; an empty list means pass. The checks:
+	•	Length: 2–4 sentences (split on . ), at most 120 words.
+	•	Facts used: factIdsUsed has at least 2 ids, all present in facts.
+	•	Numbers: every number in the summary (regex for RM 1,234.50, 24%, plain integers and month-year like November 2026) must equal, as text, a value in facts[].display or a month label in the facts. One unknown number fails.
+	•	Names: every capitalised multi-word name and every category name in the summary must be in facts (category names, business names, group names, month names), or be in a small allowed word list (“Needs”, “Wants”, “Savings”, weekdays).
+	•	Style: no !, no emoji (Unicode Extended_Pictographic), no second-person instructions from a banned list (“you should”, “consider investing”, “try to”, “we recommend”).
+	•	Privacy: no person counterparty name, user name or email appears (checked against the user’s person-class counterparty names of the month).
+TR-AI-13  Each fact sent to AI has {id, priority, text, display: [values as shown in the app]}, so the summary has the exact strings it may use. Formatting (RM, %, thousands separators) is done by the same function the facts screen uses.
+15. Infrastructure, local stack and test tooling
+15.1 Local stack (Docker Compose)
+Service
+Image / source
+Port
+Purpose
+postgres
+postgres:16
+5432
+Database (volume pgdata)
+localstack
+localstack/localstack (S3 only)
+4566
+S3 bucket app-media-local, created by an init script
+api
+services/api (dev target, watch mode)
+3000
+NestJS API; runs migrations on start in dev
+sim-worker
+services/sim-worker
+7070
+Fake Bank scenarios and outbox (15.3)
+adminer
+adminer
+8080
+Optional DB browser
+
+	•	make up starts the stack, make seed loads the 10 personas (15.4), make test-e2e runs the backend e2e suite, make sim SCENARIO=morning plays a scenario.
+	•	Clerk has no local server. Local and CI use either the Clerk development instance (test users, 15.4) or AUTH_MODE=dev.
+	•	.env.example lists every variable in 13.11 with safe local defaults (AI_PROVIDER=fake). .env is git-ignored. No key, password or server URL is committed.
+15.2 Android emulator
+	•	AVD: Pixel 7, Android 15 (API 35), Google Play system image (needed for Google sign-in and FCM). One extra AVD for the two-device sync tests.
+	•	The app’s dev flavor calls http://10.0.2.2:3000. Clear-text HTTP is allowed only for 10.0.2.2 and only in the dev flavor (network_security_config overlay).
+	•	Grant notification access in tests with adb shell cmd notification allow_listener <pkg>/<listener class>, so Patrol does not have to drive the Settings screen.
+15.3 Notification simulator (Fake Bank)
+Real bank apps do not run on an emulator, so payment notifications are posted by a debug-only app that pretends to be each bank. The real listener, queue, parser and duplicate checks are then tested end to end.
+TR-SIM-01  apps/fake_bank is a small Kotlin app with one product flavor per app, each with the real package name: maybank → com.maybank2u.life, tng → my.com.tngdigital.ewallet, grab → com.grabtaxi.passenger, gwallet → com.google.android.apps.walletnfcrel, and generic → dev.fakebank.generic (tests the generic rule). Labels read “Maybank (Fake)” and so on. It is debug-signed and never distributed. It cannot install where the real app is installed, because the signatures differ.
+TR-SIM-02  Each flavor runs a foreground service that long-polls GET http://10.0.2.2:7070/v1/outbox/<package>?wait=25. Each item {id, title, text, groupSummary?, repeat?} is posted with NotificationManager.notify (BigTextStyle), then acknowledged with POST /v1/outbox/<id>/ack. repeat: 2 posts the same notification twice, and groupSummary: true adds a summary, so duplicate and summary rules can be tested.
+TR-SIM-03  The app also has a manual screen: pick a template, fill amount and name, tap Post. Testers use it for exploratory testing.
+TR-SIM-04  sim-worker exposes GET /v1/templates, POST /v1/notifications {app, template, vars} and POST /v1/scenarios/<name>/run {speed}. Scenarios are YAML in services/sim-worker/scenarios/. Templates are Appendix C.
+# scenarios/morning.yaml
+name: morning
+steps:
+  - { at: 0s,  app: maybank, template: maybank_spent_at,     vars: { amount: "12.50", merchant: "JAYA GROCER - PUBLIKA" } }
+  - { at: 2s,  app: tng,     template: tng_paid_to,          vars: { amount: "6.90",  merchant: "ZUS COFFEE" } }
+  - { at: 4s,  app: tng,     template: tng_reload,           vars: { amount: "50.00" } }
+  - { at: 6s,  app: maybank, template: maybank_transferred,  vars: { amount: "30.00", name: "ALI BIN ABU" } }
+  - { at: 6s,  app: tng,     template: tng_transfer_success, vars: { amount: "30.00", name: "ALI BIN ABU" } }   # duplicate
+  - { at: 8s,  app: tng,     template: tng_promo_gold,       vars: {} }                                          # promotion
+
+15.4 Seed data: 10 personas
+TR-SEED-01  make seed is deterministic (PRNG seed 42; the same input gives the same rows). It writes users, categories, 3 full months of payments (September–November 2026) plus the current month to date, friendships, pending requests, a block, groups, posts with photos (placeholder images uploaded to S3), reactions and crowd votes. Payments are written as already synced, so signing in on the emulator tests restore through sync pull.
+TR-SEED-02  Payments are made from a list of about 60 Malaysian businesses, each with its canonical category and typical amount range (Jaya Grocer, Lotus’s, 99 Speedmart, Mydin, ZUS Coffee, Tealive, Starbucks, McDonald’s, KFC, Nasi Kandar Pelita, GrabFood, foodpanda, Grab rides, Petronas, Shell, RapidKL, TNB, Air Selangor, Unifi, Maxis, CelcomDigi, Netflix, Spotify, GSC, TGV, Shopee, Lazada, Uniqlo, Watsons, Guardian, a clinic, ASB, …). The raw text is made from Appendix C templates.
+TR-SEED-03  At least 5 personas pay ZUS Coffee, Jaya Grocer, Petronas and TNB, so the crowd directory has picks for Kevin’s cold start. “KEDAI RUNCIT AH SENG” has no history anywhere, so it exercises the AI chip.
+TR-SEED-04  Each persona exists in the Clerk development instance with email <username>+clerk_test@example.com; Clerk test mode accepts the code 424242. The seed script creates them through the Clerk Backend API and stores their Clerk ids. CI uses AUTH_MODE=dev with X-Dev-User.
+Username
+Persona
+Income and payday
+Pattern
+Tests it drives
+aiman.k
+University student, 21
+RM 900 allowance + part-time, 5th
+TnG heavy, hawker food, Grab rides
+Low income, Wants over limit
+meiling
+Fresh graduate engineer
+RM 4,800 salary, 25th
+Rent to landlord (person), GrabFood often
+Memory picks, Housemates group
+raj.k
+Sales executive
+RM 6,500 + variable commission
+Petrol, tolls, client lunches
+F11 income change, Office Lunch group
+nurul.h
+Teacher
+RM 3,900, 23rd
+Groceries, transfers to parents
+Two-device sync (2 emulators)
+danieltan
+Freelance designer
+3 irregular client payments/month
+ZUS Coffee daily, Spotify
+F05 frequent small, F06 recurring, posts with photos
+siti.a
+Married, accountant
+RM 5,200, 25th
+Transfers to Hafiz for shared bills
+Person counterparties, chips not picks
+hafiz.r
+Married, engineer
+RM 5,800, 25th
+Rent, childcare, receives from Siti
+Received-side memory, Repayment not income
+weijie
+Big spender
+RM 9,000, 28th
+Shopping, entertainment, Uniqlo, GSC
+Over budget path, last on leaderboard, delete account
+farah.saves
+Saver
+RM 4,200, 25th
+ASB deposit monthly, low spend
+Savings bucket excluded, first on leaderboard
+kev.new
+New user (2 weeks)
+RM 3,000, 25th
+Few payments
+Cold start: crowd + AI, 5-group limit
+
+Group
+Members
+Purpose
+Housemates PJ
+meiling (owner), danieltan, weijie, kev.new
+Posts, leaderboard
+Office Lunch
+raj.k (owner), meiling, weijie, farah.saves
+Leaderboard ranking and ties (two members seeded with equal totals in October)
+Family Rahman
+nurul.h (owner), siti.a, hafiz.r
+Small group
+UM Gang
+aiman.k (owner), kev.new
+Member with no payments this month (unranked)
+Badminton Sunday
+raj.k (owner), aiman.k, danieltan, kev.new
+
+Gym Bros
+hafiz.r (owner), weijie, kev.new
+Kev.new is now in 5 groups
+YTL Hack Crew
+All 10 (owner farah.saves)
+Full group: an 11th request must fail
+
+Friend graph: every persona has 3–9 friends. There is one pending request (kev.new → raj.k), one declined request inside its 7-day wait (aiman.k → weijie), and one block (danieltan blocked raj.k) while they share Badminton Sunday.
+15.5 AWS
+Resource
+Setting
+Region
+ap-southeast-5 (Malaysia). If a needed service is missing there, ap-southeast-1 for that service only, written down in an ADR.
+Network
+VPC with 2 AZs; public subnets for the ALB; private subnets for ECS and RDS; NAT gateway for outbound calls (Clerk, Anthropic, FCM).
+API
+ECS Fargate service, 2 tasks (0.5 vCPU, 1 GB), behind an ALB with an ACM certificate; health check /health; rolling deploys.
+Database
+RDS PostgreSQL 16, db.t4g.small, encrypted, automated backups 7 days, single AZ for the hackathon (Multi-AZ later).
+Storage
+S3 media bucket (private, SSE-S3, lifecycle in TR-MED-02); S3 releases bucket for APKs and latest.json (public read on android/* only).
+Secrets
+AWS Secrets Manager, injected as ECS task secrets.
+Jobs
+EventBridge Scheduler → ECS RunTask (13.10). Times in Asia/Kuala_Lumpur.
+Images
+ECR repository api.
+Monitoring
+CloudWatch logs (30 days), alarms on 5xx rate > 2%, p95 latency > 1 s, RDS CPU > 80%, job failures.
+Infrastructure as code
+AWS CDK (TypeScript) in infra/cdk, stacks: network, data, api, jobs, releases.
+CI/CD
+GitHub Actions: on pull request run lint, unit, e2e (Testcontainers) and the OpenAPI drift check; on main build the image, push to ECR, run migrations as a one-off ECS task, deploy the service.
+
+15.6 APK release
+	•	Release builds are signed with the project release key (kept in Secrets Manager / CI secrets, never in git). versionCode increases with every release.
+	•	CI builds app-release.apk, computes its SHA-256, uploads it to releases/android/<versionCode>/ and then writes latest.json last, so a half-finished upload is never offered.
+	•	First install is by USB (adb install) or a direct download link. Android Play Protect may warn about apps that ask for notification access when they come from a browser or chat app (Koban experience). The tester guide must say so.
+	•	The Google sign-in OAuth client must include the SHA-1 of both the debug and the release keys.
+16. Delivery phases (for coding agents)
+Each phase is one branch and one pull request that builds, runs and passes its own tests without later phases. A phase is done only when every exit test listed passes in CI, or on the emulator for device tests, with the output attached to the pull request. Integration checkpoints (I1–I3) join the phases and must pass before the next group of phases starts.
+TR-PH-01  Contracts first: a phase that adds endpoints commits the OpenAPI change and the generated Dart client before mobile code uses them. Mobile work can then use a mock server made from the contract while the backend is built.
+TR-PH-02  Every phase updates Appendix A when it adds a constant, adds an ADR to docs/adr/ for any change to this spec, and leaves no TODO in *.rules.ts or domain/rules.
+TR-PH-03  Parallel tracks after P0: Track M (P1 → P2), Track S (the server half of P3). P3 mobile joins them. P5 backend can start once P3 server auth is merged.
+Phase
+Scope
+Exit tests
+P0 Foundations
+Repository setup from section 18 (branch protection, PR and issue templates, CODEOWNERS, commit lint, hooks, labels, release config); monorepo layout; Docker Compose; NestJS skeleton (config, health, error filter, pino, TypeORM data source and first migration, Swagger); Flutter skeleton (core/, flavors, router, l10n, Riverpod root, drift database with migrations); CI with lint, unit tests and the OpenAPI drift check.
+make up all healthy; /health 200; app starts on the emulator; CI green.
+P1 Capture and check (device only)
+Port of the Koban listener, queue, engine, keep-alive and watchdog; capture worker; payment rules + Grab and Google Wallet rules; counterparty key and class; own transfer; duplicate checks; waiting payments; Check payments with hold and Undo; Activity; Add payment; Notification log; Payment apps; Onboarding. Fake Bank app and sim-worker.
+TC-CAP-*, TC-DUP-*, TC-CHK-*, TC-BG-01…04; Koban’s ported rule and capture tests pass.
+P2 Categories and plan
+Default categories, buckets, custom categories and “Works like…”; SuggestionEngine with personal memory only; change category with “apply to past”; My accounts; Plan (50/30/20) screen and calculator.
+TC-SUG-01…10, 19…21; TC-BUD-*.
+P3 Accounts and sync
+Clerk on mobile (AuthGateway) and API (guard, webhooks, dev auth); users, consent, username; devices; sync module on both sides; Settings → Sync issues.
+TC-AUTH-*, TC-SYN-*.
+I1
+Capture → save → sync → second emulator pulls.
+E2E-01, 05, 06, 12, 13.
+P4 Crowd and AI suggestions
+Crowd votes and directory; suggestions lookup endpoint; AI category guesser (fake and Anthropic); mobile lookup queue, cache and late chips.
+TC-SUG-11…18; one manual contract run against the real API (≤ 50 shops).
+P5 Social
+Friends, QR, blocks; groups, codes, join requests; media upload; posts, audiences, feed; reactions; push notifications and settings.
+TC-FRD-*, TC-GRP-*, TC-PST-*, TC-REA-*, TC-PSH-*.
+P6 Leaderboard
+Leaderboard endpoint, rules and screen with month and category tabs; Hide from leaderboards.
+TC-LB-*.
+P7 Insights
+Fact rules F01–F11; validator; insight writer (fake and Anthropic, batch + retry + template); monthly job; insights screen.
+TC-INS-*.
+I2
+Cold start, social and month-end flows across personas.
+E2E-02…04, 07…10.
+P8 Seed, hardening, deploy
+Seed generator and Clerk test users; Patrol 10-user suite; delete account; self-updater; AWS CDK and deploy pipeline; performance and security tests.
+TC-DEL-*, TC-UPD-*, TC-SEC-*, TC-PERF-*; I3 = the full E2E suite green locally and a smoke run on AWS dev.
+
+17. Test plan
+17.1 Levels and tools
+Level
+Tool
+What it covers
+Where it runs
+Unit (mobile)
+flutter_test, mocktail
+All domain/rules, SuggestionEngine, PlanCalculator, mappers, view models
+CI
+Database (mobile)
+drift in-memory + file DB
+Repositories, duplicate checks, transactions across two connections, migrations
+CI
+Native (Android)
+JUnit via :app:testDebugUnitTest
+CaptureQueue, text extraction, keep-alive logic
+CI
+Integration (device)
+Patrol on the emulator + Fake Bank + sim-worker
+Capture to save, swipe, sync, social flows, E2E suite
+CI (emulator job) and locally
+Unit (backend)
+Jest
+Services with mocked repositories, all *.rules.ts
+CI, ≥ 80% line coverage of services and rules
+E2E (backend)
+Jest + Supertest + Testcontainers (Postgres, LocalStack)
+Every endpoint, auth, permissions, SQL
+CI
+Contract
+OpenAPI drift check; generated client compile
+API and app agree
+CI
+AI
+Fake providers in CI; manual contract run with a real key
+Schema, validation, fallbacks
+CI + manual before release
+Manual
+Checklist 17.5 on real phones
+OEM battery behaviour, real bank notifications
+Before each release
+
+17.2 Test cases
+Level: U unit, D device or integration, E backend e2e, M manual.
+Capture and parsing
+ID
+Case
+Expected result
+Level
+TC-CAP-01
+Maybank: “You have SPENT RM 5.00 AT Café Sdn. Bhd. View details”
+Spent RM 5.00; name “Café Sdn. Bhd.”; key cafe; class business; format known
+U
+TC-CAP-02
+Maybank: “Successful payment of RM 15.00 to RESTORAN CONTOH. REF: QR123456.”
+Spent RM 15.00; “RESTORAN CONTOH”; REF removed
+U
+TC-CAP-03
+TnG: “ALI BIN ABU has transferred RM 10.00 to you. Tap here to check the transaction details.”
+Received RM 10.00; “ALI BIN ABU”; class person
+U
+TC-CAP-04
+TnG: “RM20.00 has been reloaded to your Touch ’n Go eWallet balance.”
+Own transfer = true
+U
+TC-CAP-05
+Generic app: “RM 25.00 credited to your wallet.”
+Received; format unknown
+U
+TC-CAP-06
+Generic text with both a debit and a credit word
+Direction unclear
+U
+TC-CAP-07
+TnG promotion “Harga emas turun hari ini. Miliki emas mulai RM10 saja …”
+A card is created (format unknown); swiping left drops it
+U, D
+TC-CAP-08
+Text with no RM/MYR amount
+No card; log says no rule matched
+U, D
+TC-CAP-09
+Notification from an app not ticked
+Not queued, not logged
+D
+TC-CAP-10
+Group summary notification (Fake Bank groupSummary)
+Skipped, logged as summary
+D
+TC-CAP-11
+Same notification posted twice (repeat: 2)
+One queue row, one card
+D
+TC-CAP-12
+Google Wallet: title “Jaya Grocer”, body “RM 12.50 with Visa ••1234”
+Spent RM 12.50; name from the title; business
+U, D
+TC-CAP-13
+Grab samples from fixtures/grab/*.txt
+Each parses as its fixture’s expected JSON
+U
+TC-CAP-14
+“RM 1,234.50” and “MYR1234.5”
+RM 1,234.50 exact decimal
+U
+TC-CAP-15
+Name tail “… with your Maybank Debit Card ending 3729”
+Tail removed
+U
+TC-CAP-16
+Capture with the UI process not running (Fake Bank posts while the app is swiped away)
+Card waiting when the app opens
+D
+
+Duplicates
+ID
+Case
+Expected result
+Level
+TC-DUP-01
+Same notification key and post time twice
+One card
+U
+TC-DUP-02
+Maybank and TnG both report Spent RM 30.00 within 5 min
+One card
+U, D
+TC-DUP-03
+Two Received RM 20.00 from different names within 5 min
+Two cards
+U
+TC-DUP-04
+Same app and amount in one 30-minute bucket, different text
+One card
+U
+TC-DUP-05
+Dropped card reposted on day 29; again on day 31
+No card; then a card
+U
+TC-DUP-06
+UI and capture connections insert the same payment at the same time, 100 runs
+Exactly one row each run
+U (two connections)
+
+Background tracking
+ID
+Case
+Expected result
+Level
+TC-BG-01
+Swipe the app away from Recents, then post a payment
+Card appears
+D
+TC-BG-02
+Reboot the emulator with rows in the queue
+Listener reconnects; rows handled
+D
+TC-BG-03
+Install an update over the app (adb install -r)
+Tracking resumes without opening the app
+D
+TC-BG-04
+Kill the process while a row is in the queue
+Row handled after the next wake; at most 5 tries
+D
+TC-BG-05
+Force stop the app
+No capture until opened; troubleshooting text explains it
+M
+TC-BG-06
+Turn off notification access
+Home shows tracking off with a fix button
+D
+
+Check payments
+ID
+Case
+Expected result
+Level
+TC-CHK-01
+Swipe right
+Saved after 6 s; totals change; payment becomes dirty for sync
+D
+TC-CHK-02
+Swipe right, Undo within 6 s
+Card back; nothing saved
+D
+TC-CHK-03
+Swipe, then send the app to the background
+Saved at once
+D
+TC-CHK-04
+Direction-unclear card
+Save disabled until a type is picked
+D
+TC-CHK-05
+3 sure cards; then 3 cards where one has only an AI chip
+Save all shown; then hidden
+U, D
+TC-CHK-06
+Edit an amount so it matches an existing saved payment, then save
+“Already saved” message; no second row
+D
+TC-CHK-07
+Add a cash payment by hand
+Saved with source manual
+D
+
+Suggestions (engine tests use fixed clocks)
+ID
+Case
+Expected result
+Level
+TC-SUG-01
+n = 10: 7 Food, 3 Groceries
+Food picked; chip Groceries
+U
+TC-SUG-02
+n = 10: 6 Food, 4 Groceries
+No pick; chips Food, Groceries
+U
+TC-SUG-03
+n = 10: 5 / 3 / 2
+Chips Food, Groceries only
+U
+TC-SUG-04
+n = 3, all Food
+Food picked
+U
+TC-SUG-05
+n = 2
+No pick; both used categories as chips
+U
+TC-SUG-06
+Payments at now − 89 d 23 h and now − 90 d 1 min
+First counts, second does not
+U
+TC-SUG-07
+Same name, Spent history only, card is Received
+Memory empty
+U
+TC-SUG-08
+Own transfers in history
+Not counted
+U
+TC-SUG-09
+Top category archived
+Counts in n, not shown, not picked
+U
+TC-SUG-10
+69 of 100 vs 70 of 100
+No pick vs pick (integer comparison)
+U
+TC-SUG-11
+Crowd: 5 voters, 4 Food (80%); then 4 voters
+Picked with “Most people pick”; then not picked
+U, E
+TC-SUG-12
+Personal memory picked and crowd disagrees
+Personal pick wins; crowd fills chips
+U
+TC-SUG-13
+Crowd picks food; user renamed Food to “Makan”; user has no food
+“Makan” picked; ignored
+U
+TC-SUG-14
+AI confidence 0.49 and 0.50
+No chip; “Suggested” chip; never picked
+U
+TC-SUG-15
+AI returns a key that was not sent
+Dropped
+E
+TC-SUG-16
+Person card
+No lookup request leaves the phone (HTTP spy)
+D
+TC-SUG-17
+Unknown-class card
+No lookup request
+D
+TC-SUG-18
+Lookup takes 5 s; the user taps a category at 2 s
+Card shows at once; chip added later; user’s tap kept
+D
+TC-SUG-19
+Key normalisation: “JAYA GROCER - PUBLIKA”, “Jaya Grocer”, “CONTOH SDN. BHD.”
+jaya grocer, jaya grocer, contoh
+U
+TC-SUG-20
+Class: “RESTORAN X”, “SITI BINTI ALI”, “AH SENG”, override set
+business, person, unknown, override wins
+U
+TC-SUG-21
+Change a category with “Change all”, then Undo
+Past payments changed, then restored
+D
+
+50/30/20 plan
+ID
+Case
+Expected result
+Level
+TC-BUD-01
+Worked example BR-BUD-12
+Every number as in the example
+U
+TC-BUD-02
+Income RM 0
+Amounts shown; percentages “–”; no status
+U
+TC-BUD-03
+Own transfer RM 500 Spent and RM 500 Received
+No effect on any total
+U
+TC-BUD-04
+Refund RM 50
+Not in income
+U
+TC-BUD-05
+ASB RM 500 (Savings bucket)
+Not spending; shown as moved to savings
+U
+TC-BUD-06
+Spending above income
+Savings “Over by RM X”
+U
+TC-BUD-07
+Targets 50/30/30
+Save disabled with the message
+D
+TC-BUD-08
+Payment at 2026-11-30T16:30Z (1 Dec 00:30 MYT)
+Counts in December
+U
+TC-BUD-09
+Wants used 79.99%, 80%, 100%
+On track, close to limit, over
+U
+TC-BUD-10
+Day 4 and day 5 of the month
+Pace hidden, then shown
+U
+TC-BUD-11
+Move Food from Wants to Needs
+Past months recalculated
+U
+
+Sync
+ID
+Case
+Expected result
+Level
+TC-SYN-01
+Save 5 payments offline, then reconnect
+All applied; outbox empty; synced
+D
+TC-SYN-02
+Push the same change twice
+Second is idempotent; one row
+E
+TC-SYN-03
+Phone A edits at t1, phone B at t2 > t1, A pushes last
+A gets stale; A shows B’s edit
+E, D
+TC-SYN-04
+Equal updatedAt, different devices
+Higher deviceId wins
+E
+TC-SYN-05
+updatedAt 1 hour in the future
+Clamped to server time
+E
+TC-SYN-06
+Delete on phone A
+Phone B gets the tombstone and hides it
+D
+TC-SYN-07
+1,200 changes
+Pulled in 3 pages; cursor advances
+E
+TC-SYN-08
+Sign in with local data and server data
+Merged; no duplicates; default categories merged by last write
+D
+TC-SYN-09
+Sign in on a clean emulator as meiling
+All seeded payments restored; no waiting payments
+D
+TC-SYN-10
+Push a payment with an unknown category id
+Rejected; shown in Sync issues
+E, D
+TC-SYN-11
+Cursor older than the tombstone window
+Full re-pull
+E
+TC-SYN-12
+Raw notification text
+Present in the owner’s pull; absent from every other response (scan all e2e responses)
+E
+
+Auth and accounts
+ID
+Case
+Expected result
+Level
+TC-AUTH-01
+No token; bad token; token for another authorized party
+401 each time
+E
+TC-AUTH-02
+Clerk webhook with a bad signature; valid user.deleted
+400; deletion starts
+E
+TC-AUTH-03
+AUTH_MODE=dev with NODE_ENV=production
+API refuses to start
+E
+TC-AUTH-04
+Usernames: ab, 1abc, a_b.c, ABC when abc is taken, change twice in 30 days
+Invalid, invalid, valid, USERNAME_TAKEN, USERNAME_CHANGE_TOO_SOON
+E
+TC-AUTH-05
+Sync push before consent
+403 CONSENT_REQUIRED
+E
+TC-AUTH-06
+Google sign-in and email-code sign-in on the emulator
+Signed in; username step shown once
+D
+
+Friends, groups, posts, reactions, push
+ID
+Case
+Expected result
+Level
+TC-FRD-01
+Request by username, accept
+Friends on both sides
+E, D
+TC-FRD-02
+Scan a friend’s QR (deep link)
+Request sent
+D
+TC-FRD-03
+Both send requests
+Friends at once
+E
+TC-FRD-04
+Decline, resend on day 6 and day 8
+REQUEST_EXISTS-style refusal; then allowed
+E
+TC-FRD-05
+Request older than 30 days
+Expired
+E
+TC-FRD-06
+501st friend
+FRIEND_LIMIT_REACHED
+E
+TC-FRD-07
+Block
+Hidden from search; posts hidden both ways; friendship removed; group leaderboard unchanged
+E
+TC-GRP-01
+Create a group
+Owner; code matches ^GRP-[A-HJ-NP-Z2-9]{4}$
+E
+TC-GRP-02
+Join by code, owner approves
+Member
+E, D
+TC-GRP-03
+Approve an 11th member (YTL Hack Crew)
+GROUP_FULL
+E
+TC-GRP-04
+Approve kev.new into a 6th group
+GROUP_LIMIT_REACHED
+E
+TC-GRP-05
+Approve a request on day 8
+REQUEST_EXPIRED
+E
+TC-GRP-06
+A member tries to approve, rename or remove
+Refused
+E
+TC-GRP-07
+Owner leaves; last member leaves
+Earliest member is owner; group deleted
+E
+TC-GRP-08
+New code made
+Old code refused
+E
+TC-GRP-09
+Removed member opens the app
+Notice shown once
+D
+TC-PST-01
+Post from a saved payment
+Exact amount, shop, category, date; no raw text
+E, D
+TC-PST-02
+Post a payment not yet synced
+PAYMENT_NOT_SYNCED; app pushes and retries; post made
+D
+TC-PST-03
+Post an own transfer
+Refused
+E
+TC-PST-04
+Visibility matrix: friend / non-friend group member / group member / non-member / after unfriend / after leaving group / blocked
+Sees / not / sees / not / not / not / not
+E
+TC-PST-05
+Post to Friends and a group; viewer qualifies both ways
+Shown once
+E
+TC-PST-06
+Edit the payment after posting
+Post unchanged
+E
+TC-PST-07
+Upload 6 MB; wrong type; another user’s photoKey
+All refused
+E
+TC-PST-08
+Use an expired upload URL
+S3 refuses
+E
+TC-PST-09
+Delete a post
+Gone from all feeds; photo deleted
+E
+TC-PST-10
+281-character caption
+400
+E
+TC-REA-01
+React, change, remove
+One reaction per user; counts right
+E
+TC-REA-02
+Non-author asks who reacted
+Refused
+E
+TC-PSH-01
+Each event in 7.5, with the toggle on and off
+Right receivers; none when off
+E (FCM mocked), D
+TC-PSH-02
+5 reactions in 2 minutes
+One push
+E
+TC-PSH-03
+FCM says a token is invalid
+Token removed
+E
+
+Leaderboard
+ID
+Case
+Expected result
+Level
+TC-LB-01
+Totals 100, 100, 250
+Ranks 1, 1, 3; ties by display name
+U, E
+TC-LB-02
+Member with no payment this month
+Listed as not ranked
+E
+TC-LB-03
+Hidden payment
+Not in the total
+E
+TC-LB-04
+Savings-bucket and own-transfer payments
+Not in the total
+E
+TC-LB-05
+Food tab with a custom category linked to Food
+Counted in Food
+E
+TC-LB-06
+Payment at 23:59 MYT on the last day
+In that month
+E
+TC-LB-07
+Member joined on the 20th
+Whole month counted
+E
+TC-LB-08
+Non-member requests the leaderboard
+404
+E
+
+Insights
+ID
+Case
+Expected result
+Level
+TC-INS-01
+Each fact F01–F11 with fixtures at and around its thresholds (25% / RM 50, 8 payments, ±5%, 3 months)
+Shown exactly at the threshold, not below
+U
+TC-INS-02
+F04 with person counterparties in the top 3
+Persons left out
+U
+TC-INS-03
+Validator: a good summary; an unknown “RM 123.45”; “!”; a person name; 5 sentences; one fact id
+Pass; then each fails with the right problem
+U
+TC-INS-04
+Batch results returned out of order
+Matched by custom_id
+U
+TC-INS-05
+Refusal, then a failing retry
+Template summary stored
+U
+TC-INS-06
+Run the job twice for one month
+One insight per user and month
+E
+TC-INS-07
+Edit a payment of a summarised month
+Facts recalculated; “Written before later changes” shown
+E, D
+TC-INS-08
+Snapshot of the AI request body
+No raw text, person names, user id or email
+U
+
+Connection and environments
+ID
+Case
+Expected result
+Level
+TC-NET-01
+Merged AndroidManifest + network security config of each flavor
+dev allows clear text only to 10.0.2.2 / localhost; staging and prod allow none
+U (build test)
+TC-NET-02
+Emulator dev build against the local stack; USB phone with adb reverse
+Sign-in, sync, feed all work
+D, M
+TC-NET-03
+Pre-signed upload and view URLs from the local stack, used from the emulator
+Upload succeeds; photo loads (host is S3_PUBLIC_ENDPOINT)
+D
+TC-NET-04
+App with versionCode below MIN_APP_VERSION
+426; app shows the update prompt
+E, D
+TC-NET-05
+Staging build pointed at a prod-configured API
+400 WRONG_ENVIRONMENT
+E
+TC-NET-06
+Token from the Clerk dev instance sent to the prod-configured API
+401
+E
+TC-NET-07
+Network drops during a push; returns
+Retried; no duplicate rows
+D
+TC-NET-08
+dev, staging and prod builds installed on one phone
+All three install and keep separate data
+M
+
+Deletion, updates, security, performance
+ID
+Case
+Expected result
+Level
+TC-DEL-01
+weijie deletes the account
+All server rows, S3 objects and the Clerk user gone in 24 h; owned groups pass on; phone data stays
+E, D
+TC-UPD-01
+latest.json with a higher versionCode; wrong SHA-256; wrong package
+Update offered; install refused; install refused
+U, D
+TC-SEC-01
+User A requests B’s payment, post, group, insight and leaderboard by id
+404 for each
+E
+TC-SEC-02
+Capture logs during the e2e run
+No raw text, caption, email or token in any line
+E
+TC-SEC-03
+121 requests in a minute
+429 RATE_LIMITED
+E
+TC-PERF-01
+Notification posted → waiting payment in the database
+p95 < 2 s over 50 runs
+D
+TC-PERF-02
+Check payments with 100 waiting cards
+First frame < 500 ms
+D
+TC-PERF-03
+Feed with 10× the seed data
+p95 < 300 ms
+E
+TC-PERF-04
+Leaderboard, 10 members, a full month
+p95 < 200 ms
+E
+TC-PERF-05
+Sync push of 200 changes
+< 1 s
+E
+
+17.3 End-to-end scenarios with the seeded users
+Patrol runs these on the emulator against the local stack, with Fake Bank and sim-worker. Each starts from a fresh make seed.
+ID
+Persona
+Steps
+Expected
+E2E-01
+meiling
+Sign in; restore; Fake Bank “SPENT RM 12.50 AT JAYA GROCER - PUBLIKA”; open Check payments; swipe right
+Groceries picked from memory; plan updates; payment synced
+E2E-02
+kev.new
+Fake TnG “paid RM 6.90 to ZUS COFFEE”
+Food picked with “Most people pick”
+E2E-03
+kev.new
+Fake Maybank “paid RM 8.00 to KEDAI RUNCIT AH SENG”; tap the AI chip; repeat 2 more times; post a 4th
+“Suggested” chip; after 3 saves memory picks it
+E2E-04
+siti.a
+Fake Maybank transfer RM 300.00 to HAFIZ BIN RAHMAN
+No lookup sent; memory chips shown
+E2E-05
+aiman.k
+Fake TnG reload RM 50.00
+Own transfer; no change to totals
+E2E-06
+raj.k
+Maybank and TnG report the same RM 30.00 within 5 min
+One card
+E2E-07
+danieltan → meiling
+Daniel shares a payment with a photo to Housemates PJ and Friends; Meiling opens the feed and reacts
+Post shown once; Daniel receives a push
+E2E-08
+farah.saves
+Open Office Lunch → leaderboard → November
+Farah first, Wei Jie last; hiding Farah’s largest payment does not move her; hiding Wei Jie’s changes his total
+E2E-09
+kev.new
+Request to join a 6th group; request to join YTL Hack Crew
+Owner approval fails with the limit messages
+E2E-10
+danieltan
+Dev endpoint makes the October insight; open Insights
+Summary passes validation; F05 and F06 shown
+E2E-11
+weijie
+Delete account; others reopen their groups and feeds
+Wei Jie gone from members, leaderboards and feeds
+E2E-12
+nurul.h (2 emulators)
+Edit one payment on each emulator offline; reconnect both
+Later edit wins on both
+E2E-13
+hafiz.r
+Airplane mode; capture and save 5; reconnect
+All 5 synced; no duplicates
+
+17.4 Manual checklist (real phones, each release)
+	•	Xiaomi or HyperOS phone: Autostart on, battery No restrictions; lock the app in Recents; capture still works after 12 hours idle.
+	•	Samsung phone: battery “Unrestricted”; capture after a reboot.
+	•	A real Maybank and a real TnG payment of RM 1 are captured and parsed.
+	•	Install the release APK over the previous release; data and tracking stay.
+	•	Play Protect warning wording matches the tester guide.
+	•	Google sign-in works with the release build (release SHA-1 registered).
+	•	Turn off notification access in Android Settings; the app shows the fix within one minute.
+17.5 Definition of done (whole product)
+	•	Every BR rule has at least one TC case, and every TC case passes.
+	•	E2E-01 to E2E-13 pass on the emulator; the manual checklist passes on 2 real phones.
+	•	Backend coverage ≥ 80% for services and rules; no rule file below 90%.
+	•	No raw notification text in any log, push, post, AI request or non-owner response (TC-SEC-02, TC-SYN-12, TC-INS-08).
+	•	The AWS dev environment runs the seed and passes the smoke subset (E2E-01, 07, 08).
+18. Version control and pull requests
+The project lives in one Git repository (monorepo) on GitHub, laid out as in 11.3. The history must show a well-kept project: small reviewed pull requests, readable commit messages, green checks and tagged releases. These rules apply to people and coding agents alike.
+18.1 Branches
+TR-VC-01  main is the only long-lived branch and is always releasable. Nobody pushes to it directly, the owner included. Every change arrives through a pull request.
+TR-VC-02  Work happens on short-lived branches cut from the latest main, named <type>/<phase>-<short-topic>, for example feat/p1-capture-queue, fix/p3-sync-stale-merge, chore/p0-ci-path-filters, docs/spec-network-section. Allowed types: feat, fix, refactor, test, docs, chore, ci, build, perf.
+TR-VC-03  A branch lives at most 3 working days. Bigger work is split into several pull requests behind a disabled code path (a feature flag in core/config), not kept on a long branch.
+TR-VC-04  Branch protection on main: pull request required; at least 1 approval (CODEOWNERS for the touched paths); all required checks green; branch up to date before merge; conversations resolved; squash merge only, so main has one commit per pull request; linear history; force pushes and deletion blocked. Merged branches are deleted automatically.
+18.2 Commits
+TR-VC-05  Commit messages follow Conventional Commits with a scope per area: feat(mobile): …, fix(api): …, test(sim): …, ci: …. Scopes: mobile, capture, api, sync, ai, social, insights, contract, sim, fake-bank, seed, infra, docs. A breaking API change uses ! and a BREAKING CHANGE: footer.
+TR-VC-06  The squash-merge title is the pull request title, so pull request titles follow the same format. commitlint checks the title in CI.
+TR-VC-07  Git hooks run with lefthook from the repository root (works for both Dart and Node): pre-commit runs format and lint on staged files only (dart format, flutter analyze on changed packages, eslint --fix, prettier); commit-msg runs commitlint. CI runs the same checks, so skipping hooks only delays the failure.
+TR-VC-08  No secrets in git. .env, keystores, google-services.json for staging and prod, and service-account files are git-ignored. gitleaks runs in CI on every pull request, and GitHub secret scanning with push protection is on.
+18.3 Pull requests
+TR-VC-09  One purpose per pull request. Aim for ≤ 400 changed lines excluding generated files; above 800, split it unless it is a pure move or rename. A phase (section 16) is usually several pull requests, linked to one tracking issue for the phase.
+TR-VC-10  Open a draft pull request early; mark it ready only when CI is green. The description uses the template below and links the rule ids (BR, TR, TC) it implements. Screens changed in the app need a screenshot or a short screen recording from the emulator.
+TR-VC-11  Review rules: the author does not approve their own pull request. A pull request written by a coding agent is reviewed by a person, or by a second agent that did not write it plus the owner’s final approval. Review comments are answered with a commit or a reply, never silently resolved.
+TR-VC-12  Generated files are committed so builds are reproducible (openapi.json, the generated Dart client, drift and freezed *.g.dart / *.freezed.dart). .gitattributes marks them linguist-generated=true, so GitHub collapses them in reviews. CI regenerates them and fails on any difference.
+TR-VC-13  Database changes come as new migration files, never edits to merged migrations, on both sides (TypeORM, drift schemaVersion steps). A pull request with a migration says so in the template and includes a migration test.
+<!-- .github/pull_request_template.md -->
+## What and why
+<!-- One paragraph. Link the phase issue: Part of #12 -->
+ 
+## Spec rules
+<!-- e.g. BR-MEM-02, TR-SUG-01, TC-SUG-01..10 -->
+ 
+## How it was tested
+- [ ] Unit tests added/updated   - [ ] Backend e2e   - [ ] Patrol on emulator
+<!-- Paste the test summary output or link the CI run -->
+ 
+## Screenshots / recording (app changes)
+ 
+## Checklist
+- [ ] PR title follows Conventional Commits      - [ ] No secrets, no raw notification text in logs
+- [ ] OpenAPI + generated client updated (if API changed)
+- [ ] Migration added and tested (if schema changed)
+- [ ] Appendix A / ADR updated (if a rule or constant changed)
+
+18.4 Repository files and automation
+File or setting
+Content
+.github/CODEOWNERS
+/apps/mobile/ mobile owners; /services/api/ backend owners; /infra/ infra owners; /docs/ and /packages/api-contract/ the product owner plus both leads.
+.github/ISSUE_TEMPLATE/
+bug.yml (steps, expected, actual, app version, environment), feature.yml (rule ids, acceptance), phase.yml (task list for one phase).
+Labels
+phase:P0…phase:P8, area:mobile|api|infra|sim|docs, type:feat|fix|chore|test, breaking, needs-review, blocked.
+Milestones
+One per phase and integration checkpoint (P0 … P8, I1–I3).
+.github/workflows/
+Path-filtered jobs: mobile.yml (apps/mobile/**, packages/api-contract/**), api.yml (services/api/**, packages/api-contract/**), fake-bank.yml, sim-worker.yml, infra.yml (cdk synth + diff comment), pr-hygiene.yml (commitlint on title, gitleaks, generated-file drift, PR size label). A final required job always runs and passes only when every triggered job passed, so branch protection can require one stable check name.
+Renovate (or Dependabot)
+Weekly grouped updates per area (pub, npm, gradle, GitHub Actions), each as its own pull request with CI.
+docs/adr/
+Architecture Decision Records, numbered (0001-drift-not-objectbox.md, 0002-rest-not-graphql.md, 0003-full-sync-with-raw-text.md, …). Section 0.1 decisions are recorded as the first ADRs in P0.
+CONTRIBUTING.md
+Setup, branch and commit rules, how to run each test level, how to cut a release.
+
+18.5 Versions and releases
+TR-VC-14  Each deployable has its own version and tag: the app mobile-vX.Y.Z (and Android versionCode), the API api-vX.Y.Z. release-please in monorepo mode reads the Conventional Commits, keeps a CHANGELOG.md per package and opens a release pull request; merging it creates the tag and the GitHub Release with notes.
+TR-VC-15  A mobile release tag triggers the APK build, upload and latest.json update (15.6). An API release tag deploys to prod; every merge to main deploys to AWS dev.
+TR-VC-16  Hotfixes also go through a pull request to main and a patch release. There are no release branches unless an old app version needs a fix, in which case release/mobile-vX.Y is cut from that tag.
+Appendix A – Constants and word lists
+Constant
+Value
+Rule
+Undo / hold window
+6 s
+BR-CHK-02
+Dedup time bucket
+30 min
+BR-DUP-02
+Same-amount window
+± 5 min
+BR-DUP-03
+Drop memory
+30 days
+BR-DUP-04
+Queue max attempts
+5
+12.3
+Notification log size
+200 rows
+BR-CAP-03
+Health check / rebind burst / watchdog
+90 s / 0,2,5,15,30,60 s / 15 min (30 Xiaomi)
+TR-CAP-03
+Memory window
+90 days
+BR-MEM-01
+Memory minimum n
+3
+BR-MEM-02
+Pick threshold / chip threshold
+≥ 70% / ≥ 30%
+BR-MEM-02, BR-CRD-02
+Max chips
+3
+BR-SUG-01
+Suggestion wait before showing
+3 s
+BR-SUG-02
+Crowd minimum voters
+5
+BR-CRD-02
+AI minimum confidence for a chip
+0.5
+BR-AIG-03
+AI cache / local suggestion cache
+30 days / 7 days
+BR-AIG-05, TR-SUG-03
+Lookup batch size
+50
+TR-SUG-03
+Plan targets
+Needs 50, Wants 30, Savings 20
+BR-BUD-07
+Close-to-limit threshold
+80%
+BR-BUD-08
+Pace shown from
+day 5
+BR-BUD-11
+Username
+3–20 chars, [a-z0-9_.], starts with a letter; change every 30 days
+BR-ACC-03/05
+Display name / group name / category name
+1–40 / 1–40 / 1–30 chars
+
+Friends max; friend request expiry; resend wait
+500; 30 days; 7 days
+BR-FRD
+Groups per user; members per group; join request expiry
+5; 10; 7 days
+BR-GRP
+Group code
+GRP- + 4 chars from A–Z and 2–9 without O, I, 0, 1
+BR-GRP-02
+Caption; photo size; photo long edge
+280 chars; 5 MB; 1600 px
+BR-PST-03
+Upload URL / view URL lifetime
+15 min / 60 min
+TR-MED-01, TR-FED-02
+Reaction push throttle
+1 per post per 10 min
+7.5
+Insight thresholds
+category ±25% and ≥ RM 50; income ±15%; frequent ≥ 8 under RM 30; recurring ±5% over 3 months
+9.1
+Insight summary
+2–4 sentences, ≤ 120 words, ≥ 2 facts
+BR-INS-03
+Sync push batch / pull page / periodic
+200 / 500 / 15 min
+12.6
+Future clock clamp
+5 min
+TR-SYN-11
+Tombstone retention
+90 days
+TR-SYN-06
+Rate limits
+120/min per user; sync push 30/min
+TR-SEC-02
+
+Business words (BR-KEY-02, whole words, any case): SDN BHD, SDN. BHD., S/B, BHD, BERHAD, PLT, ENTERPRISE, ENT, TRADING, RESOURCES, HOLDINGS, RESTORAN, RESTAURANT, CAFE, CAFÉ, KOPITIAM, BAKERY, MART, MINIMARKET, SUPERMARKET, HYPERMARKET, STORE, SHOP, KEDAI, PHARMACY, FARMASI, CLINIC, KLINIK, HOSPITAL, HOTEL, STATION, PETRONAS, SHELL, PETRON, CALTEX, BHPETROL, GRAB, FOODPANDA, SHOPEE, LAZADA, TNB, UNIFI, MAXIS, CELCOMDIGI, U MOBILE, ASTRO.
+Personal-name markers: BIN, BINTI, BTE, BT, A/L, A/P, ANAK.
+Appendix B – AI prompts
+B.1 Category guess (system prompt)
+You classify Malaysian shop names into budget categories for a money app.
+For each shop in the input, choose the one most likely category id from the allowed list,
+and give a confidence from 0 to 1 that a typical customer paying this shop is paying for
+that category. Give 0.3 or less when the name does not say what the shop sells, for example
+a holding company name. Use only the name. Return every key exactly as given, once.
+ 
+Allowed categories (Spent):
+food: restaurants, cafes, hawker stalls, bakeries, food delivery
+groceries: supermarkets, convenience stores, mini markets, wet markets
+transport: e-hailing rides, fuel, tolls, parking, public transport, car service
+bills: electricity, water, internet, mobile plans, insurance, utilities
+housing: rent, maintenance fees, home repair
+health: clinics, pharmacies, hospitals, dental, optical
+shopping: retail, marketplaces, clothes, electronics, beauty
+entertainment: cinemas, streaming, games, events, sports, travel
+savings: savings and investment products, unit trusts, brokers
+transfer_out: never use for a shop
+other: anything else
+
+The Received prompt is the same with the Received categories (salary, side_income, gift_in, refund, repayment, other_income) and their descriptions. The user message is JSON: {"type":"spent","shops":["jaya grocer","zus coffee"]}.
+B.2 Insight summary (system prompt)
+You write a short monthly money summary for one person, using only the facts given.
+Rules:
+- 2 to 4 sentences, at most 120 words, plain calm English.
+- Use at least two facts and say how they relate to each other.
+- Copy every number exactly as written in the facts' "display" values. Do not calculate,
+  round, convert or add any number.
+- Use only category, shop and group names that appear in the facts.
+- No exclamation marks, no emoji, no advice, no product suggestions,
+  no guesses about the person's life.
+Return factIdsUsed: the ids of the facts you used.
+
+User message: {"month":"November 2026","facts":[{"id":"F03","priority":2,"text":"Food & Dining is up from the 3-month average","display":["RM 812.40","RM 590.10","38%"]}, …]}. Retry message: “Your summary broke these rules: <problems>. Write it again and follow every rule.”
+Appendix C – Notification formats and simulator templates
+Maybank and TnG patterns come from Koban’s tested rules and fixtures. Grab and Google Wallet patterns are assumptions until the team captures at least 5 real samples of each kind, without personal data, into fixtures/. Until then those apps fall back to the generic rule, which still captures them.
+Template id
+App
+Text
+Expected
+maybank_spent_at
+Maybank
+You have SPENT RM {amount} AT {merchant}. View details
+Spent, business
+maybank_payment_of
+Maybank
+Successful payment of RM {amount} to {merchant}. REF: QR{ref}.
+Spent
+maybank_m2u_paid
+Maybank
+M2U: You have successfully paid RM{amount} to {merchant}.
+Spent
+maybank_transferred
+Maybank
+You've transferred RM {amount} to {name}
+Spent, person
+maybank_received_from
+Maybank
+You have received RM {amount} from {name}.
+Received
+maybank_atm
+Maybank
+You have withdrawn RM {amount} from an ATM.
+Spent “ATM withdrawal”
+maybank_limit_info
+Maybank
+Your new transfer limit of RM 5000.00 for Interbank Transfer will be reflected after 12 hour(s). Not you? Call Maybank now.
+Card (not a payment)
+tng_paid_to
+TnG
+You have paid RM{amount} to {merchant}.
+Spent
+tng_transfer_success
+TnG
+Transfer Successful. RM {amount} has been successfully transferred to {name}.
+Spent, person
+tng_received_from
+TnG
+RM {amount} received from {name}.
+Received, person
+tng_transferred_to_you
+TnG
+{NAME} has transferred RM {amount} to you. Tap here to check the transaction details.
+Received, person
+tng_reload
+TnG
+RM{amount} has been reloaded to your Touch 'n Go eWallet balance.
+Own transfer
+tng_promo_gold
+TnG
+Harga emas turun hari ini. Miliki emas mulai RM10 saja dengan TNG eWallet!
+Card (not a payment)
+grab_paid (assumed)
+Grab
+Payment of RM{amount} to {merchant} was successful.
+Spent, business
+grab_ride (assumed)
+Grab
+Your ride receipt: RM{amount} charged to GrabPay.
+Spent “Grab”, transport
+gwallet_tap (assumed)
+Google Wallet
+title: {merchant} · body: RM{amount} with Visa ••{last4}
+Spent, shop from title
+generic_credited
+Generic
+RM {amount} credited to your wallet.
+Received, unknown format
+generic_ambiguous
+Generic
+Refund for payment RM {amount} is on the way.
+Direction unclear
+
+Appendix D – What to port from Koban
+Koban source
+Destination
+Change
+android/…/listener/ExpenseNotificationListener.kt, CaptureQueue.kt, CaptureEngine.kt, CaptureSignal.kt, CapturedNotification.kt, RecentNotificationsStore.kt, PaymentAppsMirror.kt
+android/…/listener/
+Rename package; Google Wallet passes the title through
+ListenerKeepAliveService.kt, ListenerWatchdog.kt, ListenerReconnectScheduler.kt, ListenerDisconnectNotifier.kt, NotificationAccessHelper.kt, OemBatteryHelper.kt, BootCompletedReceiver.kt
+android/…/listener/
+As is
+io/github/skooyo/koban/KobanNativePlugin.kt, DeviceChannel.kt, UpdateChannel.kt, update/*.kt
+android/…/
+Rename; channel names
+lib/capture/capture_main.dart, capture_worker.dart, capture_host.dart, payment_apps.dart, listener_control.dart
+capture_main.dart, features/capture/data/
+Add key, class, own transfer, lookup queue
+lib/rules/payment_rules.dart, notification_parser.dart, merchant_normalizer.dart, dedup_key_generator.dart, amount_formatter.dart, top_up.dart, text.dart, parsed_expense.dart, types.dart
+features/capture/domain/rules/
+Add Grab and Google Wallet rules; add CounterpartyKey and CounterpartyClassifier
+lib/rules/periods.dart
+core/utils/periods.dart
+MYT month and week bounds
+lib/data/pending_payment_repository.dart, expense_dedup.dart, payment_checks.dart
+features/capture/data, features/check_payments/domain
+New columns
+lib/data/expense_repository.dart (saveConfirmed, applyToPast)
+features/payments/data
+Outbox write in the same transaction
+lib/data/merchant_category_repository.dart
+— (replaced)
+Replaced by the memory query (TR-SUG-02)
+lib/data/schema.drift, converters.dart, open_database.dart
+core/database/
+New tables (12.4)
+lib/screens/check, notification_log, payment_apps, onboarding
+features/*/presentation
+Riverpod instead of ChangeNotifier
+lib/update/*
+features/update/
+Manifest on S3 with SHA-256
+test/rules/*, test/capture/*, test/data/pending_payment_repository_test.dart, payment_checks_test.dart, expense_repository_test.dart
+test/…
+Port first; behaviour must not change
+supabase/migrations/20261112020000_groups.sql
+— (reference)
+Group rules re-implemented in NestJS
+Not ported
+—
+Bill split, people and debts, receipts and Claude receipt reading, Supabase client, legacy 0.1.1 import, Kotlin app in app/
+
+Appendix E – Traceability to the original brief
+Original brief
+Where in this spec
+Status
+Notification listener that stays active when the app is killed
+3.5, BR-BG-01/02, TR-CAP-03
+Kept; Force stop limit stated
+Categorise at once; remember people and shops; ask only once
+5.2, 5.3
+Kept; memory computed from payments
+Jaya Grocer → Groceries; AI recommends, or not if unsure
+5.5, 5.6
+Kept; crowd + AI chip, confidence ≥ 0.5
+Same person mostly for food → a stall on personal TnG
+BR-MEM-08
+Kept
+Transfer to a friend → show options, do not pick
+BR-MEM-02/03
+Kept
+Pick at 70%; show ≥ 30% as options
+BR-MEM-02
+Kept, plus minimum 3 and 90 days
+Lower friction; avoid typing
+1.3, BR-CHK-06, BR-SUG-01
+Kept
+Every payment checked by swiping, like Tinder
+4
+Kept (Koban)
+50/30/20 default, editable, categories from feature 1
+6, BR-CAT-02/04
+Changed: Needs 50 / Wants 30 / Savings 20 (owner, 30 Nov)
+Connect like BeReal with QR or username
+7.1
+Kept
+Share a payment with image, caption and amount
+7.3
+Kept; exact amount and shop always
+Public and group-only posts
+BR-PST-04
+Changed: friends and groups only, no public feed (owner, 30 Nov)
+Leaderboard
+8
+Lowest spending first, per group, monthly
+Flutter Android only; NestJS + TypeORM
+12, 13
+Kept
+Riverpod; core/features; entities (ObjectBox), repository, impl, presentation
+12.2
+Changed: drift instead of ObjectBox (owner, 30 Nov)
+NestJS one feature per folder; module, service, controller; SOLID, DRY, KISS
+13.2, TR-BE-01/02
+Kept
+APK distribution; AWS for backend, database and storage
+15.5, 15.6
+Kept
+Docker Compose locally; Android emulator
+15.1, 15.2
+Kept
+Test with 10 users and seeded data
+15.4, 17.3
+Kept
+Simulated worker that pushes notifications
+15.3
+Kept (Fake Bank + sim-worker)
+Clerk: Google or email OTP
+2, TR-AUT-01
+Kept
+UI/UX (empty)
+10.1
+Deferred: screens and flows only
+
+Appendix F – Risks and open items
+Risk or open item
+Mitigation or owner
+clerk_flutter is in beta
+Wrapped behind AuthGateway; fallback is Clerk’s Frontend API with custom screens.
+Raw notification text on the server is sensitive (balances, partial account numbers)
+Consent, encryption at rest, never logged or shared; consider column encryption with KMS after the hackathon.
+Grab and Google Wallet formats are assumed
+Owner to collect ≥ 5 real samples of each kind before P1 ends; generic rule until then.
+Banks change their notification text
+Generic fallback, notification log, fixture tests per format.
+Leaderboard can be gamed by not saving payments
+Accepted for v1; unranked rule stops zero-use wins.
+Play Protect may block sideloaded APKs that use notification access
+Install by USB for testers; tester guide.
+No AI limits during the hackathon
+Caching, Haiku for guesses, Batch API for insights, cost alarm in the Anthropic console.
+OEM battery savers stop the listener
+Onboarding steps, watchdog, manual tests on Xiaomi and Samsung.
+Same-amount Spent payments within 5 minutes merge
+Accepted (Koban); add the second by hand.
+ap-southeast-5 service gaps
+Use ap-southeast-1 for a missing service, recorded in an ADR.
+Visual design not specified
+Separate UI/UX spec before P1 screens are polished; P1–P7 may use plain Material widgets.
+
