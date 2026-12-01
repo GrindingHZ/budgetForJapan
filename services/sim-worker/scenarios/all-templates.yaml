@@ -1,0 +1,22 @@
+# One notification per Appendix C template, 1 s apart.
+name: all-templates
+description: One of each Appendix C template, across all five Fake Bank flavors
+steps:
+  - { at: 0s,  app: maybank, template: maybank_spent_at,       vars: { amount: "12.50", merchant: "JAYA GROCER - PUBLIKA" } }
+  - { at: 1s,  app: maybank, template: maybank_payment_of,     vars: { amount: "15.00", merchant: "RESTORAN CONTOH", ref: "123456" } }
+  - { at: 2s,  app: maybank, template: maybank_m2u_paid,       vars: { amount: "8.00",  merchant: "KEDAI RUNCIT AH SENG" } }
+  - { at: 3s,  app: maybank, template: maybank_transferred,    vars: { amount: "300.00", name: "HAFIZ BIN RAHMAN" } }
+  - { at: 4s,  app: maybank, template: maybank_received_from,  vars: { amount: "120.00", name: "SITI AISYAH" } }
+  - { at: 5s,  app: maybank, template: maybank_atm,            vars: { amount: "100.00" } }
+  - { at: 6s,  app: maybank, template: maybank_limit_info,     vars: {} }
+  - { at: 7s,  app: tng,     template: tng_paid_to,            vars: { amount: "6.90",  merchant: "ZUS COFFEE" } }
+  - { at: 8s,  app: tng,     template: tng_transfer_success,   vars: { amount: "30.00", name: "ALI BIN ABU" } }
+  - { at: 9s,  app: tng,     template: tng_received_from,      vars: { amount: "25.00", name: "MEI LING" } }
+  - { at: 10s, app: tng,     template: tng_transferred_to_you, vars: { amount: "10.00", name: "Ali Bin Abu" } }
+  - { at: 11s, app: tng,     template: tng_reload,             vars: { amount: "50.00" } }
+  - { at: 12s, app: tng,     template: tng_promo_gold,         vars: {} }
+  - { at: 13s, app: grab,    template: grab_paid,              vars: { amount: "18.40", merchant: "GrabFood - McDonald's" } }
+  - { at: 14s, app: grab,    template: grab_ride,              vars: { amount: "12.00" } }
+  - { at: 15s, app: gwallet, template: gwallet_tap,            vars: { amount: "12.50", merchant: "Jaya Grocer", last4: "1234" } }
+  - { at: 16s, app: generic, template: generic_credited,       vars: { amount: "25.00" } }
+  - { at: 17s, app: generic, template: generic_ambiguous,      vars: { amount: "42.00" } }
