@@ -1,12 +1,11 @@
 import { applyDecorators } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiResponse, ApiSecurity } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiHeader, ApiResponse } from '@nestjs/swagger';
 import { ErrorResponseDto } from './error-response.dto';
 
 /** Standard headers and error responses of every authenticated /v1 endpoint. */
 export function ApiAuthed() {
   return applyDecorators(
     ApiBearerAuth('clerk'),
-    ApiSecurity('devUser'),
     ApiResponse({ status: 401, description: 'UNAUTHENTICATED', type: ErrorResponseDto }),
     ApiResponse({ status: 429, description: 'RATE_LIMITED', type: ErrorResponseDto }),
     ApiAppHeaders(),

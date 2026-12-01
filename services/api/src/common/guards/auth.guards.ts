@@ -42,7 +42,7 @@ export class ClerkAuthGuard implements CanActivate {
   }
 }
 
-/** X-Dev-User: <username> (TR-AUT-02). Only reachable when AUTH_MODE=dev outside production. */
+/** X-Dev-User: <username>. Only reachable with the e2e test seam AppConfig.devAuth. */
 @Injectable()
 export class DevAuthGuard implements CanActivate {
   constructor(private readonly users: UsersService) {}
@@ -73,6 +73,6 @@ export class GlobalAuthGuard implements CanActivate {
       context.getClass(),
     ]);
     if (isPublic) return true;
-    return this.config.isDevAuth ? this.dev.canActivate(context) : this.clerk.canActivate(context);
+    return this.config.devAuth ? this.dev.canActivate(context) : this.clerk.canActivate(context);
   }
 }

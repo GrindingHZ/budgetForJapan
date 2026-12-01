@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { AI_GUESS_MODEL, AI_INSIGHT_MODEL } from '../../../config/app-config';
 import { validateSummary } from '../../insights/validate.rules';
 import { validateGuesses } from '../../suggestions/suggestions.rules';
 import { AI_MAX_RETRIES } from '../ai.module';
@@ -57,10 +58,7 @@ run('Anthropic contract (real API, manual)', () => {
   });
 
   it('category guess (Haiku): ≤ 50 shops, valid ids and confidences', async () => {
-    const guesser = new AnthropicCategoryGuesser(
-      client,
-      process.env.AI_GUESS_MODEL ?? 'claude-haiku-5-5',
-    );
+    const guesser = new AnthropicCategoryGuesser(client, AI_GUESS_MODEL);
     const answer = await guesser.guess('spent', SHOPS);
     expect(answer).not.toBeNull();
     const valid = validateGuesses('spent', SHOPS, answer!.results);
@@ -71,11 +69,7 @@ run('Anthropic contract (real API, manual)', () => {
   });
 
   it('insight summary (Opus): structured answer that usually passes validation', async () => {
-    const writer = new AnthropicInsightWriter(
-      client,
-      process.env.AI_INSIGHT_MODEL ?? 'claude-opus-5-5',
-      0,
-    );
+    const writer = new AnthropicInsightWriter(client, AI_INSIGHT_MODEL, 0);
     const facts = [
       {
         id: 'F03',

@@ -240,7 +240,7 @@ describe('AnthropicInsightWriter (TR-AI-09..11)', () => {
   });
 });
 
-describe('Fake providers (AI_PROVIDER=fake)', () => {
+describe('Fake providers', () => {
   it('FakeCategoryGuesser: deterministic table', async () => {
     expect(fakeGuess('spent', 'kedai runcit ah seng')).toEqual({
       key: 'kedai runcit ah seng',
@@ -283,9 +283,6 @@ describe('Fake providers (AI_PROVIDER=fake)', () => {
 describe('AiModule provider choice (TR-AI-01)', () => {
   async function resolve(env: Record<string, string>) {
     const config = AppConfig.fromEnv({
-      DATABASE_URL: 'postgres://x@localhost/x',
-      CROWD_HASH_SECRET: 'unit-test-secret',
-      AUTH_MODE: 'dev',
       ...env,
     });
     const mod = await Test.createTestingModule({
@@ -294,11 +291,18 @@ describe('AiModule provider choice (TR-AI-01)', () => {
     return { guesser: mod.get(CATEGORY_GUESSER), writer: mod.get(INSIGHT_WRITER) };
   }
 
-  it('fake by default, Anthropic with AI_PROVIDER=anthropic', async () => {
-    const fake = await resolve({});
-    expect(fake.guesser).toBeInstanceOf(FakeCategoryGuesser);
-    expect(fake.writer).toBeInstanceOf(FakeInsightWriter);
-    const real = await resolve({ AI_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'sk-test' });
+  it('fake without ANTHROPIC_API_KEY, Anthropic when it is set', async () => {
+    const fakes: Record<string, string>[] = [
+      {},
+      { ANTHROPIC_API_KEY: '  ' },
+      { AI_PROVIDER: 'anthropic' },
+    ];
+    for (const env of fakes) {
+      const fake = await resolve(env);
+      expect(fake.guesser).toBeInstanceOf(FakeCategoryGuesser);
+      expect(fake.writer).toBeInstanceOf(FakeInsightWriter);
+    }
+    const real = await resolve({ ANTHROPIC_API_KEY: 'sk-test' });
     expect(real.guesser).toBeInstanceOf(AnthropicCategoryGuesser);
     expect(real.writer).toBeInstanceOf(AnthropicInsightWriter);
   });

@@ -14,9 +14,7 @@ npm run openapi:check    # CI drift check: fails if the committed file differs
 ```
 
 Generation boots the Nest app without a database, so it needs no Docker. Output is deterministic:
-keys are sorted recursively and the file ends with a newline. It is generated with dev auth enabled,
-so the dev-only routes (`tag: dev`, e.g. `GET /v1/dev/users`) are documented; they do not exist on
-staging or prod servers.
+keys are sorted recursively and the file ends with a newline.
 
 ## Conventions the app relies on
 
@@ -24,8 +22,7 @@ staging or prod servers.
 - Money is a string with exactly 2 decimals (`"12.50"`), never a number.
 - Every app request sends `X-App-Version: <versionCode>` and `X-App-Env: <ENV_NAME>`
   (426 `UPGRADE_REQUIRED` / 400 `WRONG_ENVIRONMENT`, TR-NET-08).
-- Auth: `Authorization: Bearer <Clerk session token>`; with `AUTH_MODE=dev` servers,
-  `X-Dev-User: <username>` instead (security scheme `devUser`).
+- Auth: `Authorization: Bearer <Clerk session token>` on every non-public route.
 - Errors: `{"error": {"code", "message", "details"}}` with the codes in schema `ErrorCode`.
   Map codes, never messages.
 - Lists: `{items, nextCursor}`; `nextCursor` is null at the end.
@@ -71,7 +68,6 @@ staging or prod servers.
   payments, priority order. `changedSinceWritten: true` → show "Written before later changes".
   Show the label "Summary written by AI from the facts below." for `summarySource: ai`.
   404 `NOT_FOUND` when there is no insight for that month.
-- Dev only: `POST /v1/dev/insights/{month}/generate` builds (or rebuilds) the caller's insight now.
 - Push event `insight_ready` ("Your <month> summary is ready") when a new insight is stored.
 
 ## Social: friends, groups, posts, leaderboard (spec 7, 8, 13.4)
@@ -152,5 +148,3 @@ means "you can see it but only the owner/author may do this". Lists are `{items,
   `reaction` (post id), `insight_ready` (month `YYYY-MM`). A data-only `{type: "sync"}` message
   means "pull now". Reaction pushes are throttled to one per post per 10 minutes. Each type can be
   switched off with `PATCH /v1/me/notification-settings`.
-- Dev only: `POST /v1/dev/push-test` sends a test push to the caller's devices
-  (`{devices, pushEnabled}`; `pushEnabled: false` = the server has no FCM credentials).

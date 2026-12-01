@@ -37,7 +37,6 @@ describe('UsersService', () => {
     insertIfMissing: jest.fn(),
     update: jest.fn(),
     searchByUsername: jest.fn(),
-    listActiveWithUsername: jest.fn(),
     findActiveBy: jest.fn(),
   } as unknown as jest.Mocked<UsersRepository>;
   const categories = { ensureDefaults: jest.fn() } as unknown as jest.Mocked<CategoriesService>;
@@ -244,10 +243,6 @@ describe('UsersService', () => {
       friendCode: 'ABCD2345',
       link: 'bolui://friend/ABCD2345',
     });
-    repo.listActiveWithUsername.mockResolvedValueOnce([makeUser()]);
-    await expect(svc.listDevUsers()).resolves.toEqual([
-      { username: 'meiling', displayName: 'meiling' },
-    ]);
     expect(
       svc.toMe(makeUser({ usernameChangedAt: new Date('2026-01-01') })).usernameChangeAllowedAt,
     ).toBeNull();

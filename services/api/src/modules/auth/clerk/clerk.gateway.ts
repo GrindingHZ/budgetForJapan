@@ -111,7 +111,7 @@ export class ClerkTokenVerifier extends TokenVerifier {
   }
 }
 
-/** Used when AUTH_MODE=dev: no Clerk token is ever accepted. */
+/** Used with dev auth (tests) or without Clerk keys: no token is ever accepted. */
 export class RejectingTokenVerifier extends TokenVerifier {
   async verify(): Promise<VerifiedToken> {
     throw new Error('Clerk tokens are not accepted in this mode');

@@ -5,7 +5,6 @@ import { AppConfig } from './config/app-config';
 
 async function main(): Promise<void> {
   if (existsSync('.env')) process.loadEnvFile('.env');
-  // Throws on invalid configuration, e.g. AUTH_MODE=dev with NODE_ENV=production (TC-AUTH-03).
   const config = AppConfig.fromEnv(process.env);
   const app = await createApp({ config });
   if (!config.isProduction) {

@@ -1,4 +1,4 @@
-import { Global, Module } from '@nestjs/common';
+import { Global, Logger, Module } from '@nestjs/common';
 import { AppConfig } from '../../../config/app-config';
 import {
   ClerkGateway,
@@ -23,14 +23,20 @@ import {
     {
       provide: TokenVerifier,
       inject: [AppConfig],
-      useFactory: (config: AppConfig): TokenVerifier =>
-        config.authMode === 'clerk'
-          ? new ClerkTokenVerifier({
-              jwtKey: config.clerk.jwtKey,
-              secretKey: config.clerk.secretKey,
-              authorizedParties: config.clerk.authorizedParties,
-            })
-          : new RejectingTokenVerifier(),
+      useFactory: (config: AppConfig): TokenVerifier => {
+        if (config.devAuth) return new RejectingTokenVerifier();
+        if (!config.hasClerkKey) {
+          new Logger('ClerkModule').warn(
+            'CLERK_SECRET_KEY is not set: every authenticated request gets 401',
+          );
+          return new RejectingTokenVerifier();
+        }
+        return new ClerkTokenVerifier({
+          jwtKey: config.clerk.jwtKey,
+          secretKey: config.clerk.secretKey,
+          authorizedParties: config.clerk.authorizedParties,
+        });
+      },
     },
   ],
   exports: [ClerkGateway, TokenVerifier],

@@ -24,7 +24,7 @@ const RECEIVED_PATTERNS: { pattern: RegExp; categoryId: string; confidence: numb
   { pattern: /\b(payroll|salary|gaji)\b/, categoryId: 'salary', confidence: 0.75 },
 ];
 
-/** Deterministic table guesser for local runs and tests (AI_PROVIDER=fake, TR-AI-01). */
+/** Deterministic table guesser for local runs and tests (no ANTHROPIC_API_KEY). */
 export class FakeCategoryGuesser implements CategoryGuesser {
   async guess(type: CategoryType, keys: string[]): Promise<CategoryGuessAnswer | null> {
     return { model: FAKE_MODEL, results: keys.map((key) => fakeGuess(type, key)) };

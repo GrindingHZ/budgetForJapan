@@ -19,8 +19,6 @@ jobs:
         working-directory: services/api
     env:
       NODE_ENV: test
-      AUTH_MODE: dev
-      AI_PROVIDER: fake
     steps:
       - uses: actions/checkout@v4
 

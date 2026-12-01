@@ -12,7 +12,6 @@ export function testEnv(
   return {
     NODE_ENV: 'test',
     DATABASE_URL: url,
-    AUTH_MODE: 'dev',
     APP_ENV: 'dev',
     MIN_APP_VERSION: '5',
     CROWD_HASH_SECRET: 'e2e-crowd-secret',
@@ -25,12 +24,16 @@ export function testEnv(
 /** A valid svix secret for tests only (base64 of a fixed string). */
 export const WEBHOOK_SECRET = `whsec_${Buffer.from('bolui-e2e-webhook-secret-32-bytes!!').toString('base64')}`;
 
-export async function startApp(overrides: Record<string, string | undefined> = {}): Promise<{
+/** Starts the app with dev auth (X-Dev-User) unless `devAuth: false`, which runs Clerk auth. */
+export async function startApp(
+  overrides: Record<string, string | undefined> = {},
+  { devAuth = true }: { devAuth?: boolean } = {},
+): Promise<{
   app: INestApplication;
   config: AppConfig;
   ds: DataSource;
 }> {
-  const config = AppConfig.fromEnv(testEnv(overrides));
+  const config = AppConfig.fromEnv(testEnv(overrides), { devAuth });
   const app = await createApp({ config, silent: true });
   await app.init();
   return { app, config, ds: app.get(DataSource) };

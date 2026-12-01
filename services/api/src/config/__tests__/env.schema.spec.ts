@@ -1,50 +1,68 @@
 import { AppConfig } from '../app-config';
-import { validateEnv } from '../env.schema';
+import { DEFAULT_DATABASE_URL, databaseUrlFromEnv, validateEnv } from '../env.schema';
 
-const base = { DATABASE_URL: 'postgres://x', CROWD_HASH_SECRET: 'secret-123', AUTH_MODE: 'dev' };
+const prod = {
+  NODE_ENV: 'production',
+  DATABASE_URL: 'postgres://prod',
+  CLERK_SECRET_KEY: 'sk_live_x',
+  CROWD_HASH_SECRET: 'h'.repeat(16),
+  S3_BUCKET: 'app-media-prod',
+};
 
-describe('env schema (spec 13.11)', () => {
-  it('applies safe defaults', () => {
-    const env = validateEnv(base);
-    expect(env).toMatchObject({
-      NODE_ENV: 'development',
-      PORT: 3000,
-      APP_ENV: 'dev',
-      MIN_APP_VERSION: 1,
-      AI_PROVIDER: 'fake',
-      S3_FORCE_PATH_STYLE: false,
+describe('env schema', () => {
+  it('starts with an empty environment outside production', () => {
+    const c = AppConfig.fromEnv({});
+    expect(c).toMatchObject({
+      nodeEnv: 'development',
+      port: 3000,
+      logLevel: 'debug',
+      databaseUrl: DEFAULT_DATABASE_URL,
+      appEnv: 'dev',
+      minAppVersion: 1,
+      devAuth: false,
+      hasClerkKey: false,
+      s3: { bucket: 'app-media-local', region: 'ap-southeast-5', forcePathStyle: false },
+      ai: { provider: 'fake', guessModel: 'claude-haiku-5-5', insightModel: 'claude-opus-5-5' },
     });
+    expect(c.crowdHashSecret.length).toBeGreaterThanOrEqual(8);
   });
 
-  it('TC-AUTH-03: refuses AUTH_MODE=dev with NODE_ENV=production', () => {
-    expect(() => validateEnv({ ...base, NODE_ENV: 'production' })).toThrow(
-      /AUTH_MODE=dev is not allowed/,
+  it('production fails fast without DATABASE_URL, a Clerk key, CROWD_HASH_SECRET or S3_BUCKET', () => {
+    expect(() => validateEnv({ NODE_ENV: 'production' })).toThrow(
+      /DATABASE_URL[\s\S]*CLERK_SECRET_KEY[\s\S]*CROWD_HASH_SECRET[\s\S]*S3_BUCKET/,
     );
+    const ok = validateEnv(prod);
+    expect(ok.LOG_LEVEL).toBe('info');
+    const { CLERK_SECRET_KEY: _unused, ...jwtOnly } = prod;
+    expect(() => validateEnv({ ...jwtOnly, CLERK_JWT_KEY: 'pem' })).not.toThrow();
+    expect(() => validateEnv({ ...prod, CROWD_HASH_SECRET: 'short' })).toThrow(/8 characters/);
   });
 
-  it('clerk mode needs a key; anthropic needs an API key; missing DATABASE_URL fails', () => {
-    expect(() => validateEnv({ ...base, AUTH_MODE: 'clerk' })).toThrow(/CLERK_JWT_KEY/);
-    expect(() => validateEnv({ ...base, AUTH_MODE: '', CLERK_JWT_KEY: '' })).toThrow(
-      /CLERK_JWT_KEY/,
-    );
-    expect(() => validateEnv({ ...base, AI_PROVIDER: 'anthropic' })).toThrow(/ANTHROPIC_API_KEY/);
-    expect(() => validateEnv({ CROWD_HASH_SECRET: 'secret-123' })).toThrow(/DATABASE_URL/);
+  it('production cannot enable dev auth; AUTH_MODE is ignored', () => {
+    expect(AppConfig.fromEnv({ ...prod, AUTH_MODE: 'dev' }).devAuth).toBe(false);
+    expect(() => AppConfig.fromEnv(prod, { devAuth: true })).toThrow(/NODE_ENV=production/);
+    expect(AppConfig.fromEnv({ AUTH_MODE: 'dev' }).devAuth).toBe(false);
+    expect(AppConfig.fromEnv({}, { devAuth: true }).devAuth).toBe(true);
   });
 
   it('AppConfig derives typed values', () => {
     const c = AppConfig.fromEnv({
-      ...base,
-      AUTH_MODE: 'clerk',
+      ...prod,
       CLERK_JWT_KEY: 'line1\\nline2',
       CLERK_AUTHORIZED_PARTIES: 'my.bolui.app, my.bolui.app.dev ,',
-      S3_FORCE_PATH_STYLE: 'true',
-      NODE_ENV: 'production',
+      S3_ENDPOINT: 'http://localstack:4566',
+      ANTHROPIC_API_KEY: 'sk-ant',
     });
     expect(c.clerk.authorizedParties).toEqual(['my.bolui.app', 'my.bolui.app.dev']);
     expect(c.clerk.jwtKey).toBe('line1\nline2');
     expect(c.s3.forcePathStyle).toBe(true);
+    expect(c.ai.provider).toBe('anthropic');
     expect(c.isProduction).toBe(true);
-    expect(c.isDevAuth).toBe(false);
-    expect(AppConfig.fromEnv(base).isDevAuth).toBe(true);
+  });
+
+  it('databaseUrlFromEnv defaults outside production only', () => {
+    expect(databaseUrlFromEnv({})).toBe(DEFAULT_DATABASE_URL);
+    expect(databaseUrlFromEnv({ DATABASE_URL: 'postgres://x' })).toBe('postgres://x');
+    expect(() => databaseUrlFromEnv({ NODE_ENV: 'production' })).toThrow(/DATABASE_URL/);
   });
 });

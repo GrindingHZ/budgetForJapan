@@ -18,17 +18,14 @@ import { FakeInsightWriter } from './fake-insight-writer';
 /** SDK retries for 408/409/429/5xx and connection errors (TR-AI-04). */
 export const AI_MAX_RETRIES = 2;
 
-/**
- * AI providers (TR-AI-01), chosen by AI_PROVIDER. The SDK client is made once, only for
- * AI_PROVIDER=anthropic, and shared by both Anthropic implementations.
- */
+/** Anthropic when ANTHROPIC_API_KEY is set, else the deterministic fakes. One shared SDK client. */
 @Module({
   providers: [
     {
       provide: ANTHROPIC_CLIENT,
       inject: [AppConfig],
       useFactory: (config: AppConfig): Anthropic | null =>
-        config.ai.provider === 'anthropic'
+        config.ai.apiKey
           ? new Anthropic({ apiKey: config.ai.apiKey, maxRetries: AI_MAX_RETRIES })
           : null,
     },

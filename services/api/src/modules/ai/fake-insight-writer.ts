@@ -7,7 +7,7 @@ import type {
 import { FAKE_MODEL } from './fake-category-guesser';
 
 /**
- * Deterministic writer for local runs and tests (AI_PROVIDER=fake). It links the two facts
+ * Deterministic writer for local runs and tests (no ANTHROPIC_API_KEY). It links the two facts
  * with the highest priority using only their display strings, so the result passes
  * validateSummary (TR-AI-12). Fewer than two facts with display values → no answer.
  */

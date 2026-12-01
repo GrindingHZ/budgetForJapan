@@ -15,7 +15,6 @@ import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ClerkModule } from './modules/auth/clerk/clerk.module';
 import { CategoriesModule } from './modules/categories/categories.module';
-import { DevModule } from './modules/dev/dev.module';
 import { DevicesModule } from './modules/devices/devices.module';
 import { FriendsModule } from './modules/friends/friends.module';
 import { GroupsModule } from './modules/groups/groups.module';
@@ -76,10 +75,7 @@ export class AppModule {
         LeaderboardModule,
         SyncModule,
         InsightsModule,
-        // Dev-only routes must not exist in production (TR-AUT-02).
-        ...(config.isDevAuth ? [DevModule] : []),
-        ...(config.isDevAuth ? [InsightsDevModule] : []),
-        ...(config.isDevAuth ? [NotificationsDevModule] : []),
+        ...(config.devAuth ? [InsightsDevModule, NotificationsDevModule] : []),
       ],
       providers: [
         { provide: APP_FILTER, useClass: AllExceptionsFilter },
