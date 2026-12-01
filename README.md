@@ -4,6 +4,31 @@ Saku is an Android money app for Malaysia. It **captures payments from bank and 
 
 The product and technical spec is in [`docs/spec/full-spec-v1.txt`](docs/spec/full-spec-v1.txt). Decisions are in [`docs/adr/`](docs/adr/README.md). How-tos are in [`docs/runbooks/`](docs/runbooks).
 
+## Project status (30 Nov 2026)
+
+All phases P0–P8 of the spec are built. Every check passes locally:
+
+| Area                   | Result                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------ |
+| API (`services/api`)   | lint clean; 244 unit tests (coverage 99.4%); 112 e2e tests on Postgres 16; OpenAPI contract up to date |
+| Mobile (`apps/mobile`) | `flutter analyze` clean; 702 tests; Android unit tests green; dev and prod APKs build                  |
+| Simulator              | sim-worker 75 tests; Fake Bank 60 tests, 5 APKs                                                        |
+| Seed                   | 66 tests; deterministic (same snapshot hash every run)                                                 |
+| Infra                  | CDK 27 tests; `cdk synth` for dev and prod                                                             |
+
+Checked by hand on the emulator against the seeded local stack: E2E-01 (capture → memory pick → save → synced),
+E2E-02 (crowd pick for ZUS COFFEE), E2E-03 (AI "Suggested" chip, then a memory pick after 3 saves), E2E-10
+(October insight with F05/F06), restore by sync pull, switch account, feed with photos, group leaderboard with an
+unranked member.
+
+Needs accounts that don't exist yet, so only tested with fakes:
+
+- **Clerk** (Google and email-code sign-in): set the keys in `.env` and `apps/mobile/env/*.json`. Local use runs on `AUTH_MODE=dev`.
+- **Firebase** (push): add `google-services.json` per flavor and `FCM_SERVICE_ACCOUNT_JSON`; then build with `FCM_ENABLED=true`.
+- **Anthropic** (real AI): set `ANTHROPIC_API_KEY` and `AI_PROVIDER=anthropic`; the manual contract test is `RUN_AI_CONTRACT=1 npm test` in `services/api`.
+- **AWS**: the CDK stacks synth but have not been deployed; **GitHub**: workflows are ready for when the remote exists (ADR 0007).
+- Real bank notifications (Maybank, TnG) and the Grab / Google Wallet formats (Appendix C marks them as assumed).
+
 ## Repository map
 
 | Path                            | What                                                                                                           |
