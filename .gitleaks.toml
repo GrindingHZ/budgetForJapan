@@ -1,0 +1,44 @@
+# gitleaks config (TR-VC-08). Runs in CI on every PR (pr-hygiene.yml).
+# Local: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 dir /repo --config /repo/.gitleaks.toml
+title = "Saku gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "clerk-secret-key"
+description = "Clerk secret key"
+regex = '''\bsk_(?:live|test)_[A-Za-z0-9]{20,}\b'''
+keywords = ["sk_live_", "sk_test_"]
+
+[[rules]]
+id = "clerk-webhook-secret"
+description = "Clerk / Svix webhook signing secret"
+regex = '''\bwhsec_[A-Za-z0-9+/=]{20,}\b'''
+keywords = ["whsec_"]
+
+[[rules]]
+id = "android-keystore-password"
+description = "Android signing password in key.properties"
+regex = '''(?i)(?:storePassword|keyPassword)\s*=\s*[^\s$]{6,}'''
+keywords = ["storepassword", "keypassword"]
+
+[allowlist]
+description = "Known safe local defaults and generated or third-party files"
+paths = [
+  '''(^|/)docs/spec/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)pubspec\.lock$''',
+  '''\.g\.dart$''',
+  '''\.freezed\.dart$''',
+  '''(^|/)cdk\.out/''',
+  '''(^|/)__snapshots__/''',
+]
+regexes = [
+  '''local-dev-crowd-hash-secret-not-for-prod''',
+  '''postgres://saku:saku@''',
+  '''AWS_(?:ACCESS_KEY_ID|SECRET_ACCESS_KEY)[=:]\s*"?test"?''',
+  '''\$RUNNER_TEMP''',
+  '''\$(?:STORE|KEY)_PASSWORD''',
+]

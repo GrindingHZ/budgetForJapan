@@ -1,0 +1,53 @@
+# Git hooks (TR-VC-07). Install once: `npx lefthook install` (after `npm ci` at the root).
+# Format/lint run on staged files only. CI runs the same checks, so skipping hooks
+# (LEFTHOOK=0 git commit ...) only delays the failure.
+pre-commit:
+  parallel: true
+  commands:
+    dart-format:
+      root: 'apps/mobile/'
+      glob: '*.dart'
+      exclude:
+        - '**/*.g.dart'
+        - '**/*.freezed.dart'
+      run: fvm dart format {staged_files}
+      stage_fixed: true
+
+    flutter-analyze:
+      root: 'apps/mobile/'
+      glob: '*.dart'
+      run: fvm flutter analyze --no-pub {staged_files}
+
+    api-eslint:
+      root: 'services/api/'
+      glob: '*.ts'
+      run: npx --no-install eslint --fix {staged_files}
+      stage_fixed: true
+
+    sim-worker-eslint:
+      root: 'services/sim-worker/'
+      glob: '*.ts'
+      run: npx --no-install eslint --fix {staged_files}
+      stage_fixed: true
+
+    seed-eslint:
+      root: 'seed/'
+      glob: '*.ts'
+      run: npx --no-install eslint --fix {staged_files}
+      stage_fixed: true
+
+    prettier:
+      glob: '*.{ts,js,cjs,mjs,json,yml,yaml,md}'
+      exclude:
+        - 'docs/spec/**'
+        - 'packages/api-contract/openapi.json'
+        - '**/package-lock.json'
+        - '**/CHANGELOG.md'
+        - '**/cdk.out/**'
+      run: npx --no-install prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  commands:
+    commitlint:
+      run: npx --no-install commitlint --edit {1}

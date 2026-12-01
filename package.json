@@ -1,0 +1,21 @@
+{
+  "name": "saku-repo-tooling",
+  "private": true,
+  "description": "Root dev tooling only (commitlint, lefthook, prettier). Each service has its own package.json and lockfile; there are no npm workspaces.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "hooks:install": "lefthook install",
+    "commitlint": "commitlint --edit",
+    "format": "prettier --write --ignore-unknown .",
+    "format:check": "prettier --check --ignore-unknown ."
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "lefthook": "^1.13.0",
+    "prettier": "^3.6.2"
+  }
+}
