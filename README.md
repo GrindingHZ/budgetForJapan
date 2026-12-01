@@ -21,7 +21,7 @@ E2E-02 (crowd pick for ZUS COFFEE), E2E-03 (AI "Suggested" chip, then a memory p
 (October insight with F05/F06), restore by sync pull, switch account, feed with photos, group leaderboard with an
 unranked member.
 
-Needs accounts that don't exist yet, so only tested with fakes:
+Needs accounts that don't exist yet, so only tested with fakes. Step-by-step setup: [docs/runbooks/external-services.md](docs/runbooks/external-services.md).
 
 - **Clerk** (Google and email-code sign-in): set the keys in `.env` and `apps/mobile/env/*.json`. Local use runs on `AUTH_MODE=dev`.
 - **Firebase** (push): add `google-services.json` per flavor and `FCM_SERVICE_ACCOUNT_JSON`; then build with `FCM_ENABLED=true`.
