@@ -104,7 +104,7 @@ The five Fake Bank apps ("Maybank (Fake)", "TnG (Fake)", "Grab (Fake)", "Google 
 | Mobile unit/widget                     | `make test-mobile`                                                                  |
 | All of the above except e2e            | `make test`                                                                         |
 | Infra                                  | `make infra-synth`                                                                  |
-| Patrol on emulator                     | `cd apps/mobile && patrol test --flavor dev --dart-define-from-file=env/local.json` |
+| Patrol on emulator                     | `cd apps/mobile && patrol test --device emulator-5554 --flavor dev --dart-define-from-file=env/local.json` (see e2e-emulator.md) |
 
 ## Troubleshooting
 
