@@ -33,3 +33,77 @@ export function pickNextOwner(members: MemberSince[], leavingUserId: string): st
     );
   return rest[0]?.userId ?? null;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** BR-GRP-01: 1–40 characters after trimming; inner whitespace collapsed. Null = invalid. */
+export function normalizeGroupName(input: string): string | null {
+  const name = input.replace(/\s+/g, ' ').trim();
+  return name.length >= 1 && name.length <= GROUP_NAME_MAX ? name : null;
+}
+
+/**
+ * What people type or scan: "grp-7kq2", " GRP-7KQ2 " or just "7KQ2". Returns the canonical
+ * GRP-XXXX form, or null when it cannot be a group code.
+ */
+export function normalizeGroupCode(input: string): string | null {
+  const raw = input.trim().toUpperCase();
+  const code = /^[A-Z0-9]{4}$/.test(raw) ? `GRP-${raw}` : raw;
+  return GROUP_CODE_PATTERN.test(code) ? code : null;
+}
+
+/** BR-GRP-03: a join request expires 7 days after it was made. */
+export function joinRequestExpiresAt(createdAt: Date): Date {
+  return new Date(createdAt.getTime() + JOIN_REQUEST_EXPIRY_DAYS * DAY_MS);
+}
+
+export function isJoinRequestExpired(expiresAt: Date, now: Date): boolean {
+  return now.getTime() >= expiresAt.getTime();
+}
+
+export type ApprovalProblem =
+  'REQUEST_EXPIRED' | 'ALREADY_MEMBER' | 'GROUP_FULL' | 'GROUP_LIMIT_REACHED';
+
+/** BR-GRP-03: why the owner cannot approve a join request now (null = can approve). */
+export function approvalProblem(s: {
+  expired: boolean;
+  alreadyMember: boolean;
+  memberCount: number;
+  requesterGroupCount: number;
+}): ApprovalProblem | null {
+  if (s.expired) return 'REQUEST_EXPIRED';
+  if (s.alreadyMember) return 'ALREADY_MEMBER';
+  if (s.memberCount >= MAX_GROUP_MEMBERS) return 'GROUP_FULL';
+  if (s.requesterGroupCount >= MAX_GROUPS_PER_USER) return 'GROUP_LIMIT_REACHED';
+  return null;
+}
+
+/** BR-GRP-04: DELETE /groups/{id}/members/{userId} is a leave (self) or a removal (owner). */
+export function removalKind(
+  callerId: string,
+  ownerId: string,
+  targetId: string,
+): 'leave' | 'remove' | 'forbidden' {
+  if (callerId === targetId) return 'leave';
+  return callerId === ownerId ? 'remove' : 'forbidden';
+}
+
+/**
+ * BR-GRP-04 after a member left: a group with nobody left is deleted; when the owner left,
+ * the earliest member becomes owner.
+ */
+export function afterLeave(
+  members: MemberSince[],
+  leavingUserId: string,
+  ownerId: string,
+): { deleteGroup: boolean; newOwnerId: string | null } {
+  const rest = members.filter((m) => m.userId !== leavingUserId);
+  if (rest.length === 0) return { deleteGroup: true, newOwnerId: null };
+  if (leavingUserId !== ownerId) return { deleteGroup: false, newOwnerId: null };
+  return { deleteGroup: false, newOwnerId: pickNextOwner(rest, leavingUserId) };
+}
+
+/** BR-GRP-05 notice text. */
+export function removedNoticeText(groupName: string): string {
+  return `You were removed from ${groupName}`;
+}
