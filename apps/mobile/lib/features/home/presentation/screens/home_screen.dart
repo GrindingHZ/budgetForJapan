@@ -26,6 +26,7 @@ class HomeScreen extends ConsumerWidget {
     final latest = ref.watch(latestPaymentsProvider);
     final categories = ref.watch(categoryMapProvider);
     final planCard = ref.watch(homePlanCardSlotProvider);
+    final updateBanner = ref.watch(homeUpdateBannerSlotProvider);
     final now = ref.watch(clockProvider).now();
 
     return Scaffold(
@@ -46,6 +47,7 @@ class HomeScreen extends ConsumerWidget {
             96,
           ),
           children: [
+            ?updateBanner?.call(context),
             Align(
               alignment: Alignment.centerLeft,
               child: TrackingPill(

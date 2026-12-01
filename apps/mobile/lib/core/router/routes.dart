@@ -21,7 +21,24 @@ abstract final class Routes {
   static const addPayment = '/payments/add';
   static String payment(String id) => '/payments/$id';
   static String share(String paymentId) => '/share/$paymentId';
+
+  // Social (P5/P6). Deep links: saku://friend/<code> → /friends/add?code=,
+  // saku://post/<id> → /posts/<id>, saku://group/<id> → /groups/<id>.
+  static const friends = '/friends';
+
+  /// The Social tab with [tab] open: feed | friends | requests | groups.
+  static String socialTab(String tab) => '$social?tab=$tab';
+  static const friendsAdd = '/friends/add';
+  static String friendsAddCode(String code) =>
+      '$friendsAdd?code=${Uri.encodeQueryComponent(code)}';
+  static const friendsQr = '/friends/qr';
+  static const friendsBlocks = '/friends/blocks';
+  static String post(String id) => '/posts/$id';
+  static String group(String id) => '/groups/$id';
   static const insights = '/me/insights';
+
+  /// One month of Insights, [month] = `YYYY-MM` (push `insight_ready`).
+  static String insightMonth(String month) => '$insights/$month';
 
   // Settings.
   static const paymentApps = '/settings/payment-apps';

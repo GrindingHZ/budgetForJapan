@@ -1186,6 +1186,456 @@ abstract class AppLocalizations {
   /// **'About'**
   String get settingsAbout;
 
+  /// No description provided for @insightsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No monthly summaries yet. Saku writes one on the 1st of each month for the month before.'**
+  String get insightsEmpty;
+
+  /// No description provided for @insightsSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to get a monthly summary of your payments.'**
+  String get insightsSignedOut;
+
+  /// No description provided for @insightsSummaryByAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary written by AI from the facts below.'**
+  String get insightsSummaryByAi;
+
+  /// No description provided for @insightsSummaryByTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary built from the facts below.'**
+  String get insightsSummaryByTemplate;
+
+  /// No description provided for @insightsChangedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Written before later changes'**
+  String get insightsChangedNotice;
+
+  /// No description provided for @insightsChangedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed payments of this month after the summary was written. The facts below are up to date.'**
+  String get insightsChangedBody;
+
+  /// No description provided for @insightsFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Facts'**
+  String get insightsFacts;
+
+  /// No description provided for @insightsNoFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'No facts for this month.'**
+  String get insightsNoFacts;
+
+  /// No description provided for @insightsNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no summary for this month.'**
+  String get insightsNotFound;
+
+  /// No description provided for @insightsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your summaries. Pull down to try again.'**
+  String get insightsLoadFailed;
+
+  /// No description provided for @insightsLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older months'**
+  String get insightsLoadMore;
+
+  /// No description provided for @insightsWrittenAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Written {date}'**
+  String insightsWrittenAt(String date);
+
+  /// No description provided for @insightsSourceAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by AI'**
+  String get insightsSourceAi;
+
+  /// No description provided for @insightsSourceTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'From the facts'**
+  String get insightsSourceTemplate;
+
+  /// No description provided for @insightsGenerateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate now'**
+  String get insightsGenerateNow;
+
+  /// No description provided for @insightsGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'{month}: {written} written, {ai} by AI, {template} from the template.'**
+  String insightsGenerated(String month, int written, int ai, int template);
+
+  /// No description provided for @notifIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which push notifications Saku sends to this phone.'**
+  String get notifIntro;
+
+  /// No description provided for @notifFriendRequestReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend requests'**
+  String get notifFriendRequestReceived;
+
+  /// No description provided for @notifFriendRequestReceivedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone wants to be friends'**
+  String get notifFriendRequestReceivedHint;
+
+  /// No description provided for @notifFriendRequestAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted friend requests'**
+  String get notifFriendRequestAccepted;
+
+  /// No description provided for @notifFriendRequestAcceptedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone accepted your friend request'**
+  String get notifFriendRequestAcceptedHint;
+
+  /// No description provided for @notifJoinRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Join requests'**
+  String get notifJoinRequest;
+
+  /// No description provided for @notifJoinRequestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone asked to join a group you own'**
+  String get notifJoinRequestHint;
+
+  /// No description provided for @notifJoinApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Join approvals'**
+  String get notifJoinApproved;
+
+  /// No description provided for @notifJoinApprovedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined a group'**
+  String get notifJoinApprovedHint;
+
+  /// No description provided for @notifNewPost.
+  ///
+  /// In en, this message translates to:
+  /// **'New posts'**
+  String get notifNewPost;
+
+  /// No description provided for @notifNewPostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A friend or group member shared a payment'**
+  String get notifNewPostHint;
+
+  /// No description provided for @notifReaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactions'**
+  String get notifReaction;
+
+  /// No description provided for @notifReactionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'People reacted to your post (at most one every 10 minutes per post)'**
+  String get notifReactionHint;
+
+  /// No description provided for @notifInsightReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly summary'**
+  String get notifInsightReady;
+
+  /// No description provided for @notifInsightReadyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your summary of last month is ready'**
+  String get notifInsightReadyHint;
+
+  /// No description provided for @notifSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the change. Try again.'**
+  String get notifSaveFailed;
+
+  /// No description provided for @notifLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your notification settings.'**
+  String get notifLoadFailed;
+
+  /// No description provided for @notifSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to choose push notifications.'**
+  String get notifSignedOut;
+
+  /// No description provided for @notifTrackingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Payment tracking stopped\" alerts come from this phone and are always on.'**
+  String get notifTrackingNote;
+
+  /// No description provided for @notifPushOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Push is not set up in this build. Your choices are saved for later.'**
+  String get notifPushOffNote;
+
+  /// No description provided for @pushOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get pushOpen;
+
+  /// No description provided for @pushNewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New notification'**
+  String get pushNewMessage;
+
+  /// No description provided for @updateInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed: {version} ({code})'**
+  String updateInstalled(String version, String code);
+
+  /// No description provided for @updateCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get updateCheckNow;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get updateChecking;
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Saku is up to date.'**
+  String get updateUpToDate;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saku {version} is ready to install.'**
+  String updateAvailableBody(String version);
+
+  /// No description provided for @updateWhatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get updateWhatsNew;
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and install'**
+  String get updateDownload;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the update…'**
+  String get updateDownloading;
+
+  /// No description provided for @updateDownloadingPct.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the update… {pct}%'**
+  String updateDownloadingPct(int pct);
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing… Confirm on the Android screen.'**
+  String get updateInstalling;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get updateTryAgain;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check for updates. Try again later.'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update failed. Try again later.'**
+  String get updateInstallFailed;
+
+  /// No description provided for @updateChecksumFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download is damaged (SHA-256 does not match). Nothing was installed.'**
+  String get updateChecksumFailed;
+
+  /// No description provided for @updateWrongApk.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not this Saku app or not the offered version. Nothing was installed.'**
+  String get updateWrongApk;
+
+  /// No description provided for @updateAllowInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Saku to install apps on the Android screen, then tap Download again.'**
+  String get updateAllowInstall;
+
+  /// No description provided for @updateNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'This build has no update source.'**
+  String get updateNotConfigured;
+
+  /// No description provided for @updateBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available: Saku {version}'**
+  String updateBanner(String version);
+
+  /// No description provided for @updateRequiredNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The server needs a newer Saku to keep syncing. Install the update below.'**
+  String get updateRequiredNote;
+
+  /// No description provided for @privacyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Saku follows Malaysia\'s Personal Data Protection Act 2010 (PDPA). This notice says what Saku keeps, where it is kept and who can see it.'**
+  String get privacyIntro;
+
+  /// No description provided for @privacyUploadedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is uploaded'**
+  String get privacyUploadedTitle;
+
+  /// No description provided for @privacyUploadedIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when you sign in and tap I agree, Saku uploads these to your account:'**
+  String get privacyUploadedIntro;
+
+  /// No description provided for @privacyUploadedSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Your username and display name, friends, groups, and the posts you share (payment snapshot, caption, photo)'**
+  String get privacyUploadedSocial;
+
+  /// No description provided for @privacyStaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What stays on this phone'**
+  String get privacyStaysTitle;
+
+  /// No description provided for @privacyWhoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees what'**
+  String get privacyWhoTitle;
+
+  /// No description provided for @privacyWhoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see the bank notification text. It is never in a post, push, AI request, insight, crowd vote, log or analytics event. Other people see only your display name, username, the posts you share with them, reactions on those posts and group leaderboard totals.'**
+  String get privacyWhoBody;
+
+  /// No description provided for @privacyAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get privacyAiTitle;
+
+  /// No description provided for @privacyAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Category guesses send only the shop name. Monthly summaries send only the facts list (formatted numbers, category and shop names): never single payments, notification text, people\'s names, or your name or id.'**
+  String get privacyAiBody;
+
+  /// No description provided for @privacySecurityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get privacySecurityTitle;
+
+  /// No description provided for @privacySecurityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Data is encrypted on the way (TLS 1.2 or newer) and on the server. Photos are private and shown through links that expire.'**
+  String get privacySecurityBody;
+
+  /// No description provided for @privacyConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your consent'**
+  String get privacyConsentTitle;
+
+  /// No description provided for @privacyConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saku asks for I agree before the first sync. Without it nothing is uploaded and online features stay off.'**
+  String get privacyConsentBody;
+
+  /// No description provided for @privacyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your data'**
+  String get privacyDeleteTitle;
+
+  /// No description provided for @privacyDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings, Account, Delete account removes your profile, synced payments, categories, posts, friends, groups and insights from the server within 24 hours. Payments on this phone stay.'**
+  String get privacyDeleteBody;
+
+  /// No description provided for @privacyOpenAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Account'**
+  String get privacyOpenAccount;
+
   /// No description provided for @aboutBody.
   ///
   /// In en, this message translates to:
@@ -1221,6 +1671,924 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share payment'**
   String get sharePaymentTitle;
+
+  /// No description provided for @socialSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends, groups and posts'**
+  String get socialSignInTitle;
+
+  /// No description provided for @socialSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to add friends, join groups, see the leaderboard and share payments. Your payments stay on this phone until you sign in.'**
+  String get socialSignInBody;
+
+  /// No description provided for @socialSignInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get socialSignInButton;
+
+  /// No description provided for @socialRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get socialRetry;
+
+  /// No description provided for @socialAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get socialAccept;
+
+  /// No description provided for @socialDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get socialDecline;
+
+  /// No description provided for @socialCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get socialCreate;
+
+  /// No description provided for @errOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Try again when you are online.'**
+  String get errOffline;
+
+  /// No description provided for @errServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is having trouble. Try again in a moment.'**
+  String get errServer;
+
+  /// No description provided for @errGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}).'**
+  String errGeneric(String code);
+
+  /// No description provided for @errValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept this. Check what you typed.'**
+  String get errValidation;
+
+  /// No description provided for @errRequestExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A request is already waiting.'**
+  String get errRequestExists;
+
+  /// No description provided for @errRequestExistsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask again from {date}.'**
+  String errRequestExistsRetry(String date);
+
+  /// No description provided for @errAlreadyFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already friends.'**
+  String get errAlreadyFriends;
+
+  /// No description provided for @errFriendLimitYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You have 500 friends, the most allowed. Remove one first.'**
+  String get errFriendLimitYou;
+
+  /// No description provided for @errFriendLimitThem.
+  ///
+  /// In en, this message translates to:
+  /// **'They have 500 friends, the most allowed.'**
+  String get errFriendLimitThem;
+
+  /// No description provided for @errBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked this person. Unblock them first.'**
+  String get errBlocked;
+
+  /// No description provided for @errFriendNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No one found with that username or code.'**
+  String get errFriendNotFound;
+
+  /// No description provided for @errRequestGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is no longer there.'**
+  String get errRequestGone;
+
+  /// No description provided for @errRequestExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has expired.'**
+  String get errRequestExpired;
+
+  /// No description provided for @errGroupFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This group is full (10 members).'**
+  String get errGroupFull;
+
+  /// No description provided for @errGroupLimitYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already in 5 groups, the most allowed. Leave one first.'**
+  String get errGroupLimitYou;
+
+  /// No description provided for @errGroupLimitThem.
+  ///
+  /// In en, this message translates to:
+  /// **'They are already in 5 groups, the most allowed.'**
+  String get errGroupLimitThem;
+
+  /// No description provided for @errAlreadyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Already a member of this group.'**
+  String get errAlreadyMember;
+
+  /// No description provided for @errJoinRequestExists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already asked to join this group.'**
+  String get errJoinRequestExists;
+
+  /// No description provided for @errGroupCodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No group has this code. The owner may have made a new one.'**
+  String get errGroupCodeNotFound;
+
+  /// No description provided for @errOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the group owner can do this.'**
+  String get errOwnerOnly;
+
+  /// No description provided for @errForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t do this.'**
+  String get errForbidden;
+
+  /// No description provided for @errNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This is no longer there.'**
+  String get errNotFound;
+
+  /// No description provided for @errPostGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This post was deleted, or you can\'t see it.'**
+  String get errPostGone;
+
+  /// No description provided for @errPaymentNotSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment has not reached the server yet. Try again in a moment.'**
+  String get errPaymentNotSynced;
+
+  /// No description provided for @errPhotoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is over 5 MB. Pick a smaller one.'**
+  String get errPhotoTooLarge;
+
+  /// No description provided for @errUsernameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a username in Settings → Account first.'**
+  String get errUsernameRequired;
+
+  /// No description provided for @errRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a minute and try again.'**
+  String get errRateLimited;
+
+  /// No description provided for @scanCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Saku needs the camera to scan a QR code. Allow it in Android Settings.'**
+  String get scanCameraDenied;
+
+  /// No description provided for @scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not start.'**
+  String get scanFailed;
+
+  /// No description provided for @friendsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friend'**
+  String get friendsAdd;
+
+  /// No description provided for @friendsAddShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get friendsAddShort;
+
+  /// No description provided for @friendsMyQr.
+  ///
+  /// In en, this message translates to:
+  /// **'My QR'**
+  String get friendsMyQr;
+
+  /// No description provided for @friendsMyQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends scan this with Saku to send you a friend request. It holds your friend code, never your email.'**
+  String get friendsMyQrHint;
+
+  /// No description provided for @friendsScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get friendsScan;
+
+  /// No description provided for @friendsScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a friend\'s QR'**
+  String get friendsScanTitle;
+
+  /// No description provided for @friendsScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the QR in your friend\'s Saku (Friends → My QR).'**
+  String get friendsScanHint;
+
+  /// No description provided for @friendsCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a Saku friend code.'**
+  String get friendsCodeInvalid;
+
+  /// No description provided for @friendsBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get friendsBlockedTitle;
+
+  /// No description provided for @friendsBlockedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not blocked anyone.'**
+  String get friendsBlockedEmpty;
+
+  /// No description provided for @friendsRequestsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests ({count})'**
+  String friendsRequestsIn(int count);
+
+  /// No description provided for @friendsRequestsOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent ({count})'**
+  String friendsRequestsOut(int count);
+
+  /// No description provided for @friendsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Friends} =1{1 friend} other{{count} friends}}'**
+  String friendsCount(int count);
+
+  /// No description provided for @friendsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet. Add one by username, friend code or QR.'**
+  String get friendsEmpty;
+
+  /// No description provided for @friendsWantsToBeFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'@{username} wants to be friends'**
+  String friendsWantsToBeFriends(String username);
+
+  /// No description provided for @friendsNowFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'You and {name} are now friends'**
+  String friendsNowFriends(String name);
+
+  /// No description provided for @friendsRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent to {name}'**
+  String friendsRequestSent(String name);
+
+  /// No description provided for @friendsRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get friendsRequested;
+
+  /// No description provided for @friendsTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friendsTag;
+
+  /// No description provided for @friendsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove friend'**
+  String get friendsRemove;
+
+  /// No description provided for @friendsRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from your friends?'**
+  String friendsRemoveTitle(String name);
+
+  /// No description provided for @friendsRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They are not told. You stop seeing each other\'s posts shared with friends.'**
+  String get friendsRemoveBody;
+
+  /// No description provided for @friendsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is no longer your friend'**
+  String friendsRemoved(String name);
+
+  /// No description provided for @friendsBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get friendsBlock;
+
+  /// No description provided for @friendsBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}?'**
+  String friendsBlockTitle(String name);
+
+  /// No description provided for @friendsBlockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They can\'t find you or send you requests, and you both stop seeing each other\'s posts. Your friendship ends. Shared groups stay.'**
+  String get friendsBlockBody;
+
+  /// No description provided for @friendsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is blocked'**
+  String friendsBlocked(String name);
+
+  /// No description provided for @friendsUnblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get friendsUnblock;
+
+  /// No description provided for @friendsUnblocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is unblocked'**
+  String friendsUnblocked(String name);
+
+  /// No description provided for @friendsByUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'By username'**
+  String get friendsByUsername;
+
+  /// No description provided for @friendsUsernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'username'**
+  String get friendsUsernameHint;
+
+  /// No description provided for @friendsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get friendsSearch;
+
+  /// No description provided for @friendsNoUser.
+  ///
+  /// In en, this message translates to:
+  /// **'No one with that username.'**
+  String get friendsNoUser;
+
+  /// No description provided for @friendsByCode.
+  ///
+  /// In en, this message translates to:
+  /// **'By friend code'**
+  String get friendsByCode;
+
+  /// No description provided for @friendsCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend code'**
+  String get friendsCodeHint;
+
+  /// No description provided for @friendsSendShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get friendsSendShort;
+
+  /// No description provided for @friendsConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a friend request?'**
+  String get friendsConfirmTitle;
+
+  /// No description provided for @friendsConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This code belongs to a Saku user. They see your display name and username, and can accept or decline.'**
+  String get friendsConfirmBody;
+
+  /// No description provided for @friendsCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend code'**
+  String get friendsCodeLabel;
+
+  /// No description provided for @friendsSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send friend request'**
+  String get friendsSendRequest;
+
+  /// No description provided for @groupsCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create group'**
+  String get groupsCreate;
+
+  /// No description provided for @groupsJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join group'**
+  String get groupsJoin;
+
+  /// No description provided for @groupsJoinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the group code (like GRP-7KQ2) or scan its QR. The owner approves your request.'**
+  String get groupsJoinHint;
+
+  /// No description provided for @groupsScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get groupsScan;
+
+  /// No description provided for @groupsScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a group QR'**
+  String get groupsScanTitle;
+
+  /// No description provided for @groupsScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the group QR (Group → QR).'**
+  String get groupsScanHint;
+
+  /// No description provided for @groupsAskToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to join'**
+  String get groupsAskToJoin;
+
+  /// No description provided for @groupsCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'A group code looks like GRP-7KQ2.'**
+  String get groupsCodeInvalid;
+
+  /// No description provided for @groupsJoinSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent to {group}. The owner will approve it.'**
+  String groupsJoinSent(String group);
+
+  /// No description provided for @groupsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} groups'**
+  String groupsCount(int count, int max);
+
+  /// No description provided for @groupsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You are in no group yet. Create one, or ask to join with a code.'**
+  String get groupsEmpty;
+
+  /// No description provided for @groupNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get groupNameLabel;
+
+  /// No description provided for @groupNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 40 characters.'**
+  String get groupNameTooLong;
+
+  /// No description provided for @groupMembersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String groupMembersCount(int count);
+
+  /// No description provided for @groupMembersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Members ({count} of {max})'**
+  String groupMembersTitle(int count, int max);
+
+  /// No description provided for @groupOwnerTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get groupOwnerTag;
+
+  /// No description provided for @groupYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String groupYou(String name);
+
+  /// No description provided for @groupNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This group is gone, or you are no longer a member.'**
+  String get groupNotFound;
+
+  /// No description provided for @groupCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Group code'**
+  String get groupCodeLabel;
+
+  /// No description provided for @groupCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the code or QR. People ask to join with it; you approve.'**
+  String get groupCodeHint;
+
+  /// No description provided for @groupCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get groupCopyCode;
+
+  /// No description provided for @groupCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get groupCodeCopied;
+
+  /// No description provided for @groupShowQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR'**
+  String get groupShowQr;
+
+  /// No description provided for @groupQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with Saku: Groups → Join group → Scan QR.'**
+  String get groupQrHint;
+
+  /// No description provided for @groupShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Join my Saku group {name} with the code {code}.'**
+  String groupShareText(String name, String code);
+
+  /// No description provided for @groupRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking to join ({count})'**
+  String groupRequestsTitle(int count);
+
+  /// No description provided for @groupApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get groupApprove;
+
+  /// No description provided for @groupApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined the group'**
+  String groupApproved(String name);
+
+  /// No description provided for @groupRemoveMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from group'**
+  String get groupRemoveMember;
+
+  /// No description provided for @groupRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from {group}?'**
+  String groupRemoveTitle(String name, String group);
+
+  /// No description provided for @groupRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They see once that they were removed. They can ask to join again with the code.'**
+  String get groupRemoveBody;
+
+  /// No description provided for @groupMemberRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was removed'**
+  String groupMemberRemoved(String name);
+
+  /// No description provided for @groupLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave group'**
+  String get groupLeave;
+
+  /// No description provided for @groupLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave {group}?'**
+  String groupLeaveTitle(String group);
+
+  /// No description provided for @groupLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You stop seeing the group\'s posts and leaderboard. You can ask to join again with the code.'**
+  String get groupLeaveBody;
+
+  /// No description provided for @groupLeaveOwnerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the owner. The member who joined earliest becomes the owner. If you are the last member, the group is deleted.'**
+  String get groupLeaveOwnerBody;
+
+  /// No description provided for @groupLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'You left {group}'**
+  String groupLeft(String group);
+
+  /// No description provided for @groupRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename group'**
+  String get groupRename;
+
+  /// No description provided for @groupNewCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new code'**
+  String get groupNewCode;
+
+  /// No description provided for @groupNewCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new group code?'**
+  String get groupNewCodeTitle;
+
+  /// No description provided for @groupNewCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{code} stops working. Requests already sent stay.'**
+  String groupNewCodeBody(String code);
+
+  /// No description provided for @groupNewCodeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'New code made'**
+  String get groupNewCodeDone;
+
+  /// No description provided for @groupRemovedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You were removed from {group}'**
+  String groupRemovedNotice(String group);
+
+  /// No description provided for @leaderboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get leaderboardTitle;
+
+  /// No description provided for @leaderboardSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} (so far)'**
+  String leaderboardSoFar(String month);
+
+  /// No description provided for @leaderboardSoFarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This month so far. Lowest spending ranks first.'**
+  String get leaderboardSoFarHint;
+
+  /// No description provided for @leaderboardNoPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet this month'**
+  String get leaderboardNoPayments;
+
+  /// No description provided for @feedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet. Share a payment from its screen, or add friends and join groups to see theirs.'**
+  String get feedEmpty;
+
+  /// No description provided for @postTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get postTitle;
+
+  /// No description provided for @postPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo not loaded. Tap to try again.'**
+  String get postPhotoFailed;
+
+  /// No description provided for @postDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this post?'**
+  String get postDeleteTitle;
+
+  /// No description provided for @postDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears for everyone. The payment stays.'**
+  String get postDeleteBody;
+
+  /// No description provided for @postDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Post deleted'**
+  String get postDeleted;
+
+  /// No description provided for @postWhoReacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Who reacted'**
+  String get postWhoReacted;
+
+  /// No description provided for @postNoReactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No reactions yet.'**
+  String get postNoReactions;
+
+  /// No description provided for @reactionLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get reactionLike;
+
+  /// No description provided for @reactionWow.
+  ///
+  /// In en, this message translates to:
+  /// **'Wow'**
+  String get reactionWow;
+
+  /// No description provided for @reactionSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same'**
+  String get reactionSame;
+
+  /// No description provided for @reactionOuch.
+  ///
+  /// In en, this message translates to:
+  /// **'Ouch'**
+  String get reactionOuch;
+
+  /// No description provided for @reactionSmart.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart'**
+  String get reactionSmart;
+
+  /// No description provided for @sharePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo (optional)'**
+  String get sharePhoto;
+
+  /// No description provided for @shareCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get shareCamera;
+
+  /// No description provided for @shareGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get shareGallery;
+
+  /// No description provided for @shareRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get shareRemovePhoto;
+
+  /// No description provided for @sharePhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo could not be used. Try another one.'**
+  String get sharePhotoFailed;
+
+  /// No description provided for @shareCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption (optional)'**
+  String get shareCaption;
+
+  /// No description provided for @shareCaptionTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} characters.'**
+  String shareCaptionTooLong(int max);
+
+  /// No description provided for @shareAudience.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees it'**
+  String get shareAudience;
+
+  /// No description provided for @shareNoAudience.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Friends or at least one group.'**
+  String get shareNoAudience;
+
+  /// No description provided for @shareOwnTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Own transfers can\'t be shared.'**
+  String get shareOwnTransfer;
+
+  /// No description provided for @sharePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get sharePost;
+
+  /// No description provided for @sharePosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get sharePosted;
+
+  /// No description provided for @deleteAlsoPostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete the post?'**
+  String get deleteAlsoPostTitle;
+
+  /// No description provided for @deleteAlsoPostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You shared this payment. The post is a copy and stays unless you delete it too.'**
+  String get deleteAlsoPostBody;
+
+  /// No description provided for @deleteKeepPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep post'**
+  String get deleteKeepPost;
+
+  /// No description provided for @deletePostToo.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete post'**
+  String get deletePostToo;
+
+  /// No description provided for @deletePostFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The post could not be deleted. Delete it from the feed when you are online.'**
+  String get deletePostFailed;
 
   /// No description provided for @bucketNeeds.
   ///

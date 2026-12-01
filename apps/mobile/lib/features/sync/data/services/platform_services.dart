@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../../../../core/config/constants.dart';
+import '../../../../core/push/push_inbox.dart';
 
 /// TR-SYN-04: the 15-minute background sync (workmanager, network constraint).
 abstract interface class BackgroundSync {
@@ -92,11 +93,24 @@ class NoPushMessaging implements PushMessaging {
 bool isSyncMessage(Map<String, dynamic> data) => data['type'] == 'sync';
 
 class FcmPushMessaging implements PushMessaging {
-  FcmPushMessaging({this.backgroundHandler});
+  FcmPushMessaging({this.backgroundHandler, this.inbox});
 
   /// Top-level handler for messages while the app is in the background.
   final Future<void> Function(RemoteMessage)? backgroundHandler;
+
+  /// TR-PSH-10: other messages in front and taps go to the UI
+  /// (features/notifications PushListener).
+  final PushInbox? inbox;
   final _subs = <StreamSubscription<Object?>>[];
+
+  /// The tap that started the app is handled once per process.
+  static bool _initialHandled = false;
+
+  static PushMessage _toPush(RemoteMessage m) => PushMessage(
+    Map<String, Object?>.of(m.data),
+    title: m.notification?.title,
+    body: m.notification?.body,
+  );
 
   @override
   Future<String?> start({
@@ -112,13 +126,27 @@ class FcmPushMessaging implements PushMessaging {
       _subs
         ..add(
           FirebaseMessaging.onMessage.listen((msg) {
-            if (isSyncMessage(msg.data)) onSyncMessage();
+            if (isSyncMessage(msg.data)) {
+              onSyncMessage();
+            } else {
+              inbox?.addForeground(_toPush(msg));
+            }
           }),
+        )
+        ..add(
+          FirebaseMessaging.onMessageOpenedApp.listen(
+            (msg) => inbox?.addOpened(_toPush(msg)),
+          ),
         )
         // The server sends to FCM registration tokens (13.10), so the token
         // API is used, not the newer installation-id registration.
         // ignore: deprecated_member_use
         ..add(m.onTokenRefresh.listen(onTokenRefresh));
+      if (!_initialHandled && inbox != null) {
+        _initialHandled = true;
+        final initial = await m.getInitialMessage();
+        if (initial != null) inbox!.addOpened(_toPush(initial));
+      }
       // ignore: deprecated_member_use
       return await m.getToken();
     } catch (e) {

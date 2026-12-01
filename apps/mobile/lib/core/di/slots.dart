@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/budget/presentation/widgets/home_plan_card.dart';
+import '../../features/update/presentation/widgets/update_banner.dart';
 
 /// Slots other features fill without the host screen importing them (TR-ARC-04).
 
@@ -10,4 +11,11 @@ import '../../features/budget/presentation/widgets/home_plan_card.dart';
 final homePlanCardSlotProvider = Provider<WidgetBuilder?>(
   (ref) =>
       (_) => const HomePlanCard(),
+);
+
+/// Home: "Update available" (TR-UPD-01), from the update feature. It also
+/// runs the once-a-day manifest check. Null shows nothing.
+final homeUpdateBannerSlotProvider = Provider<WidgetBuilder?>(
+  (ref) =>
+      (_) => const UpdateBanner(),
 );

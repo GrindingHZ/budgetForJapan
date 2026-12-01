@@ -32,6 +32,17 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Deep links (spec 12.1, TR-PSH-10): saku://friend/<code>, saku://post/<id>,
+                 saku://group/<id>. Flutter passes the URI to go_router (core/router/deep_links.dart). -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="true" />
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="saku" android:host="friend" />
+                <data android:scheme="saku" android:host="post" />
+                <data android:scheme="saku" android:host="group" />
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
@@ -70,6 +81,11 @@
 
         <receiver
             android:name="my.saku.app.listener.ListenerWatchdogReceiver"
+            android:exported="false" />
+
+        <!-- TR-UPD-01: the PackageInstaller session result of the self-updater. -->
+        <receiver
+            android:name="my.saku.app.update.UpdateInstallReceiver"
             android:exported="false" />
     </application>
 

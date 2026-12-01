@@ -40,6 +40,8 @@ android {
         unitTests {
             isIncludeAndroidResources = true
         }
+        // Patrol device tests (integration_test/, docs/runbooks/e2e-emulator.md).
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 
     defaultConfig {
@@ -49,6 +51,9 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Patrol (spec 17.1): each Dart test runs in a fresh app process.
+        testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
 
     // TR-NET-02: three flavors with their own application id and app name, so
@@ -100,6 +105,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test:core:1.6.1")
+    androidTestUtil("androidx.test:orchestrator:1.5.1")
 }
 
 flutter {
