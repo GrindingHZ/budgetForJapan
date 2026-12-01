@@ -1,0 +1,100 @@
+import 'package:decimal/decimal.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:saku/features/leaderboard/domain/entities/leaderboard.dart';
+import 'package:saku/features/leaderboard/presentation/providers/leaderboard_view_model.dart';
+
+import '../../support/social_fixtures.dart';
+
+LeaderboardEntry entry(
+  String id,
+  String name, {
+  int? rank,
+  String total = '0.00',
+  bool isMe = false,
+}) => LeaderboardEntry(
+  user: user(id, name: name),
+  rank: rank,
+  ranked: rank != null,
+  total: Decimal.parse(total),
+  isMe: isMe,
+);
+
+Leaderboard board(
+  List<LeaderboardEntry> entries, {
+  List<LeaderboardTab>? tabs,
+}) => Leaderboard(
+  groupId: 'g1',
+  groupName: 'Office Lunch',
+  month: '2026-11',
+  isCurrentMonth: true,
+  tab: 'total',
+  tabs:
+      tabs ??
+      const [
+        LeaderboardTab(id: 'total', name: 'Total'),
+        LeaderboardTab(id: 'food', name: 'Food', colorHex: '#E5483B'),
+      ],
+  entries: entries,
+);
+
+void main() {
+  test('TC-LB-01 totals 100, 100, 250 rank 1, 1, 3; ties by display name', () {
+    final rows = LeaderboardViewModel.rows(
+      board([
+        entry('c', 'Wei Jie', rank: 3, total: '250.00'),
+        entry('b', 'Zara', rank: 1, total: '100.00'),
+        entry('a', 'Farah', rank: 1, total: '100.00', isMe: true),
+      ]),
+    );
+    expect(rows.map((r) => r.name), ['Farah', 'Zara', 'Wei Jie']);
+    expect(rows.map((r) => r.rankLabel), ['1', '1', '3']);
+    expect(rows.first.isMe, isTrue);
+    expect(rows.map((r) => r.ranked), everyElement(isTrue));
+  });
+
+  test('TC-LB-02 members without payments are unranked at the bottom', () {
+    final rows = LeaderboardViewModel.rows(
+      board([
+        entry('z', 'Ahmad'),
+        entry('a', 'Farah', rank: 1, total: '80.00'),
+        entry('y', 'Kev'),
+      ]),
+    );
+    expect(rows.map((r) => r.name), ['Farah', 'Ahmad', 'Kev']);
+    expect(rows.map((r) => r.ranked), [true, false, false]);
+    expect(rows[1].rankLabel, '');
+  });
+
+  test('BR-LB-01 months: this month so far, then 11 past months', () {
+    final m = LeaderboardViewModel.months(DateTime.utc(2026, 11, 30, 4));
+    expect(m, hasLength(12));
+    expect(m.first.wire, '2026-11');
+    expect(m.first.isCurrent, isTrue);
+    expect(m[1].wire, '2026-10');
+    expect(m[1].isCurrent, isFalse);
+    expect(m.last.wire, '2025-12');
+  });
+
+  test('TC-LB-06 the MYT month: 30 Nov 16:30 UTC is already December', () {
+    expect(
+      LeaderboardViewModel.months(
+        DateTime.utc(2026, 11, 30, 16, 30),
+      ).first.wire,
+      '2026-12',
+    );
+  });
+
+  test('BR-LB-05 tabs come from the response with Total first', () {
+    final tabs = LeaderboardViewModel.tabs(
+      board(
+        const [],
+        tabs: const [
+          LeaderboardTab(id: 'food', name: 'Food'),
+          LeaderboardTab(id: 'total', name: 'Total'),
+          LeaderboardTab(id: 'bills', name: 'Bills'),
+        ],
+      ),
+    );
+    expect(tabs.map((t) => t.id), ['total', 'food', 'bills']);
+  });
+}
