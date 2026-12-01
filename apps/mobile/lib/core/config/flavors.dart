@@ -2,8 +2,8 @@ import 'package:flutter/services.dart' show appFlavor;
 
 import 'env.dart';
 
-/// Android flavors (TR-NET-02): dev (my.saku.app.dev), staging
-/// (my.saku.app.staging) and prod (my.saku.app).
+/// Android flavors (TR-NET-02): dev (my.bolui.app.dev), staging
+/// (my.bolui.app.staging) and prod (my.bolui.app).
 enum Flavor {
   dev,
   staging,
@@ -16,8 +16,8 @@ enum Flavor {
   }
 
   String get applicationId => switch (this) {
-    Flavor.dev => 'my.saku.app.dev',
-    Flavor.staging => 'my.saku.app.staging',
-    Flavor.prod => 'my.saku.app',
+    Flavor.dev => 'my.bolui.app.dev',
+    Flavor.staging => 'my.bolui.app.staging',
+    Flavor.prod => 'my.bolui.app',
   };
 }

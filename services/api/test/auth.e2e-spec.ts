@@ -9,8 +9,8 @@ import { AccountDeletionService } from '../src/modules/users/account-deletion.se
 import { api, consentedUser, startApp, testEnv, uname, WEBHOOK_SECRET } from './helpers/app';
 import { makeInstanceKeys, signSessionToken } from './helpers/jwt';
 
-const PROD_PARTY = 'my.saku.app';
-const DEV_PARTY = 'my.saku.app.dev';
+const PROD_PARTY = 'my.bolui.app';
+const DEV_PARTY = 'my.bolui.app.dev';
 
 describe('Auth (Clerk mode)', () => {
   const prodKeys = makeInstanceKeys();

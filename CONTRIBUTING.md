@@ -1,4 +1,4 @@
-# Contributing to Saku
+# Contributing to BoLui
 
 These rules apply to people and coding agents alike (spec section 18).
 

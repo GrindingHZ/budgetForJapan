@@ -1,6 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:saku/core/database/app_database.dart';
+import 'package:bolui/core/database/app_database.dart';
 
 /// Inserts a waiting card straight into pending_payments.
 Future<void> seedCard(

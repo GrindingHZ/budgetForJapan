@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:saku/core/platform/capture_host.dart';
+import 'package:bolui/core/platform/capture_host.dart';
 
 /// A capture host in memory. Tests use it in place of the native channel (Koban).
 class FakeCaptureHost implements CaptureHost {

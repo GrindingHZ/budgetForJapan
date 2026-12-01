@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/onboarding/domain/onboarding_rules.dart';
-import 'package:saku/features/onboarding/presentation/onboarding_controller.dart';
-import 'package:saku/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:bolui/features/onboarding/domain/onboarding_rules.dart';
+import 'package:bolui/features/onboarding/presentation/onboarding_controller.dart';
+import 'package:bolui/features/onboarding/presentation/onboarding_screen.dart';
 
 import '../../support/harness.dart';
 

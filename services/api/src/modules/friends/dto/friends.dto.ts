@@ -13,7 +13,7 @@ export class CreateFriendRequestDto {
   username?: string;
 
   @ApiPropertyOptional({
-    description: 'Friend code from the QR (the bare code or the saku://friend/<code> link).',
+    description: 'Friend code from the QR (the bare code or the bolui://friend/<code> link).',
     example: 'K7Q2MZ9D',
   })
   @IsOptional()

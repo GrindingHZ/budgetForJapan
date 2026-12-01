@@ -2,13 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/database/app_database.dart';
-import 'package:saku/core/network/api_error.dart';
-import 'package:saku/core/network/api_paths.dart';
-import 'package:saku/features/auth/data/models/me_dto.dart';
-import 'package:saku/features/sync/data/mappers/sync_mappers.dart';
-import 'package:saku/features/sync/data/models/sync_dto.dart';
-import 'package:saku/features/sync/domain/entities/sync_models.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/network/api_error.dart';
+import 'package:bolui/core/network/api_paths.dart';
+import 'package:bolui/features/auth/data/models/me_dto.dart';
+import 'package:bolui/features/sync/data/mappers/sync_mappers.dart';
+import 'package:bolui/features/sync/data/models/sync_dto.dart';
+import 'package:bolui/features/sync/domain/entities/sync_models.dart';
 
 import '../../support/sync_phone.dart';
 

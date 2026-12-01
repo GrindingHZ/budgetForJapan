@@ -93,7 +93,7 @@ class _TypeList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final active = [
       for (final cat in all)
         if (cat.type == type && !cat.archived) cat,
@@ -108,26 +108,26 @@ class _TypeList extends ConsumerWidget {
         if (type == PaymentType.spent)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              SakuSpace.m,
-              SakuSpace.m,
-              SakuSpace.m,
-              SakuSpace.s,
+              BoLuiSpace.m,
+              BoLuiSpace.m,
+              BoLuiSpace.m,
+              BoLuiSpace.s,
             ),
             child: Text(
               l.bucketAllMonths,
-              style: SakuType.caption.copyWith(color: c.muted),
+              style: BoLuiType.caption.copyWith(color: c.muted),
             ),
           ),
         for (final cat in active) _CategoryTile(category: cat, all: all),
         if (archived.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              SakuSpace.m,
-              SakuSpace.l,
-              SakuSpace.m,
-              SakuSpace.s,
+              BoLuiSpace.m,
+              BoLuiSpace.l,
+              BoLuiSpace.m,
+              BoLuiSpace.s,
             ),
-            child: Text(l.archivedLabel, style: SakuType.label),
+            child: Text(l.archivedLabel, style: BoLuiType.label),
           ),
           for (final cat in archived) _CategoryTile(category: cat, all: all),
         ],
@@ -145,7 +145,7 @@ class _CategoryTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final cat = category;
     final controller = ref.read(categorySettingsControllerProvider);
     final linked = !cat.isDefault && cat.canonicalId != null
@@ -183,7 +183,7 @@ class _CategoryTile extends ConsumerWidget {
         ],
         child: Chip(
           label: Text(bucket.label(l)),
-          labelStyle: SakuType.label.copyWith(color: bucket.color(c)),
+          labelStyle: BoLuiType.label.copyWith(color: bucket.color(c)),
           side: BorderSide(color: bucket.color(c)),
         ),
       );

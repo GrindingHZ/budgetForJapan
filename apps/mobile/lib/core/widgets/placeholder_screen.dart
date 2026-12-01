@@ -33,21 +33,21 @@ class PlaceholderBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(SakuSpace.l),
+        padding: const EdgeInsets.all(BoLuiSpace.l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.construction_outlined, size: 40, color: c.muted),
-            const SizedBox(height: SakuSpace.m),
-            Text(title, style: SakuType.title),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.m),
+            Text(title, style: BoLuiType.title),
+            const SizedBox(height: BoLuiSpace.s),
             Text(
               context.l10n.placeholderBody,
               textAlign: TextAlign.center,
-              style: SakuType.body.copyWith(color: c.muted),
+              style: BoLuiType.body.copyWith(color: c.muted),
             ),
           ],
         ),

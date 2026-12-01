@@ -15,7 +15,7 @@ abstract interface class FriendsRepository {
 
   Future<FriendRequest> sendToUsername(String username);
 
-  /// [code] is the bare friend code or the `saku://friend/<code>` link.
+  /// [code] is the bare friend code or the `bolui://friend/<code>` link.
   Future<FriendRequest> sendToCode(String code);
 
   Future<FriendRequest> accept(String requestId);

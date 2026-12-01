@@ -132,7 +132,7 @@ final List<RouteBase> _fullScreen = [
 
 GoRouter buildRouter({String initialLocation = Routes.home}) => GoRouter(
   initialLocation: initialLocation,
-  // saku:// links (QR, push, shared links) → app routes (deep_links.dart).
+  // bolui:// links (QR, push, shared links) → app routes (deep_links.dart).
   redirect: (_, state) => deepLinkLocation(state.uri),
   routes: [
     StatefulShellRoute.indexedStack(

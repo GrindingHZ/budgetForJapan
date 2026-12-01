@@ -8,7 +8,7 @@ import '../../data/repositories/update_repository.dart';
 import '../../data/services/update_installer.dart';
 import '../../domain/entities/update_state.dart';
 
-/// The native installer (my.saku.app/update). Tests override it.
+/// The native installer (my.bolui.app/update). Tests override it.
 final updateInstallerProvider = Provider<UpdateInstaller>(
   (ref) => ChannelUpdateInstaller(),
 );

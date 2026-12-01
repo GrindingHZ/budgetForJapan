@@ -54,14 +54,14 @@ class CheckCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final p = card.payment;
     final received = p.type == PaymentType.received;
     final shop = p.merchant?.trim() ?? '';
     return Container(
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(SakuSpace.cardRadius),
+        borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: elevated
             ? [
@@ -73,7 +73,7 @@ class CheckCard extends StatelessWidget {
               ]
             : null,
       ),
-      padding: const EdgeInsets.all(SakuSpace.m + 4),
+      padding: const EdgeInsets.all(BoLuiSpace.m + 4),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,7 +84,7 @@ class CheckCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     l.fromApp(card.appName),
-                    style: SakuType.label.copyWith(color: c.muted),
+                    style: BoLuiType.label.copyWith(color: c.muted),
                   ),
                 ),
                 InkWell(
@@ -92,30 +92,30 @@ class CheckCard extends StatelessWidget {
                   onTap: actions.onDateTime,
                   child: Text(
                     DateLabels.dayTime(p.postTime, now: now),
-                    style: SakuType.caption.copyWith(color: c.muted),
+                    style: BoLuiType.caption.copyWith(color: c.muted),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: SakuSpace.m),
+            const SizedBox(height: BoLuiSpace.m),
             InkWell(
               key: const Key('card-amount'),
               onTap: actions.onAmount,
               child: Text(
                 Money.signed(p.amount, received: received),
-                style: SakuType.display.copyWith(
+                style: BoLuiType.display.copyWith(
                   color: received ? c.received : c.spent,
                 ),
               ),
             ),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.s),
             if (p.directionUnclear)
               Padding(
-                padding: const EdgeInsets.only(bottom: SakuSpace.s),
+                padding: const EdgeInsets.only(bottom: BoLuiSpace.s),
                 child: Text(
                   l.directionUnclear,
                   key: const Key('direction-unclear'),
-                  style: SakuType.label.copyWith(color: c.warn),
+                  style: BoLuiType.label.copyWith(color: c.warn),
                 ),
               ),
             SegmentedButton<PaymentType>(
@@ -133,7 +133,7 @@ class CheckCard extends StatelessWidget {
                 if (s.isNotEmpty) actions.onType(s.first);
               },
             ),
-            const SizedBox(height: SakuSpace.m),
+            const SizedBox(height: BoLuiSpace.m),
             _FieldRow(
               key: const Key('card-shop'),
               label: l.fieldShop,
@@ -141,19 +141,19 @@ class CheckCard extends StatelessWidget {
               onTap: actions.onShop,
               strong: true,
             ),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.s),
             _CategoryRow(
               card: card,
               categories: categories,
               onPick: actions.onCategory,
               onMore: actions.onMoreCategories,
             ),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.s),
             SwitchListTile(
               key: const Key('card-own-transfer'),
               contentPadding: EdgeInsets.zero,
               title: Text(l.myOwnMoney),
-              subtitle: Text(l.ownTransferHint, style: SakuType.caption),
+              subtitle: Text(l.ownTransferHint, style: BoLuiType.caption),
               value: p.ownTransfer,
               onChanged: actions.onOwnTransfer,
             ),
@@ -189,19 +189,19 @@ class _FieldRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(SakuSpace.chipRadius),
+      borderRadius: BorderRadius.circular(BoLuiSpace.chipRadius),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: SakuSpace.s),
+        padding: const EdgeInsets.symmetric(vertical: BoLuiSpace.s),
         child: Row(
           children: [
             SizedBox(
               width: 72,
               child: Text(
                 label,
-                style: SakuType.caption.copyWith(color: c.muted),
+                style: BoLuiType.caption.copyWith(color: c.muted),
               ),
             ),
             Expanded(
@@ -209,7 +209,7 @@ class _FieldRow extends StatelessWidget {
                 value,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: (strong ? SakuType.title : SakuType.body).copyWith(
+                style: (strong ? BoLuiType.title : BoLuiType.body).copyWith(
                   color: muted ? c.muted : c.ink,
                   fontSize: strong ? 18 : null,
                 ),
@@ -241,7 +241,7 @@ class _CategoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final pickedId = card.pickedCategoryId;
     final picked = pickedId == null ? null : categories[pickedId];
     final source = card.payment.categoryId != null
@@ -267,12 +267,12 @@ class _CategoryRow extends StatelessWidget {
               width: 72,
               child: Text(
                 l.fieldCategory,
-                style: SakuType.caption.copyWith(color: c.muted),
+                style: BoLuiType.caption.copyWith(color: c.muted),
               ),
             ),
             Expanded(
               child: Wrap(
-                spacing: SakuSpace.s,
+                spacing: BoLuiSpace.s,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   InputChip(
@@ -286,19 +286,19 @@ class _CategoryRow extends StatelessWidget {
                   if (caption != null)
                     Text(
                       caption,
-                      style: SakuType.caption.copyWith(color: c.muted),
+                      style: BoLuiType.caption.copyWith(color: c.muted),
                     ),
                 ],
               ),
             ),
           ],
         ),
-        const SizedBox(height: SakuSpace.xs),
+        const SizedBox(height: BoLuiSpace.xs),
         Padding(
           padding: const EdgeInsets.only(left: 72),
           child: Wrap(
-            spacing: SakuSpace.s,
-            runSpacing: SakuSpace.xs,
+            spacing: BoLuiSpace.s,
+            runSpacing: BoLuiSpace.xs,
             children: [
               for (final chip in chips)
                 ActionChip(

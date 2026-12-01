@@ -13,7 +13,7 @@ describe('notifications.rules (spec 7.5, BR-PSH-02)', () => {
     expect(
       buildMessage('friend_request_received', { fromName: 'Mei Ling', requestId: 'r1' }),
     ).toEqual({
-      title: 'Saku',
+      title: 'BoLui',
       body: 'Mei Ling wants to be friends',
       data: { type: 'friend_request_received', id: 'r1' },
     });
@@ -40,7 +40,7 @@ describe('notifications.rules (spec 7.5, BR-PSH-02)', () => {
         postId: 'p1',
       }),
     ).toEqual({
-      title: 'Saku',
+      title: 'BoLui',
       body: 'Mei Ling shared a payment: RM 12.50 at ZUS Coffee',
       data: { type: 'new_post', id: 'p1' },
     });
@@ -63,7 +63,7 @@ describe('notifications.rules (spec 7.5, BR-PSH-02)', () => {
       buildMessage('reaction', { reactorName: 'Aiman', othersCount: 0, postId: 'p1' }).body,
     ).toBe('Aiman reacted to your post');
     expect(buildMessage('insight_ready', { month: '2026-11' })).toEqual({
-      title: 'Saku',
+      title: 'BoLui',
       body: 'Your November 2026 summary is ready',
       data: { type: 'insight_ready', id: '2026-11' },
     });

@@ -37,8 +37,8 @@ void main() {
         final own = f.path.split('lib/features/')[1].split('/').first;
         for (final m in import.allMatches(f.readAsStringSync())) {
           var target = m.group(1)!;
-          if (target.startsWith('package:saku/')) {
-            target = 'lib/${target.substring('package:saku/'.length)}';
+          if (target.startsWith('package:bolui/')) {
+            target = 'lib/${target.substring('package:bolui/'.length)}';
           } else if (!target.contains(':')) {
             target = p.normalize(p.join(p.dirname(f.path), target));
           } else {

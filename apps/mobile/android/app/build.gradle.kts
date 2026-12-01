@@ -30,7 +30,7 @@ val hasReleaseKey = listOf("storeFile", "storePassword", "keyAlias", "keyPasswor
     .all { !keyProperties.getProperty(it).isNullOrBlank() }
 
 android {
-    namespace = "my.saku.app"
+    namespace = "my.bolui.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -57,7 +57,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "my.saku.app"
+        applicationId = "my.bolui.app"
         // Spec 0.1: Android API 26+.
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
@@ -77,16 +77,16 @@ android {
         create("dev") {
             dimension = "env"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Saku Dev")
+            resValue("string", "app_name", "BoLui Dev")
         }
         create("staging") {
             dimension = "env"
             applicationIdSuffix = ".staging"
-            resValue("string", "app_name", "Saku Staging")
+            resValue("string", "app_name", "BoLui Staging")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "Saku")
+            resValue("string", "app_name", "BoLui")
         }
     }
 

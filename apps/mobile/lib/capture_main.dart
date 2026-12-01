@@ -19,6 +19,6 @@ Future<void> captureMain() async {
     );
   } catch (e) {
     // The drain handler stays; the next native wake tries again.
-    debugPrint('Saku capture: start failed (${e.runtimeType})');
+    debugPrint('BoLui capture: start failed (${e.runtimeType})');
   }
 }

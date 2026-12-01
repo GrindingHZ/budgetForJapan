@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/di/slots.dart';
-import 'package:saku/core/network/api_client.dart';
-import 'package:saku/features/home/presentation/screens/home_screen.dart';
-import 'package:saku/features/update/presentation/providers/update_providers.dart';
-import 'package:saku/features/update/presentation/screens/update_screen.dart';
+import 'package:bolui/core/di/slots.dart';
+import 'package:bolui/core/network/api_client.dart';
+import 'package:bolui/features/home/presentation/screens/home_screen.dart';
+import 'package:bolui/features/update/presentation/providers/update_providers.dart';
+import 'package:bolui/features/update/presentation/screens/update_screen.dart';
 
 import '../../support/harness.dart';
 import 'update_fakes.dart';
@@ -35,7 +35,7 @@ void main() {
     await app.pump(tester, const UpdateScreen(), extra: overrides());
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('update-available')), findsOneWidget);
-    expect(find.text('Saku 0.7.0 is ready to install.'), findsOneWidget);
+    expect(find.text('BoLui 0.7.0 is ready to install.'), findsOneWidget);
     expect(find.text('Fixes'), findsOneWidget);
     expect(find.byKey(const Key('update-download')), findsOneWidget);
     expect(find.text('Installed: 0.1.0 (6)'), findsOneWidget);
@@ -117,7 +117,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-update-banner')), findsOneWidget);
-    expect(find.text('Update available: Saku 0.7.0'), findsOneWidget);
+    expect(find.text('Update available: BoLui 0.7.0'), findsOneWidget);
     expect(http.requests, hasLength(1));
   });
 }

@@ -6,7 +6,7 @@
 
 ## Context
 
-The app keeps waiting (unchecked) payments, the sync outbox, category memory and caches on the phone. Koban, the app Saku is ported from, already captures payments from notifications and has tested capture, parsing and duplicate rules written against SQLite. ObjectBox was considered because it is fast and has a simple object API.
+The app keeps waiting (unchecked) payments, the sync outbox, category memory and caches on the phone. Koban, the app BoLui is ported from, already captures payments from notifications and has tested capture, parsing and duplicate rules written against SQLite. ObjectBox was considered because it is fast and has a simple object API.
 
 The owner settled this on 30 Nov 2026 (spec 0.1, Mobile stack).
 

@@ -258,7 +258,7 @@ export class UsersService {
       return this.repo.findActiveBy({ username });
     }
     if (by.friendCode !== undefined) {
-      // The QR holds the link (saku://friend/<code>); accept the link or the bare code.
+      // The QR holds the link (bolui://friend/<code>); accept the link or the bare code.
       const friendCode = by.friendCode.trim().replace(FRIEND_LINK_PREFIX, '').toUpperCase();
       if (!/^[A-Z0-9]{4,16}$/.test(friendCode)) return null;
       return this.repo.findActiveBy({ friendCode });

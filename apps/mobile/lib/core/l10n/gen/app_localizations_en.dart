@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Saku';
+  String get appTitle => 'BoLui';
 
   @override
   String get tagline => 'Every ringgit, one swipe.';
@@ -38,11 +38,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoon => 'Coming soon';
 
   @override
-  String get placeholderBody => 'This part of Saku is still being built.';
+  String get placeholderBody => 'This part of BoLui is still being built.';
 
   @override
   String get loadFailed =>
-      'Saku could not load your data. Close Saku and open it again.';
+      'BoLui could not load your data. Close BoLui and open it again.';
 
   @override
   String get trackingOn => 'Tracking payments';
@@ -55,7 +55,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackingNoAccess =>
-      'Turn on notification access so Saku can read payments.';
+      'Turn on notification access so BoLui can read payments.';
 
   @override
   String waitingCount(int count) {
@@ -417,7 +417,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentAppsBody =>
-      'Saku reads notifications only from the apps you tick.';
+      'BoLui reads notifications only from the apps you tick.';
 
   @override
   String get paymentAppsSearch => 'Search apps';
@@ -426,7 +426,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentAppsEmpty => 'No apps found.';
 
   @override
-  String get paymentAppsNone => 'No apps ticked: Saku reads nothing.';
+  String get paymentAppsNone => 'No apps ticked: BoLui reads nothing.';
 
   @override
   String get paymentAppsSaved => 'Payment apps saved';
@@ -439,7 +439,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restartTrackingBody =>
-      'Use this when new payments stop showing up in Saku.';
+      'Use this when new payments stop showing up in BoLui.';
 
   @override
   String get reconnectAttempted =>
@@ -451,24 +451,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reconnectThrottled =>
-      'Saku tried a moment ago. Wait a little and try again.';
+      'BoLui tried a moment ago. Wait a little and try again.';
 
   @override
-  String get reconnectFailed => 'Saku could not restart tracking.';
+  String get reconnectFailed => 'BoLui could not restart tracking.';
 
   @override
-  String get forceStopTitle => 'Don\'t Force stop Saku';
+  String get forceStopTitle => 'Don\'t Force stop BoLui';
 
   @override
   String get forceStopBody =>
-      'If you Force stop Saku in Android settings, Android stops payment tracking until you open Saku again. This is an Android rule.';
+      'If you Force stop BoLui in Android settings, Android stops payment tracking until you open BoLui again. This is an Android rule.';
 
   @override
   String get batteryTitle => 'Battery: No restrictions';
 
   @override
   String get batteryBody =>
-      'Set Saku\'s battery use to No restrictions, so Android does not stop tracking in the background.';
+      'Set BoLui\'s battery use to No restrictions, so Android does not stop tracking in the background.';
 
   @override
   String get batteryDone => 'Battery use is not restricted.';
@@ -481,7 +481,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get xiaomiBody =>
-      'Turn on Autostart for Saku, set Battery saver to No restrictions, and lock Saku in Recent apps.';
+      'Turn on Autostart for BoLui, set Battery saver to No restrictions, and lock BoLui in Recent apps.';
 
   @override
   String get openAutostart => 'Open Autostart settings';
@@ -531,7 +531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onbWelcomeBody =>
-      'Saku reads your bank and wallet notifications, so you do not type payments. You check each one with one swipe.';
+      'BoLui reads your bank and wallet notifications, so you do not type payments. You check each one with one swipe.';
 
   @override
   String get getStarted => 'Get started';
@@ -546,7 +546,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onbAccessBody =>
-      'Saku reads notifications only from the payment apps you pick. Nothing counts until you check it.';
+      'BoLui reads notifications only from the payment apps you pick. Nothing counts until you check it.';
 
   @override
   String get turnOnAccess => 'Turn on access';
@@ -579,7 +579,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'New payments wait in Check payments. Swipe right to save, left for Not a payment.';
 
   @override
-  String get finishOnboarding => 'Start using Saku';
+  String get finishOnboarding => 'Start using BoLui';
 
   @override
   String get meTitle => 'Me';
@@ -616,7 +616,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsEmpty =>
-      'No monthly summaries yet. Saku writes one on the 1st of each month for the month before.';
+      'No monthly summaries yet. BoLui writes one on the 1st of each month for the month before.';
 
   @override
   String get insightsSignedOut =>
@@ -673,7 +673,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifIntro =>
-      'Choose which push notifications Saku sends to this phone.';
+      'Choose which push notifications BoLui sends to this phone.';
 
   @override
   String get notifFriendRequestReceived => 'Friend requests';
@@ -754,14 +754,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateChecking => 'Checking…';
 
   @override
-  String get updateUpToDate => 'Saku is up to date.';
+  String get updateUpToDate => 'BoLui is up to date.';
 
   @override
   String get updateAvailableTitle => 'Update available';
 
   @override
   String updateAvailableBody(String version) {
-    return 'Saku $version is ready to install.';
+    return 'BoLui $version is ready to install.';
   }
 
   @override
@@ -800,34 +800,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateWrongApk =>
-      'The file is not this Saku app or not the offered version. Nothing was installed.';
+      'The file is not this BoLui app or not the offered version. Nothing was installed.';
 
   @override
   String get updateAllowInstall =>
-      'Allow Saku to install apps on the Android screen, then tap Download again.';
+      'Allow BoLui to install apps on the Android screen, then tap Download again.';
 
   @override
   String get updateNotConfigured => 'This build has no update source.';
 
   @override
   String updateBanner(String version) {
-    return 'Update available: Saku $version';
+    return 'Update available: BoLui $version';
   }
 
   @override
   String get updateRequiredNote =>
-      'The server needs a newer Saku to keep syncing. Install the update below.';
+      'The server needs a newer BoLui to keep syncing. Install the update below.';
 
   @override
   String get privacyIntro =>
-      'Saku follows Malaysia\'s Personal Data Protection Act 2010 (PDPA). This notice says what Saku keeps, where it is kept and who can see it.';
+      'BoLui follows Malaysia\'s Personal Data Protection Act 2010 (PDPA). This notice says what BoLui keeps, where it is kept and who can see it.';
 
   @override
   String get privacyUploadedTitle => 'What is uploaded';
 
   @override
   String get privacyUploadedIntro =>
-      'Only when you sign in and tap I agree, Saku uploads these to your account:';
+      'Only when you sign in and tap I agree, BoLui uploads these to your account:';
 
   @override
   String get privacyUploadedSocial =>
@@ -862,7 +862,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyConsentBody =>
-      'Saku asks for I agree before the first sync. Without it nothing is uploaded and online features stay off.';
+      'BoLui asks for I agree before the first sync. Without it nothing is uploaded and online features stay off.';
 
   @override
   String get privacyDeleteTitle => 'Delete your data';
@@ -1011,7 +1011,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanCameraDenied =>
-      'Saku needs the camera to scan a QR code. Allow it in Android Settings.';
+      'BoLui needs the camera to scan a QR code. Allow it in Android Settings.';
 
   @override
   String get scanFailed => 'The camera could not start.';
@@ -1027,7 +1027,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendsMyQrHint =>
-      'Friends scan this with Saku to send you a friend request. It holds your friend code, never your email.';
+      'Friends scan this with BoLui to send you a friend request. It holds your friend code, never your email.';
 
   @override
   String get friendsScan => 'Scan QR';
@@ -1037,10 +1037,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendsScanHint =>
-      'Point the camera at the QR in your friend\'s Saku (Friends → My QR).';
+      'Point the camera at the QR in your friend\'s BoLui (Friends → My QR).';
 
   @override
-  String get friendsCodeInvalid => 'This is not a Saku friend code.';
+  String get friendsCodeInvalid => 'This is not a BoLui friend code.';
 
   @override
   String get friendsBlockedTitle => 'Blocked';
@@ -1163,7 +1163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendsConfirmBody =>
-      'This code belongs to a Saku user. They see your display name and username, and can accept or decline.';
+      'This code belongs to a BoLui user. They see your display name and username, and can accept or decline.';
 
   @override
   String get friendsCodeLabel => 'Friend code';
@@ -1261,11 +1261,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupShowQr => 'Show QR';
 
   @override
-  String get groupQrHint => 'Scan with Saku: Groups → Join group → Scan QR.';
+  String get groupQrHint => 'Scan with BoLui: Groups → Join group → Scan QR.';
 
   @override
   String groupShareText(String name, String code) {
-    return 'Join my Saku group $name with the code $code.';
+    return 'Join my BoLui group $name with the code $code.';
   }
 
   @override
@@ -1780,10 +1780,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diffAccountKeep => 'Keep and merge';
 
   @override
-  String get consentTitle => 'What Saku uploads';
+  String get consentTitle => 'What BoLui uploads';
 
   @override
-  String get consentIntro => 'To sync, Saku uploads these to your account:';
+  String get consentIntro => 'To sync, BoLui uploads these to your account:';
 
   @override
   String get consentPayments =>

@@ -17,15 +17,15 @@ Future<void> showGroupCodeQr(
     final l = context.l10n;
     return Dialog(
       child: Padding(
-        padding: const EdgeInsets.all(SakuSpace.l),
+        padding: const EdgeInsets.all(BoLuiSpace.l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(name, style: SakuType.title, textAlign: TextAlign.center),
-            const SizedBox(height: SakuSpace.m),
+            Text(name, style: BoLuiType.title, textAlign: TextAlign.center),
+            const SizedBox(height: BoLuiSpace.m),
             Container(
               color: Colors.white,
-              padding: const EdgeInsets.all(SakuSpace.s),
+              padding: const EdgeInsets.all(BoLuiSpace.s),
               child: SizedBox.square(
                 dimension: 220,
                 child: QrImageView(
@@ -35,11 +35,11 @@ Future<void> showGroupCodeQr(
                 ),
               ),
             ),
-            const SizedBox(height: SakuSpace.s),
-            Text(code, style: SakuType.title),
-            const SizedBox(height: SakuSpace.xs),
+            const SizedBox(height: BoLuiSpace.s),
+            Text(code, style: BoLuiType.title),
+            const SizedBox(height: BoLuiSpace.xs),
             Text(l.groupQrHint, textAlign: TextAlign.center),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.s),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(

@@ -16,7 +16,7 @@ import '../services/update_installer.dart';
 class UpdateCheckStore {
   UpdateCheckStore(this._prefs);
 
-  static const key = 'saku.update.lastCheckMs';
+  static const key = 'bolui.update.lastCheckMs';
 
   final SharedPreferencesAsync _prefs;
 
@@ -97,7 +97,7 @@ class UpdateRepository {
         options: Options(
           responseType: ResponseType.plain,
           // Only these headers: no app version, no account.
-          headers: {'User-Agent': 'Saku-Android', 'Cache-Control': 'no-cache'},
+          headers: {'User-Agent': 'BoLui-Android', 'Cache-Control': 'no-cache'},
           validateStatus: (_) => true,
         ),
       );
@@ -114,7 +114,7 @@ class UpdateRepository {
             : const UpdateIdle();
       }
     } catch (e) {
-      debugPrint('Saku: update check failed (${e.runtimeType})');
+      debugPrint('BoLui: update check failed (${e.runtimeType})');
       next = _failedCheck(manual);
     }
     if (!_busy) _state.value = next;
@@ -142,7 +142,7 @@ class UpdateRepository {
         try {
           await _installer.openInstallSettings();
         } catch (e) {
-          debugPrint('Saku: install settings failed (${e.runtimeType})');
+          debugPrint('BoLui: install settings failed (${e.runtimeType})');
         }
         _state.value = UpdateFailed(UpdateError.needsPermission, retry: update);
         return;
@@ -153,12 +153,12 @@ class UpdateRepository {
       final dir = Directory('${(await _cacheDir()).path}/updates');
       if (dir.existsSync()) await dir.delete(recursive: true);
       await dir.create(recursive: true);
-      file = File('${dir.path}/saku-${update.versionCode}.apk');
+      file = File('${dir.path}/bolui-${update.versionCode}.apk');
       final String digest;
       try {
         digest = await _download(update, file);
       } catch (e) {
-        debugPrint('Saku: update download failed (${e.runtimeType})');
+        debugPrint('BoLui: update download failed (${e.runtimeType})');
         _state.value = UpdateFailed(UpdateError.downloadFailed, retry: update);
         return;
       }
@@ -179,7 +179,7 @@ class UpdateRepository {
     } on WrongApk {
       _state.value = UpdateFailed(UpdateError.wrongApk, retry: update);
     } catch (e) {
-      debugPrint('Saku: update failed (${e.runtimeType})');
+      debugPrint('BoLui: update failed (${e.runtimeType})');
       _state.value = UpdateFailed(UpdateError.installFailed, retry: update);
     } finally {
       _starting = false;
@@ -187,7 +187,7 @@ class UpdateRepository {
       try {
         if (file != null && file.existsSync()) file.deleteSync();
       } catch (e) {
-        debugPrint('Saku: update file delete failed (${e.runtimeType})');
+        debugPrint('BoLui: update file delete failed (${e.runtimeType})');
       }
       // A failure must not leave the state on downloading.
       if (_state.value is UpdateDownloading) _state.value = const UpdateIdle();
@@ -205,7 +205,7 @@ class UpdateRepository {
             cancelToken: cancel,
             options: Options(
               responseType: ResponseType.stream,
-              headers: {'User-Agent': 'Saku-Android'},
+              headers: {'User-Agent': 'BoLui-Android'},
               receiveTimeout: noDataLimit,
             ),
           )
@@ -275,7 +275,7 @@ class UpdateRepository {
       case InstallStatus.success:
         _state.value = const UpdateIdle();
       case InstallStatus.failure:
-        debugPrint('Saku: install failed');
+        debugPrint('BoLui: install failed');
         _state.value = UpdateFailed(
           UpdateError.installFailed,
           retry: _inProgress,

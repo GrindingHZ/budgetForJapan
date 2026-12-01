@@ -12,7 +12,7 @@ import '../../../posts/domain/entities/post.dart';
 import '../providers/feed_providers.dart';
 import '../widgets/post_card.dart';
 
-/// One post (`/posts/:id`, deep link `saku://post/<id>`). The author can
+/// One post (`/posts/:id`, deep link `bolui://post/<id>`). The author can
 /// delete it and see who reacted (BR-PST-05, BR-REA-02).
 class PostDetailScreen extends ConsumerWidget {
   const PostDetailScreen({super.key, required this.postId});
@@ -46,7 +46,7 @@ class PostDetailScreen extends ConsumerWidget {
               ref.invalidate(reactorsProvider(postId));
             },
             child: ListView(
-              padding: const EdgeInsets.only(bottom: SakuSpace.xl),
+              padding: const EdgeInsets.only(bottom: BoLuiSpace.xl),
               children: [
                 PostCard(
                   post: value,
@@ -103,33 +103,33 @@ class _Reactors extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final reactors = ref.watch(reactorsProvider(postId));
     return Card(
       key: const Key('post-reactors'),
-      margin: const EdgeInsets.symmetric(horizontal: SakuSpace.m),
+      margin: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              SakuSpace.m,
-              SakuSpace.m,
-              SakuSpace.m,
-              SakuSpace.xs,
+              BoLuiSpace.m,
+              BoLuiSpace.m,
+              BoLuiSpace.m,
+              BoLuiSpace.xs,
             ),
             child: Text(
               l.postWhoReacted,
-              style: SakuType.label.copyWith(color: c.muted),
+              style: BoLuiType.label.copyWith(color: c.muted),
             ),
           ),
           ...switch (reactors) {
             AsyncData(:final value) when value.isEmpty => [
               Padding(
-                padding: const EdgeInsets.all(SakuSpace.m),
+                padding: const EdgeInsets.all(BoLuiSpace.m),
                 child: Text(
                   l.postNoReactions,
-                  style: SakuType.body.copyWith(color: c.muted),
+                  style: BoLuiType.body.copyWith(color: c.muted),
                 ),
               ),
             ],
@@ -138,26 +138,26 @@ class _Reactors extends ConsumerWidget {
                 ListTile(
                   key: Key('reactor-${r.user.id}'),
                   leading: UserAvatar(name: r.user.name),
-                  title: Text(r.user.name, style: SakuType.body),
+                  title: Text(r.user.name, style: BoLuiType.body),
                   subtitle: Text(
                     '@${r.user.username}',
-                    style: SakuType.caption.copyWith(color: c.muted),
+                    style: BoLuiType.caption.copyWith(color: c.muted),
                   ),
                   trailing: Text(
                     ReactionBar.label(l, r.kind),
-                    style: SakuType.label.copyWith(color: c.primary),
+                    style: BoLuiType.label.copyWith(color: c.primary),
                   ),
                 ),
             ],
             AsyncError(:final error) => [
               Padding(
-                padding: const EdgeInsets.all(SakuSpace.m),
+                padding: const EdgeInsets.all(BoLuiSpace.m),
                 child: Text(SocialErrors.text(l, error)),
               ),
             ],
             _ => [
               const Padding(
-                padding: EdgeInsets.all(SakuSpace.m),
+                padding: EdgeInsets.all(BoLuiSpace.m),
                 child: Center(child: CircularProgressIndicator()),
               ),
             ],

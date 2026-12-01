@@ -1,7 +1,7 @@
 # Fake Bank (debug-only notification simulator)
 
 Real bank apps do not run on an emulator. Fake Bank is a small Kotlin app that pretends to be
-each payment app and posts their notifications, so Saku's real listener, queue, parser and
+each payment app and posts their notifications, so BoLui's real listener, queue, parser and
 duplicate checks can be tested end to end (spec 15.3, TR-SIM-01..03).
 
 **Debug only. Never distribute it.** Each flavor uses the application id of a real app. It is
@@ -73,7 +73,7 @@ You can also open each app once and accept the notification prompt.
 4. Play a scenario: `make sim SCENARIO=morning` (or `cd services/sim-worker && npm run sim -- morning`).
 
 The service's own ongoing notification ("Simulator poller is on") is also posted from the
-imitated package. It never changes and has no amount, so Saku logs it at most once as
+imitated package. It never changes and has no amount, so BoLui logs it at most once as
 "no rule matched" and never makes a card from it.
 
 ## Manual screen (TR-SIM-03)

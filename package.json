@@ -1,5 +1,5 @@
 {
-  "name": "saku-repo-tooling",
+  "name": "bolui-repo-tooling",
   "private": true,
   "description": "Root dev tooling only (commitlint, lefthook, prettier). Each service has its own package.json and lockfile; there are no npm workspaces.",
   "license": "UNLICENSED",

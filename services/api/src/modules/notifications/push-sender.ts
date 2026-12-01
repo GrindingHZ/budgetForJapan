@@ -48,7 +48,7 @@ export class FcmPushSender extends PushSender {
     const account = JSON.parse(json) as Record<string, string>;
     const app: App = appMod.initializeApp(
       { credential: appMod.cert(account), projectId: account.project_id },
-      `saku-push-${Date.now()}`,
+      `bolui-push-${Date.now()}`,
     );
     return new FcmPushSender(msgMod.getMessaging(app));
   }

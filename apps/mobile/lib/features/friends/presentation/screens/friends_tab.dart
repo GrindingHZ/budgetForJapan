@@ -64,14 +64,14 @@ class _FriendsBody extends ConsumerWidget {
     final children = <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(
-          SakuSpace.m,
-          SakuSpace.m,
-          SakuSpace.m,
+          BoLuiSpace.m,
+          BoLuiSpace.m,
+          BoLuiSpace.m,
           0,
         ),
         child: Wrap(
-          spacing: SakuSpace.s,
-          runSpacing: SakuSpace.s,
+          spacing: BoLuiSpace.s,
+          runSpacing: BoLuiSpace.s,
           children: [
             FilledButton.icon(
               key: const Key('friends-add'),
@@ -167,12 +167,12 @@ class _FriendsBody extends ConsumerWidget {
         if (value.isEmpty) {
           children.add(
             Padding(
-              padding: const EdgeInsets.all(SakuSpace.m),
+              padding: const EdgeInsets.all(BoLuiSpace.m),
               child: Text(
                 l.friendsEmpty,
                 key: const Key('friends-empty'),
-                style: SakuType.body.copyWith(
-                  color: SakuColors.of(context).muted,
+                style: BoLuiType.body.copyWith(
+                  color: BoLuiColors.of(context).muted,
                 ),
               ),
             ),
@@ -197,7 +197,7 @@ class _FriendsBody extends ConsumerWidget {
       default:
         children.add(
           const Padding(
-            padding: EdgeInsets.all(SakuSpace.l),
+            padding: EdgeInsets.all(BoLuiSpace.l),
             child: Center(child: CircularProgressIndicator()),
           ),
         );
@@ -208,7 +208,7 @@ class _FriendsBody extends ConsumerWidget {
       child: ListView(
         key: const Key('friends-list'),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: SakuSpace.xl),
+        padding: const EdgeInsets.only(bottom: BoLuiSpace.xl),
         children: children,
       ),
     );

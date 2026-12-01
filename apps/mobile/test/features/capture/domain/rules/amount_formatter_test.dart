@@ -1,6 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/capture/domain/rules/amount_formatter.dart';
+import 'package:bolui/features/capture/domain/rules/amount_formatter.dart';
 
 void main() {
   test('to money rounds to two decimals', () {

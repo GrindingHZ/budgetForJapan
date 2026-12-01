@@ -1,4 +1,4 @@
-# Saku – UI direction (v1)
+# BoLui – UI direction (v1)
 
 The spec leaves visual design open (section 1.4, Appendix F: "P1–P7 may use plain Material widgets").
 This document fixes a small, consistent look so every screen feels like one app. It is **presentation only**:
@@ -7,8 +7,8 @@ nothing here changes domain rules, data, sync or API behaviour. All of it lives 
 
 ## Name
 
-**Saku** — Malay for *pocket*. Tagline: "Every ringgit, one swipe."
-Application ids: `my.saku.app` (prod), `my.saku.app.staging`, `my.saku.app.dev`.
+**BoLui** — Malaysian Hokkien slang *bô lui*, "no money". The app is the friend who makes sure you are never bo lui at month end. Tagline: "Every ringgit, one swipe." The pocket icon stays: an empty pocket.
+Application ids: `my.bolui.app` (prod), `my.bolui.app.staging`, `my.bolui.app.dev`.
 
 ## Principles
 

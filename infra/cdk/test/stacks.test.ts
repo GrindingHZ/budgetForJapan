@@ -1,9 +1,9 @@
 import { App } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
-import { buildApp, SakuStacks } from '../lib/app';
+import { buildApp, BoLuiStacks } from '../lib/app';
 import { JOBS, JOBS_TIMEZONE } from '../lib/jobs-stack';
 
-function synth(env: 'dev' | 'prod', extra: Record<string, unknown> = {}): SakuStacks {
+function synth(env: 'dev' | 'prod', extra: Record<string, unknown> = {}): BoLuiStacks {
   const app = new App({ context: { env, ...extra } });
   return buildApp(app);
 }
@@ -17,8 +17,8 @@ describe('config', () => {
     const s = synth('dev');
     expect(s.config.region).toBe('ap-southeast-5');
     expect(s.network.account).toBe('111111111111');
-    expect(s.config.apiHostname).toBe('api-dev.saku.example');
-    expect(synth('prod', { domain: 'saku.my' }).config.apiHostname).toBe('api.saku.my');
+    expect(s.config.apiHostname).toBe('api-dev.bolui.example');
+    expect(synth('prod', { domain: 'bolui.my' }).config.apiHostname).toBe('api.bolui.my');
   });
 });
 
@@ -72,15 +72,15 @@ describe('data stack (15.5 Database, Storage, Secrets; TR-MED-02)', () => {
       BackupRetentionPeriod: 7,
       MultiAZ: false,
       PubliclyAccessible: false,
-      DBName: 'saku',
+      DBName: 'bolui',
     });
   });
 
   it('keeps credentials, DATABASE_URL and app secrets in Secrets Manager', () => {
     t.resourceCountIs('AWS::SecretsManager::Secret', 3);
-    t.hasResourceProperties('AWS::SecretsManager::Secret', { Name: 'saku-dev/database-url' });
+    t.hasResourceProperties('AWS::SecretsManager::Secret', { Name: 'bolui-dev/database-url' });
     t.hasResourceProperties('AWS::SecretsManager::Secret', {
-      Name: 'saku-dev/app',
+      Name: 'bolui-dev/app',
       GenerateSecretString: Match.objectLike({ GenerateStringKey: 'CROWD_HASH_SECRET' }),
     });
   });
@@ -139,7 +139,7 @@ describe('api stack (15.5 API, Images, Monitoring; TR-NET-07)', () => {
 
   it('runs 2 Fargate tasks with 0.5 vCPU and 1 GB', () => {
     t.hasResourceProperties('AWS::ECS::TaskDefinition', {
-      Family: 'saku-dev-api',
+      Family: 'bolui-dev-api',
       Cpu: '512',
       Memory: '1024',
       RequiresCompatibilities: ['FARGATE'],
@@ -214,21 +214,21 @@ describe('api stack (15.5 API, Images, Monitoring; TR-NET-07)', () => {
 
   it('keeps logs for 30 days', () => {
     t.hasResourceProperties('AWS::Logs::LogGroup', {
-      LogGroupName: '/saku/dev/api',
+      LogGroupName: '/bolui/dev/api',
       RetentionInDays: 30,
     });
   });
 
   it('alarms on 5xx rate above 2% and p95 latency above 1 s', () => {
     t.hasResourceProperties('AWS::CloudWatch::Alarm', {
-      AlarmName: 'saku-dev-api-5xx-rate',
+      AlarmName: 'bolui-dev-api-5xx-rate',
       Threshold: 2,
       Metrics: Match.arrayWith([
         Match.objectLike({ Expression: Match.stringLikeRegexp('target5xx') }),
       ]),
     });
     t.hasResourceProperties('AWS::CloudWatch::Alarm', {
-      AlarmName: 'saku-dev-api-p95-latency',
+      AlarmName: 'bolui-dev-api-p95-latency',
       MetricName: 'TargetResponseTime',
       ExtendedStatistic: 'p95',
       Threshold: 1,
@@ -237,9 +237,9 @@ describe('api stack (15.5 API, Images, Monitoring; TR-NET-07)', () => {
 
   it('publishes names for deploy.yml in SSM', () => {
     for (const name of [
-      '/saku/dev/api/cluster-name',
-      '/saku/dev/api/service-name',
-      '/saku/dev/api/ecr-repo-uri',
+      '/bolui/dev/api/cluster-name',
+      '/bolui/dev/api/service-name',
+      '/bolui/dev/api/ecr-repo-uri',
     ]) {
       t.hasResourceProperties('AWS::SSM::Parameter', { Name: name });
     }
@@ -258,7 +258,7 @@ describe('jobs stack (13.10, TR-JOB-01)', () => {
     ]);
     for (const job of JOBS) {
       t.hasResourceProperties('AWS::Scheduler::Schedule', {
-        Name: `saku-dev-${job.name}`,
+        Name: `bolui-dev-${job.name}`,
         ScheduleExpression: job.schedule,
         ScheduleExpressionTimezone: JOBS_TIMEZONE,
         FlexibleTimeWindow: { Mode: 'OFF' },
@@ -277,7 +277,7 @@ describe('jobs stack (13.10, TR-JOB-01)', () => {
 
   it('uses a jobs task definition from the same image', () => {
     t.hasResourceProperties('AWS::ECS::TaskDefinition', {
-      Family: 'saku-dev-jobs',
+      Family: 'bolui-dev-jobs',
       Cpu: '512',
       Memory: '1024',
       ContainerDefinitions: [Match.objectLike({ Name: 'job' })],
@@ -292,7 +292,7 @@ describe('jobs stack (13.10, TR-JOB-01)', () => {
     t.hasResourceProperties('AWS::Events::Rule', {
       EventPattern: Match.objectLike({
         'detail-type': ['ECS Task State Change'],
-        detail: Match.objectLike({ lastStatus: ['STOPPED'], group: ['family:saku-dev-jobs'] }),
+        detail: Match.objectLike({ lastStatus: ['STOPPED'], group: ['family:bolui-dev-jobs'] }),
       }),
     });
   });
@@ -306,7 +306,7 @@ describe('jobs stack (13.10, TR-JOB-01)', () => {
             Condition: Match.objectLike({
               StringLike: {
                 'token.actions.githubusercontent.com:sub': Match.arrayWith([
-                  'repo:saku-app/saku:environment:dev',
+                  'repo:bolui-app/bolui:environment:dev',
                 ]),
               },
             }),
@@ -363,7 +363,7 @@ describe('releases stack (15.6, TR-UPD-01)', () => {
   });
 
   it('publishes the bucket name and base URL for release-mobile.yml', () => {
-    t.hasResourceProperties('AWS::SSM::Parameter', { Name: '/saku/prod/releases/bucket-name' });
-    t.hasResourceProperties('AWS::SSM::Parameter', { Name: '/saku/prod/releases/base-url' });
+    t.hasResourceProperties('AWS::SSM::Parameter', { Name: '/bolui/prod/releases/bucket-name' });
+    t.hasResourceProperties('AWS::SSM::Parameter', { Name: '/bolui/prod/releases/base-url' });
   });
 });

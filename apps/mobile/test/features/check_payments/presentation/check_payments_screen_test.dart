@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/check_payments/presentation/screens/check_payments_screen.dart';
+import 'package:bolui/features/check_payments/presentation/screens/check_payments_screen.dart';
 
 import '../../../support/harness.dart';
 import '../../../support/seed.dart';

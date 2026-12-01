@@ -6,7 +6,7 @@ import '../../../domain/repositories/posts_repository.dart';
 
 /// TR-MED-01: a multipart/form-data POST to the pre-signed URL: every field
 /// unchanged, then the file as `file` (last). It uses its own dio without
-/// the Saku auth headers: the URL is S3 (LocalStack in dev), not the API.
+/// the BoLui auth headers: the URL is S3 (LocalStack in dev), not the API.
 class PresignedPhotoUploader implements PhotoUploader {
   PresignedPhotoUploader(this._dio);
 

@@ -1,6 +1,6 @@
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/features/insights/domain/entities/insight.dart';
-import 'package:saku/features/insights/domain/repositories/insights_repository.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/features/insights/domain/entities/insight.dart';
+import 'package:bolui/features/insights/domain/repositories/insights_repository.dart';
 
 final writtenAt = DateTime.utc(2026, 10, 31, 16, 30);
 

@@ -98,7 +98,7 @@ Dio buildApiDio({
   return dio;
 }
 
-/// The one dio of the app for the Saku API (spec 12.8). Feature datasources
+/// The one dio of the app for the BoLui API (spec 12.8). Feature datasources
 /// (`data/datasources/remote/`) take it and wrap calls in `guardApi`, which
 /// turns errors into `ApiFailure(code)` / `NetworkFailure`.
 final Provider<Dio> apiDioProvider = Provider<Dio>((ref) {

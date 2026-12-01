@@ -37,7 +37,7 @@ We checked the newest `clerk_flutter` on our pinned toolchain (Flutter 3.41.4 / 
   gateway lives in `lib/dev/` and is reached only through `devAuthGatewayFactory`, called inside
   `if (Env.isDevBuild)` in `core/di/session.dart`. With `ENV_NAME=staging|prod` the branch is constant-false,
   so the AOT compiler drops it and tree-shakes `lib/dev/` out of the build. The prod build is checked: its
-  `libapp.so` contains no `saku.devAuth.username` (the dev gateway's settings key). A prod build cannot
+  `libapp.so` contains no `bolui.devAuth.username` (the dev gateway's settings key). A prod build cannot
   select dev sign-in at run time either: `devGatewayProvider` is null and `SessionAuthGateway` rejects
   `signInAsDevUser` and never restores a stored dev session. Servers ignore `X-Dev-User` unless
   `AUTH_MODE=dev` outside production.

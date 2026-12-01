@@ -154,7 +154,7 @@ class _Body extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final p = payment;
     final repo = ref.read(paymentRepositoryProvider);
     final categories = ref.watch(categoryMapProvider);
@@ -168,7 +168,7 @@ class _Body extends ConsumerWidget {
     Future<void> save(Payment edited) => repo.update(edited);
 
     return ListView(
-      padding: const EdgeInsets.all(SakuSpace.m),
+      padding: const EdgeInsets.all(BoLuiSpace.m),
       children: [
         InkWell(
           key: const Key('detail-amount'),
@@ -178,7 +178,7 @@ class _Body extends ConsumerWidget {
           },
           child: Text(
             Money.signed(p.amount, received: received),
-            style: SakuType.display.copyWith(
+            style: BoLuiType.display.copyWith(
               color: p.ownTransfer
                   ? c.muted
                   : (received ? c.received : c.spent),
@@ -187,13 +187,13 @@ class _Body extends ConsumerWidget {
         ),
         if (p.ownTransfer)
           Padding(
-            padding: const EdgeInsets.only(top: SakuSpace.xs),
+            padding: const EdgeInsets.only(top: BoLuiSpace.xs),
             child: Text(
               l.ownTransfer,
-              style: SakuType.label.copyWith(color: c.muted),
+              style: BoLuiType.label.copyWith(color: c.muted),
             ),
           ),
-        const SizedBox(height: SakuSpace.m),
+        const SizedBox(height: BoLuiSpace.m),
         SegmentedButton<PaymentType>(
           key: const Key('detail-type'),
           segments: [
@@ -207,7 +207,7 @@ class _Body extends ConsumerWidget {
             save(p.copyWith(type: s.first, categoryId: null));
           },
         ),
-        const SizedBox(height: SakuSpace.m),
+        const SizedBox(height: BoLuiSpace.m),
         Card(
           child: Column(
             children: [
@@ -271,7 +271,7 @@ class _Body extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: SakuSpace.m),
+        const SizedBox(height: BoLuiSpace.m),
         Card(
           child: Column(
             children: [
@@ -293,19 +293,19 @@ class _Body extends ConsumerWidget {
           ),
         ),
         if ((p.rawNotificationText ?? '').isNotEmpty) ...[
-          const SizedBox(height: SakuSpace.m),
+          const SizedBox(height: BoLuiSpace.m),
           Text(
             l.rawNotification,
-            style: SakuType.label.copyWith(color: c.muted),
+            style: BoLuiType.label.copyWith(color: c.muted),
           ),
-          const SizedBox(height: SakuSpace.xs),
+          const SizedBox(height: BoLuiSpace.xs),
           Text(
             maskCardDigits(p.rawNotificationText!),
             key: const Key('detail-raw'),
-            style: SakuType.caption,
+            style: BoLuiType.caption,
           ),
         ],
-        const SizedBox(height: SakuSpace.l),
+        const SizedBox(height: BoLuiSpace.l),
         // BR-PST-01: own transfers are not shared.
         FilledButton.icon(
           key: const Key('detail-share'),
@@ -317,15 +317,15 @@ class _Body extends ConsumerWidget {
         ),
         if (p.ownTransfer)
           Padding(
-            padding: const EdgeInsets.only(top: SakuSpace.xs),
+            padding: const EdgeInsets.only(top: BoLuiSpace.xs),
             child: Text(
               l.shareOwnTransfer,
               key: const Key('detail-share-own-transfer'),
-              style: SakuType.caption.copyWith(color: c.muted),
+              style: BoLuiType.caption.copyWith(color: c.muted),
             ),
           ),
         if (p.counterpartyKey.isNotEmpty) ...[
-          const SizedBox(height: SakuSpace.m),
+          const SizedBox(height: BoLuiSpace.m),
           _CounterpartyKind(payment: p),
         ],
       ],
@@ -414,16 +414,16 @@ class _CounterpartyKind extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final p = payment;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(SakuSpace.m),
+        padding: const EdgeInsets.all(BoLuiSpace.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.counterpartyKind, style: SakuType.label),
-            const SizedBox(height: SakuSpace.s),
+            Text(l.counterpartyKind, style: BoLuiType.label),
+            const SizedBox(height: BoLuiSpace.s),
             SegmentedButton<CounterpartyClass>(
               key: const Key('detail-counterparty-kind'),
               emptySelectionAllowed: true,
@@ -447,10 +447,10 @@ class _CounterpartyKind extends ConsumerWidget {
                     .setCounterpartyClass(p.counterpartyKey, s.first);
               },
             ),
-            const SizedBox(height: SakuSpace.xs),
+            const SizedBox(height: BoLuiSpace.xs),
             Text(
               l.counterpartyKindHint,
-              style: SakuType.caption.copyWith(color: c.muted),
+              style: BoLuiType.caption.copyWith(color: c.muted),
             ),
           ],
         ),
@@ -475,18 +475,18 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return ListTile(
       onTap: onTap,
-      title: Text(label, style: SakuType.caption.copyWith(color: c.muted)),
+      title: Text(label, style: BoLuiType.caption.copyWith(color: c.muted)),
       subtitle: Row(
         children: [
           if (leading != null) ...[
             leading!,
-            const SizedBox(width: SakuSpace.s),
+            const SizedBox(width: BoLuiSpace.s),
           ],
           Expanded(
-            child: Text(value, style: SakuType.body.copyWith(color: c.ink)),
+            child: Text(value, style: BoLuiType.body.copyWith(color: c.ink)),
           ),
         ],
       ),

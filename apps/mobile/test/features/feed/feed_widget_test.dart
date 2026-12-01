@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/features/feed/presentation/screens/feed_tab.dart';
-import 'package:saku/features/feed/presentation/screens/post_detail_screen.dart';
-import 'package:saku/features/posts/domain/entities/post.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/features/feed/presentation/screens/feed_tab.dart';
+import 'package:bolui/features/feed/presentation/screens/post_detail_screen.dart';
+import 'package:bolui/features/posts/domain/entities/post.dart';
 
 import '../../support/fake_social.dart';
 import '../../support/harness.dart';

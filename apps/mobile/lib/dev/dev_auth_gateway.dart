@@ -20,7 +20,7 @@ class DevAuthGateway implements AuthGateway {
   }) : _prefs = prefs,
        _listUsers = listUsers;
 
-  static const usernameKey = 'saku.devAuth.username';
+  static const usernameKey = 'bolui.devAuth.username';
 
   final SharedPreferencesAsync _prefs;
   final Future<List<DevUser>> Function() _listUsers;

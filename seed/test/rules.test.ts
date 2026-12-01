@@ -140,12 +140,12 @@ describe('placeholder JPEG', () => {
 
 describe('safety', () => {
   it('refuses production and non-local databases unless --force', () => {
-    expect(refuseReason({ nodeEnv: 'development', databaseUrl: 'postgres://saku:saku@localhost:5433/saku', force: false })).toBeNull();
-    expect(refuseReason({ nodeEnv: undefined, databaseUrl: 'postgres://saku:saku@postgres:5432/saku', force: false })).toBeNull();
-    expect(refuseReason({ nodeEnv: undefined, databaseUrl: 'postgres://u:p@127.0.0.1/saku', force: false })).toBeNull();
-    expect(refuseReason({ nodeEnv: 'production', databaseUrl: 'postgres://saku:saku@localhost:5433/saku', force: false })).toMatch(/production/);
-    expect(refuseReason({ nodeEnv: 'development', databaseUrl: 'postgres://u:p@db.example.rds.amazonaws.com/saku', force: false })).toMatch(/not local/);
-    expect(refuseReason({ nodeEnv: 'production', databaseUrl: 'postgres://u:p@db.example.com/saku', force: true })).toBeNull();
+    expect(refuseReason({ nodeEnv: 'development', databaseUrl: 'postgres://bolui:bolui@localhost:5433/bolui', force: false })).toBeNull();
+    expect(refuseReason({ nodeEnv: undefined, databaseUrl: 'postgres://bolui:bolui@postgres:5432/bolui', force: false })).toBeNull();
+    expect(refuseReason({ nodeEnv: undefined, databaseUrl: 'postgres://u:p@127.0.0.1/bolui', force: false })).toBeNull();
+    expect(refuseReason({ nodeEnv: 'production', databaseUrl: 'postgres://bolui:bolui@localhost:5433/bolui', force: false })).toMatch(/production/);
+    expect(refuseReason({ nodeEnv: 'development', databaseUrl: 'postgres://u:p@db.example.rds.amazonaws.com/bolui', force: false })).toMatch(/not local/);
+    expect(refuseReason({ nodeEnv: 'production', databaseUrl: 'postgres://u:p@db.example.com/bolui', force: true })).toBeNull();
   });
   it('accepts only a development Clerk key unless --force', () => {
     expect(refuseClerkReason('sk_test_abc', false)).toBeNull();

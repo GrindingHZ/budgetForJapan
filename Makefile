@@ -1,4 +1,4 @@
-# Saku developer commands. Run `make` or `make help` for the list.
+# BoLui developer commands. Run `make` or `make help` for the list.
 # Spec 15.1 (local stack), 15.2 (emulator), 15.3 (Fake Bank), 15.4 (seed).
 
 SHELL := /bin/bash
@@ -10,18 +10,18 @@ FVM           ?= fvm
 ANDROID_SDK   ?= $(or $(ANDROID_HOME),$(HOME)/Library/Android/sdk)
 ADB           ?= $(shell command -v adb 2>/dev/null || echo $(ANDROID_SDK)/platform-tools/adb)
 SCENARIO      ?= morning
-APP_ID_DEV    := my.saku.app.dev
-LISTENER      := my.saku.app.listener.ExpenseNotificationListener
+APP_ID_DEV    := my.bolui.app.dev
+LISTENER      := my.bolui.app.listener.ExpenseNotificationListener
 FAKE_BANK_FLAVORS := maybank tng grab gwallet generic
 POSTGRES_HOST_PORT ?= 5433
 # Host-side URL (seed, local scripts). Containers use postgres:5432.
-HOST_DATABASE_URL ?= postgres://saku:saku@localhost:$(POSTGRES_HOST_PORT)/saku
+HOST_DATABASE_URL ?= postgres://bolui:bolui@localhost:$(POSTGRES_HOST_PORT)/bolui
 
 .PHONY: help up up-tools down down-v logs ps seed test test-api test-sim test-mobile test-e2e \
         sim openapi mobile-run mobile-apk fake-bank adb-reverse grant-listener infra-synth
 
 help: ## Show this help
-	@awk 'BEGIN {FS = ":.*##"; printf "Saku make targets:\n"} /^[a-zA-Z0-9_-]+:.*##/ { printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*##"; printf "BoLui make targets:\n"} /^[a-zA-Z0-9_-]+:.*##/ { printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 # ---------- Local stack ----------
 up: ## Start postgres, localstack, api and sim-worker (waits for health)

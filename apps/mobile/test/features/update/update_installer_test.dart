@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/update/data/services/update_installer.dart';
+import 'package:bolui/features/update/data/services/update_installer.dart';
 
-/// The my.saku.app/update channel from the Dart side (port of Koban).
+/// The my.bolui.app/update channel from the Dart side (port of Koban).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const name = 'my.saku.app/update';
+  const name = 'my.bolui.app/update';
   const channel = MethodChannel(name);
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -25,14 +25,14 @@ void main() {
     () async {
       answer((_) => null);
       await ChannelUpdateInstaller().install(
-        '/c/updates/saku-9.apk',
-        expectedPackage: 'my.saku.app',
+        '/c/updates/bolui-9.apk',
+        expectedPackage: 'my.bolui.app',
         expectedVersionCode: 9,
       );
       expect(calls.single.method, 'install');
       expect(calls.single.arguments, {
-        'path': '/c/updates/saku-9.apk',
-        'expectedPackage': 'my.saku.app',
+        'path': '/c/updates/bolui-9.apk',
+        'expectedPackage': 'my.bolui.app',
         'expectedVersionCode': 9,
       });
     },
@@ -42,8 +42,8 @@ void main() {
     answer((_) => throw PlatformException(code: 'WRONG_APK'));
     await expectLater(
       ChannelUpdateInstaller().install(
-        '/c/updates/saku-9.apk',
-        expectedPackage: 'my.saku.app',
+        '/c/updates/bolui-9.apk',
+        expectedPackage: 'my.bolui.app',
         expectedVersionCode: 9,
       ),
       throwsA(isA<WrongApk>()),
@@ -55,7 +55,7 @@ void main() {
     await expectLater(
       ChannelUpdateInstaller().install(
         '/x.apk',
-        expectedPackage: 'my.saku.app',
+        expectedPackage: 'my.bolui.app',
         expectedVersionCode: 9,
       ),
       throwsA(isA<PlatformException>()),
@@ -66,14 +66,14 @@ void main() {
     answer(
       (c) => switch (c.method) {
         'versionCode' => 12,
-        'packageName' => 'my.saku.app.dev',
+        'packageName' => 'my.bolui.app.dev',
         'canInstall' => false,
         _ => null,
       },
     );
     final i = ChannelUpdateInstaller();
     expect(await i.versionCode(), 12);
-    expect(await i.packageName(), 'my.saku.app.dev');
+    expect(await i.packageName(), 'my.bolui.app.dev');
     expect(await i.canInstall(), false);
     await i.openInstallSettings();
     expect(calls.last.method, 'openInstallSettings');

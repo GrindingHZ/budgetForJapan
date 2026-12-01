@@ -4,13 +4,13 @@ import 'package:sqlite3/common.dart' show CommonDatabase;
 import 'app_database.dart';
 
 /// The database file name. Both isolates open this file (TR-CAP-01).
-const databaseName = 'saku';
+const databaseName = 'bolui';
 
 /// The one open of this isolate. A second call gets the same database.
 /// A failed open is not kept, so the next call tries again.
 Future<AppDatabase>? _opened;
 
-/// Opens the Saku database of this isolate. Every entry point (main and
+/// Opens the BoLui database of this isolate. Every entry point (main and
 /// captureMain) gets the database only from here.
 Future<AppDatabase> openAppDatabase() =>
     _opened ??= _open().catchError((Object e, StackTrace s) {

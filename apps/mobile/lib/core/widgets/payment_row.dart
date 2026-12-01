@@ -26,7 +26,7 @@ class PaymentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final shop = payment.counterpartyName.isEmpty
         ? l.unknownShop
         : payment.counterpartyName;
@@ -50,7 +50,7 @@ class PaymentRow extends StatelessWidget {
         subtitle,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: SakuType.caption.copyWith(color: c.muted),
+        style: BoLuiType.caption.copyWith(color: c.muted),
       ),
       trailing: MoneyText(
         payment.amount,

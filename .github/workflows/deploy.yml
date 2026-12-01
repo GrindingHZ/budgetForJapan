@@ -5,7 +5,7 @@
 # Steps: build image -> push to ECR (:<sha> and the mutable :<env> tag the CDK task
 # definitions use) -> run migrations as a one-off ECS task -> roll the service -> wait stable.
 # AWS access is OIDC role assumption only (repo variables AWS_DEPLOY_ROLE_ARN_DEV / _PROD).
-# Resource names come from SSM parameters written by infra/cdk (/saku/<env>/...).
+# Resource names come from SSM parameters written by infra/cdk (/bolui/<env>/...).
 name: deploy
 
 on:
@@ -86,7 +86,7 @@ jobs:
         if: steps.role.outputs.skip == 'false'
         id: ssm
         run: |
-          get() { aws ssm get-parameter --name "/saku/$APP_ENV/$1" --query Parameter.Value --output text; }
+          get() { aws ssm get-parameter --name "/bolui/$APP_ENV/$1" --query Parameter.Value --output text; }
           {
             echo "cluster=$(get api/cluster-name)"
             echo "service=$(get api/service-name)"

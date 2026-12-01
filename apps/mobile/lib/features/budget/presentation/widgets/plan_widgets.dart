@@ -17,7 +17,7 @@ String? statusWords(AppLocalizations l, BucketLine line) =>
       BucketStatus.short => l.statusShortBy(Money.rm(line.difference!)),
     };
 
-Color statusColor(SakuColors c, BucketStatus? s) => switch (s) {
+Color statusColor(BoLuiColors c, BucketStatus? s) => switch (s) {
   BucketStatus.over => c.danger,
   BucketStatus.closeToLimit || BucketStatus.short => c.warn,
   BucketStatus.onTrack => c.received,
@@ -64,21 +64,21 @@ class PlanBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final words = statusWords(l, line);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            Expanded(child: Text(name, style: SakuType.label)),
+            Expanded(child: Text(name, style: BoLuiType.label)),
             Text(
               amount,
-              style: SakuType.label.copyWith(fontFeatures: SakuType.tabular),
+              style: BoLuiType.label.copyWith(fontFeatures: BoLuiType.tabular),
             ),
           ],
         ),
-        const SizedBox(height: SakuSpace.xs),
+        const SizedBox(height: BoLuiSpace.xs),
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
@@ -88,10 +88,10 @@ class PlanBar extends StatelessWidget {
             backgroundColor: c.surfaceVariant,
           ),
         ),
-        const SizedBox(height: SakuSpace.xs),
+        const SizedBox(height: BoLuiSpace.xs),
         Text(
           [percentText(l, line), ?words].join(' · '),
-          style: SakuType.caption.copyWith(color: statusColor(c, line.status)),
+          style: BoLuiType.caption.copyWith(color: statusColor(c, line.status)),
         ),
       ],
     );

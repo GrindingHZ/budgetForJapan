@@ -13,7 +13,7 @@ export const REACTION_THROTTLE_MINUTES = 10;
 /** Longest name or shop we put in a push line (FCM shows ~2 lines anyway). */
 export const PUSH_NAME_MAX = 60;
 
-export const PUSH_TITLE = 'Saku';
+export const PUSH_TITLE = 'BoLui';
 
 export interface NotificationPayloads {
   friend_request_received: { fromName: string; requestId: string };

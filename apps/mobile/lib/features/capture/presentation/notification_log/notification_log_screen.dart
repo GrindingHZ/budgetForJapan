@@ -26,14 +26,14 @@ String dispositionLabel(AppLocalizations l, NotificationDisposition d) =>
     };
 
 /// Notification log (BR-CAP-03): the latest 200 notifications of the ticked
-/// apps, with what Saku did with each.
+/// apps, with what BoLui did with each.
 class NotificationLogScreen extends ConsumerWidget {
   const NotificationLogScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final state = ref.watch(notificationLogControllerProvider);
     final controller = ref.read(notificationLogControllerProvider.notifier);
     final now = ref.watch(clockProvider).now();
@@ -62,13 +62,13 @@ class NotificationLogScreen extends ConsumerWidget {
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(
-                horizontal: SakuSpace.m,
-                vertical: SakuSpace.s,
+                horizontal: BoLuiSpace.m,
+                vertical: BoLuiSpace.s,
               ),
               children: [
                 for (final f in LogFilter.values)
                   Padding(
-                    padding: const EdgeInsets.only(right: SakuSpace.s),
+                    padding: const EdgeInsets.only(right: BoLuiSpace.s),
                     child: ChoiceChip(
                       key: Key('log-filter-${f.name}'),
                       label: Text(switch (f) {
@@ -90,11 +90,11 @@ class NotificationLogScreen extends ConsumerWidget {
                 : state.shown.isEmpty
                 ? Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(SakuSpace.l),
+                      padding: const EdgeInsets.all(BoLuiSpace.l),
                       child: Text(
                         l.logEmpty,
                         textAlign: TextAlign.center,
-                        style: SakuType.body.copyWith(color: c.muted),
+                        style: BoLuiType.body.copyWith(color: c.muted),
                       ),
                     ),
                   )
@@ -139,7 +139,7 @@ class _LogRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final app =
         ref.watch(appLabelsProvider(row.packageName)).value ?? row.packageName;
     final waiting =
@@ -149,7 +149,7 @@ class _LogRow extends ConsumerWidget {
       isThreeLine: true,
       title: Text(
         '$app · ${DateLabels.dayTime(row.postTime, now: now)}',
-        style: SakuType.label,
+        style: BoLuiType.label,
       ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,10 +159,10 @@ class _LogRow extends ConsumerWidget {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: SakuSpace.xs),
+          const SizedBox(height: BoLuiSpace.xs),
           Text(
             forced ? l.madeCard : dispositionLabel(l, row.disposition),
-            style: SakuType.caption.copyWith(
+            style: BoLuiType.caption.copyWith(
               color: waiting ? c.received : c.muted,
             ),
           ),

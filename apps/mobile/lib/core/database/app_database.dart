@@ -7,7 +7,7 @@ import 'migrations/migration_steps.dart';
 
 part 'app_database.g.dart';
 
-/// The Saku database (spec 12.4). Both isolates (UI and capture) open the same
+/// The BoLui database (spec 12.4). Both isolates (UI and capture) open the same
 /// file with WAL and busy_timeout = 5000 ms (TR-CAP-01, see open_database.dart).
 @DriftDatabase(
   include: {

@@ -1,5 +1,5 @@
-name: saku
-description: "Saku – every ringgit, one swipe. Android money app for Malaysia."
+name: bolui
+description: "BoLui – every ringgit, one swipe. Android money app for Malaysia."
 publish_to: 'none'
 
 version: 0.1.0+1
@@ -62,8 +62,8 @@ flutter:
 
 # patrol_cli settings (docs/runbooks/e2e-emulator.md).
 patrol:
-  app_name: Saku Dev
+  app_name: BoLui Dev
   test_directory: integration_test
   android:
-    package_name: my.saku.app.dev
+    package_name: my.bolui.app.dev
     flavor: dev

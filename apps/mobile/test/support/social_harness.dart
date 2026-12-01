@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:saku/core/l10n/l10n.dart';
-import 'package:saku/core/router/app_router.dart';
-import 'package:saku/core/theme/app_theme.dart';
+import 'package:bolui/core/l10n/l10n.dart';
+import 'package:bolui/core/router/app_router.dart';
+import 'package:bolui/core/theme/app_theme.dart';
 
 import 'harness.dart';
 

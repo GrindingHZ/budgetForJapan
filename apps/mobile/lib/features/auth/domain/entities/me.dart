@@ -1,4 +1,4 @@
-/// The Saku profile of the signed-in user (GET /v1/me).
+/// The BoLui profile of the signed-in user (GET /v1/me).
 class Me {
   const Me({
     required this.id,

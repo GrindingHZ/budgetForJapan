@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/core/router/deep_links.dart';
-import 'package:saku/features/capture/data/services/payment_apps.dart';
-import 'package:saku/features/feed/presentation/screens/post_detail_screen.dart';
-import 'package:saku/features/friends/presentation/screens/add_friend_screen.dart';
-import 'package:saku/features/groups/presentation/screens/group_screen.dart';
-import 'package:saku/features/onboarding/domain/onboarding_rules.dart';
-import 'package:saku/features/posts/domain/entities/post.dart';
-import 'package:saku/features/posts/presentation/screens/share_sheet_screen.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/core/router/deep_links.dart';
+import 'package:bolui/features/capture/data/services/payment_apps.dart';
+import 'package:bolui/features/feed/presentation/screens/post_detail_screen.dart';
+import 'package:bolui/features/friends/presentation/screens/add_friend_screen.dart';
+import 'package:bolui/features/groups/presentation/screens/group_screen.dart';
+import 'package:bolui/features/onboarding/domain/onboarding_rules.dart';
+import 'package:bolui/features/posts/domain/entities/post.dart';
+import 'package:bolui/features/posts/presentation/screens/share_sheet_screen.dart';
 
 import '../../support/fake_social.dart';
 import '../../support/harness.dart';
@@ -26,10 +26,10 @@ void main() {
   }
 
   appTest(
-    'TC-FRD-02 saku://friend/<code> → /friends/add?code= confirm screen',
+    'TC-FRD-02 bolui://friend/<code> → /friends/add?code= confirm screen',
     (tester, app) async {
       await existingUser(app);
-      final location = deepLinkLocation(Uri.parse('saku://friend/K7Q2MZ9D'))!;
+      final location = deepLinkLocation(Uri.parse('bolui://friend/K7Q2MZ9D'))!;
       await pumpAppRouter(tester, app, location: location, extra: s.overrides);
       await tester.pumpAndSettle();
       expect(find.byType(AddFriendScreen), findsOneWidget);
@@ -38,13 +38,13 @@ void main() {
     },
   );
 
-  appTest('saku://post/<id> → /posts/<id>', (tester, app) async {
+  appTest('bolui://post/<id> → /posts/<id>', (tester, app) async {
     await existingUser(app);
     s.posts.posts['p1'] = post('p1');
     await pumpAppRouter(
       tester,
       app,
-      location: deepLinkLocation(Uri.parse('saku://post/p1'))!,
+      location: deepLinkLocation(Uri.parse('bolui://post/p1'))!,
       extra: s.overrides,
     );
     await tester.pumpAndSettle();
@@ -52,7 +52,7 @@ void main() {
     expect(find.text('ZUS COFFEE'), findsOneWidget);
   });
 
-  appTest('saku://group/<id> → /groups/<id> with the leaderboard', (
+  appTest('bolui://group/<id> → /groups/<id> with the leaderboard', (
     tester,
     app,
   ) async {
@@ -62,7 +62,7 @@ void main() {
     await pumpAppRouter(
       tester,
       app,
-      location: deepLinkLocation(Uri.parse('saku://group/g1'))!,
+      location: deepLinkLocation(Uri.parse('bolui://group/g1'))!,
       extra: s.overrides,
     );
     await tester.pumpAndSettle();

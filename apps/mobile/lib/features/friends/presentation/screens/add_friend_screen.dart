@@ -13,7 +13,7 @@ import '../widgets/person_tile.dart';
 import 'friends_tab.dart';
 
 /// Add friend (BR-FRD-01): exact username search or a friend code. With
-/// [code] (a scanned QR or the `saku://friend/<code>` link →
+/// [code] (a scanned QR or the `bolui://friend/<code>` link →
 /// `/friends/add?code=`) it is a confirm screen (TC-FRD-02).
 class AddFriendScreen extends StatelessWidget {
   const AddFriendScreen({super.key, this.code});
@@ -80,28 +80,28 @@ class _ConfirmCodeBodyState extends ConsumerState<_ConfirmCodeBody> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final code = widget.code;
     if (code == null) {
       return Center(
         child: Text(
           l.friendsCodeInvalid,
           key: const Key('add-friend-invalid'),
-          style: SakuType.body.copyWith(color: c.muted),
+          style: BoLuiType.body.copyWith(color: c.muted),
         ),
       );
     }
     final sent = _sent;
     return ListView(
-      padding: const EdgeInsets.all(SakuSpace.m),
+      padding: const EdgeInsets.all(BoLuiSpace.m),
       children: [
-        Text(l.friendsConfirmTitle, style: SakuType.title),
-        const SizedBox(height: SakuSpace.s),
+        Text(l.friendsConfirmTitle, style: BoLuiType.title),
+        const SizedBox(height: BoLuiSpace.s),
         Text(
           l.friendsConfirmBody,
-          style: SakuType.body.copyWith(color: c.muted),
+          style: BoLuiType.body.copyWith(color: c.muted),
         ),
-        const SizedBox(height: SakuSpace.m),
+        const SizedBox(height: BoLuiSpace.m),
         Card(
           child: ListTile(
             leading: const Icon(Icons.qr_code_2),
@@ -109,19 +109,19 @@ class _ConfirmCodeBodyState extends ConsumerState<_ConfirmCodeBody> {
             subtitle: Text(
               code,
               key: const Key('add-friend-code-value'),
-              style: SakuType.title,
+              style: BoLuiType.title,
             ),
           ),
         ),
-        const SizedBox(height: SakuSpace.m),
+        const SizedBox(height: BoLuiSpace.m),
         if (sent != null) ...[
           PersonTile(user: sent.user),
           Text(
             _sentText(l, sent),
             key: const Key('add-friend-result'),
-            style: SakuType.body,
+            style: BoLuiType.body,
           ),
-          const SizedBox(height: SakuSpace.m),
+          const SizedBox(height: BoLuiSpace.m),
           OutlinedButton(
             key: const Key('add-friend-done'),
             onPressed: () => Navigator.of(context).maybePop(),
@@ -130,11 +130,11 @@ class _ConfirmCodeBodyState extends ConsumerState<_ConfirmCodeBody> {
         ] else ...[
           if (_error != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: SakuSpace.s),
+              padding: const EdgeInsets.only(bottom: BoLuiSpace.s),
               child: Text(
                 _error!,
                 key: const Key('add-friend-error'),
-                style: SakuType.body.copyWith(color: c.danger),
+                style: BoLuiType.body.copyWith(color: c.danger),
               ),
             ),
           FilledButton(
@@ -238,13 +238,13 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final found = _found;
     return ListView(
-      padding: const EdgeInsets.all(SakuSpace.m),
+      padding: const EdgeInsets.all(BoLuiSpace.m),
       children: [
-        Text(l.friendsByUsername, style: SakuType.label),
-        const SizedBox(height: SakuSpace.s),
+        Text(l.friendsByUsername, style: BoLuiType.label),
+        const SizedBox(height: BoLuiSpace.s),
         Row(
           children: [
             Expanded(
@@ -260,7 +260,7 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
                 ),
               ),
             ),
-            const SizedBox(width: SakuSpace.s),
+            const SizedBox(width: BoLuiSpace.s),
             FilledButton(
               key: const Key('add-friend-search'),
               onPressed: _searching ? null : _search,
@@ -270,24 +270,24 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
         ),
         if (_searchError != null)
           Padding(
-            padding: const EdgeInsets.only(top: SakuSpace.s),
+            padding: const EdgeInsets.only(top: BoLuiSpace.s),
             child: Text(
               _searchError!,
-              style: SakuType.body.copyWith(color: c.danger),
+              style: BoLuiType.body.copyWith(color: c.danger),
             ),
           ),
         if (_searched && found == null)
           Padding(
-            padding: const EdgeInsets.only(top: SakuSpace.s),
+            padding: const EdgeInsets.only(top: BoLuiSpace.s),
             child: Text(
               l.friendsNoUser,
               key: const Key('add-friend-none'),
-              style: SakuType.body.copyWith(color: c.muted),
+              style: BoLuiType.body.copyWith(color: c.muted),
             ),
           ),
         if (found != null)
           Card(
-            margin: const EdgeInsets.only(top: SakuSpace.s),
+            margin: const EdgeInsets.only(top: BoLuiSpace.s),
             child: PersonTile(
               key: const Key('add-friend-found'),
               user: found,
@@ -296,7 +296,7 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
                       _sent[found.id]!.isFriendship
                           ? l.friendsTag
                           : l.friendsRequested,
-                      style: SakuType.label.copyWith(color: c.muted),
+                      style: BoLuiType.label.copyWith(color: c.muted),
                     )
                   : FilledButton(
                       key: const Key('add-friend-send'),
@@ -305,9 +305,9 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
                     ),
             ),
           ),
-        const SizedBox(height: SakuSpace.l),
-        Text(l.friendsByCode, style: SakuType.label),
-        const SizedBox(height: SakuSpace.s),
+        const SizedBox(height: BoLuiSpace.l),
+        Text(l.friendsByCode, style: BoLuiType.label),
+        const SizedBox(height: BoLuiSpace.s),
         Row(
           children: [
             Expanded(
@@ -319,7 +319,7 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
                 decoration: InputDecoration(hintText: l.friendsCodeHint),
               ),
             ),
-            const SizedBox(width: SakuSpace.s),
+            const SizedBox(width: BoLuiSpace.s),
             OutlinedButton(
               key: const Key('add-friend-send-typed-code'),
               onPressed: _sendCode,
@@ -329,14 +329,14 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
         ),
         if (_codeMessage != null)
           Padding(
-            padding: const EdgeInsets.only(top: SakuSpace.s),
+            padding: const EdgeInsets.only(top: BoLuiSpace.s),
             child: Text(
               _codeMessage!,
               key: const Key('add-friend-code-message'),
-              style: SakuType.body,
+              style: BoLuiType.body,
             ),
           ),
-        const SizedBox(height: SakuSpace.l),
+        const SizedBox(height: BoLuiSpace.l),
         OutlinedButton.icon(
           key: const Key('add-friend-scan'),
           onPressed: () => scanFriendQr(context),

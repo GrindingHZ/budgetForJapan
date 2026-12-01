@@ -82,8 +82,8 @@ jobs:
       - name: Read releases bucket from SSM
         id: rel
         run: |
-          echo "bucket=$(aws ssm get-parameter --name /saku/prod/releases/bucket-name --query Parameter.Value --output text)" >> "$GITHUB_OUTPUT"
-          echo "base=$(aws ssm get-parameter --name /saku/prod/releases/base-url --query Parameter.Value --output text)" >> "$GITHUB_OUTPUT"
+          echo "bucket=$(aws ssm get-parameter --name /bolui/prod/releases/bucket-name --query Parameter.Value --output text)" >> "$GITHUB_OUTPUT"
+          echo "base=$(aws ssm get-parameter --name /bolui/prod/releases/base-url --query Parameter.Value --output text)" >> "$GITHUB_OUTPUT"
 
       - name: Write signing config (never committed; TR-VC-08)
         env:
@@ -131,14 +131,14 @@ jobs:
           APK: ${{ steps.sha.outputs.apk }}
           SUM: ${{ steps.sha.outputs.sum }}
         run: |
-          key="android/$CODE/saku-$NAME.apk"
+          key="android/$CODE/bolui-$NAME.apk"
           if aws s3api head-object --bucket "$BUCKET" --key "$key" >/dev/null 2>&1; then
             echo "::error::$key already exists; versionCode must increase with every release"; exit 1
           fi
           aws s3 cp "$APK" "s3://$BUCKET/$key" \
             --content-type application/vnd.android.package-archive \
             --metadata "sha256=$SUM"
-          printf '%s  saku-%s.apk\n' "$SUM" "$NAME" > "$RUNNER_TEMP/sha256.txt"
+          printf '%s  bolui-%s.apk\n' "$SUM" "$NAME" > "$RUNNER_TEMP/sha256.txt"
           aws s3 cp "$RUNNER_TEMP/sha256.txt" "s3://$BUCKET/android/$CODE/sha256.txt" --content-type text/plain
 
       - name: Write android/latest.json (last)
@@ -151,8 +151,8 @@ jobs:
           SUM: ${{ steps.sha.outputs.sum }}
         run: |
           notes=$(gh release view "$TAG" --json body --jq .body 2>/dev/null | head -c 2000 || true)
-          [ -n "$notes" ] || notes="Saku $NAME"
-          jq -n --argjson code "$CODE" --arg name "$NAME" --arg url "$BASE/android/$CODE/saku-$NAME.apk" \
+          [ -n "$notes" ] || notes="BoLui $NAME"
+          jq -n --argjson code "$CODE" --arg name "$NAME" --arg url "$BASE/android/$CODE/bolui-$NAME.apk" \
             --arg sha "$SUM" --arg notes "$notes" \
             '{versionCode:$code, versionName:$name, apkUrl:$url, sha256:$sha, notes:$notes}' > "$RUNNER_TEMP/latest.json"
           cat "$RUNNER_TEMP/latest.json"
@@ -165,8 +165,8 @@ jobs:
           APK: ${{ steps.sha.outputs.apk }}
           NAME: ${{ steps.ver.outputs.name }}
         run: |
-          cp "$APK" "$RUNNER_TEMP/saku-$NAME.apk"
-          gh release upload "$TAG" "$RUNNER_TEMP/saku-$NAME.apk" "$RUNNER_TEMP/sha256.txt" --clobber || \
+          cp "$APK" "$RUNNER_TEMP/bolui-$NAME.apk"
+          gh release upload "$TAG" "$RUNNER_TEMP/bolui-$NAME.apk" "$RUNNER_TEMP/sha256.txt" --clobber || \
             echo "::warning::No GitHub Release for $TAG; APK is in S3 only."
 
       - name: Remove signing material

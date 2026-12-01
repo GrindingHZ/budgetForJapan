@@ -83,7 +83,7 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final categories = ref.watch(categoryMapProvider);
     final now = ref.watch(clockProvider).now();
     final paidAt = _paidAt ?? now.millisecondsSinceEpoch;
@@ -95,20 +95,20 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.all(SakuSpace.m),
+                padding: const EdgeInsets.all(BoLuiSpace.m),
                 children: [
                   Center(
                     child: Text(
                       '${_type == PaymentType.received ? '+ ' : ''}RM ${_amount.isEmpty ? '0' : _amount}',
                       key: const Key('add-amount'),
-                      style: SakuType.display.copyWith(
+                      style: BoLuiType.display.copyWith(
                         color: _type == PaymentType.received
                             ? c.received
                             : c.ink,
                       ),
                     ),
                   ),
-                  const SizedBox(height: SakuSpace.m),
+                  const SizedBox(height: BoLuiSpace.m),
                   Center(
                     child: SegmentedButton<PaymentType>(
                       key: const Key('add-type'),
@@ -129,7 +129,7 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
                       }),
                     ),
                   ),
-                  const SizedBox(height: SakuSpace.m),
+                  const SizedBox(height: BoLuiSpace.m),
                   Card(
                     child: Column(
                       children: [
@@ -195,7 +195,7 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
                   setState(() => _amount = AmountInput.press(_amount, k)),
             ),
             Padding(
-              padding: const EdgeInsets.all(SakuSpace.m),
+              padding: const EdgeInsets.all(BoLuiSpace.m),
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton(

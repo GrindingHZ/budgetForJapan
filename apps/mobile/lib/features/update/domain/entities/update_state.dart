@@ -5,7 +5,7 @@ enum UpdateError {
   /// The manifest could not be read (manual check only).
   checkFailed,
 
-  /// Android does not let Saku install apps yet ("allow from this source").
+  /// Android does not let BoLui install apps yet ("allow from this source").
   needsPermission,
 
   /// The download failed or ended early.

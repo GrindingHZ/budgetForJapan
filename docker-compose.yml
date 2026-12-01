@@ -1,16 +1,16 @@
-# Saku local stack (spec 15.1).
+# BoLui local stack (spec 15.1).
 #   make up        -> postgres, localstack, api, sim-worker
 #   make up-tools  -> same + adminer (profile "tools")
 # Containers reach each other by service name (postgres:5432, localstack:4566).
 # The phone/emulator reaches the host as 10.0.2.2 (TR-NET-04, TR-NET-05).
 # Host port for Postgres defaults to 5433 because 5432 is often taken by a local install.
 
-name: saku
+name: bolui
 
 x-api-env: &api-env
   NODE_ENV: development
   PORT: '3000'
-  DATABASE_URL: postgres://saku:saku@postgres:5432/saku
+  DATABASE_URL: postgres://bolui:bolui@postgres:5432/bolui
   AUTH_MODE: ${AUTH_MODE:-dev}
   CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
   CLERK_JWT_KEY: ${CLERK_JWT_KEY:-}
@@ -38,16 +38,16 @@ services:
     image: postgres:16
     restart: unless-stopped
     environment:
-      POSTGRES_DB: saku
-      POSTGRES_USER: saku
-      POSTGRES_PASSWORD: saku
+      POSTGRES_DB: bolui
+      POSTGRES_USER: bolui
+      POSTGRES_PASSWORD: bolui
       TZ: UTC
     ports:
       - '${POSTGRES_HOST_PORT:-5433}:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U saku -d saku']
+      test: ['CMD-SHELL', 'pg_isready -U bolui -d bolui']
       interval: 5s
       timeout: 5s
       retries: 20

@@ -1,13 +1,13 @@
 import { Duration, Stack } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import { Construct } from 'constructs';
-import { SakuConfig } from './config';
+import { BoLuiConfig } from './config';
 
 /**
  * GitHub Actions OIDC (no static AWS keys in CI). Creates the account's GitHub OIDC
  * provider unless -c githubOidcProviderArn=... points at an existing one.
  */
-export function githubOidcProvider(scope: Construct, config: SakuConfig): string {
+export function githubOidcProvider(scope: Construct, config: BoLuiConfig): string {
   if (config.githubOidcProviderArn) {
     return config.githubOidcProviderArn;
   }
@@ -25,7 +25,7 @@ export function githubOidcProvider(scope: Construct, config: SakuConfig): string
 export function githubRole(
   scope: Construct,
   id: string,
-  config: SakuConfig,
+  config: BoLuiConfig,
   providerArn: string,
   description: string,
 ): iam.Role {

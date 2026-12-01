@@ -4,17 +4,17 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:saku/core/database/app_database.dart';
-import 'package:saku/core/database/outbox_writer.dart';
-import 'package:saku/core/di/session.dart';
-import 'package:saku/core/l10n/l10n.dart';
-import 'package:saku/core/router/routes.dart';
-import 'package:saku/core/theme/app_theme.dart';
-import 'package:saku/features/auth/data/repositories/prefs_session_store.dart';
-import 'package:saku/features/auth/domain/repositories/auth_gateway.dart';
-import 'package:saku/features/auth/presentation/screens/account_screen.dart';
-import 'package:saku/features/auth/presentation/screens/auth_flow_screen.dart';
-import 'package:saku/features/sync/presentation/screens/sync_screens.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/database/outbox_writer.dart';
+import 'package:bolui/core/di/session.dart';
+import 'package:bolui/core/l10n/l10n.dart';
+import 'package:bolui/core/router/routes.dart';
+import 'package:bolui/core/theme/app_theme.dart';
+import 'package:bolui/features/auth/data/repositories/prefs_session_store.dart';
+import 'package:bolui/features/auth/domain/repositories/auth_gateway.dart';
+import 'package:bolui/features/auth/presentation/screens/account_screen.dart';
+import 'package:bolui/features/auth/presentation/screens/auth_flow_screen.dart';
+import 'package:bolui/features/sync/presentation/screens/sync_screens.dart';
 
 import '../../support/fake_auth.dart';
 import '../../support/harness.dart';
@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // BR-PRV-01: the upload notice before any sync.
-    expect(find.text('What Saku uploads'), findsWidgets);
+    expect(find.text('What BoLui uploads'), findsWidgets);
     expect(hooks.events, isEmpty);
     await tester.tap(find.byKey(const Key('consent-agree')));
     await tester.pumpAndSettle();

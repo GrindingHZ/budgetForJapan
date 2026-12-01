@@ -1,7 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/capture/domain/rules/notification_parser.dart';
-import 'package:saku/features/capture/domain/rules/types.dart';
+import 'package:bolui/features/capture/domain/rules/notification_parser.dart';
+import 'package:bolui/features/capture/domain/rules/types.dart';
 
 Decimal d(String s) => Decimal.parse(s);
 

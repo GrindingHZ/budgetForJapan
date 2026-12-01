@@ -15,10 +15,10 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
 import { appEnvironment, appSecrets, grantMedia } from './app-container';
-import { SakuConfig, ssmNames } from './config';
+import { BoLuiConfig, ssmNames } from './config';
 
 export interface ApiStackProps extends StackProps {
-  readonly config: SakuConfig;
+  readonly config: BoLuiConfig;
   readonly vpc: ec2.IVpc;
   readonly dbSecurityGroup: ec2.ISecurityGroup;
   readonly mediaBucket: s3.IBucket;
@@ -66,7 +66,7 @@ export class ApiStack extends Stack {
     });
 
     const logGroup = new logs.LogGroup(this, 'ApiLogs', {
-      logGroupName: `/saku/${config.envName}/api`,
+      logGroupName: `/bolui/${config.envName}/api`,
       retention: logs.RetentionDays.ONE_MONTH,
       removalPolicy: RemovalPolicy.DESTROY,
     });
@@ -103,7 +103,7 @@ export class ApiStack extends Stack {
     // and the task -> RDS rule live here and no reference points back at this stack.
     const serviceSg = new ec2.SecurityGroup(this, 'ServiceSg', {
       vpc: props.vpc,
-      description: 'Saku API tasks',
+      description: 'BoLui API tasks',
       allowAllOutbound: true,
     });
     new ec2.CfnSecurityGroupIngress(this, 'DbFromApi', {
@@ -132,7 +132,7 @@ export class ApiStack extends Stack {
 
     const albSg = new ec2.SecurityGroup(this, 'AlbSg', {
       vpc: props.vpc,
-      description: 'Saku API load balancer',
+      description: 'BoLui API load balancer',
       allowAllOutbound: false,
     });
     albSg.addIngressRule(ec2.Peer.anyIpv4(), ec2.Port.tcp(443), 'HTTPS');

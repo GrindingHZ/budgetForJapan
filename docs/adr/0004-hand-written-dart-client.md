@@ -8,7 +8,7 @@
 
 Spec TR-API-00 and 11.3 say the Dart client and models are generated from `openapi.json` with openapi-generator (`dart-dio`) into `packages/api-contract`.
 
-When we tried this for Saku, the generated `dart-dio` output did not fit the rest of the app:
+When we tried this for BoLui, the generated `dart-dio` output did not fit the rest of the app:
 
 - It uses `built_value` / `built_collection` and its own build_runner step. That conflicts with the drift and freezed build_runner setup in `apps/mobile` (builder ordering, duplicate `part` files, and slow, fragile builds).
 - Its package constraints (built_value, analyzer, dio versions) do not resolve together with our pins on Dart 3.11 / Flutter 3.41.4 (ADR 0006).

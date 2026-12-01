@@ -36,11 +36,11 @@ describe('env schema (spec 13.11)', () => {
       ...base,
       AUTH_MODE: 'clerk',
       CLERK_JWT_KEY: 'line1\\nline2',
-      CLERK_AUTHORIZED_PARTIES: 'my.saku.app, my.saku.app.dev ,',
+      CLERK_AUTHORIZED_PARTIES: 'my.bolui.app, my.bolui.app.dev ,',
       S3_FORCE_PATH_STYLE: 'true',
       NODE_ENV: 'production',
     });
-    expect(c.clerk.authorizedParties).toEqual(['my.saku.app', 'my.saku.app.dev']);
+    expect(c.clerk.authorizedParties).toEqual(['my.bolui.app', 'my.bolui.app.dev']);
     expect(c.clerk.jwtKey).toBe('line1\nline2');
     expect(c.s3.forcePathStyle).toBe(true);
     expect(c.isProduction).toBe(true);

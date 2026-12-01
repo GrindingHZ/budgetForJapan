@@ -137,17 +137,17 @@ class _CategoryEditSheetState extends State<CategoryEditSheet> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final editing = _editing;
     final error = _touched ? _error : null;
     final linkable = editing == null || CategoryRules.canLinkWorksLike(editing);
     final options = CategoryRules.worksLikeOptions(_type, widget.categories);
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        SakuSpace.m,
+        BoLuiSpace.m,
         0,
-        SakuSpace.m,
-        MediaQuery.viewInsetsOf(context).bottom + SakuSpace.m,
+        BoLuiSpace.m,
+        MediaQuery.viewInsetsOf(context).bottom + BoLuiSpace.m,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -156,9 +156,9 @@ class _CategoryEditSheetState extends State<CategoryEditSheet> {
           children: [
             Text(
               editing == null ? l.addCategory : l.editCategory,
-              style: SakuType.title,
+              style: BoLuiType.title,
             ),
-            const SizedBox(height: SakuSpace.m),
+            const SizedBox(height: BoLuiSpace.m),
             TextField(
               key: const Key('category-name'),
               controller: _name,
@@ -174,7 +174,7 @@ class _CategoryEditSheetState extends State<CategoryEditSheet> {
               onSubmitted: (_) => _save(),
             ),
             if (editing == null) ...[
-              const SizedBox(height: SakuSpace.s),
+              const SizedBox(height: BoLuiSpace.s),
               SegmentedButton<PaymentType>(
                 key: const Key('category-type'),
                 segments: [
@@ -191,10 +191,10 @@ class _CategoryEditSheetState extends State<CategoryEditSheet> {
                 }),
               ),
             ],
-            const SizedBox(height: SakuSpace.m),
+            const SizedBox(height: BoLuiSpace.m),
             if (_type == PaymentType.spent) ...[
-              Text(l.fieldBucket, style: SakuType.label),
-              const SizedBox(height: SakuSpace.xs),
+              Text(l.fieldBucket, style: BoLuiType.label),
+              const SizedBox(height: BoLuiSpace.xs),
               SegmentedButton<Bucket>(
                 key: const Key('category-bucket'),
                 showSelectedIcon: false,
@@ -208,22 +208,22 @@ class _CategoryEditSheetState extends State<CategoryEditSheet> {
                 selected: {_bucket},
                 onSelectionChanged: (s) => setState(() => _bucket = s.first),
               ),
-              const SizedBox(height: SakuSpace.xs),
+              const SizedBox(height: BoLuiSpace.xs),
               Text(
                 l.bucketAllMonths,
-                style: SakuType.caption.copyWith(color: c.muted),
+                style: BoLuiType.caption.copyWith(color: c.muted),
               ),
             ] else
               SwitchListTile(
                 key: const Key('category-income'),
                 contentPadding: EdgeInsets.zero,
                 title: Text(l.countsAsIncome),
-                subtitle: Text(l.countsAsIncomeHint, style: SakuType.caption),
+                subtitle: Text(l.countsAsIncomeHint, style: BoLuiType.caption),
                 value: _income,
                 onChanged: (v) => setState(() => _income = v),
               ),
             if (linkable) ...[
-              const SizedBox(height: SakuSpace.m),
+              const SizedBox(height: BoLuiSpace.m),
               DropdownButtonFormField<String?>(
                 key: const Key('category-works-like'),
                 isExpanded: true,
@@ -245,26 +245,26 @@ class _CategoryEditSheetState extends State<CategoryEditSheet> {
                 ],
                 onChanged: (v) => setState(() => _worksLike = v),
               ),
-              const SizedBox(height: SakuSpace.xs),
+              const SizedBox(height: BoLuiSpace.xs),
               Text(
                 l.worksLikeHint,
-                style: SakuType.caption.copyWith(color: c.muted),
+                style: BoLuiType.caption.copyWith(color: c.muted),
               ),
             ] else ...[
-              const SizedBox(height: SakuSpace.m),
+              const SizedBox(height: BoLuiSpace.m),
               Text(
                 l.defaultCategoryNote,
-                style: SakuType.caption.copyWith(color: c.muted),
+                style: BoLuiType.caption.copyWith(color: c.muted),
               ),
             ],
-            const SizedBox(height: SakuSpace.l),
+            const SizedBox(height: BoLuiSpace.l),
             FilledButton(
               key: const Key('category-save'),
               onPressed: _save,
               child: Text(l.save),
             ),
             if (editing != null && CategoryRules.canArchive(editing)) ...[
-              const SizedBox(height: SakuSpace.s),
+              const SizedBox(height: BoLuiSpace.s),
               OutlinedButton(
                 key: const Key('category-archive'),
                 style: OutlinedButton.styleFrom(foregroundColor: c.danger),

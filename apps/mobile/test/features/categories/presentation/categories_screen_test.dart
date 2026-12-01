@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/categories/presentation/screens/categories_screen.dart';
+import 'package:bolui/features/categories/presentation/screens/categories_screen.dart';
 
 import '../../../support/harness.dart';
 

@@ -3,7 +3,7 @@ import { App } from 'aws-cdk-lib';
 /** Deployment environments. AWS dev serves the app's staging flavor, AWS prod the prod flavor (spec 12.8). */
 export type EnvName = 'dev' | 'prod';
 
-export interface SakuConfig {
+export interface BoLuiConfig {
   /** dev | prod (-c env=dev). */
   readonly envName: EnvName;
   /** Value of APP_ENV checked against the app's X-App-Env header (TR-NET-08). */
@@ -29,7 +29,7 @@ export interface SakuConfig {
   /** Existing GitHub OIDC provider ARN; when unset the api stack creates one. */
   readonly githubOidcProviderArn?: string;
   readonly alarmEmail?: string;
-  /** Stack/resource name prefix, e.g. saku-dev. */
+  /** Stack/resource name prefix, e.g. bolui-dev. */
   readonly prefix: string;
 }
 
@@ -43,7 +43,7 @@ function str(v: unknown): string | undefined {
  * Reads configuration from CDK context only (no AWS calls, no lookups).
  * Top-level context (-c key=value) overrides the per-environment block in cdk.json.
  */
-export function loadConfig(app: App): SakuConfig {
+export function loadConfig(app: App): BoLuiConfig {
   const envName = app.node.tryGetContext('env') as string | undefined;
   if (envName !== 'dev' && envName !== 'prod') {
     throw new Error(`Pass -c env=dev or -c env=prod (got ${String(envName)})`);
@@ -59,7 +59,7 @@ export function loadConfig(app: App): SakuConfig {
     : typeof azRaw === 'string'
       ? azRaw.split(',')
       : [`${region}a`, `${region}b`];
-  const domain = str(get('domain')) ?? 'saku.example';
+  const domain = str(get('domain')) ?? 'bolui.example';
   const apiHostname = envName === 'prod' ? `api.${domain}` : `api-dev.${domain}`;
   const certificateArn =
     str(get('certificateArn')) ??
@@ -80,22 +80,22 @@ export function loadConfig(app: App): SakuConfig {
     apiDesiredCount: Number.isFinite(desired) ? desired : 2,
     minAppVersion: String(get('minAppVersion') ?? '1'),
     clerkAuthorizedParties: str(get('clerkAuthorizedParties')) ?? '',
-    githubRepo: str(get('githubRepo')) ?? 'saku-app/saku',
+    githubRepo: str(get('githubRepo')) ?? 'bolui-app/bolui',
     githubOidcProviderArn: str(get('githubOidcProviderArn')),
     alarmEmail: str(get('alarmEmail')),
-    prefix: `saku-${envName}`,
+    prefix: `bolui-${envName}`,
   };
 }
 
 /** SSM parameter names read by .github/workflows/deploy.yml and release-mobile.yml. */
 export const ssmNames = (env: EnvName) => ({
-  clusterName: `/saku/${env}/api/cluster-name`,
-  serviceName: `/saku/${env}/api/service-name`,
-  ecrRepoUri: `/saku/${env}/api/ecr-repo-uri`,
-  privateSubnetIds: `/saku/${env}/network/private-subnet-ids`,
-  jobsTaskFamily: `/saku/${env}/jobs/task-definition-family`,
-  jobsContainerName: `/saku/${env}/jobs/container-name`,
-  jobsSecurityGroupId: `/saku/${env}/jobs/security-group-id`,
-  releasesBucketName: `/saku/${env}/releases/bucket-name`,
-  releasesBaseUrl: `/saku/${env}/releases/base-url`,
+  clusterName: `/bolui/${env}/api/cluster-name`,
+  serviceName: `/bolui/${env}/api/service-name`,
+  ecrRepoUri: `/bolui/${env}/api/ecr-repo-uri`,
+  privateSubnetIds: `/bolui/${env}/network/private-subnet-ids`,
+  jobsTaskFamily: `/bolui/${env}/jobs/task-definition-family`,
+  jobsContainerName: `/bolui/${env}/jobs/container-name`,
+  jobsSecurityGroupId: `/bolui/${env}/jobs/security-group-id`,
+  releasesBucketName: `/bolui/${env}/releases/bucket-name`,
+  releasesBaseUrl: `/bolui/${env}/releases/base-url`,
 });

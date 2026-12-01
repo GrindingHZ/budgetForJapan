@@ -31,7 +31,7 @@ class SyncStatusScreen extends ConsumerWidget {
     final upgrade = ref.watch(upgradeRequiredProvider);
     final skew = ref.watch(clockSkewProvider);
     final now = ref.watch(clockProvider).now();
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final stateText = switch (run.phase) {
       SyncPhase.running => l.syncRunning,
       SyncPhase.waitingToRetry => l.syncRetryAt(
@@ -77,7 +77,7 @@ class SyncStatusScreen extends ConsumerWidget {
             trailing: Text(
               '${status.pending}',
               key: const Key('sync-pending'),
-              style: SakuType.title,
+              style: BoLuiType.title,
             ),
           ),
           ListTile(
@@ -100,11 +100,11 @@ class SyncStatusScreen extends ConsumerWidget {
               color: status.issues > 0 ? c.danger : c.muted,
             ),
             title: Text(l.syncIssues),
-            trailing: Text('${status.issues}', style: SakuType.title),
+            trailing: Text('${status.issues}', style: BoLuiType.title),
             onTap: () => context.push(Routes.syncIssues),
           ),
           Padding(
-            padding: const EdgeInsets.all(SakuSpace.m),
+            padding: const EdgeInsets.all(BoLuiSpace.m),
             child: FilledButton(
               key: const Key('sync-now'),
               onPressed: online && run.phase != SyncPhase.running

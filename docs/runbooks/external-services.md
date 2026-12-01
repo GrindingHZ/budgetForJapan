@@ -1,6 +1,6 @@
 # Setting up the external services
 
-Saku runs fully on a laptop with stand-ins (`AUTH_MODE=dev`, `AI_PROVIDER=fake`, no push). This runbook
+BoLui runs fully on a laptop with stand-ins (`AUTH_MODE=dev`, `AI_PROVIDER=fake`, no push). This runbook
 switches each stand-in for the real service, one at a time. Do them in this order: each step works on its
 own, and later steps (AWS) reuse the keys from earlier ones.
 
@@ -49,7 +49,7 @@ Check: Actions tab shows a green `ci` run for the latest commit.
 You need one **development** instance now and a **production** instance before release (TR-NET-06).
 
 ### Create the instance
-1. Sign up at clerk.com → Create application → name it `Saku`.
+1. Sign up at clerk.com → Create application → name it `BoLui`.
 2. Sign-in options: turn on **Email** with **Email verification code**, and **Google**. Turn **Password off**
    (BR-ACC-02: no passwords).
 3. Configure → **Native applications** → turn on the **Native API** (the Flutter SDK needs it).
@@ -92,7 +92,7 @@ Clerk must reach the API over the internet, so this is for AWS, or locally throu
 ### Google in production
 The development instance uses Clerk's shared Google credentials, so Google works with no extra setup.
 For the production instance:
-1. Google Cloud console → APIs & Services → OAuth consent screen (External, app name Saku).
+1. Google Cloud console → APIs & Services → OAuth consent screen (External, app name BoLui).
 2. Credentials → Create OAuth client → **Web application**. Authorized redirect URI: the one Clerk shows in
    SSO connections → Google → "Use custom credentials".
 3. Paste the client id and secret into Clerk. (The Android SHA-1 clients in TR-NET-06 are only needed if the
@@ -107,7 +107,7 @@ Home shows meiling's synced payments.
 
 1. console.anthropic.com → create an organisation → Billing → add credit.
 2. Settings → **Limits** → set a monthly spend limit (Appendix F: the cost alarm for the hackathon).
-3. API keys → Create key `saku-local`.
+3. API keys → Create key `bolui-local`.
 4. Root `.env`:
    ```dotenv
    AI_PROVIDER=anthropic
@@ -130,7 +130,7 @@ curl localhost:3000/v1/insights/2026-10 -H 'X-Dev-User: danieltan' -H 'X-App-Env
 returns a summary written by Claude (`summarySource: "ai"`, a template is used if Claude's text fails the
 checks in TR-AI-12).
 
-Use a separate key per environment (`saku-dev`, `saku-prod`) so one can be revoked alone.
+Use a separate key per environment (`bolui-dev`, `bolui-prod`) so one can be revoked alone.
 
 ---
 
@@ -139,10 +139,10 @@ Use a separate key per environment (`saku-dev`, `saku-prod`) so one can be revok
 Spec 12.8: the dev and staging apps use a **dev** Firebase project, prod uses a **prod** project.
 
 ### Dev project
-1. console.firebase.google.com → Add project → `saku-dev` (Analytics not needed).
+1. console.firebase.google.com → Add project → `bolui-dev` (Analytics not needed).
 2. Project overview → **Add app → Android**:
-   - package name `my.saku.app.dev` → Register → download `google-services.json`;
-   - add a second Android app `my.saku.app.staging` the same way and download the file again (it now lists
+   - package name `my.bolui.app.dev` → Register → download `google-services.json`;
+   - add a second Android app `my.bolui.app.staging` the same way and download the file again (it now lists
      both apps).
 3. Put the file in both flavor folders:
    ```bash
@@ -154,7 +154,7 @@ Spec 12.8: the dev and staging apps use a **dev** Firebase project, prod uses a 
 4. Server key: Project settings → **Service accounts** → Generate new private key → a JSON file. Put it in
    `.env` on one line, in single quotes:
    ```bash
-   echo "FCM_SERVICE_ACCOUNT_JSON='$(jq -c . ~/Downloads/saku-dev-firebase-adminsdk.json)'" >> .env
+   echo "FCM_SERVICE_ACCOUNT_JSON='$(jq -c . ~/Downloads/bolui-dev-firebase-adminsdk.json)'" >> .env
    ```
    Keep that JSON file out of the repo (it is a real credential).
 5. `docker compose up -d api`.
@@ -173,7 +173,7 @@ shows a notification on the emulator. Then sign in as danieltan on a second emul
 Housemates PJ: meiling gets "Daniel Tan shared a payment: …".
 
 ### Prod project
-Repeat with project `saku-prod` and package `my.saku.app` → `apps/mobile/android/app/src/prod/google-services.json`
+Repeat with project `bolui-prod` and package `my.bolui.app` → `apps/mobile/android/app/src/prod/google-services.json`
 (git-ignored; CI writes it from a secret). Its service-account JSON goes in AWS Secrets Manager, not `.env`.
 
 ---
@@ -184,22 +184,22 @@ Release APKs must always be signed with the same key, or phones cannot update (1
 
 1. Make the key once and back it up somewhere safe (password manager or a vault):
    ```bash
-   keytool -genkeypair -v -keystore ~/saku-release.jks -alias saku -keyalg RSA -keysize 4096 -validity 10000
+   keytool -genkeypair -v -keystore ~/bolui-release.jks -alias bolui -keyalg RSA -keysize 4096 -validity 10000
    ```
 2. Local release builds: create `apps/mobile/android/key.properties` (git-ignored):
    ```properties
-   storeFile=/Users/<you>/saku-release.jks
+   storeFile=/Users/<you>/bolui-release.jks
    storePassword=...
-   keyAlias=saku
+   keyAlias=bolui
    keyPassword=...
    ```
    Then, from `apps/mobile`: `fvm flutter build apk --flavor prod --release --dart-define-from-file=env/prod.json`.
    (Without `key.properties` a release build falls back to the debug key, which phones cannot update from.)
 3. CI (`release-mobile.yml`): add GitHub **secrets**
-   - `ANDROID_KEYSTORE_BASE64` = output of `base64 -i ~/saku-release.jks`
+   - `ANDROID_KEYSTORE_BASE64` = output of `base64 -i ~/bolui-release.jks`
    - `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`
 4. If Google sign-in ever moves to native: register the SHA-1 of this key
-   (`keytool -list -v -keystore ~/saku-release.jks -alias saku`) in Google Cloud (TR-NET-06).
+   (`keytool -list -v -keystore ~/bolui-release.jks -alias bolui`) in Google Cloud (TR-NET-06).
 
 ---
 
@@ -223,14 +223,14 @@ Full detail is in [deploy-aws.md](deploy-aws.md); this is the order of the first
    npx cdk bootstrap aws://<account id>/ap-southeast-5
    npx cdk deploy --all $ARGS -c apiDesiredCount=0
    ```
-7. **Secrets**: Secrets Manager → `saku-dev/app` → set `CLERK_SECRET_KEY`, `CLERK_JWT_KEY`,
+7. **Secrets**: Secrets Manager → `bolui-dev/app` → set `CLERK_SECRET_KEY`, `CLERK_JWT_KEY`,
    `CLERK_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY`, `FCM_SERVICE_ACCOUNT_JSON` (from steps 2–4; use the Clerk
    **production** instance and Firebase **prod** project for prod).
 8. **GitHub → AWS** (no stored AWS keys; OIDC): GitHub variable `AWS_DEPLOY_ROLE_ARN_DEV` = the role
-   `saku-dev-deploy-github` shown in the jobs stack outputs.
+   `bolui-dev-deploy-github` shown in the jobs stack outputs.
 9. **First image**: GitHub → Actions → `deploy` → Run workflow (environment dev). It builds the API image,
    runs migrations, and deploys.
-10. **Start the service**: `npx cdk deploy saku-dev-api $ARGS` (back to 2 tasks).
+10. **Start the service**: `npx cdk deploy bolui-dev-api $ARGS` (back to 2 tasks).
 11. **DNS**: point `api-dev.<domain>` at the `AlbDnsName` output.
 12. **App**: set `apps/mobile/env/staging.json` `API_BASE_URL` to `https://api-dev.<domain>` and its Clerk
     publishable key; build the staging flavor.
@@ -265,12 +265,12 @@ These need hardware, not accounts. Do them before the first release:
 |---|---|---|---|
 | `ANDROID_KEYSTORE_BASE64` | secret | release-mobile | `base64` of the release keystore |
 | `ANDROID_KEYSTORE_PASSWORD` | secret | release-mobile | keystore password |
-| `ANDROID_KEY_ALIAS` | secret | release-mobile | `saku` |
+| `ANDROID_KEY_ALIAS` | secret | release-mobile | `bolui` |
 | `ANDROID_KEY_PASSWORD` | secret | release-mobile | key password |
 | `CLERK_PUBLISHABLE_KEY_PROD` | secret | release-mobile | Clerk production `pk_live_…` |
 | `API_BASE_URL_PROD` | variable | release-mobile | `https://api.<domain>` |
-| `AWS_DEPLOY_ROLE_ARN_DEV` | variable (env dev) | deploy | role `saku-dev-deploy-github` |
-| `AWS_DEPLOY_ROLE_ARN_PROD` | variable (env prod) | deploy | role `saku-prod-deploy-github` |
-| `AWS_RELEASE_ROLE_ARN` | variable (env prod) | release-mobile | role `saku-prod-release-github` |
+| `AWS_DEPLOY_ROLE_ARN_DEV` | variable (env dev) | deploy | role `bolui-dev-deploy-github` |
+| `AWS_DEPLOY_ROLE_ARN_PROD` | variable (env prod) | deploy | role `bolui-prod-deploy-github` |
+| `AWS_RELEASE_ROLE_ARN` | variable (env prod) | release-mobile | role `bolui-prod-release-github` |
 | `AWS_DIFF_ROLE_ARN` | variable, optional | infra | read-only role for `cdk diff` comments |
 | `CDK_DEV_CONTEXT_ARGS` | variable, optional | infra | `-c account=… -c domain=… -c certificateArn=…` |

@@ -19,24 +19,24 @@ class InsightsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final online = ref.watch(onlineFeaturesEnabledProvider);
     final list = ref.watch(insightsListProvider);
     final now = ref.watch(clockProvider).now();
 
     Widget message(String text, {Key? key, Widget? action}) => ListView(
-      padding: const EdgeInsets.all(SakuSpace.l),
+      padding: const EdgeInsets.all(BoLuiSpace.l),
       children: [
         Icon(Icons.insights_outlined, size: 40, color: c.muted),
-        const SizedBox(height: SakuSpace.m),
+        const SizedBox(height: BoLuiSpace.m),
         Text(
           text,
           key: key,
           textAlign: TextAlign.center,
-          style: SakuType.body.copyWith(color: c.muted),
+          style: BoLuiType.body.copyWith(color: c.muted),
         ),
         if (action != null) ...[
-          const SizedBox(height: SakuSpace.m),
+          const SizedBox(height: BoLuiSpace.m),
           Center(child: action),
         ],
       ],
@@ -63,17 +63,17 @@ class InsightsScreen extends ConsumerWidget {
           data: (s) => s.items.isEmpty
               ? message(l.insightsEmpty, key: const Key('insights-empty'))
               : ListView(
-                  padding: const EdgeInsets.all(SakuSpace.m),
+                  padding: const EdgeInsets.all(BoLuiSpace.m),
                   children: [
                     for (final m in s.items) ...[
                       _MonthCard(month: m, now: now),
-                      const SizedBox(height: SakuSpace.s),
+                      const SizedBox(height: BoLuiSpace.s),
                     ],
                     if (s.hasMore)
                       Center(
                         child: s.loadingMore
                             ? const Padding(
-                                padding: EdgeInsets.all(SakuSpace.s),
+                                padding: EdgeInsets.all(BoLuiSpace.s),
                                 child: CircularProgressIndicator(),
                               )
                             : TextButton(
@@ -117,24 +117,24 @@ class _MonthCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final ai = month.summarySource == SummarySource.ai;
     return Card(
       child: ListTile(
         key: Key('insight-month-${month.month}'),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: SakuSpace.m,
-          vertical: SakuSpace.xs,
+          horizontal: BoLuiSpace.m,
+          vertical: BoLuiSpace.xs,
         ),
         leading: Icon(
           ai ? Icons.auto_awesome_outlined : Icons.list_alt_outlined,
           color: c.primary,
         ),
-        title: Text(month.monthLabel, style: SakuType.title),
+        title: Text(month.monthLabel, style: BoLuiType.title),
         subtitle: Text(
           '${ai ? l.insightsSourceAi : l.insightsSourceTemplate} · '
           '${l.insightsWrittenAt(DateLabels.dayTime(month.writtenAt.millisecondsSinceEpoch, now: now))}',
-          style: SakuType.caption.copyWith(color: c.muted),
+          style: BoLuiType.caption.copyWith(color: c.muted),
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push(Routes.insightMonth(month.month)),

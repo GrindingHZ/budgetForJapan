@@ -1,6 +1,6 @@
-# Saku
+# BoLui
 
-Saku is an Android money app for Malaysia. It **captures payments from bank and wallet notifications** (Maybank, Touch 'n Go, Grab, Google Wallet, plus a generic RM/MYR rule). You check each payment with a swipe. Saku **suggests categories** from your own history, a shared directory of businesses, and an AI guess that is only ever an option. It tracks a **50/30/20 plan** (Needs / Wants / Savings, by calendar month in Malaysia time), and adds friends, groups, posts, a monthly group **leaderboard** (lowest spending wins) and monthly **insights**.
+BoLui is an Android money app for Malaysia. It **captures payments from bank and wallet notifications** (Maybank, Touch 'n Go, Grab, Google Wallet, plus a generic RM/MYR rule). You check each payment with a swipe. BoLui **suggests categories** from your own history, a shared directory of businesses, and an AI guess that is only ever an option. It tracks a **50/30/20 plan** (Needs / Wants / Savings, by calendar month in Malaysia time), and adds friends, groups, posts, a monthly group **leaderboard** (lowest spending wins) and monthly **insights**.
 
 The product and technical spec is in [`docs/spec/full-spec-v1.txt`](docs/spec/full-spec-v1.txt). Decisions are in [`docs/adr/`](docs/adr/README.md). How-tos are in [`docs/runbooks/`](docs/runbooks).
 

@@ -64,26 +64,26 @@ class _QrScanScreenState extends State<QrScanScreen> {
             onDetect: _onDetect,
             errorBuilder: (context, error) => Center(
               child: Padding(
-                padding: const EdgeInsets.all(SakuSpace.l),
+                padding: const EdgeInsets.all(BoLuiSpace.l),
                 child: Text(
                   error.errorCode == MobileScannerErrorCode.permissionDenied
                       ? l.scanCameraDenied
                       : l.scanFailed,
                   textAlign: TextAlign.center,
-                  style: SakuType.body.copyWith(color: Colors.white),
+                  style: BoLuiType.body.copyWith(color: Colors.white),
                 ),
               ),
             ),
           ),
           if (widget.hint != null)
             Positioned(
-              left: SakuSpace.m,
-              right: SakuSpace.m,
-              bottom: SakuSpace.xl,
+              left: BoLuiSpace.m,
+              right: BoLuiSpace.m,
+              bottom: BoLuiSpace.xl,
               child: Text(
                 widget.hint!,
                 textAlign: TextAlign.center,
-                style: SakuType.body.copyWith(color: Colors.white),
+                style: BoLuiType.body.copyWith(color: Colors.white),
               ),
             ),
         ],

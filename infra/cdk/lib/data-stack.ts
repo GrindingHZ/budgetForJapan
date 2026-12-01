@@ -7,10 +7,10 @@ import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import { Construct } from 'constructs';
-import { SakuConfig } from './config';
+import { BoLuiConfig } from './config';
 
 export interface DataStackProps extends StackProps {
-  readonly config: SakuConfig;
+  readonly config: BoLuiConfig;
   readonly vpc: ec2.IVpc;
   readonly dbSecurityGroup: ec2.ISecurityGroup;
   readonly alarmTopic: sns.ITopic;
@@ -55,8 +55,8 @@ export class DataStack extends Stack {
       vpc: props.vpc,
       vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
       securityGroups: [props.dbSecurityGroup],
-      databaseName: 'saku',
-      credentials: rds.Credentials.fromGeneratedSecret('saku', {
+      databaseName: 'bolui',
+      credentials: rds.Credentials.fromGeneratedSecret('bolui', {
         secretName: `${config.prefix}/rds-credentials`,
         excludeCharacters: DB_PASSWORD_EXCLUDE,
       }),
@@ -76,18 +76,18 @@ export class DataStack extends Stack {
     const password = this.database.secret!.secretValueFromJson('password').unsafeUnwrap();
     this.databaseUrlSecret = new secretsmanager.Secret(this, 'DatabaseUrlSecret', {
       secretName: `${config.prefix}/database-url`,
-      description: 'DATABASE_URL for the Saku API and jobs (resolved by CloudFormation at deploy)',
+      description: 'DATABASE_URL for the BoLui API and jobs (resolved by CloudFormation at deploy)',
       // Dynamic reference: CloudFormation resolves the password; the template holds only the reference.
       // sslmode=no-verify: TLS to RDS inside the VPC without bundling the RDS CA.
       secretStringValue: SecretValue.unsafePlainText(
         Fn.join('', [
-          'postgres://saku:',
+          'postgres://bolui:',
           password,
           '@',
           this.database.dbInstanceEndpointAddress,
           ':',
           this.database.dbInstanceEndpointPort,
-          '/saku?sslmode=no-verify',
+          '/bolui?sslmode=no-verify',
         ]),
       ),
     });
@@ -95,7 +95,7 @@ export class DataStack extends Stack {
     this.appSecret = new secretsmanager.Secret(this, 'AppSecret', {
       secretName: `${config.prefix}/app`,
       description:
-        'Saku API secrets (13.11). Fill Clerk, Anthropic and FCM values after the first deploy.',
+        'BoLui API secrets (13.11). Fill Clerk, Anthropic and FCM values after the first deploy.',
       generateSecretString: {
         secretStringTemplate: JSON.stringify(
           Object.fromEntries(

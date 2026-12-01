@@ -23,18 +23,18 @@ class MeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.meTitle)),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: SakuSpace.s),
+        padding: const EdgeInsets.symmetric(vertical: BoLuiSpace.s),
         children: [
           item(Icons.insights_outlined, l.insights, Routes.insights),
           const Divider(),
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              SakuSpace.m,
-              SakuSpace.m,
-              SakuSpace.m,
-              SakuSpace.xs,
+              BoLuiSpace.m,
+              BoLuiSpace.m,
+              BoLuiSpace.m,
+              BoLuiSpace.xs,
             ),
-            child: Text(l.settingsTitle, style: SakuType.title),
+            child: Text(l.settingsTitle, style: BoLuiType.title),
           ),
           item(Icons.person_outline, l.settingsAccount, Routes.account),
           item(

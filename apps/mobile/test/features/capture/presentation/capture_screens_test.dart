@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/platform/capture_host.dart';
-import 'package:saku/core/platform/listener_control.dart';
-import 'package:saku/features/capture/data/services/payment_apps.dart';
-import 'package:saku/features/capture/presentation/notification_log/notification_log_controller.dart';
-import 'package:saku/features/capture/presentation/notification_log/notification_log_screen.dart';
-import 'package:saku/features/capture/presentation/payment_apps/payment_apps_controller.dart';
-import 'package:saku/features/capture/presentation/payment_apps/payment_apps_screen.dart';
-import 'package:saku/core/platform/device_control.dart';
+import 'package:bolui/core/platform/capture_host.dart';
+import 'package:bolui/core/platform/listener_control.dart';
+import 'package:bolui/features/capture/data/services/payment_apps.dart';
+import 'package:bolui/features/capture/presentation/notification_log/notification_log_controller.dart';
+import 'package:bolui/features/capture/presentation/notification_log/notification_log_screen.dart';
+import 'package:bolui/features/capture/presentation/payment_apps/payment_apps_controller.dart';
+import 'package:bolui/features/capture/presentation/payment_apps/payment_apps_screen.dart';
+import 'package:bolui/core/platform/device_control.dart';
 
 import '../../../support/harness.dart';
 import '../../../support/test_db.dart';
@@ -46,7 +46,7 @@ void main() {
     });
 
     appTest(
-      'rows show what Saku did; "It\'s a payment" makes a card with no duplicate check',
+      'rows show what BoLui did; "It\'s a payment" makes a card with no duplicate check',
       (tester, app) async {
         app.listener.log = [
           logRow('w', NotificationDisposition.waiting),

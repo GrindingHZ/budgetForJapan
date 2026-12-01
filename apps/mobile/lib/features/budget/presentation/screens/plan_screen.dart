@@ -49,7 +49,7 @@ class PlanScreen extends ConsumerWidget {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SakuSpace.s),
+            padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.s),
             child: Row(
               children: [
                 IconButton(
@@ -63,7 +63,7 @@ class PlanScreen extends ConsumerWidget {
                     month == current ? l.planMonthSoFar(label) : label,
                     key: const Key('plan-month'),
                     textAlign: TextAlign.center,
-                    style: SakuType.label,
+                    style: BoLuiType.label,
                   ),
                 ),
                 IconButton(
@@ -119,29 +119,29 @@ class _PlanBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final s = summary;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
-        SakuSpace.m,
-        SakuSpace.s,
-        SakuSpace.m,
-        SakuSpace.xl,
+        BoLuiSpace.m,
+        BoLuiSpace.s,
+        BoLuiSpace.m,
+        BoLuiSpace.xl,
       ),
       children: [
-        Text(l.planIncome, style: SakuType.label.copyWith(color: c.muted)),
+        Text(l.planIncome, style: BoLuiType.label.copyWith(color: c.muted)),
         Text(
           Money.rm(s.income),
           key: const Key('plan-income'),
-          style: SakuType.display,
+          style: BoLuiType.display,
         ),
         if (!s.hasIncome)
           Padding(
-            padding: const EdgeInsets.only(top: SakuSpace.xs),
+            padding: const EdgeInsets.only(top: BoLuiSpace.xs),
             child: Text(
               l.planNoIncome,
               key: const Key('plan-no-income'),
-              style: SakuType.body.copyWith(color: c.muted),
+              style: BoLuiType.body.copyWith(color: c.muted),
             ),
           ),
         if (s.uncategorizedReceivedCount > 0)
@@ -150,7 +150,7 @@ class _PlanBody extends ConsumerWidget {
             text: l.planCategoriseIncome(s.uncategorizedReceivedCount),
             onTap: () => openUncategorized(context, ref, s.month),
           ),
-        const SizedBox(height: SakuSpace.m),
+        const SizedBox(height: BoLuiSpace.m),
         _BucketTile(
           key: const Key('tile-needs'),
           bucket: Bucket.needs,
@@ -173,7 +173,7 @@ class _PlanBody extends ConsumerWidget {
               ? l.planMovedToSavings(Money.rm(s.movedToSavings))
               : null,
         ),
-        const SizedBox(height: SakuSpace.s),
+        const SizedBox(height: BoLuiSpace.s),
         _Line(
           label: l.planSpending,
           value: Money.rm(s.spending),
@@ -189,11 +189,11 @@ class _PlanBody extends ConsumerWidget {
           ),
         if (s.pace != null)
           Padding(
-            padding: const EdgeInsets.only(top: SakuSpace.s),
+            padding: const EdgeInsets.only(top: BoLuiSpace.s),
             child: Text(
               l.planPace(Money.rm(s.pace!)),
               key: const Key('plan-pace'),
-              style: SakuType.body.copyWith(color: c.muted),
+              style: BoLuiType.body.copyWith(color: c.muted),
             ),
           ),
       ],
@@ -220,31 +220,31 @@ class _BucketTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final color = bucket.color(c);
     final words = statusWords(l, line);
     final target = line.targetAmount;
     return Card(
-      margin: const EdgeInsets.only(bottom: SakuSpace.s),
+      margin: const EdgeInsets.only(bottom: BoLuiSpace.s),
       child: Padding(
-        padding: const EdgeInsets.all(SakuSpace.m),
+        padding: const EdgeInsets.all(BoLuiSpace.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 Icon(Icons.circle, size: 10, color: color),
-                const SizedBox(width: SakuSpace.s),
+                const SizedBox(width: BoLuiSpace.s),
                 Expanded(
-                  child: Text(name ?? bucket.label(l), style: SakuType.label),
+                  child: Text(name ?? bucket.label(l), style: BoLuiType.label),
                 ),
                 Text(
                   l.planTargetPct(line.targetPct),
-                  style: SakuType.caption.copyWith(color: c.muted),
+                  style: BoLuiType.caption.copyWith(color: c.muted),
                 ),
               ],
             ),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.s),
             Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
@@ -253,23 +253,23 @@ class _BucketTile extends StatelessWidget {
                   child: Text(
                     amount,
                     key: Key('amount-${bucket.name}'),
-                    style: SakuType.title.copyWith(
-                      fontFeatures: SakuType.tabular,
+                    style: BoLuiType.title.copyWith(
+                      fontFeatures: BoLuiType.tabular,
                     ),
                   ),
                 ),
                 if (target != null) ...[
-                  const SizedBox(width: SakuSpace.s),
+                  const SizedBox(width: BoLuiSpace.s),
                   Flexible(
                     child: Text(
                       l.planOfTarget(Money.rm(target)),
-                      style: SakuType.caption.copyWith(color: c.muted),
+                      style: BoLuiType.caption.copyWith(color: c.muted),
                     ),
                   ),
                 ],
               ],
             ),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.s),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
@@ -279,21 +279,21 @@ class _BucketTile extends StatelessWidget {
                 backgroundColor: c.surfaceVariant,
               ),
             ),
-            const SizedBox(height: SakuSpace.xs),
+            const SizedBox(height: BoLuiSpace.xs),
             Row(
               children: [
                 Text(
                   percentText(l, line),
                   key: Key('percent-${bucket.name}'),
-                  style: SakuType.caption,
+                  style: BoLuiType.caption,
                 ),
                 if (words != null) ...[
-                  const SizedBox(width: SakuSpace.s),
+                  const SizedBox(width: BoLuiSpace.s),
                   Expanded(
                     child: Text(
                       words,
                       key: Key('status-${bucket.name}'),
-                      style: SakuType.label.copyWith(
+                      style: BoLuiType.label.copyWith(
                         color: statusColor(c, line.status),
                       ),
                     ),
@@ -303,11 +303,11 @@ class _BucketTile extends StatelessWidget {
             ),
             if (footnote != null)
               Padding(
-                padding: const EdgeInsets.only(top: SakuSpace.xs),
+                padding: const EdgeInsets.only(top: BoLuiSpace.xs),
                 child: Text(
                   footnote!,
                   key: const Key('plan-moved'),
-                  style: SakuType.caption.copyWith(color: c.muted),
+                  style: BoLuiType.caption.copyWith(color: c.muted),
                 ),
               ),
           ],
@@ -326,14 +326,14 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: SakuSpace.xs),
+    padding: const EdgeInsets.symmetric(vertical: BoLuiSpace.xs),
     child: Row(
       children: [
-        Expanded(child: Text(label, style: SakuType.body)),
+        Expanded(child: Text(label, style: BoLuiType.body)),
         Text(
           value,
           key: valueKey,
-          style: SakuType.body.copyWith(fontFeatures: SakuType.tabular),
+          style: BoLuiType.body.copyWith(fontFeatures: BoLuiType.tabular),
         ),
       ],
     ),
@@ -349,13 +349,13 @@ class _ActionLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: SakuSpace.s),
+      padding: const EdgeInsets.only(top: BoLuiSpace.s),
       child: Row(
         children: [
           Expanded(
-            child: Text(text, style: SakuType.body.copyWith(color: c.warn)),
+            child: Text(text, style: BoLuiType.body.copyWith(color: c.warn)),
           ),
           TextButton(onPressed: onTap, child: Text(context.l10n.categorise)),
         ],

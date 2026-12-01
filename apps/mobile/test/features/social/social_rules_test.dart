@@ -1,23 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/friends/domain/rules/friend_code_rules.dart';
-import 'package:saku/features/groups/domain/rules/group_rules.dart';
-import 'package:saku/features/posts/domain/entities/post.dart';
-import 'package:saku/features/posts/domain/rules/share_rules.dart';
+import 'package:bolui/features/friends/domain/rules/friend_code_rules.dart';
+import 'package:bolui/features/groups/domain/rules/group_rules.dart';
+import 'package:bolui/features/posts/domain/entities/post.dart';
+import 'package:bolui/features/posts/domain/rules/share_rules.dart';
 
 void main() {
   group('friend code (BR-FRD-01)', () {
     test('TC-FRD-02 the QR link and the bare code give the code', () {
-      expect(FriendCodeRules.parse('saku://friend/K7Q2MZ9D'), 'K7Q2MZ9D');
+      expect(FriendCodeRules.parse('bolui://friend/K7Q2MZ9D'), 'K7Q2MZ9D');
       expect(FriendCodeRules.parse('  K7Q2MZ9D '), 'K7Q2MZ9D');
-      expect(FriendCodeRules.link('K7Q2MZ9D'), 'saku://friend/K7Q2MZ9D');
+      expect(FriendCodeRules.link('K7Q2MZ9D'), 'bolui://friend/K7Q2MZ9D');
     });
 
     test('other links, emails and empty values are refused', () {
-      expect(FriendCodeRules.parse('saku://post/abc'), isNull);
+      expect(FriendCodeRules.parse('bolui://post/abc'), isNull);
       expect(FriendCodeRules.parse('https://evil.example/friend/K7Q2'), isNull);
       expect(FriendCodeRules.parse('mei@example.com'), isNull);
       expect(FriendCodeRules.parse(''), isNull);
-      expect(FriendCodeRules.parse('saku://friend/'), isNull);
+      expect(FriendCodeRules.parse('bolui://friend/'), isNull);
     });
   });
 

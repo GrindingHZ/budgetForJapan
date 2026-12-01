@@ -90,7 +90,7 @@ export function generate(opts: GenerateOptions = {}): Generated {
   };
   const snapshot: Snapshot = {
     meta: {
-      generator: 'saku-seed',
+      generator: 'bolui-seed',
       seed: SEED,
       now: isoMyt(now),
       months: ctx.months.map(monthKey),

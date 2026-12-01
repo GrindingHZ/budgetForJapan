@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 /// The colour tokens of docs/design/ui-direction.md, light and dark.
 @immutable
-class SakuColors extends ThemeExtension<SakuColors> {
-  const SakuColors({
+class BoLuiColors extends ThemeExtension<BoLuiColors> {
+  const BoLuiColors({
     required this.primary,
     required this.accent,
     required this.onAccent,
@@ -38,7 +38,7 @@ class SakuColors extends ThemeExtension<SakuColors> {
   final Color wants;
   final Color savings;
 
-  static const light = SakuColors(
+  static const light = BoLuiColors(
     primary: Color(0xFF0E7C66),
     accent: Color(0xFFF2A93B),
     onAccent: Color(0xFF2A1D05),
@@ -55,7 +55,7 @@ class SakuColors extends ThemeExtension<SakuColors> {
     savings: Color(0xFF2BA36B),
   );
 
-  static const dark = SakuColors(
+  static const dark = BoLuiColors(
     primary: Color(0xFF5ED3B5),
     accent: Color(0xFFF5BC5E),
     onAccent: Color(0xFF2A1D05),
@@ -72,19 +72,19 @@ class SakuColors extends ThemeExtension<SakuColors> {
     savings: Color(0xFF6FD3A0),
   );
 
-  static SakuColors of(BuildContext context) =>
-      Theme.of(context).extension<SakuColors>() ?? light;
+  static BoLuiColors of(BuildContext context) =>
+      Theme.of(context).extension<BoLuiColors>() ?? light;
 
   @override
-  SakuColors copyWith() => this;
+  BoLuiColors copyWith() => this;
 
   @override
-  SakuColors lerp(ThemeExtension<SakuColors>? other, double t) =>
-      t < 0.5 ? this : (other as SakuColors? ?? this);
+  BoLuiColors lerp(ThemeExtension<BoLuiColors>? other, double t) =>
+      t < 0.5 ? this : (other as BoLuiColors? ?? this);
 }
 
 /// Spacing (8-pt grid) and shapes (ui-direction.md).
-abstract final class SakuSpace {
+abstract final class BoLuiSpace {
   static const double xs = 4;
   static const double s = 8;
   static const double m = 16;
@@ -97,7 +97,7 @@ abstract final class SakuSpace {
 }
 
 /// Type scale (ui-direction.md). Amounts use tabular figures.
-abstract final class SakuType {
+abstract final class BoLuiType {
   static const tabular = [FontFeature.tabularFigures()];
 
   static const display = TextStyle(

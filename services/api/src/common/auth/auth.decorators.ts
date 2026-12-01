@@ -2,8 +2,8 @@ import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/com
 import type { Request } from 'express';
 import type { User } from '../../modules/users/entities/user.entity';
 
-export const IS_PUBLIC_KEY = 'saku:isPublic';
-export const REQUIREMENTS_KEY = 'saku:requirements';
+export const IS_PUBLIC_KEY = 'bolui:isPublic';
+export const REQUIREMENTS_KEY = 'bolui:requirements';
 
 export type ProfileRequirement = 'consent' | 'username';
 

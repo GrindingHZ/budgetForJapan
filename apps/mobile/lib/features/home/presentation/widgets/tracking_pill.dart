@@ -13,7 +13,7 @@ class TrackingPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final l = context.l10n;
     final s = status;
     if (s == null) return const SizedBox(height: 36);
@@ -23,16 +23,16 @@ class TrackingPill extends StatelessWidget {
       container: true,
       child: InkWell(
         key: const Key('tracking-pill'),
-        borderRadius: BorderRadius.circular(SakuSpace.chipRadius),
+        borderRadius: BorderRadius.circular(BoLuiSpace.chipRadius),
         onTap: ok ? null : onFix,
         child: Container(
           padding: const EdgeInsets.symmetric(
-            horizontal: SakuSpace.m - 4,
-            vertical: SakuSpace.s,
+            horizontal: BoLuiSpace.m - 4,
+            vertical: BoLuiSpace.s,
           ),
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(SakuSpace.chipRadius),
+            borderRadius: BorderRadius.circular(BoLuiSpace.chipRadius),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -42,10 +42,10 @@ class TrackingPill extends StatelessWidget {
                 size: 16,
                 color: color,
               ),
-              const SizedBox(width: SakuSpace.s),
+              const SizedBox(width: BoLuiSpace.s),
               Text(
                 ok ? l.trackingOn : '${l.trackingOff} – ${l.trackingFix}',
-                style: SakuType.label.copyWith(color: color),
+                style: BoLuiType.label.copyWith(color: color),
               ),
             ],
           ),

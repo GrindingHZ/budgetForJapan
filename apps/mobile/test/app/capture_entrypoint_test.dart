@@ -19,7 +19,7 @@ void main() {
 
   test('the native engine starts the entry point by that name', () {
     final kotlin = File(
-      'android/app/src/main/kotlin/my/saku/app/listener/CaptureEngine.kt',
+      'android/app/src/main/kotlin/my/bolui/app/listener/CaptureEngine.kt',
     ).readAsStringSync();
     expect(kotlin, contains('"captureMain"'));
   });

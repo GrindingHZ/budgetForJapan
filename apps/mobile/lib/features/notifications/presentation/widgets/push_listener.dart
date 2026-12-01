@@ -8,7 +8,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/push/push_inbox.dart';
 import '../../domain/rules/push_routing.dart';
 
-/// Shows pushes that arrive while Saku is in front as a snack bar with Open,
+/// Shows pushes that arrive while BoLui is in front as a snack bar with Open,
 /// and opens the deep link of a tapped push (TR-PSH-10). Sits once above the
 /// router (main.dart); [onOpen] navigates (`router.push`).
 class PushListener extends ConsumerStatefulWidget {

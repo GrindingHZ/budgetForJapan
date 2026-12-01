@@ -3,10 +3,10 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/update/data/repositories/update_repository.dart';
-import 'package:saku/features/update/data/services/update_installer.dart';
-import 'package:saku/features/update/domain/entities/available_update.dart';
-import 'package:saku/features/update/domain/entities/update_state.dart';
+import 'package:bolui/features/update/data/repositories/update_repository.dart';
+import 'package:bolui/features/update/data/services/update_installer.dart';
+import 'package:bolui/features/update/domain/entities/available_update.dart';
+import 'package:bolui/features/update/domain/entities/update_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -64,7 +64,7 @@ void main() {
   setUp(() {
     installer = FakeUpdateInstaller();
     http = FakeHttp(defaultAnswer);
-    final dir = Directory.systemTemp.createTempSync('saku_cache');
+    final dir = Directory.systemTemp.createTempSync('bolui_cache');
     cache = dir.path.replaceAll('\\', '/');
     addTearDown(() => dir.deleteSync(recursive: true));
   });
@@ -77,7 +77,7 @@ void main() {
       expect(repo.state.value, UpdateAvailable(seven));
       expect(await store.lastCheck(), t);
       final r = http.requests.single;
-      expect(r.headers['User-Agent'], 'Saku-Android');
+      expect(r.headers['User-Agent'], 'BoLui-Android');
       // No API headers: no app version, no account.
       expect(
         r.headers.keys.map((k) => k.toLowerCase()),
@@ -133,11 +133,11 @@ void main() {
       await repo.check(manual: false);
       await repo.downloadAndInstall();
       expect(installer.installs, [
-        ('$cache/updates/saku-7.apk', 'my.saku.app.dev', 7, apkBytes.length),
+        ('$cache/updates/bolui-7.apk', 'my.bolui.app.dev', 7, apkBytes.length),
       ]);
-      expect(File('$cache/updates/saku-7.apk').existsSync(), false);
+      expect(File('$cache/updates/bolui-7.apk').existsSync(), false);
       expect(repo.state.value, UpdateInstalling(seven));
-      expect(downloads().single.headers['User-Agent'], 'Saku-Android');
+      expect(downloads().single.headers['User-Agent'], 'BoLui-Android');
     },
   );
 
@@ -182,7 +182,7 @@ void main() {
         ),
       ),
     );
-    expect(File('$cache/updates/saku-7.apk').existsSync(), false);
+    expect(File('$cache/updates/bolui-7.apk').existsSync(), false);
   });
 
   test(
@@ -196,7 +196,7 @@ void main() {
         repo.state.value,
         UpdateFailed(UpdateError.wrongApk, retry: seven),
       );
-      expect(File('$cache/updates/saku-7.apk').existsSync(), false);
+      expect(File('$cache/updates/bolui-7.apk').existsSync(), false);
     },
   );
 
@@ -220,7 +220,7 @@ void main() {
       UpdateFailed(UpdateError.downloadFailed, retry: seven),
     );
     expect(installer.installs, isEmpty);
-    expect(File('$cache/updates/saku-7.apk').existsSync(), false);
+    expect(File('$cache/updates/bolui-7.apk').existsSync(), false);
   });
 
   test('a download that answers 404 fails with the retry', () async {
@@ -296,7 +296,7 @@ void main() {
   test('an old file in the updates folder is removed first', () async {
     make();
     await repo.check(manual: false);
-    final old = File('$cache/updates/saku-5.apk')
+    final old = File('$cache/updates/bolui-5.apk')
       ..createSync(recursive: true)
       ..writeAsStringSync('old');
     await repo.downloadAndInstall();

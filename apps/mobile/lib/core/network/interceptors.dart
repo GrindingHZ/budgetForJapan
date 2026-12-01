@@ -37,13 +37,13 @@ class NoCredentials implements ApiCredentials {
 /// Request `extra` keys.
 abstract final class ApiExtra {
   /// A POST with a client-generated id that may be sent again (TR-API-02).
-  static const idempotent = 'saku.idempotent';
+  static const idempotent = 'bolui.idempotent';
 
   /// No auth headers (public routes such as /v1/dev/users).
-  static const noAuth = 'saku.noAuth';
+  static const noAuth = 'bolui.noAuth';
 
-  static const _authRetried = 'saku.authRetried';
-  static const _retryAttempt = 'saku.retryAttempt';
+  static const _authRetried = 'bolui.authRetried';
+  static const _retryAttempt = 'bolui.retryAttempt';
 }
 
 /// TR-NET-08: every request sends X-App-Version (versionCode) and X-App-Env.
@@ -249,7 +249,7 @@ class SafeLogInterceptor extends Interceptor {
     : _log = log ?? ((m) => developer.log(m, name: 'api'));
 
   final void Function(String) _log;
-  static const _started = 'saku.started';
+  static const _started = 'bolui.started';
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {

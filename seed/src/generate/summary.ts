@@ -21,7 +21,7 @@ export function summarize(s: Snapshot): string {
     return { year: y, month: m };
   });
   const out: string[] = [];
-  out.push(`Saku seed  now=${s.meta.now}  months=${s.meta.months.join(', ')} (first is the lead-in month)`);
+  out.push(`BoLui seed  now=${s.meta.now}  months=${s.meta.months.join(', ')} (first is the lead-in month)`);
   out.push('');
   const header = ['persona', 'display name', ...s.meta.months, 'total', 'groups', 'friends', 'posts'];
   const rows = [header];

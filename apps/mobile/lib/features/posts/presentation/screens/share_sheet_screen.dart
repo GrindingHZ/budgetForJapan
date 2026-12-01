@@ -52,7 +52,7 @@ class _ShareBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final p = payment;
     final provider = shareControllerProvider(p.id);
     final draft = ref.watch(provider);
@@ -73,22 +73,22 @@ class _ShareBody extends ConsumerWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(SakuSpace.m),
+            padding: const EdgeInsets.all(BoLuiSpace.m),
             children: [
               SnapshotPreview(payment: p),
               if (p.ownTransfer)
                 Padding(
-                  padding: const EdgeInsets.only(top: SakuSpace.m),
+                  padding: const EdgeInsets.only(top: BoLuiSpace.m),
                   child: Text(
                     l.shareOwnTransfer,
                     key: const Key('share-own-transfer'),
-                    style: SakuType.body.copyWith(color: c.danger),
+                    style: BoLuiType.body.copyWith(color: c.danger),
                   ),
                 )
               else ...[
-                const SizedBox(height: SakuSpace.m),
+                const SizedBox(height: BoLuiSpace.m),
                 _PhotoPicker(paymentId: p.id),
-                const SizedBox(height: SakuSpace.m),
+                const SizedBox(height: BoLuiSpace.m),
                 TextField(
                   key: const Key('share-caption'),
                   maxLines: 3,
@@ -103,12 +103,12 @@ class _ShareBody extends ConsumerWidget {
                         : null,
                   ),
                 ),
-                const SizedBox(height: SakuSpace.m),
-                Text(l.shareAudience, style: SakuType.label),
-                const SizedBox(height: SakuSpace.s),
+                const SizedBox(height: BoLuiSpace.m),
+                Text(l.shareAudience, style: BoLuiType.label),
+                const SizedBox(height: BoLuiSpace.s),
                 Wrap(
-                  spacing: SakuSpace.s,
-                  runSpacing: SakuSpace.s,
+                  spacing: BoLuiSpace.s,
+                  runSpacing: BoLuiSpace.s,
                   children: [
                     FilterChip(
                       key: const Key('share-friends'),
@@ -127,20 +127,20 @@ class _ShareBody extends ConsumerWidget {
                 ),
                 if (issues.contains(ShareIssue.noAudience))
                   Padding(
-                    padding: const EdgeInsets.only(top: SakuSpace.s),
+                    padding: const EdgeInsets.only(top: BoLuiSpace.s),
                     child: Text(
                       l.shareNoAudience,
                       key: const Key('share-no-audience'),
-                      style: SakuType.caption.copyWith(color: c.danger),
+                      style: BoLuiType.caption.copyWith(color: c.danger),
                     ),
                   ),
                 if (draft.error != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: SakuSpace.m),
+                    padding: const EdgeInsets.only(top: BoLuiSpace.m),
                     child: Text(
                       _errorText(l, draft.error!),
                       key: const Key('share-error'),
-                      style: SakuType.body.copyWith(color: c.danger),
+                      style: BoLuiType.body.copyWith(color: c.danger),
                     ),
                   ),
               ],
@@ -151,7 +151,7 @@ class _ShareBody extends ConsumerWidget {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.all(SakuSpace.m),
+              padding: const EdgeInsets.all(BoLuiSpace.m),
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton(
@@ -193,32 +193,32 @@ class SnapshotPreview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final p = payment;
     final category = ref.watch(categoryMapProvider)[p.categoryId];
     final received = p.type == PaymentType.received;
     return Card(
       key: const Key('share-preview'),
       child: Padding(
-        padding: const EdgeInsets.all(SakuSpace.m),
+        padding: const EdgeInsets.all(BoLuiSpace.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               Money.signed(p.amount, received: received),
               key: const Key('share-amount'),
-              style: SakuType.display.copyWith(
+              style: BoLuiType.display.copyWith(
                 color: received ? c.received : c.spent,
               ),
             ),
-            const SizedBox(height: SakuSpace.xs),
+            const SizedBox(height: BoLuiSpace.xs),
             Text(
               p.counterpartyName.isEmpty ? l.unknownShop : p.counterpartyName,
-              style: SakuType.title,
+              style: BoLuiType.title,
             ),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.s),
             Wrap(
-              spacing: SakuSpace.s,
+              spacing: BoLuiSpace.s,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Chip(
@@ -227,12 +227,12 @@ class SnapshotPreview extends ConsumerWidget {
                 ),
                 Text(
                   received ? l.received : l.spent,
-                  style: SakuType.label.copyWith(color: c.muted),
+                  style: BoLuiType.label.copyWith(color: c.muted),
                 ),
                 Text(
                   _date.format(Myt.wallOfMs(p.paidAt)),
                   key: const Key('share-date'),
-                  style: SakuType.label.copyWith(color: c.muted),
+                  style: BoLuiType.label.copyWith(color: c.muted),
                 ),
               ],
             ),
@@ -251,7 +251,7 @@ class _PhotoPicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final provider = shareControllerProvider(paymentId);
     final draft = ref.watch(provider);
     final ctrl = ref.read(provider.notifier);
@@ -266,7 +266,7 @@ class _PhotoPicker extends ConsumerWidget {
       return Stack(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(SakuSpace.cardRadius),
+            borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
             child: AspectRatio(
               aspectRatio: 4 / 3,
               child: Image.memory(
@@ -281,8 +281,8 @@ class _PhotoPicker extends ConsumerWidget {
             ),
           ),
           Positioned(
-            top: SakuSpace.s,
-            right: SakuSpace.s,
+            top: BoLuiSpace.s,
+            right: BoLuiSpace.s,
             child: IconButton.filledTonal(
               key: const Key('share-photo-remove'),
               tooltip: l.shareRemovePhoto,
@@ -297,8 +297,8 @@ class _PhotoPicker extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l.sharePhoto, style: SakuType.label),
-        const SizedBox(height: SakuSpace.s),
+        Text(l.sharePhoto, style: BoLuiType.label),
+        const SizedBox(height: BoLuiSpace.s),
         Row(
           children: [
             OutlinedButton.icon(
@@ -307,7 +307,7 @@ class _PhotoPicker extends ConsumerWidget {
               icon: const Icon(Icons.photo_camera_outlined),
               label: Text(l.shareCamera),
             ),
-            const SizedBox(width: SakuSpace.s),
+            const SizedBox(width: BoLuiSpace.s),
             OutlinedButton.icon(
               key: const Key('share-gallery'),
               onPressed: () => ctrl.pickPhoto(camera: false),
@@ -318,14 +318,14 @@ class _PhotoPicker extends ConsumerWidget {
         ),
         if (err != null)
           Padding(
-            padding: const EdgeInsets.only(top: SakuSpace.s),
+            padding: const EdgeInsets.only(top: BoLuiSpace.s),
             child: Text(
               err is ValidationFailure &&
                       err.message == ShareIssue.photoTooLarge.name
                   ? l.errPhotoTooLarge
                   : l.sharePhotoFailed,
               key: const Key('share-photo-error'),
-              style: SakuType.caption.copyWith(color: c.danger),
+              style: BoLuiType.caption.copyWith(color: c.danger),
             ),
           ),
       ],

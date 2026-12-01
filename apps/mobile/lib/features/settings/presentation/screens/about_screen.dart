@@ -27,13 +27,13 @@ class AboutScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.settingsAbout)),
       body: Padding(
-        padding: const EdgeInsets.all(SakuSpace.m),
+        padding: const EdgeInsets.all(BoLuiSpace.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.appTitle, style: SakuType.title),
+            Text(l.appTitle, style: BoLuiType.title),
             Text(l.tagline),
-            const SizedBox(height: SakuSpace.m),
+            const SizedBox(height: BoLuiSpace.m),
             Text(
               l.aboutBody(Env.apiHost.isEmpty ? '—' : Env.apiHost, version),
               key: const Key('about-body'),

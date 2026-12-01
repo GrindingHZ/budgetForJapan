@@ -1,6 +1,6 @@
-import 'package:saku/core/database/default_categories.dart';
-import 'package:saku/features/categories/domain/entities/category.dart';
-import 'package:saku/features/payments/domain/entities/payment_type.dart';
+import 'package:bolui/core/database/default_categories.dart';
+import 'package:bolui/features/categories/domain/entities/category.dart';
+import 'package:bolui/features/payments/domain/entities/payment_type.dart';
 
 /// The default categories of spec 5.1 as domain entities.
 List<Category> defaultCategoryEntities() => [

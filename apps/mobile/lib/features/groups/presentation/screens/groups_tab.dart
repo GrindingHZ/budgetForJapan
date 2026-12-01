@@ -28,19 +28,19 @@ class _GroupsBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final groups = ref.watch(myGroupsProvider);
     final count = groups.value?.length ?? 0;
     final actions = Padding(
       padding: const EdgeInsets.fromLTRB(
-        SakuSpace.m,
-        SakuSpace.m,
-        SakuSpace.m,
-        SakuSpace.s,
+        BoLuiSpace.m,
+        BoLuiSpace.m,
+        BoLuiSpace.m,
+        BoLuiSpace.s,
       ),
       child: Wrap(
-        spacing: SakuSpace.s,
-        runSpacing: SakuSpace.s,
+        spacing: BoLuiSpace.s,
+        runSpacing: BoLuiSpace.s,
         children: [
           FilledButton.icon(
             key: const Key('groups-create'),
@@ -71,20 +71,20 @@ class _GroupsBody extends ConsumerWidget {
           actions,
           if (groups.hasValue)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: SakuSpace.m),
+              padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
               child: Text(
                 l.groupsCount(count, GroupRules.maxGroups),
-                style: SakuType.caption.copyWith(color: c.muted),
+                style: BoLuiType.caption.copyWith(color: c.muted),
               ),
             ),
           ...switch (groups) {
             AsyncData(:final value) when value.isEmpty => [
               Padding(
-                padding: const EdgeInsets.all(SakuSpace.m),
+                padding: const EdgeInsets.all(BoLuiSpace.m),
                 child: Text(
                   l.groupsEmpty,
                   key: const Key('groups-empty'),
-                  style: SakuType.body.copyWith(color: c.muted),
+                  style: BoLuiType.body.copyWith(color: c.muted),
                 ),
               ),
             ],
@@ -99,7 +99,7 @@ class _GroupsBody extends ConsumerWidget {
             ],
             _ => [
               const Padding(
-                padding: EdgeInsets.all(SakuSpace.l),
+                padding: EdgeInsets.all(BoLuiSpace.l),
                 child: Center(child: CircularProgressIndicator()),
               ),
             ],
@@ -118,23 +118,23 @@ class _GroupTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return Card(
       margin: const EdgeInsets.symmetric(
-        horizontal: SakuSpace.m,
-        vertical: SakuSpace.xs,
+        horizontal: BoLuiSpace.m,
+        vertical: BoLuiSpace.xs,
       ),
       child: ListTile(
         key: Key('group-${group.id}'),
         onTap: () => context.push(Routes.group(group.id)),
         leading: Icon(Icons.groups_outlined, color: c.primary),
-        title: Text(group.name, style: SakuType.body),
+        title: Text(group.name, style: BoLuiType.body),
         subtitle: Text(
           [
             l.groupMembersCount(group.memberCount),
             if (group.isOwner) l.groupOwnerTag,
           ].join(' · '),
-          style: SakuType.caption.copyWith(color: c.muted),
+          style: BoLuiType.caption.copyWith(color: c.muted),
         ),
         trailing: const Icon(Icons.chevron_right),
       ),
@@ -286,19 +286,19 @@ class _JoinSheetState extends State<_JoinSheet> {
     final l = context.l10n;
     return Padding(
       padding: EdgeInsets.only(
-        left: SakuSpace.m,
-        right: SakuSpace.m,
-        top: SakuSpace.m,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + SakuSpace.m,
+        left: BoLuiSpace.m,
+        right: BoLuiSpace.m,
+        top: BoLuiSpace.m,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + BoLuiSpace.m,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.groupsJoin, style: SakuType.title),
-          const SizedBox(height: SakuSpace.s),
-          Text(l.groupsJoinHint, style: SakuType.body),
-          const SizedBox(height: SakuSpace.m),
+          Text(l.groupsJoin, style: BoLuiType.title),
+          const SizedBox(height: BoLuiSpace.s),
+          Text(l.groupsJoinHint, style: BoLuiType.body),
+          const SizedBox(height: BoLuiSpace.m),
           TextField(
             key: const Key('join-code'),
             controller: _c,
@@ -311,7 +311,7 @@ class _JoinSheetState extends State<_JoinSheet> {
               errorText: _error,
             ),
           ),
-          const SizedBox(height: SakuSpace.m),
+          const SizedBox(height: BoLuiSpace.m),
           Row(
             children: [
               Expanded(
@@ -322,7 +322,7 @@ class _JoinSheetState extends State<_JoinSheet> {
                   label: Text(l.groupsScan),
                 ),
               ),
-              const SizedBox(width: SakuSpace.s),
+              const SizedBox(width: BoLuiSpace.s),
               Expanded(
                 child: FilledButton(
                   key: const Key('join-send'),

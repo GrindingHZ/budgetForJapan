@@ -18,7 +18,7 @@ import { tablesForRun, writeSnapshot } from './io/db.js';
 import { s3SettingsFromEnv, uploadPhotos } from './io/s3.js';
 import { refuseClerkReason, refuseReason } from './io/safety.js';
 
-export const DEFAULT_DATABASE_URL = 'postgres://saku:saku@localhost:5433/saku';
+export const DEFAULT_DATABASE_URL = 'postgres://bolui:bolui@localhost:5433/bolui';
 
 interface Args {
   dry: boolean;

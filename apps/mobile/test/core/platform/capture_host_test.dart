@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/platform/capture_host.dart';
+import 'package:bolui/core/platform/capture_host.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const name = 'my.saku.app/capture';
+  const name = 'my.bolui.app/capture';
   const channel = MethodChannel(name);
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

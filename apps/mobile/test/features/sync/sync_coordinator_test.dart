@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/network/connectivity_watcher.dart';
-import 'package:saku/features/sync/data/services/platform_services.dart';
-import 'package:saku/features/sync/data/services/sync_coordinator.dart';
-import 'package:saku/features/sync/domain/usecases/sync_scheduler.dart';
+import 'package:bolui/core/network/connectivity_watcher.dart';
+import 'package:bolui/features/sync/data/services/platform_services.dart';
+import 'package:bolui/features/sync/data/services/sync_coordinator.dart';
+import 'package:bolui/features/sync/domain/usecases/sync_scheduler.dart';
 
 import '../../support/fake_sync_server.dart';
 import '../../support/sync_phone.dart';

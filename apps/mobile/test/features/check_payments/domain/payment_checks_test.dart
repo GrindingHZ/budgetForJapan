@@ -1,22 +1,22 @@
 import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/database/app_database.dart';
-import 'package:saku/core/database/drift_unit_of_work.dart';
-import 'package:saku/core/database/outbox_writer.dart';
-import 'package:saku/core/utils/clock.dart';
-import 'package:saku/core/utils/ids.dart';
-import 'package:saku/features/capture/data/repositories/pending_payment_repository_impl.dart';
-import 'package:saku/features/capture/domain/entities/capture_input.dart';
-import 'package:saku/features/capture/domain/entities/waiting_payment.dart';
-import 'package:saku/features/capture/domain/rules/counterparty_class.dart';
-import 'package:saku/features/capture/domain/rules/counterparty_key.dart';
-import 'package:saku/features/capture/domain/rules/dedup_key_generator.dart';
-import 'package:saku/features/capture/domain/rules/parsed_expense.dart';
-import 'package:saku/features/capture/domain/rules/types.dart';
-import 'package:saku/features/check_payments/domain/check_rules.dart';
-import 'package:saku/features/check_payments/domain/payment_checks.dart';
-import 'package:saku/features/payments/data/repositories/payment_repository_impl.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/database/drift_unit_of_work.dart';
+import 'package:bolui/core/database/outbox_writer.dart';
+import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/core/utils/ids.dart';
+import 'package:bolui/features/capture/data/repositories/pending_payment_repository_impl.dart';
+import 'package:bolui/features/capture/domain/entities/capture_input.dart';
+import 'package:bolui/features/capture/domain/entities/waiting_payment.dart';
+import 'package:bolui/features/capture/domain/rules/counterparty_class.dart';
+import 'package:bolui/features/capture/domain/rules/counterparty_key.dart';
+import 'package:bolui/features/capture/domain/rules/dedup_key_generator.dart';
+import 'package:bolui/features/capture/domain/rules/parsed_expense.dart';
+import 'package:bolui/features/capture/domain/rules/types.dart';
+import 'package:bolui/features/check_payments/domain/check_rules.dart';
+import 'package:bolui/features/check_payments/domain/payment_checks.dart';
+import 'package:bolui/features/payments/data/repositories/payment_repository_impl.dart';
 
 import '../../../support/test_db.dart';
 
@@ -380,7 +380,7 @@ void main() {
     );
   });
 
-  group('Saku', () {
+  group('BoLui', () {
     test(
       'TC-CHK-06 an amount edited to match a saved payment reports already saved; no second row',
       () async {

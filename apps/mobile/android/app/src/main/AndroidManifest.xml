@@ -11,13 +11,13 @@
 
     <application
         android:label="@string/app_name"
-        android:name="my.saku.app.SakuApplication"
+        android:name="my.bolui.app.BoLuiApplication"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:networkSecurityConfig="@xml/network_security_config"
         android:allowBackup="false">
         <activity
-            android:name="my.saku.app.MainActivity"
+            android:name="my.bolui.app.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -33,16 +33,16 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Deep links (spec 12.1, TR-PSH-10): saku://friend/<code>, saku://post/<id>,
-                 saku://group/<id>. Flutter passes the URI to go_router (core/router/deep_links.dart). -->
+            <!-- Deep links (spec 12.1, TR-PSH-10): bolui://friend/<code>, bolui://post/<id>,
+                 bolui://group/<id>. Flutter passes the URI to go_router (core/router/deep_links.dart). -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="true" />
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="saku" android:host="friend" />
-                <data android:scheme="saku" android:host="post" />
-                <data android:scheme="saku" android:host="group" />
+                <data android:scheme="bolui" android:host="friend" />
+                <data android:scheme="bolui" android:host="post" />
+                <data android:scheme="bolui" android:host="group" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
@@ -52,7 +52,7 @@
             android:value="2" />
 
         <service
-            android:name="my.saku.app.listener.ExpenseNotificationListener"
+            android:name="my.bolui.app.listener.ExpenseNotificationListener"
             android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
@@ -62,7 +62,7 @@
         </service>
 
         <service
-            android:name="my.saku.app.listener.ListenerKeepAliveService"
+            android:name="my.bolui.app.listener.ListenerKeepAliveService"
             android:exported="false"
             android:stopWithTask="false"
             android:foregroundServiceType="specialUse">
@@ -72,7 +72,7 @@
         </service>
 
         <receiver
-            android:name="my.saku.app.listener.BootCompletedReceiver"
+            android:name="my.bolui.app.listener.BootCompletedReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -81,12 +81,12 @@
         </receiver>
 
         <receiver
-            android:name="my.saku.app.listener.ListenerWatchdogReceiver"
+            android:name="my.bolui.app.listener.ListenerWatchdogReceiver"
             android:exported="false" />
 
         <!-- TR-UPD-01: the PackageInstaller session result of the self-updater. -->
         <receiver
-            android:name="my.saku.app.update.UpdateInstallReceiver"
+            android:name="my.bolui.app.update.UpdateInstallReceiver"
             android:exported="false" />
     </application>
 

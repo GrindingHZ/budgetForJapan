@@ -36,7 +36,7 @@ describe('NotificationsService (BR-PSH-01/02, TC-PSH-01..03)', () => {
     expect(sender.sent).toEqual([
       {
         token: 'tok-a',
-        title: 'Saku',
+        title: 'BoLui',
         body: 'You joined Housemates',
         data: { type: 'join_approved', id: 'g1' },
       },
@@ -106,7 +106,7 @@ describe('FcmPushSender', () => {
     });
     const fcm = new FcmPushSender({ sendEach });
     const res = await fcm.send([
-      { token: 'a', title: 'Saku', body: 'hi', data: { type: 'x', id: '1' } },
+      { token: 'a', title: 'BoLui', body: 'hi', data: { type: 'x', id: '1' } },
       { token: 'b', data: { type: 'sync' } },
       { token: 'c', data: { type: 'sync' } },
     ]);
@@ -121,7 +121,7 @@ describe('FcmPushSender', () => {
       { token: 'c', ok: false, invalidToken: false, errorCode: 'messaging/internal-error' },
     ]);
     const sent = sendEach.mock.calls[0][0];
-    expect(sent[0]).toMatchObject({ notification: { title: 'Saku', body: 'hi' } });
+    expect(sent[0]).toMatchObject({ notification: { title: 'BoLui', body: 'hi' } });
     expect(sent[1].notification).toBeUndefined();
     expect(fcm.enabled).toBe(true);
   });

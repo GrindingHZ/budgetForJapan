@@ -37,9 +37,9 @@ export async function createApp(options: CreateAppOptions): Promise<NestExpressA
 
 export function buildOpenApiDocument(app: INestApplication, version: string): OpenAPIObject {
   const config = new DocumentBuilder()
-    .setTitle('Saku API')
+    .setTitle('BoLui API')
     .setDescription(
-      'REST API for the Saku Android app (spec 13). JSON in camelCase, money as 2-decimal strings, ' +
+      'REST API for the BoLui Android app (spec 13). JSON in camelCase, money as 2-decimal strings, ' +
         'timestamps ISO-8601 UTC. Errors: {error:{code,message,details}}.',
     )
     .setVersion(version)

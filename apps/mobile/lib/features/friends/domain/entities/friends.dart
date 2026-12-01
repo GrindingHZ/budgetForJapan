@@ -66,6 +66,6 @@ class FriendCode {
 
   final String code;
 
-  /// `saku://friend/<code>`.
+  /// `bolui://friend/<code>`.
   final String link;
 }

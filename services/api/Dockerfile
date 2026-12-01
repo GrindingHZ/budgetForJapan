@@ -1,4 +1,4 @@
-# Saku API image (spec 15.1, 15.5). Targets:
+# BoLui API image (spec 15.1, 15.5). Targets:
 #   dev  - watch mode, runs migrations on start (docker compose bind-mounts the source on /app)
 #   prod - node dist/main.js; jobs: node dist/jobs/<name>.js; migrations: node dist/database/migrate.js
 

@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/capture/domain/rules/counterparty_class.dart';
-import 'package:saku/features/capture/domain/rules/merchant_normalizer.dart';
-import 'package:saku/features/capture/domain/rules/payment_rules.dart';
-import 'package:saku/features/capture/domain/rules/types.dart';
-import 'package:saku/features/capture/domain/usecases/build_capture_input.dart';
+import 'package:bolui/features/capture/domain/rules/counterparty_class.dart';
+import 'package:bolui/features/capture/domain/rules/merchant_normalizer.dart';
+import 'package:bolui/features/capture/domain/rules/payment_rules.dart';
+import 'package:bolui/features/capture/domain/rules/types.dart';
+import 'package:bolui/features/capture/domain/usecases/build_capture_input.dart';
 
 const maybank = 'com.maybank2u.life';
 const tng = 'my.com.tngdigital.ewallet';

@@ -3,17 +3,17 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/network/api_client.dart';
-import 'package:saku/core/utils/clock.dart';
-import 'package:saku/core/utils/ids.dart';
-import 'package:saku/features/groups/data/datasources/remote/groups_remote.dart';
-import 'package:saku/features/groups/data/repositories/groups_repository_impl.dart';
-import 'package:saku/features/leaderboard/data/datasources/remote/leaderboard_remote.dart';
-import 'package:saku/features/posts/data/datasources/remote/photo_upload_remote.dart';
-import 'package:saku/features/posts/data/datasources/remote/posts_remote.dart';
-import 'package:saku/features/posts/data/repositories/posts_repository_impl.dart';
-import 'package:saku/features/posts/domain/entities/post.dart';
-import 'package:saku/features/posts/domain/usecases/share_payment.dart';
+import 'package:bolui/core/network/api_client.dart';
+import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/core/utils/ids.dart';
+import 'package:bolui/features/groups/data/datasources/remote/groups_remote.dart';
+import 'package:bolui/features/groups/data/repositories/groups_repository_impl.dart';
+import 'package:bolui/features/leaderboard/data/datasources/remote/leaderboard_remote.dart';
+import 'package:bolui/features/posts/data/datasources/remote/photo_upload_remote.dart';
+import 'package:bolui/features/posts/data/datasources/remote/posts_remote.dart';
+import 'package:bolui/features/posts/data/repositories/posts_repository_impl.dart';
+import 'package:bolui/features/posts/domain/entities/post.dart';
+import 'package:bolui/features/posts/domain/usecases/share_payment.dart';
 
 import '../support/fake_social.dart';
 
@@ -50,13 +50,13 @@ class _ToLocalhost implements HttpClientAdapter {
 }
 
 /// E2E-07 against the real local stack (API + LocalStack, seeded):
-/// `SAKU_API_URL=http://localhost:3000 SAKU_PHOTO=/path/to.jpg
+/// `BOLUI_API_URL=http://localhost:3000 BOLUI_PHOTO=/path/to.jpg
 ///  fvm flutter test test/integration/live_social_test.dart`.
 void main() {
-  final base = Platform.environment['SAKU_API_URL'];
-  final photoPath = Platform.environment['SAKU_PHOTO'];
+  final base = Platform.environment['BOLUI_API_URL'];
+  final photoPath = Platform.environment['BOLUI_PHOTO'];
   final skip = base == null || photoPath == null
-      ? 'SAKU_API_URL / SAKU_PHOTO not set'
+      ? 'BOLUI_API_URL / BOLUI_PHOTO not set'
       : null;
 
   Dio dio(String user) => buildApiDio(

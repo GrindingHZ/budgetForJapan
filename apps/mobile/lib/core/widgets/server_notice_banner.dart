@@ -19,7 +19,7 @@ class ServerNoticeBanner extends ConsumerWidget {
     final upgrade = ref.watch(upgradeRequiredProvider);
     final skew = ref.watch(clockSkewProvider);
     if (!upgrade && !skew) return child;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final l = context.l10n;
     Widget bar(Key key, Color color, String text, VoidCallback? onTap) =>
         Material(
@@ -28,14 +28,14 @@ class ServerNoticeBanner extends ConsumerWidget {
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: SakuSpace.m,
-                vertical: SakuSpace.xs,
+                horizontal: BoLuiSpace.m,
+                vertical: BoLuiSpace.xs,
               ),
               child: Text(
                 text,
                 key: key,
                 textAlign: TextAlign.center,
-                style: SakuType.label.copyWith(color: Colors.white),
+                style: BoLuiType.label.copyWith(color: Colors.white),
               ),
             ),
           ),

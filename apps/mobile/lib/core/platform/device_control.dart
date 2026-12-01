@@ -15,16 +15,16 @@ class InstalledApp {
   final Uint8List? icon;
 }
 
-/// Phone features of the device channel `my.saku.app/device`. One method for
+/// Phone features of the device channel `my.bolui.app/device`. One method for
 /// each native method (Koban DeviceControl, without receipts and online config).
 class DeviceControl {
   DeviceControl([this._channel = const MethodChannel(channelName)]);
 
-  static const channelName = 'my.saku.app/device';
+  static const channelName = 'my.bolui.app/device';
 
   final MethodChannel _channel;
 
-  /// Launcher apps other than Saku, plus the known payment apps that are
+  /// Launcher apps other than BoLui, plus the known payment apps that are
   /// installed (TR-CAP-04 `<queries>`). One row for each package. Not sorted.
   Future<List<InstalledApp>> installedApps() async {
     final rows = await _channel.invokeListMethod<Map<Object?, Object?>>(

@@ -182,7 +182,7 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final state = ref.watch(checkPaymentsControllerProvider);
     final categories = ref.watch(categoryMapProvider);
     final now = ref.watch(clockProvider).now();
@@ -206,7 +206,7 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
         actions: [
           if (state.canSaveAll)
             Padding(
-              padding: const EdgeInsets.only(right: SakuSpace.s),
+              padding: const EdgeInsets.only(right: BoLuiSpace.s),
               child: TextButton(
                 key: const Key('save-all'),
                 onPressed: _saveAll,
@@ -228,13 +228,13 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
                       _total,
                     ),
                     key: const Key('check-counter'),
-                    style: SakuType.label.copyWith(color: c.muted),
+                    style: BoLuiType.label.copyWith(color: c.muted),
                   ),
-                  const SizedBox(height: SakuSpace.s),
+                  const SizedBox(height: BoLuiSpace.s),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: SakuSpace.m,
+                        horizontal: BoLuiSpace.m,
                       ),
                       child: Stack(
                         children: [
@@ -277,7 +277,7 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(SakuSpace.m),
+                    padding: const EdgeInsets.all(BoLuiSpace.m),
                     child: Row(
                       children: [
                         Expanded(
@@ -291,7 +291,7 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
                             child: Text(l.notAPayment),
                           ),
                         ),
-                        const SizedBox(width: SakuSpace.m),
+                        const SizedBox(width: BoLuiSpace.m),
                         Expanded(
                           child: FilledButton(
                             key: const Key('save-payment'),
@@ -329,7 +329,7 @@ class _SwipeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return Dismissible(
       key: ValueKey('dismiss-${card.payment.id}'),
       confirmDismiss: (direction) async {
@@ -372,10 +372,10 @@ class _SwipeHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     alignment: alignment,
-    padding: const EdgeInsets.symmetric(horizontal: SakuSpace.l),
+    padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.l),
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.15),
-      borderRadius: BorderRadius.circular(SakuSpace.cardRadius),
+      borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
     ),
     child: Icon(icon, color: color, size: 32),
   );
@@ -389,22 +389,22 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(SakuSpace.l),
+        padding: const EdgeInsets.all(BoLuiSpace.l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.task_alt, size: 48, color: c.received),
-            const SizedBox(height: SakuSpace.m),
-            Text(l.allCaughtUp, style: SakuType.title),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.m),
+            Text(l.allCaughtUp, style: BoLuiType.title),
+            const SizedBox(height: BoLuiSpace.s),
             Text(
               l.allCaughtUpBody,
-              style: SakuType.body.copyWith(color: c.muted),
+              style: BoLuiType.body.copyWith(color: c.muted),
             ),
-            const SizedBox(height: SakuSpace.l),
+            const SizedBox(height: BoLuiSpace.l),
             OutlinedButton(onPressed: onHome, child: Text(l.backHome)),
           ],
         ),

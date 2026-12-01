@@ -1,17 +1,17 @@
 import 'routes.dart';
 
-/// Deep links (spec 12.1, TR-PSH-10): `saku://` links from QR codes, shared
+/// Deep links (spec 12.1, TR-PSH-10): `bolui://` links from QR codes, shared
 /// links and push taps, mapped to app routes.
 ///
-/// - `saku://friend/<code>` → `/friends/add?code=<code>` (the friend QR)
-/// - `saku://post/<id>` → `/posts/<id>`
-/// - `saku://group/<id>` → `/groups/<id>`
+/// - `bolui://friend/<code>` → `/friends/add?code=<code>` (the friend QR)
+/// - `bolui://post/<id>` → `/posts/<id>`
+/// - `bolui://group/<id>` → `/groups/<id>`
 ///
 /// The Android intent filter (AndroidManifest.xml, MainActivity) accepts the
-/// scheme `saku` with these hosts; Flutter hands the full URI to go_router,
+/// scheme `bolui` with these hosts; Flutter hands the full URI to go_router,
 /// whose top-level redirect calls [deepLinkLocation].
 abstract final class DeepLinks {
-  static const scheme = 'saku';
+  static const scheme = 'bolui';
 
   static const friendHost = 'friend';
   static const postHost = 'post';
@@ -26,12 +26,12 @@ abstract final class DeepLinks {
   static String post(String id) => Routes.post(Uri.encodeComponent(id));
   static String group(String id) => Routes.group(Uri.encodeComponent(id));
 
-  /// `saku://friend/<code>` for a code (what the friend QR shows).
+  /// `bolui://friend/<code>` for a code (what the friend QR shows).
   static String friendLink(String code) =>
       '$scheme://$friendHost/${Uri.encodeComponent(code)}';
 }
 
-/// The app location for a `saku://` link, or null when [uri] is not one
+/// The app location for a `bolui://` link, or null when [uri] is not one
 /// (then the router handles it as a normal location). An unknown host or a
 /// link without an id goes to Home.
 String? deepLinkLocation(Uri uri) {

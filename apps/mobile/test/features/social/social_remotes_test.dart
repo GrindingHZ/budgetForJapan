@@ -1,19 +1,19 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/core/network/api_client.dart';
-import 'package:saku/features/friends/data/datasources/remote/friends_remote.dart';
-import 'package:saku/features/friends/data/repositories/friends_repository_impl.dart';
-import 'package:saku/features/friends/domain/entities/friends.dart';
-import 'package:saku/features/groups/data/datasources/remote/groups_remote.dart';
-import 'package:saku/features/groups/data/repositories/groups_repository_impl.dart';
-import 'package:saku/features/leaderboard/data/datasources/remote/leaderboard_remote.dart';
-import 'package:saku/features/posts/data/datasources/local/post_links_store.dart';
-import 'package:saku/features/posts/data/datasources/remote/photo_upload_remote.dart';
-import 'package:saku/features/posts/data/datasources/remote/posts_remote.dart';
-import 'package:saku/features/posts/data/models/posts_dto.dart';
-import 'package:saku/features/posts/data/repositories/posts_repository_impl.dart';
-import 'package:saku/features/posts/domain/entities/post.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/core/network/api_client.dart';
+import 'package:bolui/features/friends/data/datasources/remote/friends_remote.dart';
+import 'package:bolui/features/friends/data/repositories/friends_repository_impl.dart';
+import 'package:bolui/features/friends/domain/entities/friends.dart';
+import 'package:bolui/features/groups/data/datasources/remote/groups_remote.dart';
+import 'package:bolui/features/groups/data/repositories/groups_repository_impl.dart';
+import 'package:bolui/features/leaderboard/data/datasources/remote/leaderboard_remote.dart';
+import 'package:bolui/features/posts/data/datasources/local/post_links_store.dart';
+import 'package:bolui/features/posts/data/datasources/remote/photo_upload_remote.dart';
+import 'package:bolui/features/posts/data/datasources/remote/posts_remote.dart';
+import 'package:bolui/features/posts/data/models/posts_dto.dart';
+import 'package:bolui/features/posts/data/repositories/posts_repository_impl.dart';
+import 'package:bolui/features/posts/domain/entities/post.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -198,10 +198,10 @@ void main() {
     test('my friend code', () async {
       spy.respond = (_) => const ApiAnswer.ok({
         'friendCode': 'NQNJJZ6S',
-        'link': 'saku://friend/NQNJJZ6S',
+        'link': 'bolui://friend/NQNJJZ6S',
       });
       final c = await repo.myFriendCode();
-      expect((c.code, c.link), ('NQNJJZ6S', 'saku://friend/NQNJJZ6S'));
+      expect((c.code, c.link), ('NQNJJZ6S', 'bolui://friend/NQNJJZ6S'));
       expect(spy.last.path, '/v1/me/friend-code');
     });
   });
@@ -483,7 +483,7 @@ void main() {
   });
 
   test('TR-MED-01 the photo upload: fields unchanged, then file last; no '
-      'Saku headers', () async {
+      'BoLui headers', () async {
     final spy = ApiSpy((_) => const ApiAnswer(204, ''));
     final uploader = PresignedPhotoUploader(
       PresignedPhotoUploader.buildDio(adapter: spy),

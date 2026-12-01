@@ -96,7 +96,7 @@ describe('Users, devices and account deletion', () => {
 
   it('GET /v1/me/friend-code holds a link, never the email', async () => {
     const res = await api(app, uname('fc')).get('/v1/me/friend-code').expect(200);
-    expect(res.body.link).toBe(`saku://friend/${res.body.friendCode}`);
+    expect(res.body.link).toBe(`bolui://friend/${res.body.friendCode}`);
   });
 
   it('notification settings default to on and can be turned off (BR-PSH-01)', async () => {

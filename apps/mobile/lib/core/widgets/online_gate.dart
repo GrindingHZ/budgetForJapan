@@ -27,24 +27,24 @@ class SignInPrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return Center(
       key: const Key('social-sign-in'),
       child: Padding(
-        padding: const EdgeInsets.all(SakuSpace.l),
+        padding: const EdgeInsets.all(BoLuiSpace.l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.people_outline, size: 40, color: c.muted),
-            const SizedBox(height: SakuSpace.m),
-            Text(l.socialSignInTitle, style: SakuType.title),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.m),
+            Text(l.socialSignInTitle, style: BoLuiType.title),
+            const SizedBox(height: BoLuiSpace.s),
             Text(
               l.socialSignInBody,
               textAlign: TextAlign.center,
-              style: SakuType.body.copyWith(color: c.muted),
+              style: BoLuiType.body.copyWith(color: c.muted),
             ),
-            const SizedBox(height: SakuSpace.m),
+            const SizedBox(height: BoLuiSpace.m),
             FilledButton(
               key: const Key('social-sign-in-button'),
               onPressed: () => context.push(Routes.signIn),
@@ -70,19 +70,19 @@ class SocialErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(SakuSpace.l),
+        padding: const EdgeInsets.all(BoLuiSpace.l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               message,
               textAlign: TextAlign.center,
-              style: SakuType.body.copyWith(color: c.muted),
+              style: BoLuiType.body.copyWith(color: c.muted),
             ),
-            const SizedBox(height: SakuSpace.s),
+            const SizedBox(height: BoLuiSpace.s),
             OutlinedButton(
               key: const Key('social-retry'),
               onPressed: onRetry,

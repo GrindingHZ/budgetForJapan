@@ -9,7 +9,7 @@ import '../../../../core/platform/listener_control.dart';
 import '../../domain/usecases/force_capture.dart';
 
 /// Which rows of the log show (Koban LogFilter). Waiting: the text became a card.
-/// Not a payment: Saku skipped it. No text: the notification had no text.
+/// Not a payment: BoLui skipped it. No text: the notification had no text.
 enum LogFilter { all, waiting, notPayment, noText }
 
 bool _skipped(NotificationDisposition d) =>

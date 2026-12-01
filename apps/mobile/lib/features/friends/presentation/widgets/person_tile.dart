@@ -19,13 +19,13 @@ class PersonTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return ListTile(
       leading: UserAvatar(name: user.name),
-      title: Text(user.name, style: SakuType.body),
+      title: Text(user.name, style: BoLuiType.body),
       subtitle: Text(
         subtitle ?? '@${user.username}',
-        style: SakuType.caption.copyWith(color: c.muted),
+        style: BoLuiType.caption.copyWith(color: c.muted),
       ),
       trailing: trailing,
     );
@@ -39,15 +39,15 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        SakuSpace.m,
-        SakuSpace.m,
-        SakuSpace.m,
-        SakuSpace.xs,
+        BoLuiSpace.m,
+        BoLuiSpace.m,
+        BoLuiSpace.m,
+        BoLuiSpace.xs,
       ),
-      child: Text(text, style: SakuType.label.copyWith(color: c.muted)),
+      child: Text(text, style: BoLuiType.label.copyWith(color: c.muted)),
     );
   }
 }

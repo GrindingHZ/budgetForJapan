@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/update/domain/entities/available_update.dart';
-import 'package:saku/features/update/domain/rules/release_manifest.dart';
+import 'package:bolui/features/update/domain/entities/available_update.dart';
+import 'package:bolui/features/update/domain/rules/release_manifest.dart';
 
 import 'update_fakes.dart';
 
@@ -48,7 +48,7 @@ void main() {
 
     test('a local stack link (http, LocalStack) is accepted', () {
       final u = ReleaseManifest.parse(
-        manifest(apkUrl: 'http://10.0.2.2:4566/saku-releases/android/7/a.apk'),
+        manifest(apkUrl: 'http://10.0.2.2:4566/bolui-releases/android/7/a.apk'),
         1,
       );
       expect(u, isNotNull);

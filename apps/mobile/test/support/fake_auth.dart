@@ -1,9 +1,9 @@
-import 'package:saku/core/error/failure.dart';
-import 'package:saku/features/auth/domain/entities/auth_session.dart';
-import 'package:saku/features/auth/domain/entities/me.dart';
-import 'package:saku/features/auth/domain/repositories/account_repository.dart';
-import 'package:saku/features/auth/domain/repositories/auth_gateway.dart';
-import 'package:saku/features/auth/domain/repositories/session_repositories.dart';
+import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/features/auth/domain/entities/auth_session.dart';
+import 'package:bolui/features/auth/domain/entities/me.dart';
+import 'package:bolui/features/auth/domain/repositories/account_repository.dart';
+import 'package:bolui/features/auth/domain/repositories/auth_gateway.dart';
+import 'package:bolui/features/auth/domain/repositories/session_repositories.dart';
 
 Me testMe({
   String id = 'user-1',

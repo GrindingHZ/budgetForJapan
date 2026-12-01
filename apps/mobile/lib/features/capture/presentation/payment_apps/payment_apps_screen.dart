@@ -5,14 +5,14 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
 import 'payment_apps_controller.dart';
 
-/// Payment apps (BR-CAP-01): Saku reads notifications only from the ticked apps.
+/// Payment apps (BR-CAP-01): BoLui reads notifications only from the ticked apps.
 class PaymentAppsScreen extends ConsumerWidget {
   const PaymentAppsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final state = ref.watch(paymentAppsControllerProvider);
     final controller = ref.read(paymentAppsControllerProvider.notifier);
     final apps = state.apps;
@@ -22,18 +22,18 @@ class PaymentAppsScreen extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              SakuSpace.m,
+              BoLuiSpace.m,
               0,
-              SakuSpace.m,
-              SakuSpace.s,
+              BoLuiSpace.m,
+              BoLuiSpace.s,
             ),
             child: Text(
               state.selected.isEmpty ? l.paymentAppsNone : l.paymentAppsBody,
-              style: SakuType.body.copyWith(color: c.muted),
+              style: BoLuiType.body.copyWith(color: c.muted),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SakuSpace.m),
+            padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
             child: TextField(
               key: const Key('apps-search'),
               decoration: InputDecoration(
@@ -62,7 +62,7 @@ class PaymentAppsScreen extends ConsumerWidget {
                           title: Text(a.label),
                           subtitle: Text(
                             a.packageName,
-                            style: SakuType.caption.copyWith(color: c.muted),
+                            style: BoLuiType.caption.copyWith(color: c.muted),
                           ),
                         ),
                     ],
@@ -71,7 +71,7 @@ class PaymentAppsScreen extends ConsumerWidget {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.all(SakuSpace.m),
+              padding: const EdgeInsets.all(BoLuiSpace.m),
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton(

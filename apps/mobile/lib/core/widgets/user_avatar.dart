@@ -23,13 +23,13 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     return CircleAvatar(
       radius: radius,
       backgroundColor: c.primary.withValues(alpha: 0.14),
       child: Text(
         initials(name),
-        style: SakuType.label.copyWith(color: c.primary),
+        style: BoLuiType.label.copyWith(color: c.primary),
       ),
     );
   }

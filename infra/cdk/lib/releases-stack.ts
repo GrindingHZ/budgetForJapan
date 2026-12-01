@@ -3,11 +3,11 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
-import { SakuConfig, ssmNames } from './config';
+import { BoLuiConfig, ssmNames } from './config';
 import { githubRole, ssmPathArn } from './github-oidc';
 
 export interface ReleasesStackProps extends StackProps {
-  readonly config: SakuConfig;
+  readonly config: BoLuiConfig;
   readonly githubOidcProviderArn: string;
 }
 
@@ -71,7 +71,7 @@ export class ReleasesStack extends Stack {
     this.releaseRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ['ssm:GetParameter'],
-        resources: [ssmPathArn(this, `/saku/${config.envName}/releases/*`)],
+        resources: [ssmPathArn(this, `/bolui/${config.envName}/releases/*`)],
       }),
     );
 

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/features/capture/domain/rules/counterparty_class.dart';
-import 'package:saku/features/capture/domain/rules/counterparty_classifier.dart';
-import 'package:saku/features/capture/domain/rules/counterparty_key.dart';
-import 'package:saku/features/capture/domain/rules/own_transfer.dart';
-import 'package:saku/features/capture/domain/rules/payment_rules.dart';
+import 'package:bolui/features/capture/domain/rules/counterparty_class.dart';
+import 'package:bolui/features/capture/domain/rules/counterparty_classifier.dart';
+import 'package:bolui/features/capture/domain/rules/counterparty_key.dart';
+import 'package:bolui/features/capture/domain/rules/own_transfer.dart';
+import 'package:bolui/features/capture/domain/rules/payment_rules.dart';
 
 void main() {
   group('CounterpartyKey (BR-KEY-01)', () {

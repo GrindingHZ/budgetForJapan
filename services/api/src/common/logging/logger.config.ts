@@ -36,7 +36,7 @@ export function basePinoOptions(level: string): LoggerOptions {
   return {
     level,
     redact: { paths: redactPaths(), censor: '[REDACTED]' },
-    base: { service: 'saku-api' },
+    base: { service: 'bolui-api' },
     timestamp: () => `,"time":"${new Date().toISOString()}"`,
   };
 }

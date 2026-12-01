@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/utils/clock.dart';
-import 'package:saku/features/payments/presentation/screens/activity_screen.dart';
-import 'package:saku/features/payments/presentation/screens/add_payment_screen.dart';
-import 'package:saku/features/payments/presentation/screens/payment_detail_screen.dart';
+import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/features/payments/presentation/screens/activity_screen.dart';
+import 'package:bolui/features/payments/presentation/screens/add_payment_screen.dart';
+import 'package:bolui/features/payments/presentation/screens/payment_detail_screen.dart';
 
 import '../../../support/harness.dart';
 import '../../../support/seed.dart';

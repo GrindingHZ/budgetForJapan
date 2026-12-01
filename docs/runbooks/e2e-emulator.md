@@ -23,9 +23,9 @@ The native setup is already in the repo:
 
 - `apps/mobile/android/app/build.gradle.kts`: `testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"`,
   `clearPackageData = true`, `execution = "ANDROIDX_TEST_ORCHESTRATOR"` and the orchestrator `androidTestUtil`.
-- `apps/mobile/android/app/src/androidTest/java/my/saku/app/MainActivityTest.java` runs every Dart test of
+- `apps/mobile/android/app/src/androidTest/java/my/bolui/app/MainActivityTest.java` runs every Dart test of
   `apps/mobile/integration_test/`.
-- `apps/mobile/pubspec.yaml` has the `patrol:` section (app name, `my.saku.app.dev`, flavor `dev`).
+- `apps/mobile/pubspec.yaml` has the `patrol:` section (app name, `my.bolui.app.dev`, flavor `dev`).
 
 ## 2. Every run
 
@@ -44,7 +44,7 @@ make fake-bank            # then open each "… (Fake)" app once and allow its n
 cd apps/mobile
 fvm flutter build apk --flavor dev --debug --dart-define-from-file=env/local.json
 adb install -r build/app/outputs/flutter-apk/app-dev-debug.apk
-tool/grant_listener.sh    # adb shell cmd notification allow_listener my.saku.app.dev/my.saku.app.listener.ExpenseNotificationListener
+tool/grant_listener.sh    # adb shell cmd notification allow_listener my.bolui.app.dev/my.bolui.app.listener.ExpenseNotificationListener
 ```
 
 `tool/grant_listener.sh` also grants `POST_NOTIFICATIONS` and fails when access did not stick. Use
@@ -59,7 +59,7 @@ patrol test --device emulator-5554 -t integration_test/app_smoke_test.dart \
   --flavor dev --dart-define-from-file=env/local.json
 # another persona:
 patrol test --device emulator-5554 -t integration_test/app_smoke_test.dart --flavor dev \
-  --dart-define-from-file=env/local.json --dart-define=SAKU_E2E_USER=kev.new
+  --dart-define-from-file=env/local.json --dart-define=BOLUI_E2E_USER=kev.new
 ```
 
 It starts the dev app (first-run screens skipped through settings), checks Home and the tracking pill,
@@ -105,24 +105,24 @@ phone's data). "Sign in" means Me → Account → Sign in → Sign in as a seede
 | E2E-13 | hafiz.r                    | Sign in; airplane mode; `make sim SCENARIO=all-templates` (or 5 `curl` posts); save 5 cards; airplane mode off.                                   | All 5 synced (Sync status: 0 waiting); no duplicates on the server.                                    |
 
 Insights deep links and pushes: a push `insight_ready` with `id: 2026-10` opens Me → Insights → October
-2026; `adb shell am start -a android.intent.action.VIEW -d saku://post/<id> my.saku.app.dev` opens a post,
-`saku://group/<id>` a group and `saku://friend/<code>` Add friend (spec 12.1).
+2026; `adb shell am start -a android.intent.action.VIEW -d bolui://post/<id> my.bolui.app.dev` opens a post,
+`bolui://group/<id>` a group and `bolui://friend/<code>` Add friend (spec 12.1).
 
 ## 6. Self-updater on the emulator (TC-UPD-01, manual)
 
 `env/local.json` points `RELEASES_MANIFEST_URL` at LocalStack
-(`http://10.0.2.2:4566/saku-releases/android/latest.json`). Build a dev APK with a higher
+(`http://10.0.2.2:4566/bolui-releases/android/latest.json`). Build a dev APK with a higher
 `version: X.Y.Z+N`, upload it and a `latest.json` with its SHA-256:
 
 ```bash
 cd apps/mobile
 fvm flutter build apk --flavor dev --debug --dart-define-from-file=env/local.json --build-number 999
 sha=$(shasum -a 256 build/app/outputs/flutter-apk/app-dev-debug.apk | cut -d' ' -f1)
-docker compose exec -T localstack awslocal s3 cp - s3://saku-releases/android/999/app.apk < build/app/outputs/flutter-apk/app-dev-debug.apk
-printf '{"versionCode":999,"versionName":"9.9.9","apkUrl":"http://10.0.2.2:4566/saku-releases/android/999/app.apk","sha256":"%s","notes":"Test"}' "$sha" \
-  | docker compose exec -T localstack awslocal s3 cp - s3://saku-releases/android/latest.json --content-type application/json
+docker compose exec -T localstack awslocal s3 cp - s3://bolui-releases/android/999/app.apk < build/app/outputs/flutter-apk/app-dev-debug.apk
+printf '{"versionCode":999,"versionName":"9.9.9","apkUrl":"http://10.0.2.2:4566/bolui-releases/android/999/app.apk","sha256":"%s","notes":"Test"}' "$sha" \
+  | docker compose exec -T localstack awslocal s3 cp - s3://bolui-releases/android/latest.json --content-type application/json
 ```
 
 Settings → Check for updates offers 9.9.9; Download asks for "Install unknown apps" the first time, then
 the Android confirm screen. A wrong `sha256` in `latest.json` ends with "The download is damaged …";
-an APK of another flavor or version ends with "The file is not this Saku app …" (native ApkCheck).
+an APK of another flavor or version ends with "The file is not this BoLui app …" (native ApkCheck).

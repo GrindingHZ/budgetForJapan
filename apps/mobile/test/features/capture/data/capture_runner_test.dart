@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/database/app_database.dart';
-import 'package:saku/core/database/open_database.dart';
-import 'package:saku/core/platform/capture_host.dart';
-import 'package:saku/features/capture/data/services/capture_runner.dart';
-import 'package:saku/features/capture/data/services/payment_apps.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/database/open_database.dart';
+import 'package:bolui/core/platform/capture_host.dart';
+import 'package:bolui/features/capture/data/services/capture_runner.dart';
+import 'package:bolui/features/capture/data/services/payment_apps.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -37,10 +37,10 @@ void main() {
   late SharedPreferencesAsync prefs;
 
   setUp(() async {
-    tmp = await Directory.systemTemp.createTemp('saku_capture_main_');
+    tmp = await Directory.systemTemp.createTemp('bolui_capture_main_');
     db = AppDatabase(
       NativeDatabase(
-        File('${tmp.path}/saku.sqlite'),
+        File('${tmp.path}/bolui.sqlite'),
         setup: configureConnection,
       ),
     );

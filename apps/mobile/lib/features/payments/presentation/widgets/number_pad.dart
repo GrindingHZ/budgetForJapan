@@ -27,7 +27,7 @@ class NumberPad extends StatelessWidget {
       for (final k in _keys)
         InkWell(
           key: Key('pad-$k'),
-          borderRadius: BorderRadius.circular(SakuSpace.chipRadius),
+          borderRadius: BorderRadius.circular(BoLuiSpace.chipRadius),
           onTap: () => onKey(k),
           child: Center(
             child: k == AmountInput.backspace
@@ -35,7 +35,7 @@ class NumberPad extends StatelessWidget {
                     Icons.backspace_outlined,
                     semanticLabel: context.l10n.numberPadBackspace,
                   )
-                : Text(k, style: SakuType.title.copyWith(fontSize: 24)),
+                : Text(k, style: BoLuiType.title.copyWith(fontSize: 24)),
           ),
         ),
     ],

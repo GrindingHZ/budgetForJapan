@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/utils/periods.dart';
-import 'package:saku/features/budget/presentation/screens/plan_screen.dart';
-import 'package:saku/features/budget/presentation/widgets/home_plan_card.dart';
-import 'package:saku/features/capture/data/services/payment_apps.dart';
-import 'package:saku/features/onboarding/domain/onboarding_rules.dart';
+import 'package:bolui/core/utils/periods.dart';
+import 'package:bolui/features/budget/presentation/screens/plan_screen.dart';
+import 'package:bolui/features/budget/presentation/widgets/home_plan_card.dart';
+import 'package:bolui/features/capture/data/services/payment_apps.dart';
+import 'package:bolui/features/onboarding/domain/onboarding_rules.dart';
 
 import '../../../support/harness.dart';
 import '../../../support/seed.dart';

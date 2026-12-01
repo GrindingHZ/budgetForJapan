@@ -26,7 +26,7 @@ class NoBackgroundSync implements BackgroundSync {
 
 /// The workmanager task names.
 abstract final class BackgroundTasks {
-  static const periodicSync = 'saku.periodicSync';
+  static const periodicSync = 'bolui.periodicSync';
 }
 
 class WorkmanagerBackgroundSync implements BackgroundSync {

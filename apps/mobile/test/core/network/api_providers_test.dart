@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:saku/core/di/session.dart';
-import 'package:saku/core/network/api_client.dart';
+import 'package:bolui/core/di/session.dart';
+import 'package:bolui/core/network/api_client.dart';
 
 import '../../support/harness.dart';
 import 'interceptors_test.dart' show ScriptedAdapter, json;

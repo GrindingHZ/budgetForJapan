@@ -40,63 +40,63 @@ class PostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final p = post;
     final received = p.type == PaymentType.received;
     final color = p.colorHex == null ? null : colorFromHex(p.colorHex!);
     return Card(
       key: Key('post-${p.id}'),
       margin: const EdgeInsets.symmetric(
-        horizontal: SakuSpace.m,
-        vertical: SakuSpace.s,
+        horizontal: BoLuiSpace.m,
+        vertical: BoLuiSpace.s,
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(SakuSpace.m),
+          padding: const EdgeInsets.all(BoLuiSpace.m),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   UserAvatar(name: p.author.name),
-                  const SizedBox(width: SakuSpace.s),
+                  const SizedBox(width: BoLuiSpace.s),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           p.isMine ? l.groupYou(p.author.name) : p.author.name,
-                          style: SakuType.label,
+                          style: BoLuiType.label,
                         ),
                         Text(
                           '@${p.author.username} · '
                           '${_ago.format(Myt.wall(p.createdAt))}',
-                          style: SakuType.caption.copyWith(color: c.muted),
+                          style: BoLuiType.caption.copyWith(color: c.muted),
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: SakuSpace.m),
+              const SizedBox(height: BoLuiSpace.m),
               Text(
                 Money.signed(p.amount, received: received),
                 key: Key('post-amount-${p.id}'),
-                style: SakuType.display.copyWith(
+                style: BoLuiType.display.copyWith(
                   fontSize: 28,
                   color: received ? c.received : c.spent,
                 ),
               ),
               Text(
                 p.counterpartyName.isEmpty ? l.unknownShop : p.counterpartyName,
-                style: SakuType.title.copyWith(fontSize: 17),
+                style: BoLuiType.title.copyWith(fontSize: 17),
               ),
-              const SizedBox(height: SakuSpace.s),
+              const SizedBox(height: BoLuiSpace.s),
               Wrap(
-                spacing: SakuSpace.s,
-                runSpacing: SakuSpace.xs,
+                spacing: BoLuiSpace.s,
+                runSpacing: BoLuiSpace.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Chip(
@@ -109,16 +109,16 @@ class PostCard extends StatelessWidget {
                   ),
                   Text(
                     received ? l.received : l.spent,
-                    style: SakuType.caption.copyWith(color: c.muted),
+                    style: BoLuiType.caption.copyWith(color: c.muted),
                   ),
                   Text(
                     paidOnLabel(p.paidOn),
-                    style: SakuType.caption.copyWith(color: c.muted),
+                    style: BoLuiType.caption.copyWith(color: c.muted),
                   ),
                 ],
               ),
               if (p.photoUrl != null) ...[
-                const SizedBox(height: SakuSpace.s),
+                const SizedBox(height: BoLuiSpace.s),
                 PostPhoto(
                   key: Key('post-photo-${p.id}'),
                   url: p.photoUrl!,
@@ -126,10 +126,10 @@ class PostCard extends StatelessWidget {
                 ),
               ],
               if ((p.caption ?? '').isNotEmpty) ...[
-                const SizedBox(height: SakuSpace.s),
-                Text(p.caption!, style: SakuType.body),
+                const SizedBox(height: BoLuiSpace.s),
+                Text(p.caption!, style: BoLuiType.body),
               ],
-              const SizedBox(height: SakuSpace.s),
+              const SizedBox(height: BoLuiSpace.s),
               ReactionBar(post: p),
             ],
           ),
@@ -148,10 +148,10 @@ class PostPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final l = context.l10n;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(SakuSpace.chipRadius),
+      borderRadius: BorderRadius.circular(BoLuiSpace.chipRadius),
       child: AspectRatio(
         aspectRatio: 4 / 3,
         child: ColoredBox(
@@ -175,10 +175,10 @@ class PostPhoto extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.broken_image_outlined, color: c.muted),
-                    const SizedBox(height: SakuSpace.xs),
+                    const SizedBox(height: BoLuiSpace.xs),
                     Text(
                       l.postPhotoFailed,
-                      style: SakuType.caption.copyWith(color: c.muted),
+                      style: BoLuiType.caption.copyWith(color: c.muted),
                     ),
                   ],
                 ),
@@ -209,12 +209,12 @@ class ReactionBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = SakuColors.of(context);
+    final c = BoLuiColors.of(context);
     final overrides = ref.watch(reactionOverridesProvider);
     final r = overrides[post.id] ?? post.reactions;
     return Wrap(
-      spacing: SakuSpace.xs,
-      runSpacing: SakuSpace.xs,
+      spacing: BoLuiSpace.xs,
+      runSpacing: BoLuiSpace.xs,
       children: [
         for (final k in ReactionKind.values)
           ChoiceChip(
@@ -227,7 +227,7 @@ class ReactionBar extends ConsumerWidget {
               r.counts.of(k) > 0
                   ? '${label(l, k)} ${r.counts.of(k)}'
                   : label(l, k),
-              style: SakuType.caption.copyWith(
+              style: BoLuiType.caption.copyWith(
                 color: r.mine == k ? c.primary : c.ink,
                 fontWeight: r.mine == k ? FontWeight.w700 : null,
               ),

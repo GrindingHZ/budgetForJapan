@@ -77,12 +77,12 @@ class CategorySheet extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              SakuSpace.m,
+              BoLuiSpace.m,
               0,
-              SakuSpace.m,
-              SakuSpace.s,
+              BoLuiSpace.m,
+              BoLuiSpace.s,
             ),
-            child: Text(l.categorySheetTitle, style: SakuType.title),
+            child: Text(l.categorySheetTitle, style: BoLuiType.title),
           ),
           if (top.isNotEmpty) ...[
             _Header(l.mostUsed),
@@ -110,14 +110,14 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(
-      SakuSpace.m,
-      SakuSpace.s,
-      SakuSpace.m,
-      SakuSpace.xs,
+      BoLuiSpace.m,
+      BoLuiSpace.s,
+      BoLuiSpace.m,
+      BoLuiSpace.xs,
     ),
     child: Text(
       text,
-      style: SakuType.label.copyWith(color: SakuColors.of(context).muted),
+      style: BoLuiType.label.copyWith(color: BoLuiColors.of(context).muted),
     ),
   );
 }
