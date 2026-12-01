@@ -15,7 +15,7 @@ export interface BoLuiStacks {
   releases: ReleasesStack;
 }
 
-/** Builds the five stacks of spec 15.5 (network, data, api, jobs, releases) for one environment. */
+/** Builds the five stacks (network, data, api, jobs, releases) for one environment. */
 export function buildApp(app: App): BoLuiStacks {
   const config = loadConfig(app);
   const env = { account: config.account, region: config.region };

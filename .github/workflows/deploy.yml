@@ -1,11 +1,5 @@
-# API deploy (spec 15.5, TR-VC-15).
-#   push to main (API paths)  -> AWS dev
-#   tag api-vX.Y.Z            -> AWS prod (also called by release-please.yml, because tags
-#                                created with GITHUB_TOKEN do not trigger other workflows)
-# Steps: build image -> push to ECR (:<sha> and the mutable :<env> tag the CDK task
-# definitions use) -> run migrations as a one-off ECS task -> roll the service -> wait stable.
-# AWS access is OIDC role assumption only (repo variables AWS_DEPLOY_ROLE_ARN_DEV / _PROD).
-# Resource names come from SSM parameters written by infra/cdk (/bolui/<env>/...).
+# Deploys the API: pushes to main go to AWS dev, api-v* tags to prod.
+# Migrations run as a one-off ECS task before the service rolls.
 name: deploy
 
 on:

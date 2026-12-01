@@ -1,20 +1,20 @@
 import { App } from 'aws-cdk-lib';
 
-/** Deployment environments. AWS dev serves the app's staging flavor, AWS prod the prod flavor (spec 12.8). */
+/** Deployment environments. AWS dev serves the app's staging flavor, AWS prod the prod flavor. */
 export type EnvName = 'dev' | 'prod';
 
 export interface BoLuiConfig {
   /** dev | prod (-c env=dev). */
   readonly envName: EnvName;
-  /** Value of APP_ENV checked against the app's X-App-Env header (TR-NET-08). */
+  /** Value of APP_ENV checked against the app's X-App-Env header. */
   readonly appEnvName: string;
   readonly account: string;
-  /** ap-southeast-5 (Malaysia), spec 15.5. */
+  /** ap-southeast-5 (Malaysia). */
   readonly region: string;
   /** Given explicitly so synth never does an AZ lookup (works offline). */
   readonly availabilityZones: string[];
   readonly domain: string;
-  /** api.<domain> for prod, api-dev.<domain> for dev (TR-NET-07). */
+  /** api.<domain> for prod, api-dev.<domain> for dev. */
   readonly apiHostname: string;
   /** ACM certificate for apiHostname (same region as the ALB). */
   readonly certificateArn: string;

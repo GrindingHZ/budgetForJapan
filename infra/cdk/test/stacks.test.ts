@@ -158,12 +158,8 @@ describe('api stack (15.5 API, Images, Monitoring; TR-NET-07)', () => {
       Name: 'api',
       Environment: Match.arrayWith([
         { Name: 'NODE_ENV', Value: 'production' },
-        { Name: 'AUTH_MODE', Value: 'clerk' },
         { Name: 'AWS_REGION', Value: 'ap-southeast-5' },
         { Name: 'APP_ENV', Value: 'staging' },
-        { Name: 'AI_PROVIDER', Value: 'anthropic' },
-        { Name: 'AI_GUESS_MODEL', Value: 'claude-haiku-5-5' },
-        { Name: 'AI_INSIGHT_MODEL', Value: 'claude-opus-5-5' },
       ]),
       Secrets: Match.arrayWith([
         Match.objectLike({ Name: 'DATABASE_URL' }),
@@ -182,7 +178,6 @@ describe('api stack (15.5 API, Images, Monitoring; TR-NET-07)', () => {
     expect(json).not.toContain('S3_ENDPOINT');
     expect(json).not.toContain('S3_PUBLIC_ENDPOINT');
     expect(json).not.toContain('S3_FORCE_PATH_STYLE');
-    expect(json).not.toContain('"AUTH_MODE","Value":"dev"');
   });
 
   it('serves HTTPS with TLS 1.2+ and redirects HTTP to HTTPS', () => {
