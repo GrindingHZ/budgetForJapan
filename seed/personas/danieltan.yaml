@@ -1,0 +1,32 @@
+# Freelance designer: 3 irregular client payments a month, ZUS Coffee almost daily (>= 8 a month,
+# each under RM 30: F05), Spotify every month for the same amount (F06), posts with photos.
+username: danieltan
+displayName: Daniel Tan
+fullName: DANIEL TAN WEI MING
+createdDaysAgo: 175
+historyDays: null
+skipCurrentMonth: false
+plan: { needs: 50, wants: 30, savings: 20 }
+myAccounts: ["DANIEL TAN WEI MING", "TNG EWALLET"]
+customCategories: []
+items:
+  - { person: "HUJAN MEDIA SDN BHD", template: maybank_received_from, category: side_income, perMonth: [1, 1], amount: ["900.00", "2600.00"], step: "50.00", hours: [10, 17] }
+  - { person: "NOMAD CREATIVE PLT", template: maybank_received_from, category: side_income, perMonth: [1, 1], amount: ["700.00", "2200.00"], step: "50.00", hours: [10, 17] }
+  - { person: "KOPI PANAS ENTERPRISE", template: maybank_received_from, category: side_income, perMonth: [1, 1], amount: ["450.00", "1500.00"], step: "50.00", hours: [10, 17] }
+  - { person: "LIM AH KOW", template: maybank_transferred, category: housing, day: 1, amount: "1100.00", hours: [20, 22] }
+  - { business: zus_coffee, perMonth: [14, 20], amount: ["6.90", "15.90"], templates: { gwallet_tap: 1 } }
+  - { business: spotify, day: 3 }
+  - { business: tnb, day: 13 }
+  - { business: grabfood, perMonth: [4, 6] }
+  - { business: foodpanda, perMonth: [2, 4] }
+  - { business: badminton, perMonth: [2, 4], weekday: 0 }
+  - { business: popular, perMonth: [0, 2] }
+  - { business: lazada, perMonth: [1, 2] }
+  - { business: klinik, perMonth: [0, 1], hidden: 1 }
+  - { business: laundry, perMonth: [2, 4] }
+  - { business: grab_ride, perMonth: [3, 6] }
+posts:
+  - { match: { business: zus_coffee }, month: 3, pick: latest, caption: "Third flat white today, no regrets", audience: { friends: true, groups: ["Housemates PJ"] }, photo: { top: "#F6D6AD", bottom: "#6D4C41", disc: "#FFF8E1" } }
+  - { match: { business: badminton }, month: 2, pick: latest, caption: "Court 3 is ours every Sunday", audience: { friends: false, groups: ["Badminton Sunday"] }, photo: { top: "#B3E5FC", bottom: "#1B5E20", disc: "#FFFFFF" } }
+  - { match: { category: side_income }, month: 3, pick: largest, caption: "Client paid on time for once", audience: { friends: true, groups: [] }, photo: { top: "#C8E6C9", bottom: "#00695C", disc: "#FFEB3B" } }
+  - { match: { business: spotify }, month: 2, pick: latest, caption: "Still the best RM 16.90 I spend", audience: { friends: true, groups: ["YTL Hack Crew"] }, photo: null }

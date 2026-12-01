@@ -1,0 +1,34 @@
+# Big spender: shopping and entertainment, over budget, last on every leaderboard.
+username: weijie
+displayName: Wei Jie
+fullName: LEE WEI JIE
+createdDaysAgo: 150
+historyDays: null
+skipCurrentMonth: false
+plan: { needs: 50, wants: 30, savings: 20 }
+myAccounts: ["LEE WEI JIE", "TNG EWALLET"]
+customCategories: []
+items:
+  - { person: "MAJU DIGITAL BANK BERHAD", template: maybank_received_from, category: salary, day: 28, amount: "9000.00", hours: [9, 10] }
+  - { person: "LIM AH KOW", template: maybank_transferred, category: housing, day: 1, amount: "1500.00", hours: [20, 22] }
+  - { business: uniqlo, perMonth: [2, 4] }
+  - { business: gsc, perMonth: [2, 4] }
+  - { business: tgv, perMonth: [1, 2] }
+  - { business: shopee, perMonth: [3, 6] }
+  - { business: lazada, perMonth: [2, 4] }
+  - { business: sephora, perMonth: [1, 2] }
+  - { business: sushi_king, perMonth: [3, 5] }
+  - { business: starbucks, perMonth: [6, 10] }
+  - { business: grab_ride, perMonth: [10, 16] }
+  - { business: zouk, perMonth: [1, 3], weekday: 6 }
+  - { business: netflix, day: 9 }
+  - { business: spotify, day: 3 }
+  - { business: airasia, perMonth: [0, 1] }
+  - { business: anytime_fitness, day: 4 }
+  - { business: jaya_grocer, perMonth: [1, 3] }
+  - { business: petronas, perMonth: [2, 3] }
+  - { business: tnb, day: 11, amount: ["60.00", "95.00"] }
+  - { business: zus_coffee, perMonth: [2, 4] }
+posts:
+  - { match: { business: uniqlo }, month: 3, pick: largest, caption: "Black Friday got me again", audience: { friends: true, groups: ["Office Lunch"] }, photo: { top: "#ECEFF1", bottom: "#B71C1C", disc: "#FFFFFF" } }
+  - { match: { business: gsc }, month: 2, pick: latest, caption: "IMAX was worth it", audience: { friends: false, groups: ["Housemates PJ"] }, photo: null }

@@ -1,0 +1,32 @@
+# Sales executive: salary plus a commission that moves income by >= 15% (F11), petrol, tolls,
+# client lunches in a custom "Client lunches" category that works like Food (TC-LB-05).
+username: raj.k
+displayName: Raj Kumar
+fullName: RAJ KUMAR A/L SUBRAMANIAM
+createdDaysAgo: 190
+historyDays: null
+skipCurrentMonth: false
+plan: { needs: 50, wants: 30, savings: 20 }
+myAccounts: ["RAJ KUMAR A/L SUBRAMANIAM", "TNG EWALLET"]
+customCategories:
+  - { ref: client_lunches, name: Client lunches, type: spent, bucket: wants, worksLike: food, color: "#FF7043" }
+items:
+  - { person: "PERODUA SALES SDN BHD", template: maybank_received_from, category: salary, day: 25, amount: "6500.00", hours: [9, 10] }
+  # Commission: Aug 800, Sep 600, Oct 3500 (+39% vs average), Nov 200 (-18%) -> F11.
+  - { person: "PERODUA SALES SDN BHD", template: maybank_received_from, category: salary, day: 26, amounts: ["800.00", "600.00", "3500.00", "200.00"], hours: [9, 10] }
+  - { business: petronas, perMonth: [6, 9] }
+  - { business: shell, perMonth: [1, 3] }
+  - { business: plus_toll, perMonth: [10, 16] }
+  - { business: client_bistro, perMonth: [3, 5], category: "@client_lunches", weekdays: true }
+  - { business: zus_coffee, perMonth: [4, 8] }
+  - { business: kfc, perMonth: [2, 4] }
+  - { business: pelita, perMonth: [4, 6] }
+  - { business: tnb, day: 12 }
+  - { business: maxis, day: 15 }
+  - { business: great_eastern, day: 5 }
+  - { business: astro, day: 18 }
+  - { business: badminton, perMonth: [2, 4], weekday: 0 }
+  - { business: grab_ride, perMonth: [1, 4] }
+  - { business: lazada, perMonth: [1, 2] }
+posts:
+  - { match: { category: "@client_lunches" }, month: 3, pick: largest, caption: "Closed the Shah Alam fleet deal over lunch", audience: { friends: false, groups: ["Office Lunch"] }, photo: null }

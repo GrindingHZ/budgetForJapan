@@ -1,0 +1,25 @@
+# Accountant, married to hafiz.r. Transfers to HAFIZ BIN RAHMAN for shared bills in mixed
+# categories, so memory shows chips and never picks (E2E-04).
+username: siti.a
+displayName: Siti Aisyah
+fullName: SITI AISYAH BINTI AHMAD
+createdDaysAgo: 200
+historyDays: null
+skipCurrentMonth: false
+plan: { needs: 50, wants: 30, savings: 20 }
+myAccounts: ["SITI AISYAH BINTI AHMAD", "TNG EWALLET"]
+customCategories: []
+items:
+  - { person: "AMANAH AUDIT PLT", template: maybank_received_from, category: salary, day: 25, amount: "5200.00", hours: [9, 10] }
+  - { person: "HAFIZ BIN RAHMAN", template: maybank_transferred, perMonth: [3, 3], amount: ["85.00", "420.00"], step: "5.00", categories: [bills, groceries, transfer_out], hours: [19, 22], mirror: { user: hafiz.r, name: "SITI AISYAH BINTI AHMAD", template: maybank_received_from, category: repayment } }
+  - { business: jaya_grocer, perMonth: [2, 3] }
+  - { business: zus_coffee, perMonth: [3, 5] }
+  - { business: petronas, perMonth: [3, 4] }
+  - { business: papparich, perMonth: [2, 3] }
+  - { business: watsons, perMonth: [1, 2] }
+  - { business: uniqlo, perMonth: [0, 1] }
+  - { business: lazada, perMonth: [1, 2] }
+  - { business: great_eastern, day: 6 }
+  - { business: celcomdigi, day: 16, amount: "68.00" }
+posts:
+  - { match: { business: papparich }, month: 3, pick: latest, caption: "Family lunch after the kenduri", audience: { friends: false, groups: ["Family Rahman"] }, photo: null }

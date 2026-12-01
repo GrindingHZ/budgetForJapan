@@ -1,0 +1,27 @@
+# Teacher. Groceries, monthly transfer to her mother. Drives two-device sync (E2E-12).
+username: nurul.h
+displayName: Nurul Huda
+fullName: NURUL HUDA BINTI RAHMAN
+createdDaysAgo: 210
+historyDays: null
+skipCurrentMonth: false
+plan: { needs: 50, wants: 30, savings: 20 }
+myAccounts: ["NURUL HUDA BINTI RAHMAN", "TNG EWALLET"]
+customCategories: []
+items:
+  - { person: "KEMENTERIAN PENDIDIKAN MALAYSIA", template: maybank_received_from, category: salary, day: 23, amount: "3900.00", hours: [9, 10] }
+  - { person: "ROHANI BINTI ISMAIL", template: maybank_transferred, category: transfer_out, day: 24, amount: "500.00", hours: [20, 22] }
+  - { business: mydin, perMonth: [2, 3] }
+  - { business: lotus, perMonth: [2, 3] }
+  - { business: jaya_grocer, perMonth: [1, 2] }
+  - { business: petronas, perMonth: [3, 4] }
+  - { business: tnb, day: 10 }
+  - { business: air_selangor, day: 11 }
+  - { business: unifi, day: 7 }
+  - { business: indah_water, day: 11 }
+  - { business: guardian, perMonth: [1, 2] }
+  - { business: secret_recipe, perMonth: [0, 1] }
+  - { business: shopee, perMonth: [1, 2] }
+  - { cash: "Nasi lemak stall", category: food, perMonth: [4, 7], amount: ["3.50", "8.00"], hours: [6, 8] }
+posts:
+  - { match: { business: mydin }, month: 2, pick: largest, caption: "Stocked up for the school holidays", audience: { friends: false, groups: ["Family Rahman"] }, photo: null }
