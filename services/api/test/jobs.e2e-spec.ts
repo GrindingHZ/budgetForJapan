@@ -83,8 +83,10 @@ describe('Jobs (TR-JOB-01, spec 13.10)', () => {
     expect(
       (await ds.query(`SELECT status FROM join_requests WHERE id = $1`, [jr.id]))[0].status,
     ).toBe('expired');
-    expect(await ds.query(`SELECT counterparty_key FROM ai_category_cache`)).toEqual([
-      { counterparty_key: 'new shop' },
-    ]);
+    expect(
+      await ds.query(
+        `SELECT counterparty_key FROM ai_category_cache WHERE counterparty_key IN ('old shop', 'new shop')`,
+      ),
+    ).toEqual([{ counterparty_key: 'new shop' }]);
   });
 });

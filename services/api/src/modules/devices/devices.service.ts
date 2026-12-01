@@ -47,6 +47,17 @@ export class DevicesService {
     return rows.flatMap((r) => (r.fcmToken ? [r.fcmToken] : []));
   }
 
+  /** Tokens of several users for one push fan-out (notifications module). */
+  async tokensForUsers(userIds: string[]): Promise<{ userId: string; token: string }[]> {
+    const rows = await this.repo.listTokensForUsers([...new Set(userIds)]);
+    return rows.flatMap((r) => (r.fcmToken ? [{ userId: r.userId, token: r.fcmToken }] : []));
+  }
+
+  /** Removes a token FCM reported as invalid (TC-PSH-03). */
+  async removeToken(fcmToken: string): Promise<number> {
+    return this.repo.clearToken(fcmToken);
+  }
+
   toDto(d: Device): DeviceDto {
     return {
       deviceId: d.id,

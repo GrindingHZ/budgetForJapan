@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource, EntityManager, Not } from 'typeorm';
+import { DataSource, EntityManager, In, IsNull, Not } from 'typeorm';
 import { Device } from './entities/device.entity';
 
 @Injectable()
@@ -30,5 +30,19 @@ export class DevicesRepository {
 
   listTokens(userId: string): Promise<Device[]> {
     return this.dataSource.manager.find(Device, { where: { userId, fcmToken: Not('') } });
+  }
+
+  /** Every device with a token of any of the users (push fan-out). */
+  listTokensForUsers(userIds: string[]): Promise<Device[]> {
+    if (userIds.length === 0) return Promise.resolve([]);
+    return this.dataSource.manager.find(Device, {
+      where: { userId: In(userIds), fcmToken: Not(IsNull()) },
+    });
+  }
+
+  /** TC-PSH-03: FCM said the token is dead. The device row stays; push is off until re-registered. */
+  async clearToken(fcmToken: string): Promise<number> {
+    const r = await this.dataSource.manager.update(Device, { fcmToken }, { fcmToken: null });
+    return r.affected ?? 0;
   }
 }

@@ -26,7 +26,10 @@
     "openapi:check": "npm run build && node dist/openapi/generate.js --check"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@aws-sdk/client-s3": "^3.1180.0",
+    "@aws-sdk/s3-presigned-post": "^3.1181.0",
+    "@aws-sdk/s3-request-presigner": "^3.1181.0",
     "@clerk/backend": "^2.33.9",
     "@nestjs/common": "^11.2.12",
     "@nestjs/config": "^4.0.4",
@@ -37,6 +40,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.4",
     "express": "^5.1.0",
+    "firebase-admin": "^14.5.1",
     "helmet": "^8.1.0",
     "nestjs-pino": "^4.6.1",
     "pg": "^8.16.0",

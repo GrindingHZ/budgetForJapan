@@ -81,6 +81,14 @@ export class UsersRepository {
       .getOne();
   }
 
+  /** Active users only (friend requests by username or QR, BR-FRD-01). */
+  findActiveBy(where: { username?: string; friendCode?: string }): Promise<User | null> {
+    const qb = this.m().createQueryBuilder(User, 'u').where(`u.status = 'active'`);
+    if (where.username !== undefined) qb.andWhere('u.username = :username', where);
+    if (where.friendCode !== undefined) qb.andWhere('u.friendCode = :friendCode', where);
+    return qb.getOne();
+  }
+
   listActiveWithUsername(limit: number): Promise<User[]> {
     return this.m()
       .createQueryBuilder(User, 'u')

@@ -19,6 +19,7 @@ import {
   canChangeUsername,
   CURRENT_CONSENT_VERSION,
   defaultDisplayName,
+  FRIEND_LINK_PREFIX,
   friendLink,
   generateFriendCode,
   isValidUsername,
@@ -244,6 +245,25 @@ export class UsersService {
 
   toSummary(user: User): UserSummaryDto {
     return { id: user.id, username: user.username ?? '', displayName: user.displayName };
+  }
+
+  /** Friend request target by username (exact, ignoring case) or friend code (BR-FRD-01). */
+  async findActiveForFriendRequest(by: {
+    username?: string;
+    friendCode?: string;
+  }): Promise<User | null> {
+    if (by.username !== undefined) {
+      const username = normalizeUsername(by.username);
+      if (!isValidUsername(username)) return null;
+      return this.repo.findActiveBy({ username });
+    }
+    if (by.friendCode !== undefined) {
+      // The QR holds the link (saku://friend/<code>); accept the link or the bare code.
+      const friendCode = by.friendCode.trim().replace(FRIEND_LINK_PREFIX, '').toUpperCase();
+      if (!/^[A-Z0-9]{4,16}$/.test(friendCode)) return null;
+      return this.repo.findActiveBy({ friendCode });
+    }
+    return null;
   }
 
   /** Dev flavor sign-in list (TR-AUT-02); the route exists only with dev auth. */

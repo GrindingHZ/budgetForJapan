@@ -18,7 +18,10 @@ export interface DeletionReport {
  * BR-ACC-08 / TC-DEL-01: deletes everything of users with status = deleting. External data
  * (S3 photos, the Clerk user) goes first, so a failure leaves the row for the next run. Then
  * one transaction hands owned groups over, removes crowd votes (they hold only a hash, so no
- * cascade reaches them) and deletes the user row; every other table cascades from users.
+ * cascade reaches them) and deletes the user row; every other table cascades from users:
+ * posts (+ audiences and others' reactions on them), the user's reactions, friendships, friend
+ * requests both ways, blocks both ways, group memberships, join requests, removed notices,
+ * devices, settings and insights. Post photos live under posts/{userId}/ in S3.
  */
 @Injectable()
 export class AccountDeletionService {

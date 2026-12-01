@@ -17,10 +17,17 @@ import { ClerkModule } from './modules/auth/clerk/clerk.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { DevModule } from './modules/dev/dev.module';
 import { DevicesModule } from './modules/devices/devices.module';
+import { FriendsModule } from './modules/friends/friends.module';
 import { GroupsModule } from './modules/groups/groups.module';
 import { HealthModule } from './modules/health/health.module';
+import { LeaderboardModule } from './modules/leaderboard/leaderboard.module';
+import { InsightsDevModule } from './modules/insights/insights-dev.module';
+import { InsightsModule } from './modules/insights/insights.module';
 import { MediaModule } from './modules/media/media.module';
+import { NotificationsDevModule } from './modules/notifications/notifications-dev.controller';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PaymentsModule } from './modules/payments/payments.module';
+import { PostsModule } from './modules/posts/posts.module';
 import { SuggestionsModule } from './modules/suggestions/suggestions.module';
 import { SyncModule } from './modules/sync/sync.module';
 import { UsersModule } from './modules/users/users.module';
@@ -63,9 +70,16 @@ export class AppModule {
         PaymentsModule,
         SuggestionsModule,
         GroupsModule,
+        NotificationsModule,
+        FriendsModule,
+        PostsModule,
+        LeaderboardModule,
         SyncModule,
+        InsightsModule,
         // Dev-only routes must not exist in production (TR-AUT-02).
         ...(config.isDevAuth ? [DevModule] : []),
+        ...(config.isDevAuth ? [InsightsDevModule] : []),
+        ...(config.isDevAuth ? [NotificationsDevModule] : []),
       ],
       providers: [
         { provide: APP_FILTER, useClass: AllExceptionsFilter },

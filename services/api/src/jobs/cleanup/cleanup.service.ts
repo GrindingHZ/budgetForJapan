@@ -12,6 +12,7 @@ export interface CleanupReport {
   friendRequestsExpired: number;
   tombstonesPurged: Record<string, number>;
   aiCachePurged: number;
+  pushThrottlesPurged: number;
 }
 
 /** cleanup-daily, 03:00 MYT (spec 13.10). */
@@ -33,6 +34,8 @@ export class CleanupService {
       ),
       tombstonesPurged: await this.sync.purgeTombstones(now),
       aiCachePurged: await this.repo.purgeAiCache(addDays(now, -AI_CACHE_DAYS)),
+      // Reaction throttle rows older than a day carry no information (spec 7.5).
+      pushThrottlesPurged: await this.repo.purgePushThrottles(addDays(now, -1)),
     };
   }
 }
