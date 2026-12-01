@@ -22,6 +22,7 @@ Each record follows the format Status / Context / Decision / Consequences. Secti
 | [0016](0016-clerk-flutter.md)                          | clerk_flutter behind AuthGateway; dev sign-in only in dev builds      | Accepted                            |
 | [0017](0017-merchant-payment-rule-kind.md)               | "Paid … to" notifications are merchant payments                       | Accepted                            |
 | [0018](0018-app-name-bolui.md)                          | App name: BoLui (supersedes 0005)                                     | Accepted                            |
+| [0019](0019-remove-simulator-seed-and-dev-auth.md)        | Remove the simulator, seed data and dev sign-in                       | Accepted                            |
 
 ## Adding an ADR
 
