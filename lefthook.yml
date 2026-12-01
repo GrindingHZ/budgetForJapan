@@ -24,18 +24,6 @@ pre-commit:
       run: npx --no-install eslint --fix {staged_files}
       stage_fixed: true
 
-    sim-worker-eslint:
-      root: 'services/sim-worker/'
-      glob: '*.ts'
-      run: npx --no-install eslint --fix {staged_files}
-      stage_fixed: true
-
-    seed-eslint:
-      root: 'seed/'
-      glob: '*.ts'
-      run: npx --no-install eslint --fix {staged_files}
-      stage_fixed: true
-
     prettier:
       glob: '*.{ts,js,cjs,mjs,json,yml,yaml,md}'
       exclude:

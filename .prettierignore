@@ -9,5 +9,4 @@ packages/api-contract/openapi.json
 **/package-lock.json
 **/CHANGELOG.md
 apps/mobile/**
-apps/fake_bank/**
 .github/pull_request_template.md

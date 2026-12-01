@@ -4,10 +4,7 @@
 *                          @bolui/leads
 
 /apps/mobile/              @bolui/mobile
-/apps/fake_bank/           @bolui/mobile
 /services/api/             @bolui/backend
-/services/sim-worker/      @bolui/backend
-/seed/                     @bolui/backend
 /infra/                    @bolui/infra
 /docker-compose.yml        @bolui/infra
 /docker/                   @bolui/infra

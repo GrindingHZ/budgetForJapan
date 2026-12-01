@@ -107,7 +107,7 @@ jobs:
           RELEASES_MANIFEST_URL: ${{ steps.rel.outputs.base }}/android/latest.json
         run: |
           jq -n --arg api "$API_BASE_URL" --arg clerk "$CLERK_PUBLISHABLE_KEY" --arg man "$RELEASES_MANIFEST_URL" \
-            '{API_BASE_URL:$api, CLERK_PUBLISHABLE_KEY:$clerk, ENV_NAME:"prod", RELEASES_MANIFEST_URL:$man, SIM_WORKER_URL:""}' > env/prod.json
+            '{API_BASE_URL:$api, CLERK_PUBLISHABLE_KEY:$clerk, ENV_NAME:"prod", RELEASES_MANIFEST_URL:$man}' > env/prod.json
 
       - run: flutter pub get
 
