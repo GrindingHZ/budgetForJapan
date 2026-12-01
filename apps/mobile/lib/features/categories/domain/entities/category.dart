@@ -50,11 +50,24 @@ class Category {
       other.name == name &&
       other.type == type &&
       other.bucket == bucket &&
+      other.countsAsIncome == countsAsIncome &&
+      other.canonicalId == canonicalId &&
+      other.isDefault == isDefault &&
       other.archived == archived &&
+      other.sortOrder == sortOrder &&
       other.colorHex == colorHex;
 
   @override
-  int get hashCode => Object.hash(id, name, type, bucket, archived);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    type,
+    bucket,
+    countsAsIncome,
+    canonicalId,
+    archived,
+    sortOrder,
+  );
 
   @override
   String toString() => 'Category($id, $name)';
