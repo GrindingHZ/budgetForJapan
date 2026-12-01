@@ -1,0 +1,37 @@
+import { Injectable } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+
+/** Maintenance queries of cleanup-daily on tables whose modules have no service for it. */
+@Injectable()
+export class CleanupRepository {
+  constructor(private readonly dataSource: DataSource) {}
+
+  /** BR-GRP-03: join requests expire after 7 days (expires_at). */
+  async expireJoinRequests(now: Date): Promise<number> {
+    const rows: unknown[] = await this.dataSource.query(
+      `UPDATE join_requests SET status = 'expired', decided_at = $1, updated_at = now()
+        WHERE status = 'pending' AND expires_at <= $1 RETURNING id`,
+      [now],
+    );
+    return rows.length;
+  }
+
+  /** BR-FRD-02: friend requests expire 30 days after they were sent. */
+  async expireFriendRequests(cutoff: Date, now: Date): Promise<number> {
+    const rows: unknown[] = await this.dataSource.query(
+      `UPDATE friend_requests SET status = 'expired', decided_at = $2, updated_at = now()
+        WHERE status = 'pending' AND created_at <= $1 RETURNING id`,
+      [cutoff, now],
+    );
+    return rows.length;
+  }
+
+  /** BR-AIG-05: AI guesses are cached for 30 days. */
+  async purgeAiCache(cutoff: Date): Promise<number> {
+    const rows: unknown[] = await this.dataSource.query(
+      `DELETE FROM ai_category_cache WHERE created_at < $1 RETURNING counterparty_key`,
+      [cutoff],
+    );
+    return rows.length;
+  }
+}

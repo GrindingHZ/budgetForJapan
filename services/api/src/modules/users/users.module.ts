@@ -1,0 +1,17 @@
+import { Module } from '@nestjs/common';
+import { CategoriesModule } from '../categories/categories.module';
+import { GroupsModule } from '../groups/groups.module';
+import { SuggestionsModule } from '../suggestions/suggestions.module';
+import { AccountDeletionService } from './account-deletion.service';
+import { NotificationSettingsService } from './notification-settings.service';
+import { UsersController } from './users.controller';
+import { UsersRepository } from './users.repository';
+import { UsersService } from './users.service';
+
+@Module({
+  imports: [CategoriesModule, GroupsModule, SuggestionsModule],
+  controllers: [UsersController],
+  providers: [UsersRepository, UsersService, NotificationSettingsService, AccountDeletionService],
+  exports: [UsersService, NotificationSettingsService, AccountDeletionService],
+})
+export class UsersModule {}
