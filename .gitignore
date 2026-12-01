@@ -1,0 +1,46 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+
+# Secrets (TR-VC-08)
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+key.properties
+**/android/app/src/staging/google-services.json
+**/android/app/src/prod/google-services.json
+service-account*.json
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+cdk.out/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+.fvm/flutter_sdk
+.fvm/versions
+**/android/local.properties
+**/android/.gradle/
+**/android/app/.cxx/
+**/ios/
+
+# Kotlin / Gradle
+.gradle/
+local.properties
+captures/
+
+# Misc
+*.log
+.tmp/

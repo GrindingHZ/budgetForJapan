@@ -1,0 +1,31 @@
+SPECS for [name for our app]
+
+Features:
+	•	Notification listener for spending
+This is something that has been done in the Koban repository, where it has the listener of notification probably on the background that remains active even when the app is killed, thus it can always keep track of all of the transfers, payments, and sometimes even the money that enters our wallets/bank.
+
+I am thinking about how can we immediately categorize the spending and income immediately as well, where we somewhat have a KV that remembers from/to which people and only ask once then immediately remember where and what they are. For example, a scan to Jaya Grocer would immediately categorize it to Grocery, we can have AI recommendations for this as well, or might as well not recommend if unsure. Let’s say if it’s for food to the same person for mst of the time, then most probably it’s a restaurant but using like their personal touch n go. Or possibly when transferring to friend, there can be due to many reasons, then we don’t immediately categorize what it is but instead show the recommended options. I think we can recommend immediately if it’s true 70% of the time. And if not, then show the ones that are above 30% of the time as options that can be selected immediately.
+
+The whole idea is to lower the friction. Try our best to not make users type, unless truly necessary to do manual input. The features are mostly already in koban, so we just need to follow how it is done there. 
+
+Similar to koban, every transaction either in or out will be verified manually by the user as if it’s like tinder, that is slide left or right. 
+
+	•	Income vs Spending comparison for 50/30/20 plan
+This is a common rule that people use for their monthly planning, that is 50% for basic spending, 30% for saving and 20% for entertainment. This will be the default, but of course users can edit their own category and adjust it themselves. Categorization will be done from the idea of the first one
+
+	•	Group spending and leaderboard
+This is the reason why we need backend. Because, we want to allow people to connect to each other just like how they connect using BeReal either with a QR or username, then they can select which spending or income that they did, they can click something like a share, and we can put image and caption and share it with the number tag or spending or income. That way what we want is to make a new trend to know how each other spend, how each other save money, etc. It’s gonna allow users to scroll which is then there’s gonna be a public version and group only posts.
+
+Might sound complicated but let’s not overcomplicate this part. 
+
+Architecture:
+	•	Mobile app (flutter android only)
+	•	Backend (nest js with TypeORM for database)
+Please code it in a clean architecture manner, for flutter I think we can do riverpod state management, then split it with core, features folders, etc, then split cleanly whether they are entities (objectbox), repository, repository impl, then the presentation/widgets. Basically do code it in a very clean code manner.
+
+For the nest js, we can do the typical 1 feature per folder, make things modular as well, basically code in a very SOLID, DRY and KISS manner. Typical MVP of module, service and controller is good.
+
+We will deploy it by mobile app distributed with .apk, while for backend we will use AWS as wel  and for database and storage we would probably be using AWS. But for testing in local, I want you to juse set up a docker compose for those that need it, and for testing the mobile app, just use a android simulator first. Thus, I want you to test with 10 different users with seeded data to see whether the UI truly works, and would be nice if we are able to simulate a worker that pushes the notifications for testing purposes only please. 
+ For auth, we will be using Clerk where we allow either google sign in or email sign in with otp requested from the email
+
+UI/UX:
