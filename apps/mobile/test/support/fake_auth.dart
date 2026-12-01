@@ -88,8 +88,15 @@ class FakeAuthGateway implements AuthGateway {
     ),
   );
 
+  /// When set, [devUsers] fails with it (e.g. a 404 from a Clerk-mode server).
+  Object? devUsersError;
+
   @override
-  Future<List<DevUser>> devUsers() async => users;
+  Future<List<DevUser>> devUsers() async {
+    final e = devUsersError;
+    if (e != null) throw e;
+    return users;
+  }
 
   @override
   Future<AuthSession> signInAsDevUser(String username) async =>

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
@@ -192,44 +193,58 @@ class _SignInViewState extends ConsumerState<SignInView> with _Busy {
             ),
           ],
         ],
-        if (dev) ...[
-          const SizedBox(height: BoLuiSpace.l),
-          const Divider(),
-          Text(l.signInDevTitle, style: BoLuiType.title),
-          Text(l.signInDevBody, style: BoLuiType.caption),
+        if (dev)
           FutureBuilder<List<DevUser>>(
             future: _devUsers,
             builder: (context, snap) {
-              if (snap.hasError) {
-                return Padding(
-                  padding: const EdgeInsets.all(BoLuiSpace.s),
-                  child: Text(authErrorText(l, snap.error!)),
-                );
+              final error = snap.error;
+              // The server runs AUTH_MODE=clerk: the dev route does not exist,
+              // so the section is hidden instead of showing an error.
+              if (error is ApiFailure && error.statusCode == 404) {
+                return const SizedBox.shrink();
               }
+              final Widget body;
               final users = snap.data;
-              if (users == null) {
-                return const Padding(
+              if (error != null) {
+                body = Padding(
+                  padding: const EdgeInsets.all(BoLuiSpace.s),
+                  child: Text(authErrorText(l, error)),
+                );
+              } else if (users == null) {
+                body = const Padding(
                   padding: EdgeInsets.all(BoLuiSpace.m),
                   child: Center(child: CircularProgressIndicator()),
                 );
+              } else if (users.isEmpty) {
+                body = Text(l.signInDevEmpty);
+              } else {
+                body = Column(
+                  children: [
+                    for (final u in users)
+                      ListTile(
+                        key: Key('dev-user-${u.username}'),
+                        leading: const Icon(Icons.person_outline),
+                        title: Text(u.displayName),
+                        subtitle: Text('@${u.username}'),
+                        enabled: !busy,
+                        onTap: () => run(() => _c.signInAsDevUser(u.username)),
+                      ),
+                  ],
+                );
               }
-              if (users.isEmpty) return Text(l.signInDevEmpty);
               return Column(
+                key: const Key('dev-sign-in-section'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final u in users)
-                    ListTile(
-                      key: Key('dev-user-${u.username}'),
-                      leading: const Icon(Icons.person_outline),
-                      title: Text(u.displayName),
-                      subtitle: Text('@${u.username}'),
-                      enabled: !busy,
-                      onTap: () => run(() => _c.signInAsDevUser(u.username)),
-                    ),
+                  const SizedBox(height: BoLuiSpace.l),
+                  const Divider(),
+                  Text(l.signInDevTitle, style: BoLuiType.title),
+                  Text(l.signInDevBody, style: BoLuiType.caption),
+                  body,
                 ],
               );
             },
           ),
-        ],
       ],
     );
   }
