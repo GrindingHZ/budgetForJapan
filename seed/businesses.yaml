@@ -74,7 +74,7 @@ businesses:
   - { id: sephora, name: Sephora, prints: ["SEPHORA - PAVILION KL"], category: shopping, amount: ["59.00", "420.00"], hours: [11, 21], pay: { maybank_spent_at: 1 }, class: business }
   - { id: zalora, name: Zalora, prints: ["ZALORA MALAYSIA SDN BHD"], category: shopping, amount: ["49.00", "320.00"], hours: [9, 23], pay: { maybank_m2u_paid: 1 }, class: business }
   - { id: popular, name: Popular Bookstore, prints: ["POPULAR BOOKSTORE - MID VALLEY"], category: shopping, amount: ["12.00", "95.00"], hours: [10, 21], pay: { maybank_spent_at: 1 }, class: business }
-  - { id: petsmore, name: Pets More, prints: ["PETS MORE - PJ"], category: shopping, amount: ["25.00", "140.00"], hours: [10, 21], pay: { tng_paid_to: 1 }, class: unknown }
+  - { id: petsmore, name: Pets More, prints: ["PETS MORE - PJ"], category: shopping, amount: ["25.00", "140.00"], hours: [10, 21], pay: { tng_paid_to: 1 }, class: business }
 
   # ---------- Entertainment ----------
   - { id: netflix, name: Netflix, prints: ["NETFLIX.COM"], category: entertainment, amount: ["55.00", "55.00"], hours: [0, 6], pay: { maybank_spent_at: 1 }, class: business }
@@ -93,5 +93,5 @@ businesses:
 
   # ---------- Other ----------
   - { id: pos_malaysia, name: Pos Malaysia, prints: ["POS MALAYSIA BERHAD"], category: other, amount: ["6.00", "28.00"], hours: [10, 17], pay: { tng_paid_to: 1 }, class: business }
-  - { id: tadika, name: Tadika Seri Bintang, prints: ["TADIKA SERI BINTANG"], category: other, amount: ["650.00", "650.00"], hours: [9, 12], pay: { maybank_m2u_paid: 1 }, class: unknown }
-  - { id: laundry, name: Dobi Wash, prints: ["DOBI WASH & FOLD SS2"], category: other, amount: ["8.00", "24.00"], step: "1.00", hours: [9, 21], pay: { tng_paid_to: 1 }, class: unknown }
+  - { id: tadika, name: Tadika Seri Bintang, prints: ["TADIKA SERI BINTANG"], category: other, amount: ["650.00", "650.00"], hours: [9, 12], pay: { maybank_m2u_paid: 1 }, class: business }
+  - { id: laundry, name: Dobi Wash, prints: ["DOBI WASH & FOLD SS2"], category: other, amount: ["8.00", "24.00"], step: "1.00", hours: [9, 21], pay: { tng_paid_to: 1 }, class: business }
