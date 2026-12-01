@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pandan (docs/design/ui-direction.md). Dev and staging override it so the three flavors differ (TR-NET-02). -->
+    <color name="ic_launcher_background">#0E7C66</color>
+</resources>
