@@ -91,6 +91,39 @@ void main() {
       );
     });
 
+    test('merchant payment: business unless a personal-name marker (ADR 0017)',
+        () {
+      expect(
+        CounterpartyClassifier.classify(
+          rawName: 'ZUS COFFEE',
+          kind: RuleKind.merchantPayment,
+        ),
+        CounterpartyClass.business,
+      );
+      expect(
+        CounterpartyClassifier.classify(
+          rawName: 'ALI BIN ABU',
+          kind: RuleKind.merchantPayment,
+        ),
+        CounterpartyClass.person,
+      );
+    });
+
+    test('E2E-02: TnG "paid to ZUS COFFEE" reads a merchant payment', () {
+      final m = PaymentRules.match(
+        'my.com.tngdigital.ewallet',
+        'You have paid RM6.90 to ZUS COFFEE.',
+      ) as Matched;
+      expect(m.kind, RuleKind.merchantPayment);
+      expect(
+        CounterpartyClassifier.classify(
+          rawName: m.expense.merchant,
+          kind: m.kind,
+        ),
+        CounterpartyClass.business,
+      );
+    });
+
     test('words match whole words in any case', () {
       expect(
         CounterpartyClassifier.classify(rawName: 'Zus Coffee Sdn. Bhd.'),

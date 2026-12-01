@@ -16,6 +16,11 @@ enum RuleKind {
 
   /// A transfer to or from a name.
   person,
+
+  /// A "paid … to" / "payment of … to" merchant payment (QR or wallet pay).
+  /// Business unless the name has a personal-name marker, because a DuitNow QR
+  /// can also pay a person's own wallet (ADR 0017).
+  merchantPayment,
 }
 
 /// The text has an amount. [format] tells if a strict rule or the catch-all read it.
@@ -128,10 +133,14 @@ abstract final class PaymentRules {
       _Rule(
         '\\b${_ci('payment')}\\s+${_ci('of')}\\s+$_amount\\s+${_ci('to')}\\s+$_merchant',
         TransactionType.withdraw,
+        null,
+        RuleKind.merchantPayment,
       ),
       _Rule(
         '\\b${_ci('paid')}\\s+$_amount\\s+${_ci('to')}\\s+$_merchant',
         TransactionType.withdraw,
+        null,
+        RuleKind.merchantPayment,
       ),
       _Rule(
         '\\b${_ci('transferred')}\\s+$_amount\\s+${_ci('to')}\\s+$_merchant',
@@ -159,6 +168,8 @@ abstract final class PaymentRules {
       _Rule(
         '\\b${_ci('paid')}\\s+$_amount\\s+${_ci('to')}\\s+$_merchant',
         TransactionType.withdraw,
+        null,
+        RuleKind.merchantPayment,
       ),
       _Rule(
         '$_amount\\s+${_ci('has')}\\s+${_ci('been')}\\s+${_ci('successfully')}\\s+${_ci('transferred')}\\s+${_ci('to')}\\s+$_merchant',
