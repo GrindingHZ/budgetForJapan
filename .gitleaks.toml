@@ -41,4 +41,6 @@ regexes = [
   '''AWS_(?:ACCESS_KEY_ID|SECRET_ACCESS_KEY)[=:]\s*"?test"?''',
   '''\$RUNNER_TEMP''',
   '''\$(?:STORE|KEY)_PASSWORD''',
+  # build.gradle.kts reads the passwords from the git-ignored key.properties; no value is in git.
+  '''keyProperties\.getProperty''',
 ]
