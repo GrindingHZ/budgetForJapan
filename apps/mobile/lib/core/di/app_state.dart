@@ -1,0 +1,58 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../features/categories/domain/entities/category.dart';
+import '../platform/listener_control.dart';
+import '../utils/app_names.dart';
+import 'providers.dart';
+import 'repositories.dart';
+
+/// Shared read state that several screens show.
+
+/// Every category that is not deleted, in display order.
+final categoriesProvider = StreamProvider<List<Category>>(
+  (ref) => ref.watch(categoryRepositoryProvider).watchAll(),
+);
+
+/// Categories by id. Empty while loading.
+final categoryMapProvider = Provider<Map<String, Category>>((ref) {
+  final list = ref.watch(categoriesProvider).value ?? const <Category>[];
+  return {for (final c in list) c.id: c};
+});
+
+/// The number of waiting cards without the held ones (Home, BR-CHK-07).
+final waitingCountProvider = StreamProvider<int>(
+  (ref) => ref.watch(paymentChecksProvider).watchVisibleCount(),
+);
+
+/// Tracking status for the Home pill and Troubleshooting (BR-BG-04).
+class TrackingStatus {
+  const TrackingStatus({required this.accessGranted, required this.connected});
+
+  final bool accessGranted;
+  final bool connected;
+
+  bool get isTracking => accessGranted && connected;
+}
+
+/// Read again with `ref.invalidate(trackingStatusProvider)` (app resume).
+final trackingStatusProvider = FutureProvider<TrackingStatus>((ref) async {
+  final ListenerControl listener = ref.watch(listenerControlProvider);
+  final granted = await listener.isAccessGranted();
+  final connected = granted && await listener.isConnected();
+  return TrackingStatus(accessGranted: granted, connected: connected);
+});
+
+/// App names by package (Android labels, with the known names as fallback).
+final appLabelsProvider = FutureProvider.family<String, String>((
+  ref,
+  packageName,
+) async {
+  try {
+    final labels = await ref.watch(deviceControlProvider).appLabels([
+      packageName,
+    ]);
+    return appNameOf(packageName, labels);
+  } catch (_) {
+    return appNameOf(packageName);
+  }
+});

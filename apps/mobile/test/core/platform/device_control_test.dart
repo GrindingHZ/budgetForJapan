@@ -1,0 +1,57 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:saku/core/platform/device_control.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel(DeviceControl.channelName);
+  final calls = <MethodCall>[];
+
+  setUp(() {
+    calls.clear();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          calls.add(call);
+          return switch (call.method) {
+            'installedApps' => [
+              {
+                'packageName': 'com.maybank2u.life',
+                'label': 'MAE',
+                'icon': null,
+              },
+            ],
+            'appLabels' => {'com.maybank2u.life': 'MAE'},
+            'sdkInt' => 34,
+            _ => null,
+          };
+        });
+  });
+  tearDown(
+    () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null),
+  );
+
+  test('the channel name has the Saku prefix', () {
+    expect(DeviceControl.channelName, 'my.saku.app/device');
+  });
+
+  test('installed apps come back as typed rows', () async {
+    final apps = await DeviceControl().installedApps();
+    expect(apps.single.packageName, 'com.maybank2u.life');
+    expect(apps.single.label, 'MAE');
+    expect(apps.single.icon, isNull);
+  });
+
+  test('app labels send the packages', () async {
+    expect(await DeviceControl().appLabels(['com.maybank2u.life']), {
+      'com.maybank2u.life': 'MAE',
+    });
+    expect(calls.single.arguments, {
+      'packages': ['com.maybank2u.life'],
+    });
+  });
+
+  test('sdkInt reads the number', () async {
+    expect(await DeviceControl().sdkInt(), 34);
+  });
+}

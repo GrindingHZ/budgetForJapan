@@ -1,0 +1,19 @@
+-- Local outbox (TR-SYN-01). One row per (entity, entityId): a new change replaces the old row.
+-- op upsert|delete. payloadJson is the push change {entity, op, id, updatedAt, data}.
+CREATE TABLE sync_outbox (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    entity TEXT NOT NULL,
+    entityId TEXT NOT NULL,
+    op TEXT NOT NULL,
+    payloadJson TEXT NOT NULL,
+    enqueuedAt INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    lastError TEXT,
+    UNIQUE (entity, entityId)
+) AS OutboxRow;
+
+-- pullCursor, lastPushAt, lastPullAt, deviceId.
+CREATE TABLE sync_state (
+    "key" TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+) AS SyncStateRow;

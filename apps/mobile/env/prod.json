@@ -1,0 +1,7 @@
+{
+  "API_BASE_URL": "https://api.saku.example",
+  "CLERK_PUBLISHABLE_KEY": "",
+  "ENV_NAME": "prod",
+  "RELEASES_MANIFEST_URL": "https://releases.saku.example/android/latest.json",
+  "SIM_WORKER_URL": ""
+}

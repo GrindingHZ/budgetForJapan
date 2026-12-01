@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TR-NET-03 (dev flavor only): clear text only to the emulator host (10.0.2.2) and
+     localhost (USB phone with adb reverse); user-installed CAs only in debug builds,
+     so testers can inspect traffic with a proxy. Everything else is HTTPS with system CAs.
+     For a phone on Wi-Fi, add the PC's LAN IP as one more domain here locally. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -1,0 +1,7 @@
+{
+  "API_BASE_URL": "http://10.0.2.2:3000",
+  "CLERK_PUBLISHABLE_KEY": "",
+  "ENV_NAME": "dev",
+  "RELEASES_MANIFEST_URL": "http://10.0.2.2:4566/saku-releases/android/latest.json",
+  "SIM_WORKER_URL": "http://10.0.2.2:7070"
+}
