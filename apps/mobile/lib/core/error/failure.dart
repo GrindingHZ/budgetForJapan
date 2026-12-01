@@ -37,6 +37,25 @@ final class NetworkFailure extends Failure {
   final String? code;
 }
 
+/// An API error response `{error: {code, message, details}}` (TR-API-04).
+/// Screens switch on [code] (a value of `ErrorCode` in the contract, or
+/// `UNKNOWN`), never on the server message (core/network/api_error.dart).
+final class ApiFailure extends Failure {
+  const ApiFailure(
+    this.code, {
+    required this.statusCode,
+    String message = '',
+    this.details = const {},
+  }) : super(message);
+
+  final String code;
+  final int statusCode;
+  final Map<String, Object?> details;
+
+  @override
+  String toString() => 'ApiFailure($statusCode $code)';
+}
+
 /// The user must sign in again.
 final class AuthFailure extends Failure {
   const AuthFailure(super.message);
