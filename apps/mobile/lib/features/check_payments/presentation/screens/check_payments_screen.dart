@@ -59,6 +59,7 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
+        persist: false,
         key: const Key('undo-snack'),
         content: Text(text),
         duration: ref.read(paymentChecksProvider).holdWindow,
