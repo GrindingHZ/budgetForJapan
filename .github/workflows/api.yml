@@ -1,0 +1,72 @@
+# NestJS API checks (spec 15.5, 18.4; paths services/api/**, packages/api-contract/**).
+# Called from ci.yml or run by hand. e2e uses Testcontainers; ubuntu runners ship Docker.
+name: api
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: lint, build, unit, e2e, openapi
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      NODE_ENV: test
+      AUTH_MODE: dev
+      AI_PROVIDER: fake
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: services/api/package-lock.json
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests with coverage (80% service coverage)
+        run: npm run test:cov
+
+      - name: e2e (real Postgres via Testcontainers)
+        run: npm run test:e2e
+
+      - name: OpenAPI drift check (TR-API-00, TR-VC-12)
+        run: npm run openapi:check
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-coverage
+          path: services/api/coverage
+          if-no-files-found: ignore
+          retention-days: 7
+
+  docker:
+    name: image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build production image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: services/api
+          target: prod
+          push: false
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api

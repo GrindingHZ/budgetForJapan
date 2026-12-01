@@ -1,0 +1,82 @@
+# Pull request hygiene (spec 18.2–18.4): commitlint on the PR title (TR-VC-06),
+# gitleaks (TR-VC-08), size label (TR-VC-09). Generated-file drift is checked in
+# the area workflows (mobile.yml build_runner, api.yml openapi:check).
+name: pr-hygiene
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  commitlint:
+    name: PR title follows Conventional Commits
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: commitlint on title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$TITLE" | npx --no-install commitlint --verbose
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan PR commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.28.0 \
+            git --config /repo/.gitleaks.toml --redact --verbose \
+            --log-opts="--no-merges $BASE..$HEAD" /repo
+
+  size:
+    name: size label
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            // Generated files do not count (TR-VC-09, TR-VC-12).
+            const generated = [
+              /(^|\/)package-lock\.json$/, /(^|\/)pubspec\.lock$/,
+              /^packages\/api-contract\/openapi\.json$/,
+              /\.g\.dart$/, /\.freezed\.dart$/, /(^|\/)CHANGELOG\.md$/,
+              /__snapshots__\//,
+            ];
+            const pr = context.payload.pull_request;
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner, repo: context.repo.repo, pull_number: pr.number, per_page: 100,
+            });
+            const counted = files.filter(f => !generated.some(r => r.test(f.filename)));
+            const lines = counted.reduce((n, f) => n + f.additions + f.deletions, 0);
+            const size = lines < 50 ? 'XS' : lines < 200 ? 'S' : lines < 400 ? 'M' : lines < 800 ? 'L' : 'XL';
+            const label = `size/${size}`;
+            core.info(`${lines} changed lines (excluding generated) -> ${label}`);
+            const current = (pr.labels || []).map(l => l.name);
+            for (const name of current.filter(n => n.startsWith('size/') && n !== label)) {
+              await github.rest.issues.removeLabel({ owner: context.repo.owner, repo: context.repo.repo, issue_number: pr.number, name });
+            }
+            if (!current.includes(label)) {
+              await github.rest.issues.addLabels({ owner: context.repo.owner, repo: context.repo.repo, issue_number: pr.number, labels: [label] });
+            }
+            if (lines >= 800) {
+              core.warning(`${lines} changed lines: split this PR unless it is a pure move or rename (TR-VC-09).`);
+            }

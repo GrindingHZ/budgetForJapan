@@ -1,0 +1,34 @@
+name: Feature
+description: A change or addition tied to spec rules.
+title: 'feat(<scope>): '
+labels: ['type:feat']
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What and why
+    validations:
+      required: true
+  - type: input
+    id: rules
+    attributes:
+      label: Rule ids
+      description: The BR-, TR- and TC- ids this implements or changes.
+      placeholder: 'BR-MEM-02, TR-SUG-01, TC-SUG-01..10'
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: How we know it is done (tests that must pass, screens to show).
+      placeholder: |
+        - [ ] TC-SUG-01 passes
+        - [ ] Screenshot of the new chip on the Check payments screen
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Phase
+      options: [P0, P1, P2, P3, P4, P5, P6, P7, P8, I1, I2, I3, 'none']

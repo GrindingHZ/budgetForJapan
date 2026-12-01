@@ -1,0 +1,102 @@
+# Entry point for pull-request and main-branch CI (spec 18.4).
+# Detects changed areas with dorny/paths-filter, calls the reusable area workflows,
+# and ends with one stable check, "all-green", that branch protection requires.
+# A skipped area (not touched) counts as passed; a failed or cancelled one fails all-green.
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review, labeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  id-token: write
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    outputs:
+      mobile: ${{ steps.filter.outputs.mobile }}
+      api: ${{ steps.filter.outputs.api }}
+      fake_bank: ${{ steps.filter.outputs.fake_bank }}
+      sim_worker: ${{ steps.filter.outputs.sim_worker }}
+      infra: ${{ steps.filter.outputs.infra }}
+      ci: ${{ steps.filter.outputs.ci }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            mobile:
+              - 'apps/mobile/**'
+              - 'packages/api-contract/**'
+            api:
+              - 'services/api/**'
+              - 'packages/api-contract/**'
+            fake_bank:
+              - 'apps/fake_bank/**'
+            sim_worker:
+              - 'services/sim-worker/**'
+            infra:
+              - 'infra/**'
+            ci:
+              - '.github/workflows/**'
+
+  mobile:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true' || needs.changes.outputs.ci == 'true'
+    uses: ./.github/workflows/mobile.yml
+    with:
+      run_emulator: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-emulator') }}
+
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.ci == 'true'
+    uses: ./.github/workflows/api.yml
+
+  fake-bank:
+    needs: changes
+    if: needs.changes.outputs.fake_bank == 'true' || needs.changes.outputs.ci == 'true'
+    uses: ./.github/workflows/fake-bank.yml
+
+  sim-worker:
+    needs: changes
+    if: needs.changes.outputs.sim_worker == 'true' || needs.changes.outputs.ci == 'true'
+    uses: ./.github/workflows/sim-worker.yml
+
+  infra:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true' || needs.changes.outputs.ci == 'true'
+    uses: ./.github/workflows/infra.yml
+
+  hygiene:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/pr-hygiene.yml
+
+  all-green:
+    name: all-green
+    if: always()
+    needs: [changes, mobile, api, fake-bank, sim-worker, infra, hygiene]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any triggered job failed or was cancelled
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "Job results: $RESULTS"
+          if echo "$RESULTS" | grep -Eq '"(failure|cancelled)"'; then
+            echo "::error::At least one required job failed or was cancelled"
+            exit 1
+          fi
+          echo "All triggered jobs passed (skipped = not touched)."
