@@ -6,6 +6,12 @@ abstract final class Routes {
   // The 5 shell destinations (ui-direction.md).
   static const home = '/home';
   static const activity = '/activity';
+
+  /// Activity with only the uncategorized payments of [year]-[month] (Plan →
+  /// Categorise). [nonce] makes each tap a new link.
+  static String activityUncategorized(int year, int month, int nonce) =>
+      '$activity?filter=uncategorized'
+      '&month=$year-${month.toString().padLeft(2, '0')}&t=$nonce';
   static const plan = '/plan';
   static const social = '/social';
   static const me = '/me';
@@ -29,4 +35,8 @@ abstract final class Routes {
   static const sync = '/settings/sync';
   static const updates = '/settings/updates';
   static const privacy = '/settings/privacy';
+
+  // Accounts and sync (P3).
+  static const signIn = '/sign-in';
+  static const syncIssues = '/settings/sync/issues';
 }

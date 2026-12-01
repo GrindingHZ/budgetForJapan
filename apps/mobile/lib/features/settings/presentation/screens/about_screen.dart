@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/env.dart';
 import '../../../../core/di/providers.dart';
+import '../../../../core/di/session.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/utils/date_labels.dart';
 
 final _versionProvider = FutureProvider.autoDispose<String>((ref) async {
   try {
@@ -37,6 +39,17 @@ class AboutScreen extends ConsumerWidget {
               key: const Key('about-body'),
             ),
             Text(Env.envName),
+            // TR-NET-11: the last successful sync, in all builds.
+            Text(
+              l.aboutLastSync(switch (ref.watch(lastSuccessfulSyncProvider)) {
+                null => l.syncNever,
+                final t => DateLabels.dayTime(
+                  t.millisecondsSinceEpoch,
+                  now: ref.watch(clockProvider).now(),
+                ),
+              }),
+              key: const Key('about-last-sync'),
+            ),
           ],
         ),
       ),

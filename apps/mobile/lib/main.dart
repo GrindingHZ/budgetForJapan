@@ -5,10 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/database/open_database.dart';
 import 'core/di/providers.dart';
 import 'core/di/repositories.dart';
+import 'core/di/session.dart';
 import 'core/l10n/l10n.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/router/routes.dart';
 import 'core/widgets/env_banner.dart';
+import 'core/widgets/server_notice_banner.dart';
+import 'features/auth/presentation/providers/session_controller.dart';
 
 /// UI entry point. The capture engine has its own entry point (capture_main.dart).
 Future<void> main() async {
@@ -22,6 +26,9 @@ Future<void> main() async {
     await container.read(paymentAppsProvider).syncToNative();
     await container.read(listenerControlProvider).ensureActive();
   } catch (_) {}
+  // Restores the session; when signed in with consent, sync starts (P3).
+  container.read(sessionControllerProvider);
+  container.read(onlineFeaturesEnabledProvider);
   runApp(
     UncontrolledProviderScope(container: container, child: const SakuApp()),
   );
@@ -44,6 +51,11 @@ class SakuApp extends ConsumerWidget {
     ],
     supportedLocales: AppLocalizations.supportedLocales,
     routerConfig: ref.watch(routerProvider),
-    builder: (context, child) => EnvBanner(child: child ?? const SizedBox()),
+    builder: (context, child) => EnvBanner(
+      child: ServerNoticeBanner(
+        onUpdateTap: () => ref.read(routerProvider).push(Routes.updates),
+        child: child ?? const SizedBox(),
+      ),
+    ),
   );
 }

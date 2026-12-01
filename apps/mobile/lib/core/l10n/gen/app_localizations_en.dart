@@ -150,7 +150,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youUsuallyPick => 'You usually pick';
 
   @override
-  String get mostPeoplePick => 'Most people pick';
+  String get mostPeoplePick => 'Most people pick this';
 
   @override
   String get youPicked => 'You picked';
@@ -633,6 +633,542 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharePaymentTitle => 'Share payment';
+
+  @override
+  String get bucketNeeds => 'Needs';
+
+  @override
+  String get bucketWants => 'Wants';
+
+  @override
+  String get bucketSavings => 'Savings';
+
+  @override
+  String get fieldBucket => 'Bucket';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get countsAsIncome => 'Counts as income';
+
+  @override
+  String get countsAsIncomeHint =>
+      'Money in this category is part of your income.';
+
+  @override
+  String get notIncome => 'Not income';
+
+  @override
+  String get worksLike => 'Works like…';
+
+  @override
+  String worksLikeValue(String name) {
+    return 'Works like $name';
+  }
+
+  @override
+  String get worksLikeNone => 'Personal (no link)';
+
+  @override
+  String get worksLikeHint =>
+      'Links it to a default category for crowd and AI suggestions and group tabs. Without it, the category is personal.';
+
+  @override
+  String get archivedLabel => 'Archived';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get editCategory => 'Edit category';
+
+  @override
+  String get defaultCategoryNote =>
+      'Default category: it can be renamed, not deleted.';
+
+  @override
+  String get bucketAllMonths =>
+      'Moving a category to another bucket changes every month, past ones too.';
+
+  @override
+  String get categoryNameEmpty => 'Enter a name.';
+
+  @override
+  String categoryNameTooLong(int max) {
+    return 'Use at most $max characters.';
+  }
+
+  @override
+  String get categoryNameTaken => 'You already have a category with this name.';
+
+  @override
+  String categoryArchived(String name) {
+    return '$name archived';
+  }
+
+  @override
+  String categoryAdded(String name) {
+    return '$name added';
+  }
+
+  @override
+  String get myAccountsBody =>
+      'Names your own transfers show, such as your full name as banks print it, or “TNG EWALLET”. Payments to or from these are own transfers.';
+
+  @override
+  String get myAccountsEmpty => 'No accounts yet.';
+
+  @override
+  String get addMyAccount => 'Add account';
+
+  @override
+  String get myAccountNameHint => 'Name as the bank shows it';
+
+  @override
+  String get myAccountExists => 'That name is already in My accounts.';
+
+  @override
+  String myAccountRemoved(String label) {
+    return 'Removed $label';
+  }
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get counterpartyKind => 'Shop or person';
+
+  @override
+  String get thisIsAShop => 'This is a shop';
+
+  @override
+  String get thisIsAPerson => 'This is a person';
+
+  @override
+  String get counterpartyKindHint =>
+      'Only shops are used for crowd and AI suggestions.';
+
+  @override
+  String planMonthSoFar(String month) {
+    return '$month so far';
+  }
+
+  @override
+  String get planIncome => 'Income';
+
+  @override
+  String get planNoIncome => 'No income recorded this month.';
+
+  @override
+  String planCategoriseIncome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Categorise $count payments to see your full income',
+      one: 'Categorise 1 payment to see your full income',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statusOnTrack => 'on track';
+
+  @override
+  String get statusClose => 'close to limit';
+
+  @override
+  String statusOverBy(String amount) {
+    return 'over by $amount';
+  }
+
+  @override
+  String statusShortBy(String amount) {
+    return 'short by $amount';
+  }
+
+  @override
+  String planOfTarget(String target) {
+    return 'of $target target';
+  }
+
+  @override
+  String planTargetPct(int pct) {
+    return 'Target $pct%';
+  }
+
+  @override
+  String planUsedPct(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get planNoPercent => '–';
+
+  @override
+  String planUncategorized(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uncategorized payments',
+      one: '1 uncategorized payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categorise => 'Categorise';
+
+  @override
+  String planPace(String amount) {
+    return 'At this pace: $amount by month end';
+  }
+
+  @override
+  String get planSpending => 'Spending';
+
+  @override
+  String get planLeftover => 'Savings (leftover)';
+
+  @override
+  String planOverByAmount(String amount) {
+    return 'Over by $amount';
+  }
+
+  @override
+  String planMovedToSavings(String amount) {
+    return 'of which $amount moved to savings';
+  }
+
+  @override
+  String get editTargets => 'Edit targets';
+
+  @override
+  String get targetsBody => 'Parts of your income, in whole percent.';
+
+  @override
+  String get targetsMustAddUp => 'The three parts must add up to 100%.';
+
+  @override
+  String targetsTotal(int pct) {
+    return 'Total $pct%';
+  }
+
+  @override
+  String get targetsSaved => 'Targets saved';
+
+  @override
+  String get homePlanTitle => 'This month\'s 50/30/20';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get signInTitle => 'Sign in';
+
+  @override
+  String get signInIntro =>
+      'Sign in to sync your payments and to use friends, groups and AI suggestions. Capture, Check payments and your plan work without an account.';
+
+  @override
+  String get signInGoogle => 'Continue with Google';
+
+  @override
+  String get signInEmailLabel => 'Email';
+
+  @override
+  String get signInSendCode => 'Send code';
+
+  @override
+  String get signInCodeLabel => 'One-time code';
+
+  @override
+  String signInCodeSent(String email) {
+    return 'We sent a code to $email.';
+  }
+
+  @override
+  String get signInVerify => 'Sign in';
+
+  @override
+  String get signInOr => 'or';
+
+  @override
+  String get signInDevTitle => 'Sign in as a seeded user';
+
+  @override
+  String get signInDevBody => 'Dev servers only (AUTH_MODE=dev).';
+
+  @override
+  String get signInDevEmpty => 'No seeded users on this server.';
+
+  @override
+  String get signInClerkMissing =>
+      'Google and email sign-in are not set up in this build.';
+
+  @override
+  String get signInErrorCode => 'That code is wrong or has expired.';
+
+  @override
+  String get signInErrorFailed => 'Sign-in didn\'t work. Try again.';
+
+  @override
+  String get signInCancelled => 'Sign-in was closed.';
+
+  @override
+  String get signInExpired =>
+      'You were signed out. Sign in again to keep syncing.';
+
+  @override
+  String get signedInDone => 'You\'re signed in.';
+
+  @override
+  String get errorNetwork =>
+      'Can\'t reach the server. Check your connection and try again.';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Try again.';
+
+  @override
+  String get errorValidation => 'The server didn\'t accept this.';
+
+  @override
+  String get errorWrongEnvironment => 'This build points at the wrong server.';
+
+  @override
+  String get errorUsernameTooSoon =>
+      'You can change your username once every 30 days.';
+
+  @override
+  String get diffAccountTitle => 'Remove this phone\'s data first?';
+
+  @override
+  String get diffAccountBody =>
+      'This phone has payments and settings from another account. Remove them, or keep them and merge them into this account.';
+
+  @override
+  String get diffAccountRemove => 'Remove';
+
+  @override
+  String get diffAccountKeep => 'Keep and merge';
+
+  @override
+  String get consentTitle => 'What Saku uploads';
+
+  @override
+  String get consentIntro => 'To sync, Saku uploads these to your account:';
+
+  @override
+  String get consentPayments =>
+      'Saved payments, including the bank notification text';
+
+  @override
+  String get consentCategories => 'Your categories and buckets';
+
+  @override
+  String get consentSettings =>
+      'Settings: your 50/30/20 targets, My accounts and shop or person choices';
+
+  @override
+  String get consentStays =>
+      'Waiting payments, the notification log and dropped notifications stay on this phone.';
+
+  @override
+  String get consentPrivacy =>
+      'Only you can see the notification text. You can delete your account at any time in Settings.';
+
+  @override
+  String get consentAgree => 'I agree';
+
+  @override
+  String get consentDecline => 'Not now';
+
+  @override
+  String get profileTitle => 'Pick a username';
+
+  @override
+  String get profileUsernameLabel => 'Username';
+
+  @override
+  String get profileUsernameHelp =>
+      '3–20 of a–z, 0–9, _ and ., starting with a letter.';
+
+  @override
+  String get usernameAvailable => 'Available';
+
+  @override
+  String get usernameTaken => 'That username is taken.';
+
+  @override
+  String get usernameInvalid =>
+      'Use 3–20 of a–z, 0–9, _ and ., starting with a letter.';
+
+  @override
+  String get usernameChecking => 'Checking…';
+
+  @override
+  String get profileDisplayNameLabel => 'Display name';
+
+  @override
+  String get profileDisplayNameHelp =>
+      'Friends and group members see your display name and username.';
+
+  @override
+  String get displayNameInvalid => 'Use 1–40 characters.';
+
+  @override
+  String get profileContinue => 'Continue';
+
+  @override
+  String get accountSignedOut =>
+      'You\'re not signed in. Everything on this phone works without an account.';
+
+  @override
+  String get accountSignIn => 'Sign in';
+
+  @override
+  String get accountUsername => 'Username';
+
+  @override
+  String get accountDisplayName => 'Display name';
+
+  @override
+  String get accountEmail => 'Email';
+
+  @override
+  String get accountChangeUsername => 'Change username';
+
+  @override
+  String accountUsernameNextChange(String date) {
+    return 'You can change it again on $date.';
+  }
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSignOutBody =>
+      'Your payments stay on this phone. Sync stops until you sign in again.';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteBody =>
+      'Within 24 hours the server deletes your profile, synced payments, categories, posts, friends, groups and insights. Payments on this phone stay. Type your username to confirm.';
+
+  @override
+  String get accountDeleteConfirm => 'Delete account';
+
+  @override
+  String get accountDeleteStarted => 'Your account is being deleted.';
+
+  @override
+  String get accountSaved => 'Saved';
+
+  @override
+  String get syncSignedOut => 'Sign in to sync this phone.';
+
+  @override
+  String get syncLastPush => 'Last upload';
+
+  @override
+  String get syncLastPull => 'Last download';
+
+  @override
+  String get syncLastSuccess => 'Last successful sync';
+
+  @override
+  String get syncNever => 'Never';
+
+  @override
+  String get syncPending => 'Waiting to upload';
+
+  @override
+  String get syncIssues => 'Sync issues';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncRunning => 'Syncing…';
+
+  @override
+  String get syncUpToDate => 'Up to date';
+
+  @override
+  String syncRetryAt(String time) {
+    return 'No connection. Trying again at $time.';
+  }
+
+  @override
+  String syncFailed(String code) {
+    return 'Sync stopped ($code).';
+  }
+
+  @override
+  String get syncIssuesEmpty => 'No sync issues.';
+
+  @override
+  String get syncIssueRetry => 'Retry';
+
+  @override
+  String get syncIssueDiscard => 'Discard';
+
+  @override
+  String get syncIssueDiscardBody =>
+      'This change will not be uploaded. The phone keeps its copy. Discard it?';
+
+  @override
+  String get syncEntityPayment => 'Payment';
+
+  @override
+  String get syncEntityCategory => 'Category';
+
+  @override
+  String get syncEntityPlanTargets => '50/30/20 targets';
+
+  @override
+  String get syncEntityMyAccount => 'My account';
+
+  @override
+  String get syncEntityOverride => 'Shop or person setting';
+
+  @override
+  String get syncErrorValidation => 'The server did not accept this change.';
+
+  @override
+  String get syncErrorIdConflict => 'This record belongs to another account.';
+
+  @override
+  String syncErrorOther(String code) {
+    return 'Error $code';
+  }
+
+  @override
+  String get updateRequiredBanner => 'Update the app to keep syncing';
+
+  @override
+  String get clockSkewBanner => 'Your phone\'s clock is off';
+
+  @override
+  String aboutLastSync(String when) {
+    return 'Last successful sync: $when';
+  }
+
+  @override
+  String aboutAppVersion(String version, String code) {
+    return 'Version $version ($code)';
+  }
 
   @override
   String get numberPadBackspace => 'Delete digit';

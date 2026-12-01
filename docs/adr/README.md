@@ -19,6 +19,7 @@ Each record follows the format Status / Context / Decision / Consequences. Secti
 | [0013](0013-monorepo-and-pr-rules.md)                   | One monorepo, Conventional Commits, PR rules and per-package releases | Accepted                            |
 | [0014](0014-aws-deploy-pipeline.md)                     | AWS deploy pipeline conventions                                       | Accepted                            |
 | [0015](0015-ai-sdk-notes.md)                            | AI SDK usage notes and insight fact interpretations                   | Accepted                            |
+| [0016](0016-clerk-flutter.md)                          | clerk_flutter behind AuthGateway; dev sign-in only in dev builds      | Accepted                            |
 | [0017](0017-merchant-payment-rule-kind.md)               | "Paid … to" notifications are merchant payments                       | Accepted                            |
 
 ## Adding an ADR

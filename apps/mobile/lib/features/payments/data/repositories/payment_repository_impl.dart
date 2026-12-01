@@ -293,6 +293,28 @@ class PaymentRepositoryImpl implements PaymentRepository {
   Future<void> setHiddenFromLeaderboards(String id, bool value) =>
       _patch(id, (r) => r.copyWith(hiddenFromLeaderboards: value));
 
+  @override
+  Future<int> setCounterpartyClass(
+    String counterpartyKey,
+    CounterpartyClass value,
+  ) => _db.transaction(() async {
+    if (counterpartyKey.isEmpty) return 0;
+    // BR-KEY-02: the user's own setting always wins, for this key from now on.
+    await _overrides?.set(counterpartyKey, value);
+    final rows =
+        await (_db.select(_db.payments)..where(
+              (t) =>
+                  t.counterpartyKey.equals(counterpartyKey) &
+                  t.deletedAt.isNull() &
+                  t.counterpartyClass.equals(value.wireName).not(),
+            ))
+            .get();
+    for (final r in rows) {
+      await _outbox.savePayment(r.copyWith(counterpartyClass: value.wireName));
+    }
+    return rows.length;
+  });
+
   Future<void> _patch(String id, PaymentRow Function(PaymentRow) change) =>
       _db.transaction(() async {
         final row = await _db.paymentById(id).getSingleOrNull();

@@ -6,6 +6,7 @@ import '../../features/onboarding/domain/onboarding_rules.dart';
 import '../di/app_state.dart';
 import '../di/providers.dart';
 import '../di/repositories.dart';
+import '../di/suggestions.dart';
 import 'routes.dart';
 
 /// App-level lifecycle work while the shell shows:
@@ -54,6 +55,8 @@ class _AppLifecycleGateState extends ConsumerState<AppLifecycleGate>
       case AppLifecycleState.resumed:
         ref.read(externalWritesProvider).start();
         ref.invalidate(trackingStatusProvider);
+        // TR-SUG-03: keys the capture worker queued are asked on resume.
+        ref.read(suggestionLookupsProvider).onResume().ignore();
         _autoOpen();
       case AppLifecycleState.paused || AppLifecycleState.hidden:
         ref.read(paymentChecksProvider).flushHold();

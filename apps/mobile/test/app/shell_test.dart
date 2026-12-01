@@ -39,10 +39,8 @@ void main() {
     expect(find.text('Troubleshooting'), findsOneWidget);
     await tester.tap(find.text('Plan'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('This part of Saku is still being built.'),
-      findsOneWidget,
-    );
+    // The Plan branch is the 50/30/20 screen.
+    expect(find.byKey(const Key('plan-income')), findsOneWidget);
   });
 
   appTest(

@@ -1,18 +1,25 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/screens/account_screen.dart';
+import '../../features/auth/presentation/screens/auth_flow_screen.dart';
+import '../../features/budget/presentation/screens/plan_screen.dart';
 import '../../features/capture/presentation/notification_log/notification_log_screen.dart';
 import '../../features/capture/presentation/payment_apps/payment_apps_screen.dart';
+import '../../features/categories/presentation/screens/categories_screen.dart';
 import '../../features/check_payments/presentation/screens/check_payments_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/payments/presentation/screens/activity_link.dart';
 import '../../features/payments/presentation/screens/activity_screen.dart';
 import '../../features/payments/presentation/screens/add_payment_screen.dart';
 import '../../features/payments/presentation/screens/payment_detail_screen.dart';
 import '../../features/settings/presentation/screens/about_screen.dart';
 import '../../features/settings/presentation/screens/me_screen.dart';
+import '../../features/settings/presentation/screens/my_accounts_screen.dart';
 import '../../features/settings/presentation/screens/troubleshooting_screen.dart';
 import '../../features/social/presentation/social_screen.dart';
+import '../../features/sync/presentation/screens/sync_screens.dart';
 import '../l10n/l10n.dart';
 import '../widgets/placeholder_screen.dart';
 import 'app_shell.dart';
@@ -31,17 +38,19 @@ GoRoute _placeholder(String path, String Function(AppLocalizations) title) =>
     );
 
 final List<RouteBase> _settingsPlaceholders = [
-  _placeholder(Routes.account, (l) => l.settingsAccount),
-  _placeholder(Routes.myAccounts, (l) => l.settingsMyAccounts),
-  _placeholder(Routes.categories, (l) => l.settingsCategories),
+  GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),
+  GoRoute(path: Routes.myAccounts, builder: (_, _) => const MyAccountsScreen()),
+  GoRoute(path: Routes.categories, builder: (_, _) => const CategoriesScreen()),
   _placeholder(Routes.notifications, (l) => l.settingsNotifications),
-  _placeholder(Routes.sync, (l) => l.settingsSync),
+  GoRoute(path: Routes.sync, builder: (_, _) => const SyncStatusScreen()),
+  GoRoute(path: Routes.syncIssues, builder: (_, _) => const SyncIssuesScreen()),
   _placeholder(Routes.updates, (l) => l.settingsUpdates),
   _placeholder(Routes.privacy, (l) => l.settingsPrivacy),
   _placeholder(Routes.insights, (l) => l.insights),
 ];
 
 final List<RouteBase> _fullScreen = [
+  GoRoute(path: Routes.signIn, builder: (_, _) => const AuthFlowScreen()),
   GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
   GoRoute(
     path: Routes.checkPayments,
@@ -89,18 +98,16 @@ GoRouter buildRouter({String initialLocation = Routes.home}) => GoRouter(
           routes: [
             GoRoute(
               path: Routes.activity,
-              builder: (_, _) => const ActivityScreen(),
+              builder: (_, s) => ActivityLink(
+                query: s.uri.queryParameters,
+                child: const ActivityScreen(),
+              ),
             ),
           ],
         ),
         StatefulShellBranch(
           routes: [
-            // The budget agent replaces this with the Plan (50/30/20) screen.
-            GoRoute(
-              path: Routes.plan,
-              builder: (context, _) =>
-                  PlaceholderScreen(title: context.l10n.planTitle),
-            ),
+            GoRoute(path: Routes.plan, builder: (_, _) => const PlanScreen()),
           ],
         ),
         StatefulShellBranch(

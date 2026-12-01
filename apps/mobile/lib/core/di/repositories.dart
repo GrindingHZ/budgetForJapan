@@ -10,9 +10,10 @@ import '../../features/categories/domain/repositories/category_repository.dart';
 import '../../features/check_payments/domain/payment_checks.dart';
 import '../../features/payments/data/repositories/payment_repository_impl.dart';
 import '../../features/payments/domain/repositories/payment_repository.dart';
-import '../../features/suggestions/data/most_used_suggestion_provider.dart';
+import '../../features/suggestions/data/repositories/engine_suggestion_provider.dart';
 import '../../features/suggestions/domain/suggestion_provider.dart';
 import 'providers.dart';
+import 'suggestions.dart';
 
 /// The composition root: each repository provider is typed as its domain
 /// interface and built from its data implementation (TR-ARC-02/03).
@@ -59,6 +60,7 @@ final categoryRepositoryProvider = Provider<CategoryRepository>(
   (ref) => CategoryRepositoryImpl(
     ref.watch(databaseProvider),
     ref.watch(outboxWriterProvider),
+    ids: ref.watch(idGeneratorProvider),
   ),
 );
 
@@ -79,11 +81,15 @@ final paymentChecksProvider = Provider<PaymentChecks>((ref) {
   return checks;
 });
 
-/// The category suggestions of a card (5.2). The SuggestionEngine agent
-/// replaces [MostUsedSuggestionProvider] here with the full engine.
+/// The category suggestions of a card (5.2): the SuggestionEngine over
+/// memory, the crowd/AI cache and the most used categories (TR-SUG-01).
 final suggestionProviderProvider = Provider<SuggestionProvider>(
-  (ref) => MostUsedSuggestionProvider(
-    ref.watch(paymentRepositoryProvider),
-    ref.watch(categoryRepositoryProvider),
+  (ref) => EngineSuggestionProvider(
+    memory: ref.watch(suggestionMemoryProvider),
+    cache: ref.watch(suggestionCacheProvider),
+    categories: ref.watch(categoryRepositoryProvider),
+    payments: ref.watch(paymentRepositoryProvider),
+    clock: ref.watch(clockProvider),
+    lookups: ref.watch(suggestionLookupsProvider),
   ),
 );
