@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bolui/dev/dev_auth_gateway.dart';
 import 'package:bolui/features/auth/data/gateways/clerk_auth_gateway.dart';
 import 'package:bolui/features/auth/data/gateways/clerk_client.dart';
 import 'package:bolui/features/auth/data/gateways/session_auth_gateway.dart';
@@ -183,7 +182,6 @@ void main() {
       expect(s.subject, 'user_clerk_1');
       expect(await g.sessionToken(), 'jwt-1');
       expect(await g.sessionToken(forceRefresh: true), 'jwt-2');
-      expect(g.devUser, isNull);
       await g.signOut();
       expect(clerk.signedOut, isTrue);
       expect(await g.sessionToken(), isNull);
@@ -201,53 +199,36 @@ void main() {
     });
   });
 
-  test('TR-AUT-02 the dev gateway keeps the username and sends it', () async {
-    final prefs = SharedPreferencesAsync();
-    final g = DevAuthGateway(
-      prefs: prefs,
-      listUsers: () async => const [
-        DevUser(username: 'meiling', displayName: 'Mei Ling'),
-      ],
-    );
-    expect((await g.devUsers()).single.username, 'meiling');
-    await g.signInAsDevUser('meiling');
-    expect(g.devUser, 'meiling');
-    expect(await g.sessionToken(), isNull);
-    final again = DevAuthGateway(prefs: prefs, listUsers: () async => []);
-    expect((await again.restore())!.subject, 'meiling');
-    await again.signOut();
-    expect(
-      await DevAuthGateway(prefs: prefs, listUsers: () async => []).restore(),
-      isNull,
-    );
-  });
-
   test(
-    'SessionAuthGateway restores the gateway that signed in; no dev in prod',
+    'SessionAuthGateway restores only a sign-in it recorded',
     () async {
       final prefs = SharedPreferencesAsync();
       final store = PrefsSessionStore(prefs);
-      final dev = DevAuthGateway(prefs: prefs, listUsers: () async => []);
-      final clerk = ClerkAuthGateway(publishableKey: '', client: FakeClerk());
-      final g = SessionAuthGateway(clerk: clerk, dev: dev, store: store);
-      expect(g.options, {SignInOption.devUser});
-      await g.signInAsDevUser('arif');
-      expect(g.devUser, 'arif');
-      final restarted = SessionAuthGateway(
-        clerk: clerk,
-        dev: dev,
+      final clerk = FakeClerk();
+      SessionAuthGateway gateway() => SessionAuthGateway(
+        clerk: ClerkAuthGateway(publishableKey: 'pk_test_x', client: clerk),
         store: store,
       );
-      expect((await restarted.restore())!.method, AuthMethod.dev);
-      expect(restarted.devUser, 'arif');
+      final g = gateway();
+      expect(g.options, {SignInOption.google, SignInOption.emailCode});
+      await g.sendEmailCode('mei@example.com');
+      await g.verifyEmailCode('424242');
+      expect(await g.sessionToken(), 'jwt-1');
 
-      final prod = SessionAuthGateway(clerk: clerk, dev: null, store: store);
-      expect(prod.options, isEmpty);
-      await expectLater(
-        prod.signInAsDevUser('arif'),
-        throwsA(isA<AuthException>()),
-      );
-      expect(await prod.restore(), isNull);
+      final restarted = gateway();
+      expect((await restarted.restore())!.subject, 'user_clerk_1');
+      expect(await restarted.sessionToken(), 'jwt-1');
+
+      // A method from an older build (the removed dev sign-in) reads as
+      // signed out.
+      await prefs.setString(SessionKeys.method, 'dev');
+      final old = gateway();
+      expect(await old.restore(), isNull);
+      expect(await old.sessionToken(), isNull);
+
+      await restarted.signOut();
+      expect(await store.method(), isNull);
+      expect(await gateway().restore(), isNull);
     },
   );
 }

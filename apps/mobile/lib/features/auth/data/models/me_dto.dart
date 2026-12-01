@@ -1,8 +1,7 @@
-import '../../domain/entities/auth_session.dart';
 import '../../domain/entities/me.dart';
 
 /// Wire models of the users routes. Field names are those of the contract
-/// schemas (MeDto, UpdateMeDto, UsernameAvailabilityDto, DevUsersDto), checked
+/// schemas (MeDto, UpdateMeDto, UsernameAvailabilityDto), checked
 /// by test/core/network/contract_test.dart.
 class MeDto {
   const MeDto(this.json);
@@ -89,20 +88,4 @@ class UsernameAvailabilityDto {
         ? UsernameAvailability.invalid
         : UsernameAvailability.taken;
   }
-}
-
-/// GET /v1/dev/users → {items: [{username, displayName}]}.
-class DevUsersDto {
-  static const schema = 'DevUsersDto';
-  static const itemSchema = 'DevUserDto';
-  static const readFields = ['items'];
-  static const itemFields = ['username', 'displayName'];
-
-  static List<DevUser> parse(Map<String, Object?> json) => [
-    for (final i in (json['items'] as List? ?? const []).cast<Map>())
-      DevUser(
-        username: i['username'] as String,
-        displayName: (i['displayName'] as String?) ?? i['username'] as String,
-      ),
-  ];
 }

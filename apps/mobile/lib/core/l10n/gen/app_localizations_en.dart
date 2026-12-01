@@ -664,14 +664,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsSourceTemplate => 'From the facts';
 
   @override
-  String get insightsGenerateNow => 'Generate now';
-
-  @override
-  String insightsGenerated(String month, int written, int ai, int template) {
-    return '$month: $written written, $ai by AI, $template from the template.';
-  }
-
-  @override
   String get notifIntro =>
       'Choose which push notifications BoLui sends to this phone.';
 
@@ -1719,15 +1711,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInOr => 'or';
-
-  @override
-  String get signInDevTitle => 'Sign in as a seeded user';
-
-  @override
-  String get signInDevBody => 'Dev servers only (AUTH_MODE=dev).';
-
-  @override
-  String get signInDevEmpty => 'No seeded users on this server.';
 
   @override
   String get signInClerkMissing =>

@@ -13,7 +13,7 @@ const maybank = 'com.maybank2u.life';
 const tng = 'my.com.tngdigital.ewallet';
 const grab = 'com.grabtaxi.passenger';
 const wallet = 'com.google.android.apps.walletnfcrel';
-const generic = 'dev.fakebank.generic';
+const generic = 'com.example.anybank';
 
 /// Runs the capture pipeline steps that are pure (12.3): rules, key, class, own transfer.
 ({Matched match, String key, CounterpartyClass cls, bool own}) read(

@@ -2,6 +2,5 @@
   "API_BASE_URL": "https://api.bolui.example",
   "CLERK_PUBLISHABLE_KEY": "",
   "ENV_NAME": "prod",
-  "RELEASES_MANIFEST_URL": "https://releases.bolui.example/android/latest.json",
-  "SIM_WORKER_URL": ""
+  "RELEASES_MANIFEST_URL": "https://releases.bolui.example/android/latest.json"
 }

@@ -90,15 +90,14 @@
             android:exported="false" />
     </application>
 
-    <!-- TR-CAP-04: no all-packages query permission. The known payment apps (and the Fake Bank
-         generic flavor) by package, plus launcher apps for the Payment apps picker.
+    <!-- TR-CAP-04: no all-packages query permission. The known payment apps by package,
+         plus launcher apps for the Payment apps picker.
          PROCESS_TEXT is used by the Flutter engine (ProcessTextPlugin). -->
     <queries>
         <package android:name="com.maybank2u.life" />
         <package android:name="my.com.tngdigital.ewallet" />
         <package android:name="com.grabtaxi.passenger" />
         <package android:name="com.google.android.apps.walletnfcrel" />
-        <package android:name="dev.fakebank.generic" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

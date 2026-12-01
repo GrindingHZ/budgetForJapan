@@ -1,11 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/config/env.dart';
-import '../../../../core/di/providers.dart';
 import '../../../../core/di/session.dart';
 import '../../../../core/network/api_client.dart';
-import '../../../../core/utils/periods.dart';
-import '../../../../dev/dev_only.dart';
 import '../../data/datasources/remote/insights_remote.dart';
 import '../../domain/entities/insight.dart';
 import '../../domain/repositories/insights_repository.dart';
@@ -90,21 +86,3 @@ final insightsListProvider =
 final insightProvider = FutureProvider.autoDispose.family<Insight, String>(
   (ref, month) => ref.watch(insightsRepositoryProvider).month(month),
 );
-
-/// The month the dev "Generate now" on the list builds: last MYT month.
-final previousMonthProvider = Provider<String>(
-  (ref) => YearMonth.ofInstant(
-    ref.watch(clockProvider).now(),
-  ).plusMonths(-1).toString(),
-);
-
-/// Dev builds only (E2E-10): runs the insight job for [month] now. A test
-/// overrides it; staging and prod builds get null and show no action.
-final devInsightGeneratorProvider =
-    Provider<Future<GenerateResult> Function(String month)?>((ref) {
-      if (Env.isDevBuild) {
-        final dio = ref.watch(apiDioProvider);
-        return (month) => devGenerateInsight(dio, month);
-      }
-      return null;
-    });

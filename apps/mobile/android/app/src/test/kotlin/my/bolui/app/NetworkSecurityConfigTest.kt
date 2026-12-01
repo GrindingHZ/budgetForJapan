@@ -74,7 +74,7 @@ class NetworkSecurityConfigTest {
     @Test fun theMainManifestHasNoQueryAllPackages() {
         val text = File(src, "main/AndroidManifest.xml").readText()
         assertFalse(text.contains("QUERY_ALL_PACKAGES"))
-        for (pkg in listOf("com.maybank2u.life", "my.com.tngdigital.ewallet", "com.grabtaxi.passenger", "com.google.android.apps.walletnfcrel", "dev.fakebank.generic")) {
+        for (pkg in listOf("com.maybank2u.life", "my.com.tngdigital.ewallet", "com.grabtaxi.passenger", "com.google.android.apps.walletnfcrel")) {
             assertTrue(pkg, text.contains("<package android:name=\"$pkg\" />"))
         }
     }

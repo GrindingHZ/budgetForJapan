@@ -1,10 +1,8 @@
-/// How the user signed in (BR-ACC-02, TR-AUT-02).
+/// How the user signed in. A stored value no longer listed here reads as
+/// signed out.
 enum AuthMethod {
   /// Clerk: Google or email + one-time code.
-  clerk,
-
-  /// Dev flavor only: "Sign in as a seeded user" (X-Dev-User).
-  dev;
+  clerk;
 
   static AuthMethod? fromName(String? v) =>
       values.where((m) => m.name == v).firstOrNull;
@@ -21,7 +19,7 @@ class AuthSession {
 
   final AuthMethod method;
 
-  /// The Clerk user id, or the dev username.
+  /// The Clerk user id.
   final String subject;
   final String? email;
 
@@ -36,12 +34,4 @@ class AuthSession {
 
   @override
   int get hashCode => Object.hash(method, subject);
-}
-
-/// A seeded user of a dev server (GET /v1/dev/users).
-class DevUser {
-  const DevUser({required this.username, required this.displayName});
-
-  final String username;
-  final String displayName;
 }

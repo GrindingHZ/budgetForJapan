@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Grants notification access to the dev app without the Settings screen
-# (spec 15.2, E2E suite). Run it after the app is installed and before a
-# Patrol run; docs/runbooks/e2e-emulator.md.
+# Grants notification access to the dev app without the Settings screen.
+# Run it after the app is installed and before a Patrol run.
 #
 #   tool/grant_listener.sh            # the dev flavor (my.bolui.app.dev)
 #   APP_ID=my.bolui.app.staging tool/grant_listener.sh

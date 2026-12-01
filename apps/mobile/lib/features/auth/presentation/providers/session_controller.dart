@@ -179,11 +179,6 @@ class SessionController extends Notifier<SessionState> {
   Future<void> completeGoogleSignIn(Uri redirect) async =>
       _afterProviderSignIn(await _gateway.completeGoogleSignIn(redirect));
 
-  Future<List<DevUser>> devUsers() => _gateway.devUsers();
-
-  Future<void> signInAsDevUser(String username) async =>
-      _afterProviderSignIn(await _gateway.signInAsDevUser(username));
-
   // ------------------------------------------------- BR-ACC-07 prompt
 
   /// "Remove": the phone's data goes, the account's data comes down.

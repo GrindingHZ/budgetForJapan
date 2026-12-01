@@ -15,13 +15,9 @@ void main() {
 
   setUp(() => repo = FakeInsightsRepository(months: {'2026-10': insight()}));
 
-  List<Override> overrides({
-    bool online = true,
-    Future<GenerateResult> Function(String)? generator,
-  }) => [
+  List<Override> overrides({bool online = true}) => [
     onlineFeaturesEnabledProvider.overrideWithValue(online),
     insightsRepositoryProvider.overrideWithValue(repo),
-    devInsightGeneratorProvider.overrideWithValue(generator),
   ];
 
   group('one month (BR-INS-05/06)', () {
@@ -201,43 +197,6 @@ void main() {
       expect(find.text('August 2026'), findsOneWidget);
       expect(find.byKey(const Key('insights-more')), findsNothing);
       expect(repo.listCalls, [null, 'c1']);
-    });
-
-    appTest('release builds have no Generate now', (tester, app) async {
-      await app.pump(tester, const InsightsScreen(), extra: overrides());
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('insights-generate')), findsNothing);
-    });
-
-    appTest('E2E-10 dev builds: Generate now builds last month and reloads', (
-      tester,
-      app,
-    ) async {
-      final asked = <String>[];
-      await app.pump(
-        tester,
-        const InsightsScreen(),
-        extra: overrides(
-          generator: (m) async {
-            asked.add(m);
-            repo.pages = [
-              InsightPage([monthItem('2026-10', 'October 2026')], null),
-            ];
-            return GenerateResult(month: m, written: 1, ai: 1, template: 0);
-          },
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('insights-empty')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('insights-generate')));
-      await tester.pumpAndSettle();
-      // 30 Nov 2026 (the test clock) → October.
-      expect(asked, ['2026-10']);
-      expect(find.text('October 2026'), findsOneWidget);
-      expect(
-        find.text('2026-10: 1 written, 1 by AI, 0 from the template.'),
-        findsOneWidget,
-      );
     });
   });
 }

@@ -4,7 +4,7 @@ abstract final class Env {
   /// For example http://10.0.2.2:3000 (emulator) or `https://api.<domain>`.
   static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
-  /// Clerk publishable key (no secret). Empty until Clerk is set up.
+  /// Clerk publishable key (not a secret).
   static const String clerkPublishableKey = String.fromEnvironment(
     'CLERK_PUBLISHABLE_KEY',
   );
@@ -20,15 +20,7 @@ abstract final class Env {
     'RELEASES_MANIFEST_URL',
   );
 
-  /// The notification simulator worker (TR-NET-05). Dev only.
-  static const String simWorkerUrl = String.fromEnvironment('SIM_WORKER_URL');
-
   static bool get isProd => envName == 'prod';
-
-  /// TR-AUT-02: a compile-time constant. Dev-only code (lib/dev/) is reached
-  /// only behind `if (Env.isDevBuild)`, so staging and prod builds
-  /// (ENV_NAME staging|prod) fold the branch away and tree-shake that code.
-  static const bool isDevBuild = envName == 'dev';
 
   /// FCM is optional until a Firebase project exists: only builds with
   /// `--dart-define=FCM_ENABLED=true` (and a google-services.json) start it.

@@ -132,15 +132,12 @@ abstract final class AppConstants {
   static const int homeLatestCount = 5;
 }
 
-/// Package names of the apps with exact rules (BR-CAP-05) and the Fake Bank generic flavor.
+/// Package names of the apps with exact rules (BR-CAP-05).
 abstract final class PaymentPackages {
   static const String maybank = 'com.maybank2u.life';
   static const String tng = 'my.com.tngdigital.ewallet';
   static const String grab = 'com.grabtaxi.passenger';
   static const String googleWallet = 'com.google.android.apps.walletnfcrel';
-
-  /// The Fake Bank generic flavor (TR-SIM-01). Dev builds tick it too.
-  static const String fakeGeneric = 'dev.fakebank.generic';
 }
 
 /// Appendix A word lists (BR-KEY-02). Whole words, any case.

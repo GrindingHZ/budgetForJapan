@@ -4,6 +4,7 @@ import 'package:bolui/core/platform/capture_host.dart';
 import 'package:bolui/core/platform/listener_control.dart';
 import 'package:bolui/features/capture/data/services/payment_apps.dart';
 import 'package:bolui/features/capture/presentation/notification_log/notification_log_controller.dart';
+import 'package:bolui/features/capture/domain/rules/payment_rules.dart';
 import 'package:bolui/features/capture/presentation/notification_log/notification_log_screen.dart';
 import 'package:bolui/features/capture/presentation/payment_apps/payment_apps_controller.dart';
 import 'package:bolui/features/capture/presentation/payment_apps/payment_apps_screen.dart';
@@ -89,7 +90,7 @@ void main() {
               'com.example.chat',
               'com.grabtaxi.passenger',
             },
-            preselect: preselectPackages(dev: false),
+            preselect: PaymentRules.preselectPackages,
           ),
           {'com.maybank2u.life', 'com.grabtaxi.passenger'},
         );
@@ -98,11 +99,10 @@ void main() {
             chosen: true,
             allowlist: {'x'},
             installed: {'com.maybank2u.life'},
-            preselect: preselectPackages(dev: false),
+            preselect: PaymentRules.preselectPackages,
           ),
           {'x'},
         );
-        expect(preselectPackages(dev: true), contains('dev.fakebank.generic'));
       },
     );
 
@@ -115,7 +115,7 @@ void main() {
           icon: null,
         ),
         InstalledApp(packageName: 'a', label: 'ant', icon: null),
-      ], preselectPackages(dev: false));
+      ], PaymentRules.preselectPackages);
       expect(sorted.map((a) => a.packageName), [
         'com.maybank2u.life',
         'a',

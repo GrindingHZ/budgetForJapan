@@ -52,9 +52,6 @@ ResponseBody error(int status, String code) => json(status, {
 });
 
 class FakeCredentials implements ApiCredentials {
-  FakeCredentials({this.dev});
-
-  String? dev;
   var tokens = <String>['t1', 't2', 't3'];
   final forced = <bool>[];
   int unauthorized = 0;
@@ -65,9 +62,6 @@ class FakeCredentials implements ApiCredentials {
     if (forceRefresh && tokens.length > 1) tokens = tokens.sublist(1);
     return tokens.first;
   }
-
-  @override
-  String? get devUser => dev;
 
   @override
   Future<void> onUnauthorized() async => unauthorized++;
@@ -109,19 +103,10 @@ void main() {
       expect(h['X-App-Version'], '42');
       expect(h['X-App-Env'], 'dev');
       expect(h['Authorization'], 'Bearer t1');
-      expect(h.containsKey('X-Dev-User'), isFalse);
       expect(a.requests.single.connectTimeout, ApiTimeouts.connect);
       expect(a.requests.single.receiveTimeout, ApiTimeouts.receive);
     },
   );
-
-  test('TR-AUT-02 a dev session sends X-Dev-User and no token', () async {
-    creds.dev = 'meiling';
-    final a = ScriptedAdapter((_, _) => json(200, {}));
-    await make(a).get<Object?>('/v1/me');
-    expect(a.requests.single.headers['X-Dev-User'], 'meiling');
-    expect(a.requests.single.headers.containsKey('Authorization'), isFalse);
-  });
 
   test('TR-AUT-01 401 → refresh once and retry once', () async {
     final a = ScriptedAdapter(

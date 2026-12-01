@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bolui/core/error/failure.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bolui/core/database/app_database.dart';
 import 'package:bolui/core/database/outbox_writer.dart';
@@ -79,36 +78,36 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  appTest('a Clerk-mode server (dev route 404) hides the seeded-user section', (
-    tester,
-    app,
-  ) async {
-    gateway.devUsersError = const ApiFailure('NOT_FOUND', statusCode: 404);
-    final router = await pumpFlow(tester, app);
-    await openSignIn(tester, router);
-    expect(find.text('Sign in as a seeded user'), findsNothing);
-    expect(find.text('Something went wrong. Try again.'), findsNothing);
-  });
-
-  appTest('another dev-list error still shows the section with the error', (
-    tester,
-    app,
-  ) async {
-    gateway.devUsersError = const ApiFailure('INTERNAL', statusCode: 500);
-    final router = await pumpFlow(tester, app);
-    await openSignIn(tester, router);
-    expect(find.text('Sign in as a seeded user'), findsOneWidget);
-  });
-
-  appTest('TC-AUTH-06 dev sign-in → I agree → username once → back', (
-    tester,
-    app,
-  ) async {
-    final router = await pumpFlow(tester, app);
-    await openSignIn(tester, router);
-    expect(find.text('Sign in as a seeded user'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('dev-user-meiling')));
+  Future<void> signInWithEmail(WidgetTester tester) async {
+    await tester.enterText(
+      find.byKey(const Key('sign-in-email')),
+      'mei@example.com',
+    );
+    await tester.tap(find.byKey(const Key('sign-in-send-code')));
     await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('sign-in-code')), '424242');
+    await tester.tap(find.byKey(const Key('sign-in-verify')));
+    await tester.pumpAndSettle();
+  }
+
+  appTest('the sign-in screen offers Google and the email code only', (
+    tester,
+    app,
+  ) async {
+    final router = await pumpFlow(tester, app);
+    await openSignIn(tester, router);
+    expect(find.byKey(const Key('sign-in-google')), findsOneWidget);
+    expect(find.byKey(const Key('sign-in-email')), findsOneWidget);
+    expect(find.byKey(const Key('clerk-missing')), findsNothing);
+  });
+
+  appTest('TC-AUTH-06 email sign-in → I agree → username once → back', (
+    tester,
+    app,
+  ) async {
+    final router = await pumpFlow(tester, app);
+    await openSignIn(tester, router);
+    await signInWithEmail(tester);
 
     // BR-PRV-01: the upload notice before any sync.
     expect(find.text('What BoLui uploads'), findsWidgets);
@@ -144,8 +143,7 @@ void main() {
     expect(find.byKey(const Key('account-signed-out')), findsOneWidget);
     await tester.tap(find.byKey(const Key('account-sign-in')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('dev-user-meiling')));
-    await tester.pumpAndSettle();
+    await signInWithEmail(tester);
     expect(find.byKey(const Key('profile-username')), findsNothing);
     expect(find.byKey(const Key('consent-agree')), findsNothing);
     expect(find.byKey(const Key('account-display-name')), findsOneWidget);
@@ -157,11 +155,10 @@ void main() {
   ) async {
     final router = await pumpFlow(tester, app);
     await openSignIn(tester, router);
-    await tester.tap(find.byKey(const Key('dev-user-meiling')));
-    await tester.pumpAndSettle();
+    await signInWithEmail(tester);
     await tester.tap(find.byKey(const Key('consent-decline')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('dev-user-meiling')), findsOneWidget);
+    expect(find.byKey(const Key('sign-in-email')), findsOneWidget);
     expect(hooks.events, isEmpty);
     expect(gateway.signOuts, 1);
     expect(await app.prefs.getBool(SessionKeys.signedIn), isNot(true));
@@ -178,8 +175,7 @@ void main() {
     repo.current = testMe(username: 'meiling', needsConsent: false);
     final router = await pumpFlow(tester, app);
     await openSignIn(tester, router);
-    await tester.tap(find.byKey(const Key('dev-user-meiling')));
-    await tester.pumpAndSettle();
+    await signInWithEmail(tester);
     expect(find.text("Remove this phone's data first?"), findsWidgets);
     expect(find.byKey(const Key('diff-account-remove')), findsOneWidget);
     await tester.tap(find.byKey(const Key('diff-account-keep')));
@@ -223,8 +219,7 @@ void main() {
     repo.current = testMe(username: 'meiling', needsConsent: false);
     final router = await pumpFlow(tester, app);
     await openSignIn(tester, router);
-    await tester.tap(find.byKey(const Key('dev-user-meiling')));
-    await tester.pumpAndSettle();
+    await signInWithEmail(tester);
     router.push(Routes.account);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('account-delete')));

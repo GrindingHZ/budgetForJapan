@@ -7,7 +7,6 @@ const knownAppNames = <String, String>{
   PaymentPackages.tng: "Touch 'n Go",
   PaymentPackages.grab: 'Grab',
   PaymentPackages.googleWallet: 'Google Wallet',
-  PaymentPackages.fakeGeneric: 'Fake Bank',
 };
 
 /// The best name for [packageName] given the [labels] Android returned.

@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 
 import '../../../../../core/network/api_client.dart';
 import '../../../../../core/network/api_paths.dart';
-import '../../../domain/entities/auth_session.dart';
 import '../../../domain/entities/me.dart';
 import '../../models/me_dto.dart';
 
@@ -36,14 +35,5 @@ class AccountRemote {
 
   Future<void> deleteMe() => guardApi(() async {
     await _dio.delete<Object?>(ApiEndpoints.deleteMe.path());
-  });
-
-  /// TR-AUT-02: public route of a dev server (no auth headers).
-  Future<List<DevUser>> devUsers() => guardApi(() async {
-    final r = await _dio.get<Map<String, Object?>>(
-      ApiEndpoints.devUsers.path(),
-      options: Options(extra: {ApiExtra.noAuth: true}),
-    );
-    return DevUsersDto.parse(r.data!);
   });
 }
