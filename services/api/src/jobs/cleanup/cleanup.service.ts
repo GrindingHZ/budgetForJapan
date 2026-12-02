@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Clock } from '../../common/time/clock';
 import { addDays } from '../../common/time/time.rules';
+import { ORPHAN_PHOTO_HOURS } from '../../modules/media/media.rules';
+import { MediaService } from '../../modules/media/media.service';
 import { SyncService } from '../../modules/sync/sync.service';
 import { CleanupRepository } from './cleanup.repository';
 
@@ -13,6 +15,7 @@ export interface CleanupReport {
   tombstonesPurged: Record<string, number>;
   aiCachePurged: number;
   pushThrottlesPurged: number;
+  orphanPhotosDeleted: number;
 }
 
 /** cleanup-daily, 03:00 MYT (spec 13.10). */
@@ -21,6 +24,7 @@ export class CleanupService {
   constructor(
     private readonly repo: CleanupRepository,
     private readonly sync: SyncService,
+    private readonly media: MediaService,
     private readonly clock: Clock,
   ) {}
 
@@ -36,6 +40,10 @@ export class CleanupService {
       aiCachePurged: await this.repo.purgeAiCache(addDays(now, -AI_CACHE_DAYS)),
       // Reaction throttle rows older than a day carry no information (spec 7.5).
       pushThrottlesPurged: await this.repo.purgePushThrottles(addDays(now, -1)),
+      orphanPhotosDeleted: await this.media.deleteOrphanPhotos(
+        new Date(now.getTime() - ORPHAN_PHOTO_HOURS * 3_600_000),
+        (keys) => this.repo.referencedPhotoKeys(keys),
+      ),
     };
   }
 }

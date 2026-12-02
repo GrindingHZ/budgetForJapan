@@ -1629,33 +1629,52 @@
             "format": "date-time",
             "type": "string"
           },
-          "fields": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Form fields to send unchanged before the \"file\" part.",
-            "type": "object"
+          "headers": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostPhotoUploadHeadersDto"
+              }
+            ],
+            "description": "Send exactly these headers with the PUT; the signature covers them."
           },
           "key": {
             "description": "Send as photoKey with POST /v1/posts after the upload.",
             "example": "posts/0193f6b2-…/0193f6b3-….jpg",
             "type": "string"
           },
-          "maxBytes": {
-            "example": 5242880,
-            "type": "number"
+          "method": {
+            "enum": [
+              "PUT"
+            ],
+            "type": "string"
           },
           "url": {
-            "description": "POST multipart/form-data here: the fields, then the file.",
+            "description": "PUT the raw file bytes here (no multipart).",
             "type": "string"
           }
         },
         "required": [
           "key",
           "url",
-          "fields",
-          "expiresAt",
-          "maxBytes"
+          "method",
+          "headers",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "PostPhotoUploadHeadersDto": {
+        "properties": {
+          "Content-Type": {
+            "description": "Must match contentType.",
+            "enum": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "Content-Type"
         ],
         "type": "object"
       },
@@ -6060,7 +6079,7 @@
             "clerk": []
           }
         ],
-        "summary": "Pre-signed POST for one post photo: JPEG/PNG, ≤ 5 MB, valid 15 min (TR-MED-01)",
+        "summary": "Pre-signed PUT for one post photo: JPEG/PNG, ≤ 5 MB, valid 15 min (TR-MED-01)",
         "tags": [
           "media"
         ]

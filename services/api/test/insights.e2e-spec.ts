@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { INSIGHTS_MONTHLY } from '../src/jobs/job-definitions';
 import { runJob } from '../src/jobs/job-runner';
 import { InsightsService } from '../src/modules/insights/insights.service';
 import { LogPushSender, PushSender } from '../src/modules/notifications/push-sender';
@@ -215,9 +216,7 @@ describe('Insights (BR-INS, TC-INS-06/07)', () => {
     await seedMonth(b.username, '2026-07');
 
     const first = await runJob(
-      'insights-monthly',
-      InsightsService,
-      (s) => s.generateForMonth('2026-07'),
+      { ...INSIGHTS_MONTHLY, run: (s) => s.generateForMonth('2026-07') },
       { config },
     );
     expect(first).toEqual({

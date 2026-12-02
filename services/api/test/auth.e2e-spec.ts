@@ -155,6 +155,10 @@ describe('Production config', () => {
       AUTH_MODE: 'dev',
       CLERK_SECRET_KEY: 'sk_test_x',
       S3_BUCKET: 'bucket',
+      S3_ENDPOINT: 'https://abcd.supabase.co/storage/v1/s3',
+      AWS_ACCESS_KEY_ID: 'key-id',
+      AWS_SECRET_ACCESS_KEY: 'secret',
+      AWS_REGION: 'ap-southeast-1',
     });
     expect(AppConfig.fromEnv(prodEnv).devAuth).toBe(false);
     expect(() => AppConfig.fromEnv(prodEnv, { devAuth: true })).toThrow(/NODE_ENV=production/);
@@ -176,7 +180,15 @@ describe('Production config', () => {
       },
     );
     expect(result.status).toBe(1);
-    for (const name of ['CLERK_SECRET_KEY', 'CROWD_HASH_SECRET', 'S3_BUCKET']) {
+    for (const name of [
+      'CLERK_SECRET_KEY',
+      'CROWD_HASH_SECRET',
+      'S3_BUCKET',
+      'S3_ENDPOINT',
+      'AWS_ACCESS_KEY_ID',
+      'AWS_SECRET_ACCESS_KEY',
+      'AWS_REGION',
+    ]) {
       expect(result.stderr).toContain(name);
     }
   });

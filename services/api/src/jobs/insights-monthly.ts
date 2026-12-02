@@ -1,10 +1,5 @@
-import { InsightsService } from '../modules/insights/insights.service';
+import { INSIGHTS_MONTHLY } from './job-definitions';
 import { runJob } from './job-runner';
 
-/**
- * node dist/jobs/insights-monthly.js (EventBridge, 1st of the month 00:30 MYT, BR-INS-01).
- * Builds the previous MYT month's insights under the job's advisory lock (TR-JOB-01).
- */
-if (require.main === module) {
-  void runJob('insights-monthly', InsightsService, (s) => s.runMonthlyJob(), { exit: true });
-}
+/** By hand: node dist/jobs/insights-monthly.js (the API runs it on the 1st at 00:30 MYT). */
+if (require.main === module) void runJob(INSIGHTS_MONTHLY, { exit: true });

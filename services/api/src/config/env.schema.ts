@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const DEFAULT_DATABASE_URL = 'postgres://bolui:bolui@localhost:5433/bolui';
 export const DEFAULT_S3_BUCKET = 'app-media-local';
+const DEV_AWS_REGION = 'ap-southeast-1';
 const DEV_CROWD_HASH_SECRET = 'dev-only-crowd-hash-secret';
 
 const emptyToUndefined = (v: unknown): unknown =>
@@ -27,10 +28,12 @@ export const envSchema = z
     CLERK_AUTHORIZED_PARTIES: optionalString,
     CLERK_WEBHOOK_SECRET: optionalString,
     S3_BUCKET: optionalString,
-    AWS_REGION: z.preprocess(emptyToUndefined, z.string().default('ap-southeast-5')),
     S3_ENDPOINT: optionalString,
     S3_PUBLIC_ENDPOINT: optionalString,
-    APP_ENV: z.preprocess(emptyToUndefined, z.string().min(1).default('dev')),
+    AWS_REGION: optionalString,
+    AWS_ACCESS_KEY_ID: optionalString,
+    AWS_SECRET_ACCESS_KEY: optionalString,
+    APP_ENV: optionalString,
     MIN_APP_VERSION: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).default(1)),
     ANTHROPIC_API_KEY: optionalString,
     CROWD_HASH_SECRET: z.preprocess(
@@ -52,6 +55,10 @@ export const envSchema = z
     );
     need('CROWD_HASH_SECRET', !!env.CROWD_HASH_SECRET);
     need('S3_BUCKET', !!env.S3_BUCKET);
+    need('S3_ENDPOINT', !!env.S3_ENDPOINT);
+    need('AWS_ACCESS_KEY_ID', !!env.AWS_ACCESS_KEY_ID);
+    need('AWS_SECRET_ACCESS_KEY', !!env.AWS_SECRET_ACCESS_KEY);
+    need('AWS_REGION', !!env.AWS_REGION);
   })
   .transform((env) => {
     const production = env.NODE_ENV === 'production';
@@ -61,6 +68,8 @@ export const envSchema = z
       DATABASE_URL: env.DATABASE_URL ?? DEFAULT_DATABASE_URL,
       CROWD_HASH_SECRET: env.CROWD_HASH_SECRET ?? DEV_CROWD_HASH_SECRET,
       S3_BUCKET: env.S3_BUCKET ?? DEFAULT_S3_BUCKET,
+      AWS_REGION: env.AWS_REGION ?? DEV_AWS_REGION,
+      APP_ENV: env.APP_ENV ?? (production ? 'prod' : 'dev'),
     };
   });
 

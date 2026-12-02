@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { returningCount } from '../../database/raw-result';
 
-/** Maintenance queries of cleanup-daily on tables whose modules have no service for it. */
+/** Maintenance queries of cleanup-daily. */
 @Injectable()
 export class CleanupRepository {
   constructor(private readonly dataSource: DataSource) {}
@@ -43,5 +43,15 @@ export class CleanupRepository {
       [before],
     );
     return returningCount(raw);
+  }
+
+  /** Which of these photo keys a post (deleted or not) still uses. */
+  async referencedPhotoKeys(keys: string[]): Promise<Set<string>> {
+    if (keys.length === 0) return new Set();
+    const rows = await this.dataSource.query<{ photo_key: string }[]>(
+      `SELECT DISTINCT photo_key FROM posts WHERE photo_key = ANY($1::text[])`,
+      [keys],
+    );
+    return new Set(rows.map((r) => r.photo_key));
   }
 }

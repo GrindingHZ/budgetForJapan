@@ -1,7 +1,5 @@
-import { CleanupService } from './cleanup/cleanup.service';
+import { CLEANUP_DAILY } from './job-definitions';
 import { runJob } from './job-runner';
 
-/** node dist/jobs/cleanup-daily.js (EventBridge, daily 03:00 MYT). */
-if (require.main === module) {
-  void runJob('cleanup-daily', CleanupService, (s) => s.run(), { exit: true });
-}
+/** By hand: node dist/jobs/cleanup-daily.js (the API runs it daily at 03:00 MYT). */
+if (require.main === module) void runJob(CLEANUP_DAILY, { exit: true });

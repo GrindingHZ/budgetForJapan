@@ -12,6 +12,7 @@ import { ClockModule } from './common/time/clock';
 import { AppConfig } from './config/app-config';
 import { AppConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
+import { JobSchedulerModule } from './jobs/job-scheduler';
 import { AuthModule } from './modules/auth/auth.module';
 import { ClerkModule } from './modules/auth/clerk/clerk.module';
 import { CategoriesModule } from './modules/categories/categories.module';
@@ -56,6 +57,7 @@ export function coreImports(options: AppModuleOptions) {
 export class AppModule {
   static register(options: AppModuleOptions): DynamicModule {
     const { config } = options;
+    const scheduleJobs = config.runsScheduledJobs && (options.connectDatabase ?? true);
     return {
       module: AppModule,
       imports: [
@@ -76,6 +78,7 @@ export class AppModule {
         SyncModule,
         InsightsModule,
         ...(config.devAuth ? [InsightsDevModule, NotificationsDevModule] : []),
+        ...(scheduleJobs ? [JobSchedulerModule] : []),
       ],
       providers: [
         { provide: APP_FILTER, useClass: AllExceptionsFilter },

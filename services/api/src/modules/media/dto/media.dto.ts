@@ -15,6 +15,11 @@ export class CreatePostPhotoUploadDto {
   sizeBytes!: number;
 }
 
+export class PostPhotoUploadHeadersDto {
+  @ApiProperty({ enum: POST_PHOTO_CONTENT_TYPES, description: 'Must match contentType.' })
+  'Content-Type'!: string;
+}
+
 export class PostPhotoUploadDto {
   @ApiProperty({
     example: 'posts/0193f6b2-…/0193f6b3-….jpg',
@@ -22,19 +27,18 @@ export class PostPhotoUploadDto {
   })
   key!: string;
 
-  @ApiProperty({ description: 'POST multipart/form-data here: the fields, then the file.' })
+  @ApiProperty({ description: 'PUT the raw file bytes here (no multipart).' })
   url!: string;
 
+  @ApiProperty({ enum: ['PUT'] })
+  method!: 'PUT';
+
   @ApiProperty({
-    type: 'object',
-    additionalProperties: { type: 'string' },
-    description: 'Form fields to send unchanged before the "file" part.',
+    type: PostPhotoUploadHeadersDto,
+    description: 'Send exactly these headers with the PUT; the signature covers them.',
   })
-  fields!: Record<string, string>;
+  headers!: PostPhotoUploadHeadersDto;
 
   @ApiProperty({ format: 'date-time', description: '15 minutes from now (TR-MED-01).' })
   expiresAt!: string;
-
-  @ApiProperty({ example: POST_PHOTO_MAX_BYTES })
-  maxBytes!: number;
 }

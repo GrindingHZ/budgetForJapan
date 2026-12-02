@@ -16,7 +16,7 @@ export class MediaController {
   @Post('post-photo')
   @ApiOperation({
     operationId: 'createPostPhotoUpload',
-    summary: 'Pre-signed POST for one post photo: JPEG/PNG, ≤ 5 MB, valid 15 min (TR-MED-01)',
+    summary: 'Pre-signed PUT for one post photo: JPEG/PNG, ≤ 5 MB, valid 15 min (TR-MED-01)',
   })
   @ApiCreatedResponse({ type: PostPhotoUploadDto })
   @ApiErrors(

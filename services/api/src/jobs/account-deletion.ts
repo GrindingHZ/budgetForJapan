@@ -1,15 +1,5 @@
-import { AccountDeletionService } from '../modules/users/account-deletion.service';
+import { ACCOUNT_DELETION } from './job-definitions';
 import { runJob } from './job-runner';
 
-/** node dist/jobs/account-deletion.js (EventBridge, every 15 min). BR-ACC-08. */
-if (require.main === module) {
-  void runJob(
-    'account-deletion',
-    AccountDeletionService,
-    async (s) => {
-      const reports = await s.processPending();
-      return { deleted: reports.length };
-    },
-    { exit: true },
-  );
-}
+/** By hand: node dist/jobs/account-deletion.js (the API runs it every 15 min). */
+if (require.main === module) void runJob(ACCOUNT_DELETION, { exit: true });

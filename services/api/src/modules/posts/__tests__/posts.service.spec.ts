@@ -118,7 +118,6 @@ describe('PostsService (BR-PST, BR-REA, TR-FED)', () => {
     } as unknown as jest.Mocked<GroupsService>;
     media = {
       verifyPostPhoto: jest.fn(),
-      markPhotoUsed: jest.fn(),
       photoUrl: jest.fn((k: string) => Promise.resolve(`https://s3/${k}`)),
       deletePhoto: jest.fn(),
     } as unknown as jest.Mocked<MediaService>;
@@ -128,7 +127,7 @@ describe('PostsService (BR-PST, BR-REA, TR-FED)', () => {
     });
   });
 
-  it('creates a snapshot post, untags the photo and pushes the audience (not author, not blocked)', async () => {
+  it('creates a snapshot post with a verified photo and pushes the audience (not author, not blocked)', async () => {
     const photoKey = 'posts/a/x.jpg';
     const result = await svc.create(
       author,
@@ -157,7 +156,6 @@ describe('PostsService (BR-PST, BR-REA, TR-FED)', () => {
       {},
     );
     expect(media.verifyPostPhoto).toHaveBeenCalledWith('a', photoKey);
-    expect(media.markPhotoUsed).toHaveBeenCalledWith(photoKey);
     expect(notifications.notify).toHaveBeenCalledWith('new_post', ['v', 'g'], {
       authorName: 'Ana',
       amount: '12.50',
