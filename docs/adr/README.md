@@ -24,6 +24,7 @@ Each record follows the format Status / Context / Decision / Consequences. Secti
 | [0018](0018-app-name-bolui.md)                          | App name: BoLui (supersedes 0005)                                     | Accepted                            |
 | [0019](0019-remove-simulator-seed-and-dev-auth.md)        | Remove the simulator, seed data and dev sign-in                       | Accepted                            |
 | [0020](0020-render-and-supabase.md)                       | Host on Render and Supabase instead of AWS                            | Accepted                            |
+| [0021](0021-local-notifications-instead-of-push.md)          | Local notifications instead of push                                   | Accepted                            |
 
 ## Adding an ADR
 

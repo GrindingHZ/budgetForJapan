@@ -11,8 +11,8 @@ the owner's AWS account turned out to be a project-based Free plan account witho
 
 ## Decision
 
-- The API runs as one Render web service from `render.yaml`. Render deploys on every push to `main` that
-  touches `services/api`, and the start command runs migrations first.
+- The API runs as one Render web service in a Render project, set up by hand ([deploy](../runbooks/deploy-render.md)).
+  Render deploys on every push to `main` that touches `services/api`, and the start command runs migrations first.
 - Scheduled jobs run inside the API with `@nestjs/schedule` (Malaysia time); Postgres advisory locks keep
   them single even with more than one instance.
 - Supabase hosts Postgres (reached through the session pooler, which works over IPv4) and photo storage
@@ -25,5 +25,5 @@ the owner's AWS account turned out to be a project-based Free plan account witho
 ## Consequences
 
 - `infra/cdk` and the AWS deploy workflows are deleted.
-- The free Render plan sleeps when idle and would pause the jobs, so the Blueprint uses the Starter plan.
+- The free Render plan sleeps when idle and would pause the jobs, so the service uses the Starter plan.
 - Photo size is enforced when the post is created (HeadObject), not by the upload URL.

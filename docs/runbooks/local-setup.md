@@ -16,7 +16,7 @@ Use `fvm flutter …` from `apps/mobile`, not the global `flutter`.
 ## Backend
 
 ```bash
-cp .env.example .env    # Clerk secret key, Anthropic key (optional), Firebase JSON (optional)
+cp .env.example .env    # Clerk secret key, Anthropic key (optional)
 make up
 curl localhost:3000/health
 ```

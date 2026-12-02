@@ -49,7 +49,7 @@ You need Docker, Node 22+, [fvm](https://fvm.app), the Android SDK with an emula
    git clone https://github.com/GrindingHZ/budgetForJapan.git && cd budgetForJapan
    cp .env.example .env
    ```
-2. Put your keys in `.env`: `CLERK_SECRET_KEY` (sign-in), `ANTHROPIC_API_KEY` (optional, real AI) and `FCM_SERVICE_ACCOUNT_JSON` (optional, push). Put the Clerk publishable key in `apps/mobile/env/local.json`. See [external services](docs/runbooks/external-services.md) for where to get them.
+2. Put your keys in `.env`: `CLERK_SECRET_KEY` (sign-in) and `ANTHROPIC_API_KEY` (optional, real AI). Put the Clerk publishable key in `apps/mobile/env/local.json`. See [external services](docs/runbooks/external-services.md) for where to get them.
 3. Start the backend (Postgres, a local stand-in for photo storage, and the API on port 3000):
    ```bash
    make up
