@@ -4,7 +4,7 @@ SHELL := /bin/bash
 FVM ?= fvm
 ADB ?= $(shell command -v adb 2>/dev/null || echo $(HOME)/Library/Android/sdk/platform-tools/adb)
 
-.PHONY: help up down down-v logs test test-api test-e2e test-mobile openapi mobile-run mobile-apk adb-reverse grant-listener infra-synth
+.PHONY: help up down down-v logs test test-api test-e2e test-mobile openapi mobile-run mobile-apk adb-reverse grant-listener
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z0-9_-]+:.*##/ { printf "  %-16s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -47,6 +47,3 @@ adb-reverse: ## Forward ports 3000 and 4566 to a phone on USB
 
 grant-listener: ## Grant notification access to the dev app
 	$(ADB) shell cmd notification allow_listener my.bolui.app.dev/my.bolui.app.listener.ExpenseNotificationListener
-
-infra-synth: ## Build, test and synth the CDK app (no AWS credentials needed)
-	cd infra/cdk && npm ci && npm run build && npm test && npx cdk synth -c env=dev

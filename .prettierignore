@@ -3,7 +3,6 @@ docs/design/
 **/node_modules/
 **/dist/
 **/coverage/
-**/cdk.out/
 **/build/
 packages/api-contract/openapi.json
 **/package-lock.json

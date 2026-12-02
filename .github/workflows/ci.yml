@@ -25,7 +25,6 @@ jobs:
     outputs:
       mobile: ${{ steps.filter.outputs.mobile }}
       api: ${{ steps.filter.outputs.api }}
-      infra: ${{ steps.filter.outputs.infra }}
       ci: ${{ steps.filter.outputs.ci }}
     steps:
       - uses: actions/checkout@v4
@@ -39,8 +38,6 @@ jobs:
             api:
               - 'services/api/**'
               - 'packages/api-contract/**'
-            infra:
-              - 'infra/**'
             ci:
               - '.github/workflows/**'
 
@@ -56,11 +53,6 @@ jobs:
     if: needs.changes.outputs.api == 'true' || needs.changes.outputs.ci == 'true'
     uses: ./.github/workflows/api.yml
 
-  infra:
-    needs: changes
-    if: needs.changes.outputs.infra == 'true' || needs.changes.outputs.ci == 'true'
-    uses: ./.github/workflows/infra.yml
-
   hygiene:
     if: github.event_name == 'pull_request'
     uses: ./.github/workflows/pr-hygiene.yml
@@ -68,7 +60,7 @@ jobs:
   all-green:
     name: all-green
     if: always()
-    needs: [changes, mobile, api, infra, hygiene]
+    needs: [changes, mobile, api, hygiene]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any triggered job failed or was cancelled

@@ -62,19 +62,6 @@
       ]
     },
     {
-      "description": "Infra: CDK npm (aws-cdk and aws-cdk-lib move together)",
-      "matchManagers": [
-        "npm"
-      ],
-      "matchFileNames": [
-        "infra/**"
-      ],
-      "groupName": "infra npm",
-      "addLabels": [
-        "area:infra"
-      ]
-    },
-    {
       "description": "Root tooling: npm",
       "matchManagers": [
         "npm"

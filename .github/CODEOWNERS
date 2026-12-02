@@ -5,7 +5,6 @@
 
 /apps/mobile/              @bolui/mobile
 /services/api/             @bolui/backend
-/infra/                    @bolui/infra
 /docker-compose.yml        @bolui/infra
 /docker/                   @bolui/infra
 /.github/                  @bolui/infra @bolui/leads
