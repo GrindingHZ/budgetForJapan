@@ -10,7 +10,7 @@ import org.w3c.dom.Element
 
 /**
  * TC-NET-01 / TR-NET-03: reads the manifest and the network security config of each flavor
- * (a flavor file overrides the main one) and fails if staging or prod allow clear text.
+ * (a flavor file overrides the main one) and fails if prod allows clear text.
  * Plain JUnit: the working directory of a unit test is the app module.
  */
 class NetworkSecurityConfigTest {
@@ -41,7 +41,7 @@ class NetworkSecurityConfigTest {
         config.children("base-config").any { it.getAttribute("cleartextTrafficPermitted") != "false" }
 
     @Test fun theManifestUsesTheConfigAndNeverAllowsClearTextGlobally() {
-        for (path in listOf("main", "debug", "profile", "dev", "staging", "prod")) {
+        for (path in listOf("main", "debug", "profile", "dev", "prod")) {
             val manifest = File(src, "$path/AndroidManifest.xml")
             if (!manifest.exists()) continue
             assertFalse(path, manifest.readText().contains("usesCleartextTraffic=\"true\""))
@@ -51,16 +51,14 @@ class NetworkSecurityConfigTest {
         assertEquals("@xml/network_security_config", app.getAttribute("android:networkSecurityConfig"))
     }
 
-    @Test fun stagingAndProdAllowHttpsOnlyWithSystemCertificates() {
-        for (flavor in listOf("staging", "prod")) {
-            val config = configOf(flavor)
-            assertEquals(flavor, emptyList<String>(), cleartextDomains(config))
-            assertTrue(flavor, config.children("domain-config").isEmpty())
-            assertFalse(flavor, baseAllowsCleartext(config))
-            assertTrue(flavor, config.children("debug-overrides").isEmpty())
-            val sources = config.children("certificates").map { it.getAttribute("src") }
-            assertEquals(flavor, listOf("system"), sources)
-        }
+    @Test fun prodAllowsHttpsOnlyWithSystemCertificates() {
+        val config = configOf("prod")
+        assertEquals(emptyList<String>(), cleartextDomains(config))
+        assertTrue(config.children("domain-config").isEmpty())
+        assertFalse(baseAllowsCleartext(config))
+        assertTrue(config.children("debug-overrides").isEmpty())
+        val sources = config.children("certificates").map { it.getAttribute("src") }
+        assertEquals(listOf("system"), sources)
     }
 
     @Test fun devAllowsClearTextOnlyToTheEmulatorHostAndLocalhost() {

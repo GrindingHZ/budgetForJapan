@@ -172,24 +172,22 @@ class FeedPage {
   final String? nextCursor;
 }
 
-/// A pre-signed POST for one photo (TR-MED-01).
+/// A pre-signed PUT for one photo (TR-MED-01).
 class PhotoUploadTicket {
   const PhotoUploadTicket({
     required this.key,
     required this.url,
-    required this.fields,
+    required this.headers,
     required this.expiresAt,
-    required this.maxBytes,
   });
 
   /// Send as photoKey with the post.
   final String key;
   final String url;
 
-  /// Form fields to send unchanged before the file.
-  final Map<String, String> fields;
+  /// Send exactly these with the PUT: the signature covers them.
+  final Map<String, String> headers;
   final DateTime expiresAt;
-  final int maxBytes;
 }
 
 /// A photo ready to upload: shrunk and encoded (BR-PST-03).

@@ -130,7 +130,7 @@ void main() {
     app,
   ) async {
     s.posts.feedPages[null] = FeedPage([
-      post('p1', photoUrl: 'http://10.0.2.2:4566/b/expired.jpg'),
+      post('p1', photoUrl: 'https://storage.test/post-photos/expired.jpg'),
     ], null);
     await app.pump(tester, feed(), extra: s.overrides);
     await tester.pumpAndSettle();

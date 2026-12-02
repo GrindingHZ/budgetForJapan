@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xml/xml.dart';
 
 /// TC-NET-01 / TR-NET-03 (build test): the network security config each
-/// flavor gets (its own file, else main). Fails if staging or prod allow clear text.
+/// flavor gets (its own file, else main). Fails if prod allows clear text.
 void main() {
   XmlDocument configOf(String flavor) {
     final own = File(
@@ -27,19 +27,16 @@ void main() {
       .findAllElements('base-config')
       .any((b) => b.getAttribute('cleartextTrafficPermitted') != 'false');
 
-  test('staging and prod: HTTPS only, system CAs only', () {
-    for (final flavor in ['staging', 'prod']) {
-      final d = configOf(flavor);
-      expect(cleartextDomains(d), isEmpty, reason: flavor);
-      expect(d.findAllElements('domain-config'), isEmpty, reason: flavor);
-      expect(baseCleartext(d), isFalse, reason: flavor);
-      expect(d.findAllElements('debug-overrides'), isEmpty, reason: flavor);
-      expect(
-        d.findAllElements('certificates').map((c) => c.getAttribute('src')),
-        ['system'],
-        reason: flavor,
-      );
-    }
+  test('prod: HTTPS only, system CAs only', () {
+    final d = configOf('prod');
+    expect(cleartextDomains(d), isEmpty);
+    expect(d.findAllElements('domain-config'), isEmpty);
+    expect(baseCleartext(d), isFalse);
+    expect(d.findAllElements('debug-overrides'), isEmpty);
+    expect(
+      d.findAllElements('certificates').map((c) => c.getAttribute('src')),
+      ['system'],
+    );
   });
 
   test(
@@ -117,24 +114,24 @@ void main() {
     },
   );
 
-  test('TR-NET-02: three flavors with their ids and names', () {
+  test('TR-NET-02: two flavors with their ids and names', () {
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
     expect(gradle, contains('applicationId = "my.bolui.app"'));
     expect(gradle, contains('applicationIdSuffix = ".dev"'));
-    expect(gradle, contains('applicationIdSuffix = ".staging"'));
-    for (final name in ['"BoLui Dev"', '"BoLui Staging"', '"BoLui"']) {
+    expect(
+      RegExp(
+        r'create\("(\w+)"\) \{\s+dimension = "env"',
+      ).allMatches(gradle).map((m) => m[1]),
+      ['dev', 'prod'],
+    );
+    for (final name in ['"BoLui Dev"', '"BoLui"']) {
       expect(gradle, contains(name));
     }
     expect(gradle, contains('minSdk = 26'));
   });
 
   test('TR-NET-01: every env file has the keys and the right ENV_NAME', () {
-    const expected = {
-      'local': 'dev',
-      'local-usb': 'dev',
-      'staging': 'staging',
-      'prod': 'prod',
-    };
+    const expected = {'local': 'dev', 'local-usb': 'dev', 'prod': 'prod'};
     for (final MapEntry(key: name, value: env) in expected.entries) {
       final json =
           jsonDecode(File('env/$name.json').readAsStringSync())
@@ -147,9 +144,29 @@ void main() {
       }, reason: name);
       expect(json['ENV_NAME'], env, reason: name);
     }
+  });
+
+  test('prod: the Render API and the GitHub release manifest', () {
+    final prod =
+        jsonDecode(File('env/prod.json').readAsStringSync())
+            as Map<String, Object?>;
+    expect(prod['API_BASE_URL'], 'https://bolui-api.onrender.com');
+    expect(prod['CLERK_PUBLISHABLE_KEY'], '');
     expect(
-      File('env/local.json').readAsStringSync(),
-      contains('http://10.0.2.2:4566/bolui-releases/android/latest.json'),
+      prod['RELEASES_MANIFEST_URL'],
+      'https://github.com/GrindingHZ/budgetForJapan/releases/latest/download/latest.json',
     );
   });
+
+  test(
+    'dev builds never check for updates (prod releases would not install)',
+    () {
+      for (final name in ['local', 'local-usb']) {
+        final json =
+            jsonDecode(File('env/$name.json').readAsStringSync())
+                as Map<String, Object?>;
+        expect(json['RELEASES_MANIFEST_URL'], '', reason: name);
+      }
+    },
+  );
 }

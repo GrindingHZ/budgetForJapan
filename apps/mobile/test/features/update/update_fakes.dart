@@ -115,7 +115,8 @@ final apkSha = sha256.convert(apkBytes).toString();
 String manifest({
   int versionCode = 7,
   String versionName = '0.7.0',
-  String apkUrl = 'https://releases.example.test/android/7/app-release.apk',
+  String apkUrl =
+      'https://github.com/GrindingHZ/budgetForJapan/releases/download/mobile-v0.7.0/bolui-0.7.0.apk',
   String? sha,
   String notes = 'Fixes',
 }) => jsonEncode({

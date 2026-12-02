@@ -1,6 +1,6 @@
 {
-  "API_BASE_URL": "https://api.bolui.example",
+  "API_BASE_URL": "https://bolui-api.onrender.com",
   "CLERK_PUBLISHABLE_KEY": "",
   "ENV_NAME": "prod",
-  "RELEASES_MANIFEST_URL": "https://releases.bolui.example/android/latest.json"
+  "RELEASES_MANIFEST_URL": "https://github.com/GrindingHZ/budgetForJapan/releases/latest/download/latest.json"
 }

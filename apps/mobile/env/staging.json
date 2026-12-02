@@ -1,6 +1,0 @@
-{
-  "API_BASE_URL": "https://api-dev.bolui.example",
-  "CLERK_PUBLISHABLE_KEY": "",
-  "ENV_NAME": "staging",
-  "RELEASES_MANIFEST_URL": "https://releases-dev.bolui.example/android/latest.json"
-}

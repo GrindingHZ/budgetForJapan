@@ -13,19 +13,13 @@ final updateInstallerProvider = Provider<UpdateInstaller>(
   (ref) => ChannelUpdateInstaller(),
 );
 
-/// TR-UPD-01: `https://<releases bucket>/android/latest.json` (env file).
+/// TR-UPD-01: `latest.json` of the latest GitHub release (env file).
 final releasesManifestUrlProvider = Provider<String>(
   (ref) => Env.releasesManifestUrl,
 );
 
-/// A plain dio for the releases bucket: no API headers, no auth.
 final updateHttpProvider = Provider<Dio>((ref) {
-  final dio = Dio(
-    BaseOptions(
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 60),
-    ),
-  );
+  final dio = UpdateRepository.buildDio();
   ref.onDispose(dio.close);
   return dio;
 });

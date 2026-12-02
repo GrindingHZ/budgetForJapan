@@ -38,7 +38,7 @@ abstract final class PostsDto {
   static const reactorFields = ['user', 'kind', 'reactedAt'];
   static const uploadRequestSchema = 'CreatePostPhotoUploadDto';
   static const uploadSchema = 'PostPhotoUploadDto';
-  static const uploadFields = ['key', 'url', 'fields', 'expiresAt', 'maxBytes'];
+  static const uploadFields = ['key', 'url', 'method', 'headers', 'expiresAt'];
 
   static ReactionCounts counts(Object? json) {
     final m = json is Map ? json : const {};
@@ -99,12 +99,11 @@ abstract final class PostsDto {
   static PhotoUploadTicket ticket(Map<String, Object?> j) => PhotoUploadTicket(
     key: j['key']! as String,
     url: j['url']! as String,
-    fields: {
-      for (final e in ((j['fields'] as Map?) ?? const {}).entries)
+    headers: {
+      for (final e in ((j['headers'] as Map?) ?? const {}).entries)
         '${e.key}': '${e.value}',
     },
     expiresAt: SocialJson.time(j['expiresAt']),
-    maxBytes: (j['maxBytes'] as num?)?.toInt() ?? 5 * 1024 * 1024,
   );
 
   static Map<String, Object?> audience(PostAudience a) => {

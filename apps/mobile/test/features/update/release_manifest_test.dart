@@ -14,7 +14,8 @@ void main() {
         AvailableUpdate(
           versionCode: 7,
           versionName: '0.7.0',
-          apkUrl: 'https://releases.example.test/android/7/app-release.apk',
+          apkUrl:
+              'https://github.com/GrindingHZ/budgetForJapan/releases/download/mobile-v0.7.0/bolui-0.7.0.apk',
           sha256: apkSha,
           notes: 'Fixes',
         ),
@@ -44,14 +45,6 @@ void main() {
         isNull,
       );
       expect(ReleaseManifest.parse(manifest(apkUrl: 'not a url'), 1), isNull);
-    });
-
-    test('a local stack link (http, LocalStack) is accepted', () {
-      final u = ReleaseManifest.parse(
-        manifest(apkUrl: 'http://10.0.2.2:4566/bolui-releases/android/7/a.apk'),
-        1,
-      );
-      expect(u, isNotNull);
     });
 
     test('a versionCode as a string is read; bad JSON offers nothing', () {

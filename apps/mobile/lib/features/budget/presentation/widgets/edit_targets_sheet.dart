@@ -104,7 +104,10 @@ class _EditTargetsSheetState extends State<EditTargetsSheet> {
         children: [
           Text(l.editTargets, style: BoLuiType.title),
           const SizedBox(height: BoLuiSpace.xs),
-          Text(l.targetsBody, style: BoLuiType.caption.copyWith(color: c.muted)),
+          Text(
+            l.targetsBody,
+            style: BoLuiType.caption.copyWith(color: c.muted),
+          ),
           const SizedBox(height: BoLuiSpace.m),
           field(const Key('target-needs'), l.bucketNeeds, _needs, c.needs),
           field(const Key('target-wants'), l.bucketWants, _wants, c.wants),

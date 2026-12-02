@@ -422,7 +422,7 @@ void main() {
         'items': [
           postJson(
             'p1',
-            photoUrl: 'http://10.0.2.2:4566/b/k.jpg?sig',
+            photoUrl: 'https://storage.test/post-photos/k.jpg?token=sig',
             reactions: {'wow': 2},
             myReaction: 'wow',
           ),
@@ -437,7 +437,7 @@ void main() {
       expect(p.paidOn, '2026-11-29');
       expect(p.reactions.counts.of(ReactionKind.wow), 2);
       expect(p.reactions.mine, ReactionKind.wow);
-      expect(p.photoUrl, startsWith('http://10.0.2.2:4566'));
+      expect(p.photoUrl, 'https://storage.test/post-photos/k.jpg?token=sig');
       expect(p.paymentId, isNull);
     });
 
@@ -482,24 +482,24 @@ void main() {
     });
   });
 
-  test('TR-MED-01 the photo upload: fields unchanged, then file last; no '
-      'BoLui headers', () async {
-    final spy = ApiSpy((_) => const ApiAnswer(204, ''));
+  test('TR-MED-01 the photo upload: PUT of the bytes to the URL with exactly '
+      'the given headers; no BoLui headers', () async {
+    final spy = ApiSpy((_) => const ApiAnswer(200, ''));
     final uploader = PresignedPhotoUploader(
       PresignedPhotoUploader.buildDio(adapter: spy),
     );
+    const url = 'https://storage.test/upload/sign/post-photos/u/1.jpg?token=t';
+    final ticket = PostsDto.ticket({
+      'key': 'posts/u/1.jpg',
+      'url': url,
+      'method': 'PUT',
+      'headers': {'Content-Type': 'image/jpeg'},
+      'expiresAt': '2026-11-30T05:00:00Z',
+    });
+    expect(ticket.key, 'posts/u/1.jpg');
+    expect(ticket.headers, {'Content-Type': 'image/jpeg'});
     await uploader.upload(
-      PostsDto.ticket({
-        'key': 'posts/u/1.jpg',
-        'url': 'http://10.0.2.2:4566/app-media-local',
-        'fields': {
-          'key': 'posts/u/1.jpg',
-          'Content-Type': 'image/jpeg',
-          'Policy': 'abc',
-        },
-        'expiresAt': '2026-11-30T05:00:00Z',
-        'maxBytes': 5242880,
-      }),
+      ticket,
       const PreparedPhoto(
         bytes: [0xFF, 0xD8, 0xFF],
         contentType: 'image/jpeg',
@@ -508,18 +508,15 @@ void main() {
       ),
     );
     final c = spy.last;
-    expect(c.method, 'POST');
-    expect(c.options.uri.toString(), 'http://10.0.2.2:4566/app-media-local');
-    expect(c.headers.keys, isNot(contains('Authorization')));
+    expect(c.method, 'PUT');
+    expect(c.options.uri.toString(), url);
+    expect(c.bytes, [0xFF, 0xD8, 0xFF]);
+    expect(c.options.contentType, 'image/jpeg');
+    expect(c.headers.keys.map((k) => k.toLowerCase()).toSet(), {
+      'content-type',
+      'content-length',
+    });
     expect(c.options.sendTimeout, ApiTimeouts.upload);
-    final body = c.rawBody;
-    final key = body.indexOf('name="key"');
-    final type = body.indexOf('name="Content-Type"');
-    final policy = body.indexOf('name="Policy"');
-    final file = body.indexOf('name="file"');
-    expect([key, type, policy, file].every((i) => i >= 0), isTrue);
-    expect(key < type && type < policy && policy < file, isTrue);
-    expect(body, contains('filename="photo.jpg"'));
   });
 
   test('BR-PST-05 post links in shared_preferences', () async {

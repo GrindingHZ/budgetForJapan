@@ -15,7 +15,7 @@ abstract interface class UpdateInstaller {
   /// The version code of the installed app.
   Future<int> versionCode();
 
-  /// The application id of the installed app (my.bolui.app, .dev, .staging).
+  /// The application id of the installed app (my.bolui.app or my.bolui.app.dev).
   Future<String> packageName();
 
   /// True when Android lets BoLui install apps ("Install unknown apps").

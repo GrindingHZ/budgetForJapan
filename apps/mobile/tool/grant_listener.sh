@@ -3,7 +3,7 @@
 # Run it after the app is installed and before a Patrol run.
 #
 #   tool/grant_listener.sh            # the dev flavor (my.bolui.app.dev)
-#   APP_ID=my.bolui.app.staging tool/grant_listener.sh
+#   APP_ID=my.bolui.app tool/grant_listener.sh
 #   ADB_SERIAL=emulator-5556 tool/grant_listener.sh
 set -euo pipefail
 

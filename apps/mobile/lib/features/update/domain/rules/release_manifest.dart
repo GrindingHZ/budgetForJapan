@@ -3,8 +3,8 @@ import 'dart:convert';
 import '../entities/available_update.dart';
 
 /// Reads the releases manifest `latest.json` (TR-UPD-01):
-/// `{versionCode, versionName, apkUrl, sha256, notes}`. Port of Koban
-/// `ReleaseParser`, with the S3 manifest instead of the GitHub release.
+/// `{versionCode, versionName, apkUrl, sha256, notes}`, a GitHub release
+/// asset. Port of Koban `ReleaseParser`.
 abstract final class ReleaseManifest {
   static final _sha256 = RegExp(r'^[0-9a-fA-F]{64}$');
 
