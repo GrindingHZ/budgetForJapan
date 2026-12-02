@@ -146,6 +146,11 @@ class SdkClerkClient implements ClerkClient {
   @override
   Future<void> completeGoogle(Uri redirect) => _call(() async {
     await _a.parseDeepLink(redirect);
+    // A Google account Clerk has never seen comes back "transferable" instead
+    // of signed in; transferring turns it into a sign-up.
+    if (!_a.isSignedIn && _a.signIn?.isTransferable == true) {
+      await _a.transfer();
+    }
     if (!_a.isSignedIn) throw const ClerkCallError(['oauth_not_completed']);
   });
 
