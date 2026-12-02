@@ -113,10 +113,13 @@ means "you can see it but only the owner/author may do this". Lists are `{items,
 **Photos and posts (BR-PST-01..07, TR-MED-01, TR-FED-01..03)**
 
 - `POST /v1/media/post-photo {contentType: image/jpeg|image/png, sizeBytes}` → 201
-  `{key, url, fields, expiresAt, maxBytes}`; 413 `PAYLOAD_TOO_LARGE` over 5 MB. Upload with a
-  multipart/form-data POST to `url`: every entry of `fields` unchanged, then the file as `file`
-  (last). The URL is valid 15 minutes, signed for the phone-reachable endpoint; S3 itself refuses
-  a bigger file, another type or an expired policy. Then create the post with `photoKey = key`.
+  `{key, url, method: "PUT", headers: {"Content-Type"}, expiresAt}`; 413 `PAYLOAD_TOO_LARGE` over
+  5 MB, 400 for another type. Upload with an HTTP `PUT` to `url`: the raw file bytes as the body
+  (no multipart) and exactly the `headers` given (the signature covers `Content-Type`; another
+  type gets 403 from storage). The URL is valid 15 minutes and signed for the phone-reachable
+  endpoint; an expired URL gets 403. Then create the post with `photoKey = key`. Storage does not
+  limit the size, so a file over 5 MB uploads but `POST /v1/posts` refuses it (413). An upload no
+  post uses is deleted after 24 hours.
 - `POST /v1/posts {id (UUID v7), paymentId, caption?, photoKey?, audience: {friends, groupIds[]}}`
   → 201 `PostDto`; the same id and body again → 200 (retry-safe); different body or owner → 409
   `ID_CONFLICT`. 409 `PAYMENT_NOT_SYNCED`: push the payment with sync, then retry. Own transfers,

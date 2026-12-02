@@ -1,6 +1,6 @@
 /** Post photo rules (BR-PST-03, TR-MED-01/02, Appendix A). Pure: no Nest, no AWS. */
 
-/** 5 MB (BR-PST-03): the pre-signed POST allows 1..5242880 bytes. */
+/** 5 MB (BR-PST-03), checked on the request and with HeadObject when the post is created. */
 export const POST_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 export const POST_PHOTO_MIN_BYTES = 1;
 
@@ -8,8 +8,10 @@ export const POST_PHOTO_MIN_BYTES = 1;
 export const UPLOAD_URL_SECONDS = 15 * 60;
 export const VIEW_URL_SECONDS = 60 * 60;
 
-/** Tag set at upload; the lifecycle rule deletes tagged objects after 24 h (TR-MED-02). */
-export const ORPHAN_TAGS: Readonly<Record<string, string>> = { orphan: 'true' };
+export const POST_PHOTO_PREFIX = 'posts/';
+
+/** cleanup-daily deletes an upload that no post uses after this long. */
+export const ORPHAN_PHOTO_HOURS = 24;
 
 export const POST_PHOTO_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png' } as const;
 export type PostPhotoType = keyof typeof POST_PHOTO_TYPES;
@@ -24,7 +26,7 @@ export function isPostPhotoType(value: string): value is PostPhotoType {
 
 /** posts/{userId}/{uuid}.{jpg|png} (TR-MED-01). */
 export function postPhotoKey(userId: string, id: string, contentType: PostPhotoType): string {
-  return `posts/${userId.toLowerCase()}/${id.toLowerCase()}.${POST_PHOTO_TYPES[contentType]}`;
+  return `${POST_PHOTO_PREFIX}${userId.toLowerCase()}/${id.toLowerCase()}.${POST_PHOTO_TYPES[contentType]}`;
 }
 
 export type UploadProblem = 'type' | 'too_large' | 'too_small';
@@ -59,4 +61,12 @@ export function storedPhotoProblem(
   const ct = head.contentType ?? '';
   if (!isPostPhotoType(ct) || !key.endsWith(`.${POST_PHOTO_TYPES[ct]}`)) return 'type';
   return null;
+}
+
+/** Keys of the objects last written before `cutoff`. */
+export function keysWrittenBefore(
+  objects: readonly { key: string; lastModified: Date }[],
+  cutoff: Date,
+): string[] {
+  return objects.filter((o) => o.lastModified.getTime() < cutoff.getTime()).map((o) => o.key);
 }

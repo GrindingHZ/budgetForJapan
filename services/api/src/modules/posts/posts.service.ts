@@ -111,8 +111,6 @@ export class PostsService {
           m,
         );
         await this.repo.insertAudiences(dto.id, audience, now, m);
-        // TR-MED-02: the photo now belongs to a post; untag it so the orphan rule keeps it.
-        if (photoKey) await this.media.markPhotoUsed(photoKey);
       });
     } catch (err) {
       if (!isUniqueViolation(err)) throw err;

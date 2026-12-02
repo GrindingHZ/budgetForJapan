@@ -150,7 +150,7 @@ describe('Push notifications (spec 7.5, TC-PSH-*)', () => {
       .post('/v1/media/post-photo')
       .send({ contentType: 'image/jpeg', sizeBytes: 1000 })
       .expect(201);
-    memoryStorage(app).simulateUpload(up.body.fields, { size: 1000, contentType: 'image/jpeg' });
+    memoryStorage(app).simulatePut(up.body.url, { size: 1000, contentType: 'image/jpeg' });
     const postId = uuidv7();
     await api(app, gone.username)
       .post('/v1/posts')

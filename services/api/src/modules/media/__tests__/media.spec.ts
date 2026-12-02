@@ -1,6 +1,7 @@
-import { S3Client } from '@aws-sdk/client-s3';
+import { s3ClientFor } from '../media.module';
 import {
   isPostPhotoType,
+  keysWrittenBefore,
   photoKeyProblem,
   POST_PHOTO_MAX_BYTES,
   postPhotoKey,
@@ -8,12 +9,7 @@ import {
   uploadProblem,
 } from '../media.rules';
 import { MediaService } from '../media.service';
-import {
-  InMemoryObjectStorage,
-  S3ObjectStorage,
-  StorageRefusal,
-  taggingXml,
-} from '../object-storage';
+import { InMemoryObjectStorage, S3ObjectStorage, StorageRefusal } from '../object-storage';
 
 const USER = '0193f6b2-aaaa-7000-8000-000000000001';
 const OTHER = '0193f6b2-bbbb-7000-8000-000000000002';
@@ -52,21 +48,32 @@ describe('media.rules (BR-PST-03, TR-MED-01)', () => {
     expect(storedPhotoProblem(key, { size: 10, contentType: 'image/png' })).toBe('type');
     expect(storedPhotoProblem(key, { size: 10, contentType: null })).toBe('type');
   });
+
+  it('keysWrittenBefore keeps objects strictly older than the cutoff', () => {
+    const cutoff = new Date('2026-12-01T00:00:00Z');
+    const objects = [
+      { key: 'old', lastModified: new Date('2026-11-30T23:59:59Z') },
+      { key: 'edge', lastModified: cutoff },
+      { key: 'new', lastModified: new Date('2026-12-01T00:00:01Z') },
+    ];
+    expect(keysWrittenBefore(objects, cutoff)).toEqual(['old']);
+  });
 });
 
 describe('MediaService', () => {
   const storage = new InMemoryObjectStorage();
   const svc = new MediaService(storage);
 
-  it('signs an upload with the 15-minute policy and orphan tag', async () => {
+  it('signs a 15-minute PUT for the exact content type; refuses big or other types', async () => {
+    const before = Date.now();
     const up = await svc.createPostPhotoUpload(USER, { contentType: 'image/png', sizeBytes: 100 });
     expect(up.key).toMatch(new RegExp(`^posts/${USER}/[0-9a-f-]{36}\\.png$`));
-    expect(up.maxBytes).toBe(POST_PHOTO_MAX_BYTES);
-    expect(up.fields.tagging).toBe(taggingXml({ orphan: 'true' }));
-    const policy = JSON.parse(Buffer.from(up.fields.Policy, 'base64').toString());
-    expect(policy.conditions).toEqual(
-      expect.arrayContaining([['content-length-range', 1, POST_PHOTO_MAX_BYTES]]),
-    );
+    expect(up.method).toBe('PUT');
+    expect(up.headers).toEqual({ 'Content-Type': 'image/png' });
+    expect(up.url).toContain('X-Amz-Expires=900');
+    const ms = new Date(up.expiresAt).getTime() - before;
+    expect(ms).toBeGreaterThanOrEqual(899_000);
+    expect(ms).toBeLessThanOrEqual(901_000);
     await expect(
       svc.createPostPhotoUpload(USER, {
         contentType: 'image/png',
@@ -78,46 +85,66 @@ describe('MediaService', () => {
     ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
   });
 
-  it('verifies, untags, links and deletes photos', async () => {
+  it('verifies with HeadObject (the size limit), links and deletes photos', async () => {
     const up = await svc.createPostPhotoUpload(USER, { contentType: 'image/jpeg', sizeBytes: 100 });
     await expect(svc.verifyPostPhoto(USER, up.key)).rejects.toMatchObject({
       details: { reason: 'missing' },
     });
-    storage.simulateUpload(up.fields, { size: 100, contentType: 'image/jpeg' });
+    storage.simulatePut(up.url, { size: 100, contentType: 'image/jpeg' });
     await expect(svc.verifyPostPhoto(USER, up.key)).resolves.toBeUndefined();
     await expect(svc.verifyPostPhoto(OTHER, up.key)).rejects.toMatchObject({
       details: { reason: 'not_yours' },
     });
-    const big = `posts/${USER}/${ID}.jpg`;
-    storage.putObject(big, { size: POST_PHOTO_MAX_BYTES + 1, contentType: 'image/jpeg' });
-    await expect(svc.verifyPostPhoto(USER, big)).rejects.toMatchObject({
+    const big = await svc.createPostPhotoUpload(USER, { contentType: 'image/jpeg', sizeBytes: 9 });
+    storage.simulatePut(big.url, { size: POST_PHOTO_MAX_BYTES + 1, contentType: 'image/jpeg' });
+    await expect(svc.verifyPostPhoto(USER, big.key)).rejects.toMatchObject({
       code: 'PAYLOAD_TOO_LARGE',
     });
-    storage.putObject(big, { size: 10, contentType: 'image/png' });
-    await expect(svc.verifyPostPhoto(USER, big)).rejects.toMatchObject({
+    const odd = `posts/${USER}/${ID}.jpg`;
+    storage.putObject(odd, { size: 10, contentType: 'image/png' });
+    await expect(svc.verifyPostPhoto(USER, odd)).rejects.toMatchObject({
       details: { reason: 'type' },
     });
 
-    expect(storage.tagsOf(up.key)).toEqual({ orphan: 'true' });
-    await svc.markPhotoUsed(up.key);
-    expect(storage.tagsOf(up.key)).toEqual({});
     expect(await svc.photoUrl(up.key)).toContain('X-Amz-Expires=3600');
     await svc.deletePhoto(up.key);
-    expect(storage.tagsOf(up.key)).toBeNull();
     await expect(storage.head(up.key)).resolves.toBeNull();
+  });
+
+  it('deletes unreferenced photos older than the cutoff, page by page', async () => {
+    const s = new InMemoryObjectStorage();
+    const media = new MediaService(s);
+    const cutoff = new Date('2026-12-01T00:00:00Z');
+    const old = new Date('2026-11-29T00:00:00Z');
+    const fresh = new Date('2026-12-01T12:00:00Z');
+    for (let i = 0; i < 1001; i++) {
+      s.putObject(`posts/${USER}/old-${String(i).padStart(4, '0')}.jpg`, { lastModified: old });
+    }
+    s.putObject(`posts/${USER}/used.jpg`, { lastModified: old });
+    s.putObject(`posts/${USER}/fresh.jpg`, { lastModified: fresh });
+    s.putObject('avatars/x.jpg', { lastModified: old });
+    const referenced = jest.fn(async (keys: string[]) => {
+      expect(keys.length).toBeLessThanOrEqual(1000);
+      return new Set(keys.filter((k) => k.endsWith('used.jpg')));
+    });
+    await expect(media.deleteOrphanPhotos(cutoff, referenced)).resolves.toBe(1001);
+    expect(referenced).toHaveBeenCalledTimes(2);
+    expect([...s.objects].sort()).toEqual([
+      'avatars/x.jpg',
+      `posts/${USER}/fresh.jpg`,
+      `posts/${USER}/used.jpg`,
+    ]);
+    await expect(media.deleteOrphanPhotos(cutoff, referenced)).resolves.toBe(0);
   });
 });
 
-describe('InMemoryObjectStorage policy checks (TC-PST-07/08)', () => {
-  it('refuses expired, oversized, undersized, mistyped and unknown uploads', async () => {
+describe('InMemoryObjectStorage PUT checks (TC-PST-07/08)', () => {
+  it('refuses an expired URL, another content type and an unknown URL; not the size', async () => {
     const s = new InMemoryObjectStorage();
-    const post = await s.createPresignedPost({
+    const put = await s.presignPut({
       key: 'posts/u/a.jpg',
       contentType: 'image/jpeg',
-      minBytes: 1,
-      maxBytes: 10,
       expiresInSec: 60,
-      tags: {},
     });
     const code = (fn: () => unknown) => {
       try {
@@ -127,89 +154,62 @@ describe('InMemoryObjectStorage policy checks (TC-PST-07/08)', () => {
         return (e as StorageRefusal).code;
       }
     };
-    expect(
-      code(() =>
-        s.simulateUpload(
-          post.fields,
-          { size: 5, contentType: 'image/jpeg' },
-          new Date(Date.now() + 61_000),
-        ),
-      ),
-    ).toBe('AccessDenied');
-    expect(code(() => s.simulateUpload(post.fields, { size: 11, contentType: 'image/jpeg' }))).toBe(
-      'EntityTooLarge',
-    );
-    expect(code(() => s.simulateUpload(post.fields, { size: 0, contentType: 'image/jpeg' }))).toBe(
-      'EntityTooSmall',
-    );
-    expect(code(() => s.simulateUpload(post.fields, { size: 5, contentType: 'image/png' }))).toBe(
+    const jpeg = { size: 5, contentType: 'image/jpeg' };
+    expect(code(() => s.simulatePut(put.url, jpeg, new Date(Date.now() + 61_000)))).toBe(
       'AccessDenied',
     );
-    expect(
-      code(() =>
-        s.simulateUpload({ ...post.fields, key: 'other' }, { size: 5, contentType: 'image/jpeg' }),
-      ),
-    ).toBe('InvalidPolicy');
-    expect(code(() => s.simulateUpload(post.fields, { size: 5, contentType: 'image/jpeg' }))).toBe(
-      'ok',
+    expect(code(() => s.simulatePut(put.url, { size: 5, contentType: 'image/png' }))).toBe(
+      'SignatureDoesNotMatch',
     );
+    expect(code(() => s.simulatePut(put.url.replace('a.jpg', 'b.jpg'), jpeg))).toBe(
+      'SignatureDoesNotMatch',
+    );
+    expect(
+      code(() => s.simulatePut(put.url, { size: 50_000_000, contentType: 'image/jpeg' })),
+    ).toBe('ok');
+    await expect(s.head('posts/u/a.jpg')).resolves.toEqual({
+      size: 50_000_000,
+      contentType: 'image/jpeg',
+    });
     s.putObject('posts/u/b.jpg');
+    s.putObject('posts/v/c.jpg');
     expect(await s.deletePrefix('posts/u/')).toBe(2);
+    expect([...s.objects]).toEqual(['posts/v/c.jpg']);
   });
 });
 
 describe('S3ObjectStorage (TR-MED-01, TR-NET-04)', () => {
-  const make = (endpoint: string) =>
-    new S3Client({
-      region: 'ap-southeast-5',
-      endpoint,
-      forcePathStyle: true,
-      credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
-    });
-  const internal = make('http://localstack:4566');
-  const pub = make('http://10.0.2.2:4566');
+  const s3Config = {
+    bucket: 'app-media-local',
+    region: 'ap-southeast-1',
+    forcePathStyle: true,
+    credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
+  };
+  const internal = s3ClientFor(s3Config, 'http://localstack:4566');
+  const pub = s3ClientFor(s3Config, 'http://10.0.2.2:4566');
   const s3 = new S3ObjectStorage(internal, 'app-media-local', pub);
+  const key = `posts/${USER}/${ID}.jpg`;
 
-  it('signs a POST policy for the public endpoint with size, exact type, tag and 15 min', async () => {
+  it('signs a 15-minute PUT on the public endpoint that covers Content-Type', async () => {
     const before = Date.now();
-    const post = await s3.createPresignedPost({
-      key: `posts/${USER}/${ID}.jpg`,
-      contentType: 'image/jpeg',
-      minBytes: 1,
-      maxBytes: POST_PHOTO_MAX_BYTES,
-      expiresInSec: 900,
-      tags: { orphan: 'true' },
-    });
-    expect(post.url).toBe('http://10.0.2.2:4566/app-media-local');
-    expect(post.fields).toMatchObject({
-      key: `posts/${USER}/${ID}.jpg`,
-      'Content-Type': 'image/jpeg',
-      tagging:
-        '<Tagging><TagSet><Tag><Key>orphan</Key><Value>true</Value></Tag></TagSet></Tagging>',
-    });
-    const policy = JSON.parse(Buffer.from(post.fields.Policy, 'base64').toString());
-    expect(policy.conditions).toEqual(
-      expect.arrayContaining([
-        ['content-length-range', 1, 5242880],
-        ['eq', '$Content-Type', 'image/jpeg'],
-        { key: `posts/${USER}/${ID}.jpg` },
-        { bucket: 'app-media-local' },
-      ]),
-    );
-    const exp = new Date(policy.expiration).getTime();
-    expect(exp - before).toBeGreaterThan(899_000 - 2000);
-    expect(exp - before).toBeLessThanOrEqual(901_000);
+    const put = await s3.presignPut({ key, contentType: 'image/jpeg', expiresInSec: 900 });
+    expect(put.url.startsWith(`http://10.0.2.2:4566/app-media-local/${key}?`)).toBe(true);
+    const q = new URL(put.url).searchParams;
+    expect(q.get('X-Amz-Expires')).toBe('900');
+    expect(q.get('X-Amz-SignedHeaders')).toBe('content-type;host');
+    expect(q.get('X-Amz-Credential')).toMatch(/^test\/\d{8}\/ap-southeast-1\/s3\/aws4_request$/);
+    expect(put.url.toLowerCase()).not.toContain('checksum');
+    expect(put.headers).toEqual({ 'Content-Type': 'image/jpeg' });
+    expect(put.expiresAt.getTime() - before).toBeGreaterThanOrEqual(899_000);
   });
 
   it('pre-signs GET links for 60 minutes on the public endpoint', async () => {
-    const url = await s3.presignGet(`posts/${USER}/${ID}.jpg`, 3600);
-    expect(url.startsWith(`http://10.0.2.2:4566/app-media-local/posts/${USER}/${ID}.jpg?`)).toBe(
-      true,
-    );
+    const url = await s3.presignGet(key, 3600);
+    expect(url.startsWith(`http://10.0.2.2:4566/app-media-local/${key}?`)).toBe(true);
     expect(url).toContain('X-Amz-Expires=3600');
   });
 
-  it('HeadObject: 404 → null; other errors propagate; delete and untag call S3', async () => {
+  it('HeadObject: 404 → null; other errors propagate', async () => {
     const send = jest.spyOn(internal, 'send') as unknown as jest.Mock;
     send.mockRejectedValueOnce(Object.assign(new Error('nf'), { name: 'NotFound' }));
     await expect(s3.head('k')).resolves.toBeNull();
@@ -219,28 +219,44 @@ describe('S3ObjectStorage (TR-MED-01, TR-NET-04)', () => {
     await expect(s3.head('k')).resolves.toEqual({ size: 0, contentType: null });
     send.mockRejectedValueOnce(new Error('boom'));
     await expect(s3.head('k')).rejects.toThrow('boom');
-    send.mockResolvedValue({});
-    await s3.deleteObject('k');
-    await s3.removeTags('k');
-    expect(send.mock.calls.map((c) => c[0].constructor.name)).toEqual(
-      expect.arrayContaining(['DeleteObjectCommand', 'DeleteObjectTaggingCommand']),
-    );
+    send.mockRestore();
+  });
+
+  it('lists page by page and deletes in batches', async () => {
+    const send = jest.spyOn(internal, 'send') as unknown as jest.Mock;
+    const t = new Date('2026-11-01T00:00:00Z');
+    send
+      .mockResolvedValueOnce({
+        Contents: [{ Key: 'a', LastModified: t }, {}],
+        IsTruncated: true,
+        NextContinuationToken: 't',
+      })
+      .mockResolvedValueOnce({ Contents: [{ Key: 'b', LastModified: t }], IsTruncated: false });
+    const pages: unknown[] = [];
+    for await (const page of s3.listPages('posts/')) pages.push(page);
+    expect(pages).toEqual([[{ key: 'a', lastModified: t }], [{ key: 'b', lastModified: t }]]);
+    expect(send.mock.calls[1][0].input).toMatchObject({ Prefix: 'posts/', ContinuationToken: 't' });
+
     send.mockReset();
     send
       .mockResolvedValueOnce({
-        Contents: [{ Key: 'a' }, {}],
+        Contents: [{ Key: 'a' }],
         IsTruncated: true,
         NextContinuationToken: 't',
       })
       .mockResolvedValueOnce({})
       .mockResolvedValueOnce({ Contents: [], IsTruncated: false });
     await expect(s3.deletePrefix('posts/u/')).resolves.toBe(1);
-    send.mockRestore();
-  });
+    expect(send.mock.calls[1][0].input).toEqual({
+      Bucket: 'app-media-local',
+      Delete: { Objects: [{ Key: 'a' }], Quiet: true },
+    });
 
-  it('escapes tag XML', () => {
-    expect(taggingXml({ 'a&b': '<x>"' })).toBe(
-      '<Tagging><TagSet><Tag><Key>a&amp;b</Key><Value>&lt;x&gt;&quot;</Value></Tag></TagSet></Tagging>',
-    );
+    send.mockReset();
+    send.mockResolvedValue({});
+    await s3.deleteObject('k');
+    await s3.deleteObjects([]);
+    expect(send.mock.calls.map((c) => c[0].constructor.name)).toEqual(['DeleteObjectCommand']);
+    send.mockRestore();
   });
 });

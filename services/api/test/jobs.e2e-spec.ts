@@ -3,9 +3,10 @@ import { NestFactory } from '@nestjs/core';
 import { DataSource } from 'typeorm';
 import { AppConfig } from '../src/config/app-config';
 import { CleanupService } from '../src/jobs/cleanup/cleanup.service';
-import { runJob, withAdvisoryLock } from '../src/jobs/job-runner';
+import { withAdvisoryLock } from '../src/jobs/advisory-lock';
+import { ACCOUNT_DELETION } from '../src/jobs/job-definitions';
+import { runJob } from '../src/jobs/job-runner';
 import { JobsModule } from '../src/jobs/jobs.module';
-import { AccountDeletionService } from '../src/modules/users/account-deletion.service';
 import { testEnv } from './helpers/app';
 
 describe('Jobs (TR-JOB-01, spec 13.10)', () => {
@@ -44,13 +45,8 @@ describe('Jobs (TR-JOB-01, spec 13.10)', () => {
   });
 
   it('runJob boots a context, runs under the lock and closes', async () => {
-    const outcome = await runJob(
-      'account-deletion',
-      AccountDeletionService,
-      async (s) => (await s.processPending()).length,
-      { config },
-    );
-    expect(outcome).toEqual({ ran: true, result: expect.any(Number) });
+    const outcome = await runJob(ACCOUNT_DELETION, { config });
+    expect(outcome).toEqual({ ran: true, result: { deleted: expect.any(Number) } });
   });
 
   it('cleanup-daily expires requests (7 d join, 30 d friend) and purges the AI cache (30 d)', async () => {

@@ -4,10 +4,10 @@ import { AppError } from '../../common/errors/app-error';
 import { CreatePostPhotoUploadDto, PostPhotoUploadDto } from './dto/media.dto';
 import {
   isPostPhotoType,
-  ORPHAN_TAGS,
+  keysWrittenBefore,
   photoKeyProblem,
   POST_PHOTO_MAX_BYTES,
-  POST_PHOTO_MIN_BYTES,
+  POST_PHOTO_PREFIX,
   postPhotoKey,
   storedPhotoProblem,
   UPLOAD_URL_SECONDS,
@@ -36,26 +36,24 @@ export class MediaService {
       throw AppError.validation('Send a JPEG or PNG photo.', { field: 'contentType' });
     }
     const key = postPhotoKey(userId, randomUUID(), dto.contentType);
-    const post = await this.storage.createPresignedPost({
+    const put = await this.storage.presignPut({
       key,
       contentType: dto.contentType,
-      minBytes: POST_PHOTO_MIN_BYTES,
-      maxBytes: POST_PHOTO_MAX_BYTES,
       expiresInSec: UPLOAD_URL_SECONDS,
-      tags: { ...ORPHAN_TAGS },
     });
     return {
       key,
-      url: post.url,
-      fields: post.fields,
-      expiresAt: post.expiresAt.toISOString(),
-      maxBytes: POST_PHOTO_MAX_BYTES,
+      url: put.url,
+      method: 'PUT',
+      headers: put.headers,
+      expiresAt: put.expiresAt.toISOString(),
     };
   }
 
   /**
    * TR-MED-01: before a post uses photoKey, HeadObject must show the object exists under the
-   * caller's prefix with an allowed size and type (TC-PST-07).
+   * caller's prefix with an allowed size and type (TC-PST-07). A pre-signed PUT cannot limit
+   * the size, so this is where 5 MB is enforced.
    */
   async verifyPostPhoto(userId: string, key: string): Promise<void> {
     const keyProblem = photoKeyProblem(userId, key);
@@ -79,11 +77,6 @@ export class MediaService {
     }
   }
 
-  /** The post now uses the photo: drop the orphan tag so the lifecycle rule keeps it. */
-  markPhotoUsed(key: string): Promise<void> {
-    return this.storage.removeTags(key);
-  }
-
   /** Pre-signed GET, 60 minutes (TR-FED-02). */
   photoUrl(key: string): Promise<string> {
     return this.storage.presignGet(key, VIEW_URL_SECONDS);
@@ -91,5 +84,23 @@ export class MediaService {
 
   deletePhoto(key: string): Promise<void> {
     return this.storage.deleteObject(key);
+  }
+
+  /** Deletes post photos written before `cutoff` that `referenced` says no post uses. */
+  async deleteOrphanPhotos(
+    cutoff: Date,
+    referenced: (keys: string[]) => Promise<Set<string>>,
+  ): Promise<number> {
+    let deleted = 0;
+    for await (const page of this.storage.listPages(POST_PHOTO_PREFIX)) {
+      const old = keysWrittenBefore(page, cutoff);
+      if (old.length === 0) continue;
+      const used = await referenced(old);
+      const orphans = old.filter((key) => !used.has(key));
+      if (orphans.length === 0) continue;
+      await this.storage.deleteObjects(orphans);
+      deleted += orphans.length;
+    }
+    return deleted;
   }
 }

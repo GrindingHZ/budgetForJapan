@@ -1,6 +1,14 @@
 import { INestApplication } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
 import { DataSource } from 'typeorm';
-import { StorageRefusal } from '../src/modules/media/object-storage';
+import { AppConfig } from '../src/config/app-config';
+import { CleanupService } from '../src/jobs/cleanup/cleanup.service';
+import { JobsModule } from '../src/jobs/jobs.module';
+import {
+  InMemoryObjectStorage,
+  ObjectStorage,
+  StorageRefusal,
+} from '../src/modules/media/object-storage';
 import { api, seenResponses, startApp } from './helpers/app';
 import {
   befriend,
@@ -17,9 +25,10 @@ import { del, paymentData, upsert, uuidv7 } from './helpers/sync';
 describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () => {
   let app: INestApplication;
   let ds: DataSource;
+  let config: AppConfig;
 
   beforeAll(async () => {
-    ({ app, ds } = await startApp());
+    ({ app, ds, config } = await startApp());
   });
   afterEach(() => travel(app, null));
   afterAll(async () => app.close());
@@ -47,7 +56,7 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
       .post('/v1/media/post-photo')
       .send({ contentType: file.contentType, sizeBytes: file.size })
       .expect(201);
-    memoryStorage(app).simulateUpload(up.body.fields, file);
+    memoryStorage(app).simulatePut(up.body.url, file);
     return up.body.key;
   }
 
@@ -257,7 +266,7 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
   it('TC-PST-07: 6 MB upload, a wrong type and another user’s photoKey are refused', async () => {
     const u = await socialUser(app, 'ph');
     const other = await socialUser(app, 'pho');
-    const [paymentId, p2, p3] = await syncPayments(app, u, [{}, {}, {}]);
+    const [paymentId, p2, p3, p4] = await syncPayments(app, u, [{}, {}, {}, {}]);
     const big = await api(app, u.username)
       .post('/v1/media/post-photo')
       .send({ contentType: 'image/jpeg', sizeBytes: 6 * 1024 * 1024 })
@@ -268,46 +277,44 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
       .send({ contentType: 'image/gif', sizeBytes: 1000 })
       .expect(400);
 
-    // The signed policy itself refuses a bigger or differently typed file (S3 checks).
     const up = await api(app, u.username)
       .post('/v1/media/post-photo')
       .send({ contentType: 'image/png', sizeBytes: 1000 })
       .expect(201);
+    expect(Object.keys(up.body).sort()).toEqual(['expiresAt', 'headers', 'key', 'method', 'url']);
+    expect(up.body).toMatchObject({ method: 'PUT', headers: { 'Content-Type': 'image/png' } });
     expect(up.body.key).toMatch(new RegExp(`^posts/${u.id}/[0-9a-f-]{36}\\.png$`));
     expect(new Date(up.body.expiresAt).getTime() - Date.now()).toBeGreaterThan(14 * 60_000);
-    expect(up.body.fields.tagging).toContain('<Key>orphan</Key><Value>true</Value>');
     const storage = memoryStorage(app);
+    // The signature covers Content-Type, so storage refuses another type.
     expect(() =>
-      storage.simulateUpload(up.body.fields, { size: 6 * 1024 * 1024, contentType: 'image/png' }),
+      storage.simulatePut(up.body.url, { size: 1000, contentType: 'image/jpeg' }),
     ).toThrow(StorageRefusal);
-    expect(() =>
-      storage.simulateUpload(up.body.fields, { size: 1000, contentType: 'image/jpeg' }),
-    ).toThrow(StorageRefusal);
-
-    // A key that was never uploaded, another user's key, an oversized stored object.
+    // A key that was never uploaded, another user's key, a path.
     await share(u, paymentId, { photoKey: up.body.key }).expect(400);
     const theirs = await uploadPhoto(other);
     const notMine = await share(u, paymentId, { photoKey: theirs }).expect(400);
     expect(notMine.body.error.details).toMatchObject({ field: 'photoKey', reason: 'not_yours' });
     await share(u, paymentId, { photoKey: '../etc/passwd' }).expect(400);
-    const sneaky = `posts/${u.id}/${uuidv7()}.jpg`;
-    storage.putObject(sneaky, { size: 6 * 1024 * 1024, contentType: 'image/jpeg' });
-    await share(u, p2, { photoKey: sneaky }).expect(413);
+
+    // A PUT cannot limit the size: storage takes 6 MB, HeadObject refuses it at post time.
+    storage.simulatePut(up.body.url, { size: 6 * 1024 * 1024, contentType: 'image/png' });
+    const tooBig = await share(u, p2, { photoKey: up.body.key }).expect(413);
+    expect(tooBig.body.error.code).toBe('PAYLOAD_TOO_LARGE');
     const wrongType = `posts/${u.id}/${uuidv7()}.jpg`;
     storage.putObject(wrongType, { size: 100, contentType: 'image/png' });
     await share(u, p3, { photoKey: wrongType }).expect(400);
 
-    // A good upload works; the orphan tag is removed; the feed gets a 60-minute link.
+    // A good upload works and the feed gets a 60-minute link.
     const good = await uploadPhoto(u);
-    expect(storage.tagsOf(good)).toEqual({ orphan: 'true' });
-    const post = await share(u, p3, { photoKey: good }).expect(201);
-    expect(storage.tagsOf(good)).toEqual({});
+    const post = await share(u, p4, { photoKey: good }).expect(201);
     expect(post.body.photoUrl).toContain(good);
     expect(post.body.photoUrl).toContain('X-Amz-Expires=3600');
   });
 
   it('TC-PST-08: an expired upload URL is refused by storage', async () => {
     const u = await socialUser(app, 'pe');
+    const [paymentId] = await syncPayments(app, u, [{}]);
     const up = await api(app, u.username)
       .post('/v1/media/post-photo')
       .send({ contentType: 'image/jpeg', sizeBytes: 1000 })
@@ -315,16 +322,36 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
     const later = new Date(Date.now() + 16 * 60_000);
     let refusal: unknown;
     try {
-      memoryStorage(app).simulateUpload(
-        up.body.fields,
-        { size: 1000, contentType: 'image/jpeg' },
-        later,
-      );
+      memoryStorage(app).simulatePut(up.body.url, { size: 1000, contentType: 'image/jpeg' }, later);
     } catch (err) {
       refusal = err;
     }
     expect(refusal).toBeInstanceOf(StorageRefusal);
     expect((refusal as StorageRefusal).code).toBe('AccessDenied');
+    const missing = await share(u, paymentId, { photoKey: up.body.key }).expect(400);
+    expect(missing.body.error.details).toMatchObject({ field: 'photoKey', reason: 'missing' });
+  });
+
+  it('TR-MED-02: cleanup-daily deletes photos no post uses after 24 h', async () => {
+    const u = await socialUser(app, 'orph');
+    const [paymentId] = await syncPayments(app, u, [{}]);
+    const used = await uploadPhoto(u);
+    await share(u, paymentId, { photoKey: used }).expect(201);
+
+    const jobs = await NestFactory.createApplicationContext(JobsModule.register(config), {
+      logger: false,
+    });
+    const storage = jobs.get<ObjectStorage, InMemoryObjectStorage>(ObjectStorage);
+    const dayAgo = new Date(Date.now() - 25 * 3_600_000);
+    const orphan = `posts/${u.id}/${uuidv7()}.jpg`;
+    const fresh = `posts/${u.id}/${uuidv7()}.jpg`;
+    storage.putObject(used, { lastModified: dayAgo });
+    storage.putObject(orphan, { lastModified: dayAgo });
+    storage.putObject(fresh);
+    const report = await jobs.get(CleanupService).run();
+    expect(report.orphanPhotosDeleted).toBe(1);
+    expect([...storage.objects].sort()).toEqual([fresh, used].sort());
+    await jobs.close();
   });
 
   it('TC-PST-09: deleting a post removes it from every feed and deletes the photo', async () => {

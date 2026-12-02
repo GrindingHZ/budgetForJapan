@@ -30,6 +30,7 @@ export class AppConfig {
     endpoint?: string;
     publicEndpoint?: string;
     forcePathStyle: boolean;
+    credentials?: { accessKeyId: string; secretAccessKey: string };
   };
   readonly appEnv: string;
   readonly minAppVersion: number;
@@ -65,8 +66,12 @@ export class AppConfig {
       region: env.AWS_REGION,
       endpoint: env.S3_ENDPOINT,
       publicEndpoint: env.S3_PUBLIC_ENDPOINT,
-      // LocalStack serves buckets by path, not by subdomain.
+      // Supabase Storage and LocalStack serve buckets by path, not by subdomain.
       forcePathStyle: env.S3_ENDPOINT !== undefined,
+      credentials:
+        env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY
+          ? { accessKeyId: env.AWS_ACCESS_KEY_ID, secretAccessKey: env.AWS_SECRET_ACCESS_KEY }
+          : undefined,
     };
     this.appEnv = env.APP_ENV;
     this.minAppVersion = env.MIN_APP_VERSION;
@@ -82,6 +87,11 @@ export class AppConfig {
 
   get isProduction(): boolean {
     return this.nodeEnv === 'production';
+  }
+
+  /** Cron jobs run inside the API process, except under test (e2e must not fire them). */
+  get runsScheduledJobs(): boolean {
+    return this.nodeEnv !== 'test';
   }
 
   get hasClerkKey(): boolean {
