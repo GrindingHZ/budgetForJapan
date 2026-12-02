@@ -1,7 +1,7 @@
 import 'routes.dart';
 
 /// Deep links (spec 12.1, TR-PSH-10): `bolui://` links from QR codes, shared
-/// links and push taps, mapped to app routes.
+/// links and notification taps, mapped to app routes.
 ///
 /// - `bolui://friend/<code>` → `/friends/add?code=<code>` (the friend QR)
 /// - `bolui://post/<id>` → `/posts/<id>`
@@ -17,10 +17,10 @@ abstract final class DeepLinks {
   static const postHost = 'post';
   static const groupHost = 'group';
 
-  /// Social → Friends (push `friend_request_accepted`).
+  /// Social → Friends (notification `friend_request_accepted`).
   static final friends = Routes.socialTab('friends');
 
-  /// Social → Friends with the requests open (push `friend_request_received`).
+  /// Social → Friends with the requests open (notification `friend_request_received`).
   static final friendRequests = Routes.socialTab('requests');
   static String friendAdd(String code) => Routes.friendsAddCode(code);
   static String post(String id) => Routes.post(Uri.encodeComponent(id));

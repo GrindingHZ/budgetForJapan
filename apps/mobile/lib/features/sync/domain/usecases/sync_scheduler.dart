@@ -7,8 +7,8 @@ import '../rules/sync_rules.dart';
 import 'sync_engine.dart';
 
 /// When sync runs (TR-SYN-04): debounced 3 s after a save, right away on app
-/// start, resume, network back and an FCM `{type: "sync"}`; retries with the
-/// TR-SYN-02 backoff after network/5xx errors. The 15-minute background run is
+/// start, resume and network back; retries with the TR-SYN-02 backoff after
+/// network/5xx errors. The 15-minute background run is
 /// workmanager's (data/services/background_sync.dart); while the app is open a
 /// timer does the same.
 class SyncScheduler {
@@ -70,7 +70,7 @@ class SyncScheduler {
     _debounce = Timer(debounce, () => unawaited(_go()));
   }
 
-  /// Start, resume, network back, push message, "Sync now".
+  /// Start, resume, network back, "Sync now".
   Future<SyncReport?> requestNow() {
     if (!_started) return Future.value(null);
     _debounce?.cancel();

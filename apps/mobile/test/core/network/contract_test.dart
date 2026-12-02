@@ -55,6 +55,13 @@ void main() {
     },
   );
 
+  test('no device registration: the app calls no /v1/devices route', () {
+    expect(
+      ApiEndpoints.all.where((e) => e.template.startsWith('/v1/devices')),
+      isEmpty,
+    );
+  });
+
   test('every /v1 path literal in lib/ is a contract path', () {
     final literal = RegExp(r'''['"](/v1/[^'"?\s]*)''');
     final offenders = <String>[];
@@ -113,7 +120,7 @@ void main() {
     );
   });
 
-  test('sync and devices DTO field names match the contract', () {
+  test('sync DTO field names match the contract', () {
     expect(props(SyncDto.changeSchema), SyncDto.changeFields.toSet());
     expect(props(SyncDto.resultSchema), containsAll(SyncDto.resultFields));
     expect(props(SyncDto.recordSchema), containsAll(SyncDto.recordFields));
@@ -123,10 +130,6 @@ void main() {
     final push = SyncDto.pushBody('device-1', const <OutboxEntry>[]);
     expect(props(SyncDto.pushSchema), push.keys.toSet());
     expect(push.keys, containsAll(required(SyncDto.pushSchema)));
-    expect(
-      props(SyncDto.putDeviceSchema),
-      containsAll(SyncDto.putDevice(fcmToken: null, appVersion: '1').keys),
-    );
   });
 
   test('entity wire data matches each *SyncDataDto (names and required)', () {

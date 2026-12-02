@@ -5,5 +5,5 @@ abstract interface class NotificationSettingsRepository {
   Future<NotificationSettings> get();
 
   /// Sends only the changed toggles; returns the stored settings.
-  Future<NotificationSettings> update(Map<PushEvent, bool> changes);
+  Future<NotificationSettings> update(Map<NotificationEvent, bool> changes);
 }

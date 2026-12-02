@@ -21,12 +21,11 @@ abstract interface class SessionStore {
 
 /// What happens around a session (implemented by the sync feature).
 abstract interface class SessionHooks {
-  /// Signed in with consent: register the device and start sync.
+  /// Signed in with consent: start sync.
   Future<void> onSignedIn();
 
-  /// Leaving the session: stop sync; [removeDevice] calls DELETE /v1/devices
-  /// first (sign out, BR-ACC-07). False after a second 401 or account delete.
-  Future<void> onSignedOut({required bool removeDevice});
+  /// Leaving the session: stop sync.
+  Future<void> onSignedOut();
 }
 
 /// No hooks (tests, or before the sync feature is wired).
@@ -37,5 +36,5 @@ class NoSessionHooks implements SessionHooks {
   Future<void> onSignedIn() async {}
 
   @override
-  Future<void> onSignedOut({required bool removeDevice}) async {}
+  Future<void> onSignedOut() async {}
 }

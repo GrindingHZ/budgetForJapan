@@ -5,11 +5,12 @@ import 'package:dio/dio.dart';
 
 /// One request that left the phone.
 class SpiedRequest {
-  SpiedRequest(this.method, this.path, this.body);
+  SpiedRequest(this.method, this.path, this.body, [this.query = const {}]);
 
   final String method;
   final String path;
   final Object? body;
+  final Map<String, dynamic> query;
 }
 
 /// An HTTP spy: records every request dio sends and answers with [respond].
@@ -35,7 +36,12 @@ class HttpSpy implements HttpClientAdapter {
         ? <int>[]
         : await requestStream.expand((b) => b).toList();
     final body = bytes.isEmpty ? null : jsonDecode(utf8.decode(bytes));
-    final req = SpiedRequest(options.method, options.path, body);
+    final req = SpiedRequest(
+      options.method,
+      options.path,
+      body,
+      options.queryParameters,
+    );
     requests.add(req);
     final answer = await (respond?.call(req) ?? Future.value(const {}));
     return ResponseBody.fromString(

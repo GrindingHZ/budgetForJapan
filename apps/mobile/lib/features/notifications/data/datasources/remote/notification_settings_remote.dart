@@ -20,7 +20,7 @@ class NotificationSettingsRemote implements NotificationSettingsRepository {
   });
 
   @override
-  Future<NotificationSettings> update(Map<PushEvent, bool> changes) =>
+  Future<NotificationSettings> update(Map<NotificationEvent, bool> changes) =>
       guardApi(() async {
         final r = await _dio.patch<Map<String, Object?>>(
           ApiEndpoints.updateNotificationSettings.path(),

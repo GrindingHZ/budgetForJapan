@@ -8,7 +8,7 @@ class ApiEndpoint {
 
   final String method;
 
-  /// For example `/v1/devices/{deviceId}`.
+  /// For example `/v1/posts/{id}`.
   final String template;
 
   /// The path with its `{name}` parts filled in (each value URL-encoded).
@@ -39,10 +39,6 @@ abstract final class ApiEndpoints {
     '/v1/users/username-available',
   );
 
-  // Devices (TR-PSH-10).
-  static const putDevice = ApiEndpoint('PUT', '/v1/devices/{deviceId}');
-  static const deleteDevice = ApiEndpoint('DELETE', '/v1/devices/{deviceId}');
-
   // Sync (12.6, 13.6).
   static const syncPush = ApiEndpoint('POST', '/v1/sync/push');
   static const syncPull = ApiEndpoint('GET', '/v1/sync/pull');
@@ -57,7 +53,8 @@ abstract final class ApiEndpoints {
   static const listInsights = ApiEndpoint('GET', '/v1/insights');
   static const getInsight = ApiEndpoint('GET', '/v1/insights/{month}');
 
-  // Push toggles (BR-PSH-01), used by features/notifications.
+  // Notifications (BR-PSH-01), used by features/notifications.
+  static const listNotifications = ApiEndpoint('GET', '/v1/me/notifications');
   static const getNotificationSettings = ApiEndpoint(
     'GET',
     '/v1/me/notification-settings',
@@ -73,8 +70,6 @@ abstract final class ApiEndpoints {
     updateMe,
     deleteMe,
     usernameAvailable,
-    putDevice,
-    deleteDevice,
     syncPush,
     syncPull,
     suggestionsLookup,
@@ -82,6 +77,7 @@ abstract final class ApiEndpoints {
     ...SocialEndpoints.all,
     listInsights,
     getInsight,
+    listNotifications,
     getNotificationSettings,
     updateNotificationSettings,
   ];

@@ -1,10 +1,10 @@
 import '../../domain/entities/sync_models.dart';
 import '../mappers/sync_mappers.dart';
 
-/// Wire models of the sync and devices routes. Names are those of the
-/// contract schemas (SyncPushDto, SyncChangeDto, SyncPushResponseDto,
-/// SyncResultDto, SyncRecordDto, SyncErrorDto, SyncPullResponseDto,
-/// PutDeviceDto), checked by test/core/network/contract_test.dart.
+/// Wire models of the sync routes. Names are those of the contract schemas
+/// (SyncPushDto, SyncChangeDto, SyncPushResponseDto, SyncResultDto,
+/// SyncRecordDto, SyncErrorDto, SyncPullResponseDto), checked by
+/// test/core/network/contract_test.dart.
 abstract final class SyncDto {
   static const pushSchema = 'SyncPushDto';
   static const changeSchema = 'SyncChangeDto';
@@ -13,7 +13,6 @@ abstract final class SyncDto {
   static const recordSchema = 'SyncRecordDto';
   static const errorSchema = 'SyncErrorDto';
   static const pullResponseSchema = 'SyncPullResponseDto';
-  static const putDeviceSchema = 'PutDeviceDto';
 
   static const changeFields = ['entity', 'op', 'id', 'updatedAt', 'data'];
   static const resultFields = [
@@ -96,10 +95,4 @@ abstract final class SyncDto {
     hasMore: j['hasMore'] == true,
     fullResync: j['fullResync'] == true,
   );
-
-  /// PUT /v1/devices/{deviceId} body.
-  static Map<String, Object?> putDevice({
-    required String? fcmToken,
-    required String appVersion,
-  }) => {'fcmToken': fcmToken, 'appVersion': appVersion};
 }

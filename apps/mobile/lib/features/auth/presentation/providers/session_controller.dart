@@ -101,7 +101,7 @@ class SessionController extends Notifier<SessionState> {
       if (!ref.mounted || state.stage != SessionStage.signedIn) return;
       if (me.needsConsent) {
         // A new consent version: sync stops until the user agrees again.
-        await ref.read(sessionHooksProvider).onSignedOut(removeDevice: false);
+        await ref.read(sessionHooksProvider).onSignedOut();
         await ref.read(sessionStoreProvider).setSignedIn(false);
         _set(SessionState(SessionStage.consent, auth: state.auth, me: me));
         return;
@@ -277,8 +277,8 @@ class SessionController extends Notifier<SessionState> {
     );
   }
 
-  /// BR-ACC-07: local data stays; sync stops; the device is removed.
-  Future<void> signOut() => _leave(removeDevice: true);
+  /// BR-ACC-07: local data stays; sync stops.
+  Future<void> signOut() => _leave();
 
   /// TR-AUT-01: a second 401 signs the user out of online features.
   Future<void> onUnauthorized() async {
@@ -286,7 +286,7 @@ class SessionController extends Notifier<SessionState> {
         state.stage == SessionStage.loading) {
       return;
     }
-    await _leave(removeDevice: false, expired: true);
+    await _leave(expired: true);
   }
 
   /// BR-ACC-08: confirmed by typing the username. Phone data stays.
@@ -296,17 +296,12 @@ class SessionController extends Notifier<SessionState> {
       throw const ValidationFailure('username does not match');
     }
     await ref.read(accountRepositoryProvider).deleteAccount();
-    await _leave(removeDevice: false);
+    await _leave();
   }
 
-  Future<void> _leave({
-    required bool removeDevice,
-    bool expired = false,
-  }) async {
+  Future<void> _leave({bool expired = false}) async {
     try {
-      await ref
-          .read(sessionHooksProvider)
-          .onSignedOut(removeDevice: removeDevice);
+      await ref.read(sessionHooksProvider).onSignedOut();
     } catch (_) {}
     try {
       await _gateway.signOut();

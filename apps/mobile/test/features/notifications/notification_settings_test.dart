@@ -47,16 +47,19 @@ void main() {
       repo.gate = Completer<void>();
       final done = c
           .read(notificationSettingsProvider.notifier)
-          .toggle(PushEvent.reaction, false);
+          .toggle(NotificationEvent.reaction, false);
       // Optimistic: off before the server answered.
       expect(
-        c.read(notificationSettingsProvider).value!.isOn(PushEvent.reaction),
+        c
+            .read(notificationSettingsProvider)
+            .value!
+            .isOn(NotificationEvent.reaction),
         isFalse,
       );
       repo.gate!.complete();
       expect(await done, isTrue);
       expect(repo.patches, [
-        {PushEvent.reaction: false},
+        {NotificationEvent.reaction: false},
       ]);
       expect(NotificationSettingsDto.patch(repo.patches.single), {
         'reaction': false,
@@ -69,20 +72,20 @@ void main() {
       final n = c.read(notificationSettingsProvider.notifier);
       repo.failUpdates = true;
       repo.gate = Completer<void>();
-      final first = n.toggle(PushEvent.newPost, false);
+      final first = n.toggle(NotificationEvent.newPost, false);
       // Another toggle succeeds while the first one waits; then the first
       // fails and only its own value goes back.
       repo.failUpdates = false;
       final gate = repo.gate!;
       repo.gate = null;
-      final second = n.toggle(PushEvent.insightReady, false);
+      final second = n.toggle(NotificationEvent.insightReady, false);
       expect(await second, isTrue);
       repo.failUpdates = true;
       gate.complete();
       expect(await first, isFalse);
       final s = c.read(notificationSettingsProvider).value!;
-      expect(s.isOn(PushEvent.newPost), isTrue);
-      expect(s.isOn(PushEvent.insightReady), isFalse);
+      expect(s.isOn(NotificationEvent.newPost), isTrue);
+      expect(s.isOn(NotificationEvent.insightReady), isFalse);
     });
   });
 
@@ -91,9 +94,9 @@ void main() {
       'friendRequestReceived': false,
       'reaction': false,
     });
-    expect(s.isOn(PushEvent.friendRequestReceived), isFalse);
-    expect(s.isOn(PushEvent.reaction), isFalse);
-    expect(s.isOn(PushEvent.joinRequest), isTrue);
+    expect(s.isOn(NotificationEvent.friendRequestReceived), isFalse);
+    expect(s.isOn(NotificationEvent.reaction), isFalse);
+    expect(s.isOn(NotificationEvent.joinRequest), isTrue);
     expect(NotificationSettingsDto.fields, hasLength(7));
   });
 
@@ -111,7 +114,7 @@ void main() {
         ],
       );
       await tester.pumpAndSettle();
-      for (final e in PushEvent.values) {
+      for (final e in NotificationEvent.values) {
         expect(find.byKey(Key('notif-${e.wireName}')), findsOneWidget);
       }
       expect(find.text('Reactions'), findsOneWidget);
@@ -121,9 +124,11 @@ void main() {
         find.byKey(const Key('notif-reaction')),
       );
       expect(tile.value, isFalse);
-      expect(repo.stored.isOn(PushEvent.reaction), isFalse);
-      // Push is off in test builds: the screen says so.
-      expect(find.byKey(const Key('notif-push-off')), findsOneWidget);
+      expect(repo.stored.isOn(NotificationEvent.reaction), isFalse);
+      expect(
+        find.textContaining(RegExp('push', caseSensitive: false)),
+        findsNothing,
+      );
     });
 
     appTest('a failed save turns the switch back and says so', (

@@ -16,7 +16,7 @@ class SocialScreen extends StatefulWidget {
   });
 
   /// The tab to open: feed | friends | requests (Friends) | groups
-  /// (`/social?tab=…`, from `/friends` links and push taps).
+  /// (`/social?tab=…`, from `/friends` links and notification taps).
   final String? tab;
   final Widget? feed;
   final Widget? friends;
