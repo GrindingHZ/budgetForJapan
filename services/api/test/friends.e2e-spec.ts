@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { addDays } from '../src/common/time/time.rules';
 import { api, startApp, uname } from './helpers/app';
-import { befriend, groupWith, pushes, socialUser, travel } from './helpers/social';
+import { befriend, groupWith, inbox, socialUser, travel } from './helpers/social';
 
 describe('Friends, requests and blocks (BR-FRD, TC-FRD-*)', () => {
   let app: INestApplication;
@@ -19,7 +19,7 @@ describe('Friends, requests and blocks (BR-FRD, TC-FRD-*)', () => {
       (f: { user: { username: string } }) => f.user.username,
     );
 
-  it('TC-FRD-01: request by username (any case), accept → friends on both sides; pushes', async () => {
+  it('TC-FRD-01: request by username (any case), accept → friends on both sides; notifications', async () => {
     const a = await socialUser(app, 'fra', 'Mei Ling');
     const b = await socialUser(app, 'frb', 'Aiman');
     const sent = await api(app, a.username)
@@ -31,11 +31,12 @@ describe('Friends, requests and blocks (BR-FRD, TC-FRD-*)', () => {
       status: 'pending',
       user: { id: b.id, username: b.username, displayName: 'Aiman' },
     });
-    expect(pushes(app).sentTo(b.token)).toEqual([
-      expect.objectContaining({
+    expect(await inbox(app, b)).toEqual([
+      {
+        type: 'friend_request_received',
         body: 'Mei Ling wants to be friends',
-        data: { type: 'friend_request_received', id: sent.body.id },
-      }),
+        target: { type: 'friends', id: sent.body.id },
+      },
     ]);
     const incoming = await api(app, b.username).get('/v1/friend-requests?direction=in').expect(200);
     expect(incoming.body.items).toEqual([
@@ -57,11 +58,12 @@ describe('Friends, requests and blocks (BR-FRD, TC-FRD-*)', () => {
     expect(accepted.body).toMatchObject({ status: 'accepted', direction: 'in' });
     expect(await friendsOf(a.username)).toEqual([b.username]);
     expect(await friendsOf(b.username)).toEqual([a.username]);
-    expect(pushes(app).sentTo(a.token)).toEqual([
-      expect.objectContaining({
+    expect(await inbox(app, a)).toEqual([
+      {
+        type: 'friend_request_accepted',
         body: 'Aiman accepted your friend request',
-        data: { type: 'friend_request_accepted', id: b.id },
-      }),
+        target: { type: 'friends', id: b.id },
+      },
     ]);
     await api(app, a.username)
       .post('/v1/friend-requests')
@@ -136,7 +138,7 @@ describe('Friends, requests and blocks (BR-FRD, TC-FRD-*)', () => {
       .post(`/v1/friend-requests/${r1.body.id}/decline`)
       .expect(200);
     expect(declined.body.status).toBe('declined');
-    expect(pushes(app).sentTo(a.token)).toEqual([]); // no notice on decline
+    expect(await inbox(app, a)).toEqual([]); // no notice on decline
 
     travel(app, addDays(t0, 6));
     const refused = await api(app, a.username)
@@ -295,11 +297,11 @@ describe('Friends, requests and blocks (BR-FRD, TC-FRD-*)', () => {
     await api(app, a.username).delete(`/v1/blocks/${b.id}`).expect(204);
 
     await befriend(app, a, b);
-    pushes(app).clear();
+    const before = await inbox(app, a);
     await api(app, b.username).delete(`/v1/friends/${a.id}`).expect(204);
     await api(app, b.username).delete(`/v1/friends/${a.id}`).expect(204);
     expect(await friendsOf(a.username)).toEqual([]);
-    expect(pushes(app).sentTo(a.token)).toEqual([]);
+    expect(await inbox(app, a)).toEqual(before);
     await api(app, a.username).delete('/v1/friends/not-a-uuid').expect(400);
     await api(app, a.username).delete(`/v1/friend-requests/${r.body.id}`).expect(404);
   });

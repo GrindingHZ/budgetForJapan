@@ -8,7 +8,7 @@ import type { GroupRank } from './facts.rules';
 export const INSIGHT_NOTIFIER = Symbol('INSIGHT_NOTIFIER');
 
 export interface InsightNotifier {
-  /** "Your <month> summary is ready" (spec 7.5). Never throws for push failures. */
+  /** "Your <month> summary is ready" (spec 7.5). Never throws. */
   notify(
     event: 'insight_ready',
     recipientUserIds: readonly string[],

@@ -1,33 +1,32 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { decodeTimeIdCursor, encodeCursor, MAX_PAGE_LIMIT } from '../../common/pagination/cursor';
 import { Clock } from '../../common/time/clock';
-import { DevicesService } from '../devices/devices.service';
+import { NotificationListDto } from './dto/notifications.dto';
 import {
   buildMessage,
+  INBOX_DEFAULT_WINDOW_HOURS,
   NotificationEvent,
   NotificationPayload,
   REACTION_THROTTLE_MINUTES,
   throttleKey,
   uniqueRecipients,
 } from './notifications.rules';
-import { NotificationsRepository } from './notifications.repository';
-import { PushMessage, PushSender } from './push-sender';
+import { InboxRow, NotificationsRepository } from './notifications.repository';
 
 export interface NotifyResult {
   /** Users who passed the settings filter (and the throttle). */
   recipients: string[];
-  /** Messages handed to the sender. */
-  sent: number;
+  stored: number;
   throttled: boolean;
-  invalidTokensRemoved: number;
 }
 
-const EMPTY: NotifyResult = { recipients: [], sent: 0, throttled: false, invalidTokensRemoved: 0 };
+const EMPTY: NotifyResult = { recipients: [], stored: 0, throttled: false };
 
 /**
- * Event → push (spec 7.5). Respects each user's toggles (BR-PSH-01), throttles reaction pushes
- * (1 per post per 10 min, TC-PSH-02), removes tokens FCM rejects (TC-PSH-03). Texts come from
- * notifications.rules, which never sees raw notification text (BR-PSH-02). A push failure is
- * logged and never fails the caller's request.
+ * Event → inbox row per recipient (spec 7.5, ADR 0021). Respects each user's toggles
+ * (BR-PSH-01) and throttles reactions (1 per post per 10 min, TC-PSH-02). Texts come from
+ * notifications.rules, which never sees raw notification text (BR-PSH-02). A failure is logged
+ * and never fails the caller's request.
  */
 @Injectable()
 export class NotificationsService {
@@ -35,8 +34,6 @@ export class NotificationsService {
 
   constructor(
     private readonly repo: NotificationsRepository,
-    private readonly devices: DevicesService,
-    private readonly sender: PushSender,
     private readonly clock: Clock,
   ) {}
 
@@ -52,72 +49,47 @@ export class NotificationsService {
       const recipients = all.filter((id) => !off.has(id));
       if (recipients.length === 0) return EMPTY;
 
+      const now = this.clock.now();
       const key = throttleKey(event, payload);
       if (key) {
-        const ok = await this.repo.tryTakeThrottle(
-          key,
-          this.clock.now(),
-          REACTION_THROTTLE_MINUTES * 60_000,
-        );
+        const ok = await this.repo.tryTakeThrottle(key, now, REACTION_THROTTLE_MINUTES * 60_000);
         if (!ok) return { ...EMPTY, recipients, throttled: true };
       }
 
-      const message = buildMessage(event, payload);
-      const tokens = await this.devices.tokensForUsers(recipients);
-      const messages: PushMessage[] = tokens.map((t) => ({
-        token: t.token,
-        title: message.title,
-        body: message.body,
-        data: message.data,
-      }));
-      const removed = await this.deliver(messages);
-      return { recipients, sent: messages.length, throttled: false, invalidTokensRemoved: removed };
+      await this.repo.insertForUsers(recipients, event, buildMessage(event, payload), now);
+      return { recipients, stored: recipients.length, throttled: false };
     } catch (err) {
       this.logger.warn(
         { event, err: err instanceof Error ? err.message : String(err) },
-        'Push failed; ignored',
+        'Notification failed; ignored',
       );
       return EMPTY;
     }
   }
 
-  /** Data-only message {type: "sync"}: tells the users' phones to pull (spec 12.6). */
-  async sendSync(userIds: readonly string[]): Promise<number> {
-    try {
-      const tokens = await this.devices.tokensForUsers(uniqueRecipients(userIds));
-      await this.deliver(tokens.map((t) => ({ token: t.token, data: { type: 'sync' } })));
-      return tokens.length;
-    } catch (err) {
-      this.logger.warn(
-        { err: err instanceof Error ? err.message : String(err) },
-        'Sync push failed',
-      );
-      return 0;
-    }
+  /** GET /v1/me/notifications. */
+  async list(
+    userId: string,
+    after: string | undefined,
+    limit = MAX_PAGE_LIMIT,
+  ): Promise<NotificationListDto> {
+    const since = new Date(this.clock.now().getTime() - INBOX_DEFAULT_WINDOW_HOURS * 3_600_000);
+    const rows = await this.repo.page(userId, decodeTimeIdCursor(after), since, limit);
+    const last = rows[rows.length - 1];
+    return {
+      items: rows.map(toDto),
+      nextCursor: last ? encodeCursor({ t: last.cursor_ts, i: last.id }) : null,
+    };
   }
+}
 
-  /** POST /v1/dev/push-test: a visible test push to the caller's devices (dev only). */
-  async sendTest(userId: string): Promise<{ devices: number; pushEnabled: boolean }> {
-    const tokens = await this.devices.tokensForUsers([userId]);
-    await this.deliver(
-      tokens.map((t) => ({
-        token: t.token,
-        title: 'BoLui',
-        body: 'Test notification from the dev server',
-        data: { type: 'test', id: userId },
-      })),
-    );
-    return { devices: tokens.length, pushEnabled: this.sender.enabled };
-  }
-
-  /** Sends and removes the tokens FCM reports as invalid. Returns how many were removed. */
-  private async deliver(messages: PushMessage[]): Promise<number> {
-    if (messages.length === 0) return 0;
-    const results = await this.sender.send(messages);
-    let removed = 0;
-    for (const r of results) {
-      if (r.invalidToken) removed += await this.devices.removeToken(r.token);
-    }
-    return removed;
-  }
+function toDto(r: InboxRow): NotificationListDto['items'][number] {
+  return {
+    id: r.id,
+    type: r.type,
+    title: r.title,
+    body: r.body,
+    target: r.target_type && r.target_id ? { type: r.target_type, id: r.target_id } : null,
+    createdAt: r.created_at.toISOString(),
+  };
 }

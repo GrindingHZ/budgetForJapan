@@ -31,6 +31,7 @@ describe('CleanupService (spec 13.10)', () => {
       expireFriendRequests: jest.fn().mockResolvedValue(2),
       purgeAiCache: jest.fn().mockResolvedValue(3),
       purgePushThrottles: jest.fn().mockResolvedValue(5),
+      purgeNotifications: jest.fn().mockResolvedValue(7),
       referencedPhotoKeys: jest.fn().mockResolvedValue(new Set(['k'])),
     } as unknown as jest.Mocked<CleanupRepository>;
     const sync = {
@@ -49,9 +50,11 @@ describe('CleanupService (spec 13.10)', () => {
       tombstonesPurged: { payments: 4 },
       aiCachePurged: 3,
       pushThrottlesPurged: 5,
+      notificationsPurged: 7,
       orphanPhotosDeleted: 6,
     });
     expect(repo.purgePushThrottles).toHaveBeenCalledWith(new Date('2026-11-29T19:00:00.000Z'));
+    expect(repo.purgeNotifications).toHaveBeenCalledWith(new Date('2026-10-31T19:00:00.000Z'));
     expect(repo.expireFriendRequests).toHaveBeenCalledWith(
       new Date('2026-10-31T19:00:00.000Z'),
       now,

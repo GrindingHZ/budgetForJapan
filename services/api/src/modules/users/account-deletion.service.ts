@@ -21,7 +21,7 @@ export interface DeletionReport {
  * cascade reaches them) and deletes the user row; every other table cascades from users:
  * posts (+ audiences and others' reactions on them), the user's reactions, friendships, friend
  * requests both ways, blocks both ways, group memberships, join requests, removed notices,
- * devices, settings and insights. Post photos live under posts/{userId}/ in S3.
+ * notification inbox, settings and insights. Post photos live under posts/{userId}/ in S3.
  */
 @Injectable()
 export class AccountDeletionService {

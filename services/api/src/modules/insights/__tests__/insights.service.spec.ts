@@ -229,7 +229,7 @@ describe('InsightsService.generateForMonth (BR-INS-01..04, TR-AI-10/11)', () => 
       async (reqs) => new Map(reqs.map((r) => [r.customId, GOOD])),
     );
     repo.save.mockRejectedValueOnce(new Error('write failed'));
-    notifier.notify.mockRejectedValue(new Error('fcm'));
+    notifier.notify.mockRejectedValue(new Error('db down'));
     const report = await svc.generateForMonth(MONTH);
     expect(report).toMatchObject({ users: 2, failed: 2, written: 0 });
     expect(await svc.generateForMonth(MONTH)).toMatchObject({ written: 2, failed: 0 });

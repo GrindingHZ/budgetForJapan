@@ -110,7 +110,7 @@ export class InsightsService {
 
   /**
    * Builds and stores the month's insight for every user with a counted payment: facts →
-   * one Message Batch → validate → one direct retry → template → store → push.
+   * one Message Batch → validate → one direct retry → template → store → notify.
    */
   async generateForMonth(month: string, options: GenerateOptions = {}): Promise<GenerateReport> {
     if (!isValidMonth(month)) throw AppError.validation('month must be YYYY-MM.', { month });

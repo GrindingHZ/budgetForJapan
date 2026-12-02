@@ -41,7 +41,6 @@ export class AppConfig {
     insightModel: string;
   };
   readonly crowdHashSecret: string;
-  readonly fcmServiceAccountJson?: string;
 
   constructor(env: Env, options: AppConfigOptions = {}) {
     this.nodeEnv = env.NODE_ENV;
@@ -82,7 +81,6 @@ export class AppConfig {
       insightModel: AI_INSIGHT_MODEL,
     };
     this.crowdHashSecret = env.CROWD_HASH_SECRET;
-    this.fcmServiceAccountJson = env.FCM_SERVICE_ACCOUNT_JSON;
   }
 
   get isProduction(): boolean {

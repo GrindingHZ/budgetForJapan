@@ -83,14 +83,20 @@ export class UsersController {
   }
 
   @Get('me/notification-settings')
-  @ApiOperation({ operationId: 'getNotificationSettings', summary: 'Push toggles (BR-PSH-01)' })
+  @ApiOperation({
+    operationId: 'getNotificationSettings',
+    summary: 'Notification toggles (BR-PSH-01)',
+  })
   @ApiOkResponse({ type: NotificationSettingsDto })
   getSettings(@CurrentUser() user: User): Promise<NotificationSettingsDto> {
     return this.settings.get(user.id);
   }
 
   @Patch('me/notification-settings')
-  @ApiOperation({ operationId: 'updateNotificationSettings', summary: 'Change push toggles' })
+  @ApiOperation({
+    operationId: 'updateNotificationSettings',
+    summary: 'Change notification toggles',
+  })
   @ApiOkResponse({ type: NotificationSettingsDto })
   updateSettings(
     @CurrentUser() user: User,

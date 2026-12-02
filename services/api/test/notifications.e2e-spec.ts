@@ -1,20 +1,21 @@
 import { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { encodeCursor } from '../src/common/pagination/cursor';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import { AccountDeletionService } from '../src/modules/users/account-deletion.service';
-import { api, startApp } from './helpers/app';
+import { api, startApp, uname } from './helpers/app';
 import {
   befriend,
   groupWith,
+  inbox,
   memoryStorage,
-  pushes,
   socialUser,
   SocialUser,
   syncPayments,
 } from './helpers/social';
 import { uuidv7 } from './helpers/sync';
 
-/** Every 7.5 push event in one flow: who receives what (TC-PSH-01). */
+/** Every 7.5 event in one flow: who receives what (TC-PSH-01). */
 async function runAllEvents(app: INestApplication, a: SocialUser, b: SocialUser) {
   const fr = await api(app, a.username)
     .post('/v1/friend-requests')
@@ -38,7 +39,7 @@ async function runAllEvents(app: INestApplication, a: SocialUser, b: SocialUser)
   return { postId, groupId: g.body.id as string, requestId: fr.body.id as string };
 }
 
-describe('Push notifications (spec 7.5, TC-PSH-*)', () => {
+describe('Notification inbox (spec 7.5, ADR 0021, TC-PSH-*)', () => {
   let app: INestApplication;
   let ds: DataSource;
 
@@ -47,43 +48,57 @@ describe('Push notifications (spec 7.5, TC-PSH-*)', () => {
   });
   afterAll(async () => app.close());
 
-  it('TC-PSH-01: each event reaches the right receivers with {type, id} data', async () => {
+  interface Item {
+    id: string;
+    type: string;
+    title: string;
+    body: string;
+    target: { type: string; id: string } | null;
+    createdAt: string;
+  }
+
+  async function list(u: { username: string }, query = '') {
+    const res = await api(app, u.username).get(`/v1/me/notifications${query}`).expect(200);
+    return res.body as { items: Item[]; nextCursor: string | null };
+  }
+
+  it('TC-PSH-01: each event reaches the right receivers with its text and target', async () => {
     const a = await socialUser(app, 'psa', 'Ana');
     const b = await socialUser(app, 'psb', 'Ben');
     const ids = await runAllEvents(app, a, b);
-    const toA = pushes(app)
-      .sentTo(a.token)
-      .map((m) => [m.data.type, m.body]);
-    const toB = pushes(app)
-      .sentTo(b.token)
-      .map((m) => [m.data.type, m.body]);
-    expect(toA).toEqual([
-      ['friend_request_accepted', 'Ben accepted your friend request'],
-      ['join_request', 'Ben asked to join Pushers'],
-      ['reaction', 'Ben reacted to your post'],
-      ['insight_ready', 'Your November 2026 summary is ready'],
+    const summary = (items: Item[]) => items.map((n) => [n.type, n.body, n.target]);
+    expect(summary((await list(a)).items)).toEqual([
+      [
+        'friend_request_accepted',
+        'Ben accepted your friend request',
+        { type: 'friends', id: b.id },
+      ],
+      ['join_request', 'Ben asked to join Pushers', { type: 'group', id: ids.groupId }],
+      ['reaction', 'Ben reacted to your post', { type: 'post', id: ids.postId }],
+      ['insight_ready', 'Your November 2026 summary is ready', { type: 'insight', id: '2026-11' }],
     ]);
-    expect(toB).toEqual([
-      ['friend_request_received', 'Ana wants to be friends'],
-      ['join_approved', 'You joined Pushers'],
-      ['new_post', 'Ana shared a payment: RM 12.50 at ZUS'],
-      ['insight_ready', 'Your November 2026 summary is ready'],
+    const toB = (await list(b)).items;
+    expect(summary(toB)).toEqual([
+      [
+        'friend_request_received',
+        'Ana wants to be friends',
+        { type: 'friends', id: ids.requestId },
+      ],
+      ['join_approved', 'You joined Pushers', { type: 'group', id: ids.groupId }],
+      ['new_post', 'Ana shared a payment: RM 12.50 at ZUS', { type: 'post', id: ids.postId }],
+      ['insight_ready', 'Your November 2026 summary is ready', { type: 'insight', id: '2026-11' }],
     ]);
-    const data = pushes(app)
-      .sent.filter((m) => m.token === a.token || m.token === b.token)
-      .map((m) => m.data);
-    expect(data).toEqual(
-      expect.arrayContaining([
-        { type: 'friend_request_received', id: ids.requestId },
-        { type: 'join_request', id: ids.groupId },
-        { type: 'new_post', id: ids.postId },
-        { type: 'reaction', id: ids.postId },
-        { type: 'insight_ready', id: '2026-11' },
-      ]),
-    );
+    expect(toB[0]).toEqual({
+      id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      type: 'friend_request_received',
+      title: 'BoLui',
+      body: 'Ana wants to be friends',
+      target: { type: 'friends', id: ids.requestId },
+      createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.*Z$/),
+    });
   });
 
-  it('TC-PSH-01 / BR-PSH-01: with every toggle off, nobody gets a push', async () => {
+  it('TC-PSH-01 / BR-PSH-01: with every toggle off, nothing is stored', async () => {
     const a = await socialUser(app, 'poa');
     const b = await socialUser(app, 'pob');
     const off = {
@@ -99,40 +114,68 @@ describe('Push notifications (spec 7.5, TC-PSH-*)', () => {
       await api(app, u.username).patch('/v1/me/notification-settings').send(off).expect(200);
     }
     await runAllEvents(app, a, b);
-    expect(pushes(app).sentTo(a.token)).toEqual([]);
-    expect(pushes(app).sentTo(b.token)).toEqual([]);
+    expect(await inbox(app, a)).toEqual([]);
+    expect(await inbox(app, b)).toEqual([]);
   });
 
-  it('TC-PSH-03: a token FCM reports as invalid is removed', async () => {
-    const a = await socialUser(app, 'pia');
-    const b = await socialUser(app, 'pib');
-    pushes(app).invalidTokens.add(b.token);
-    await api(app, a.username)
-      .post('/v1/friend-requests')
-      .send({ username: b.username })
-      .expect(201);
-    pushes(app).invalidTokens.delete(b.token);
-    const [row] = await ds.query(`SELECT fcm_token FROM devices WHERE id = $1`, [
-      `dev-${b.username}`,
-    ]);
-    expect(row.fcm_token).toBeNull();
-    const dev = await api(app, b.username)
-      .put(`/v1/devices/dev-${b.username}`)
-      .send({})
-      .expect(200);
-    expect(dev.body.pushEnabled).toBe(false);
+  it('pages oldest first after the cursor; an empty page has no cursor', async () => {
+    const a = await socialUser(app, 'pga');
+    const b = await socialUser(app, 'pgb');
+    await runAllEvents(app, a, b);
+    const all = (await list(a)).items;
+    expect(all).toHaveLength(4);
+
+    const p1 = await list(a, '?limit=3');
+    expect(p1.items.map((n) => n.id)).toEqual(all.slice(0, 3).map((n) => n.id));
+    const p2 = await list(a, `?limit=3&after=${p1.nextCursor}`);
+    expect(p2.items.map((n) => n.id)).toEqual([all[3].id]);
+    expect(p2.nextCursor).not.toBeNull();
+    expect(await list(a, `?after=${p2.nextCursor}`)).toEqual({ items: [], nextCursor: null });
+
+    await app.get(NotificationsService).notify('insight_ready', [a.id], { month: '2026-12' });
+    const later = await list(a, `?after=${p2.nextCursor}`);
+    expect(later.items.map((n) => n.body)).toEqual(['Your December 2026 summary is ready']);
+
+    for (const q of ['?limit=0', '?limit=51', '?after=not-a-cursor']) {
+      const res = await api(app, a.username).get(`/v1/me/notifications${q}`).expect(400);
+      expect(res.body.error.code).toBe('VALIDATION_FAILED');
+    }
   });
 
-  it('sync data message and dev push-test', async () => {
-    const a = await socialUser(app, 'pds');
-    expect(await app.get(NotificationsService).sendSync([a.id])).toBe(1);
-    expect(pushes(app).sentTo(a.token)).toEqual([{ token: a.token, data: { type: 'sync' } }]);
-    const res = await api(app, a.username).post('/v1/dev/push-test').expect(200);
-    expect(res.body).toEqual({ devices: 1, pushEnabled: false });
-    expect(pushes(app).sentTo(a.token)[1]).toMatchObject({ data: { type: 'test' } });
+  it('without a cursor only the last 24 hours are returned; a cursor reaches further back', async () => {
+    const u = await socialUser(app, 'pwin');
+    await ds.query(
+      `INSERT INTO user_notifications (user_id, type, title, body, target_type, target_id, created_at)
+       VALUES ($1, 'insight_ready', 'BoLui', 'old', 'insight', '2026-10', now() - interval '25 hours'),
+              ($1, 'insight_ready', 'BoLui', 'recent', 'insight', '2026-11', now() - interval '23 hours')`,
+      [u.id],
+    );
+    expect((await list(u)).items.map((n) => n.body)).toEqual(['recent']);
+    const start = encodeCursor({
+      t: '2026-01-01T00:00:00.000000Z',
+      i: '00000000-0000-0000-0000-000000000000',
+    });
+    expect((await list(u, `?after=${start}`)).items.map((n) => n.body)).toEqual(['old', 'recent']);
   });
 
-  it('BR-ACC-08: account deletion removes posts + photos, reactions, friendships, requests, blocks and memberships', async () => {
+  it('needs consent; never shows another user’s items, even with their cursor', async () => {
+    const res = await api(app, uname('pnc')).get('/v1/me/notifications').expect(403);
+    expect(res.body.error.code).toBe('CONSENT_REQUIRED');
+
+    const a = await socialUser(app, 'pva');
+    const b = await socialUser(app, 'pvb');
+    const c = await socialUser(app, 'pvc');
+    await runAllEvents(app, a, b);
+    const ofA = await list(a, '?limit=1');
+    expect(ofA.items).toHaveLength(1);
+    expect(await list(c)).toEqual({ items: [], nextCursor: null });
+    expect(await list(c, `?after=${ofA.nextCursor}`)).toEqual({ items: [], nextCursor: null });
+    const ofB = (await list(b, `?after=${ofA.nextCursor}`)).items;
+    const idsOfA = new Set((await list(a)).items.map((n) => n.id));
+    expect(ofB.some((n) => idsOfA.has(n.id))).toBe(false);
+  });
+
+  it('BR-ACC-08: account deletion removes posts + photos, reactions, friendships, requests, blocks, memberships and the inbox', async () => {
     const gone = await socialUser(app, 'adg');
     const friend = await socialUser(app, 'adf');
     const other = await socialUser(app, 'ado');
@@ -181,6 +224,7 @@ describe('Push notifications (spec 7.5, TC-PSH-*)', () => {
       })
       .expect(201);
 
+    expect((await inbox(app, gone)).length).toBeGreaterThan(0);
     await api(app, gone.username).delete('/v1/me').expect(202);
     await app.get(AccountDeletionService).processPending();
 
@@ -193,6 +237,7 @@ describe('Push notifications (spec 7.5, TC-PSH-*)', () => {
       ['SELECT 1 FROM group_members WHERE user_id = $1', [gone.id]],
       ['SELECT 1 FROM join_requests WHERE user_id = $1', [gone.id]],
       ['SELECT 1 FROM post_audiences WHERE post_id = $1', [postId]],
+      ['SELECT 1 FROM user_notifications WHERE user_id = $1', [gone.id]],
     ] as [string, string[]][]) {
       expect(await ds.query(sql, args)).toHaveLength(0);
     }

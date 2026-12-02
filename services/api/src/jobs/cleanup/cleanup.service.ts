@@ -3,6 +3,7 @@ import { Clock } from '../../common/time/clock';
 import { addDays } from '../../common/time/time.rules';
 import { ORPHAN_PHOTO_HOURS } from '../../modules/media/media.rules';
 import { MediaService } from '../../modules/media/media.service';
+import { INBOX_RETENTION_DAYS } from '../../modules/notifications/notifications.rules';
 import { SyncService } from '../../modules/sync/sync.service';
 import { CleanupRepository } from './cleanup.repository';
 
@@ -15,6 +16,7 @@ export interface CleanupReport {
   tombstonesPurged: Record<string, number>;
   aiCachePurged: number;
   pushThrottlesPurged: number;
+  notificationsPurged: number;
   orphanPhotosDeleted: number;
 }
 
@@ -40,6 +42,7 @@ export class CleanupService {
       aiCachePurged: await this.repo.purgeAiCache(addDays(now, -AI_CACHE_DAYS)),
       // Reaction throttle rows older than a day carry no information (spec 7.5).
       pushThrottlesPurged: await this.repo.purgePushThrottles(addDays(now, -1)),
+      notificationsPurged: await this.repo.purgeNotifications(addDays(now, -INBOX_RETENTION_DAYS)),
       orphanPhotosDeleted: await this.media.deleteOrphanPhotos(
         new Date(now.getTime() - ORPHAN_PHOTO_HOURS * 3_600_000),
         (keys) => this.repo.referencedPhotoKeys(keys),

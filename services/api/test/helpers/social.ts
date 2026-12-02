@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
+import { DataSource } from 'typeorm';
 import { Clock } from '../../src/common/time/clock';
 import { InMemoryObjectStorage, ObjectStorage } from '../../src/modules/media/object-storage';
-import { LogPushSender, PushSender } from '../../src/modules/notifications/push-sender';
 import { api, uname } from './app';
 import { paymentData, upsert, uuidv7 } from './sync';
 
@@ -9,11 +9,9 @@ export interface SocialUser {
   username: string;
   id: string;
   displayName: string;
-  /** FCM token registered for the user's phone (LogPushSender records pushes per token). */
-  token: string;
 }
 
-/** A consented dev user with a display name and a registered push token. */
+/** A consented dev user with a display name. */
 export async function socialUser(
   app: INestApplication,
   prefix = 'u',
@@ -25,13 +23,34 @@ export async function socialUser(
     .patch('/v1/me')
     .send({ consentVersion: '1', displayName: name })
     .expect(200);
-  const token = `tok-${username}`;
-  await api(app, username).put(`/v1/devices/dev-${username}`).send({ fcmToken: token }).expect(200);
-  return { username, id: (res.body as { id: string }).id, displayName: name, token };
+  return { username, id: (res.body as { id: string }).id, displayName: name };
 }
 
-export function pushes(app: INestApplication): LogPushSender {
-  return app.get<PushSender, LogPushSender>(PushSender);
+export interface InboxItem {
+  type: string;
+  body: string;
+  target: { type: string; id: string } | null;
+}
+
+/** The user's stored notifications, oldest first, straight from the table. */
+export async function inbox(app: INestApplication, user: { id: string }): Promise<InboxItem[]> {
+  const rows: { type: string; body: string; target_type: string | null; target_id: string }[] =
+    await app.get(DataSource).query(
+      `SELECT type, body, target_type, target_id FROM user_notifications
+          WHERE user_id = $1 ORDER BY created_at, id`,
+      [user.id],
+    );
+  return rows.map((r) => ({
+    type: r.type,
+    body: r.body,
+    target: r.target_type ? { type: r.target_type, id: r.target_id } : null,
+  }));
+}
+
+/** Every stored notification, for raw-text leak scans. */
+export async function allInboxText(app: INestApplication): Promise<string> {
+  const rows: unknown[] = await app.get(DataSource).query(`SELECT * FROM user_notifications`);
+  return JSON.stringify(rows);
 }
 
 export function memoryStorage(app: INestApplication): InMemoryObjectStorage {

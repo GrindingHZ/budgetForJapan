@@ -1,19 +1,28 @@
 /**
- * Push notification texts (spec 7.5) and their deep-link data. Pure: no Nest, no TypeORM.
+ * Notification texts (spec 7.5) and their deep-link targets. Pure: no Nest, no TypeORM.
  * BR-PSH-02: a message is built only from the typed fields below, so raw notification text
- * can never reach a push. A post push carries the amount and shop, which the post shows anyway.
+ * can never reach the inbox. A post notification carries the amount and shop, which the post
+ * shows anyway.
  */
 import type { NotificationEvent } from '../users/entities/notification-setting.entity';
 
 export type { NotificationEvent };
 
-/** Spec 7.5 / Appendix A: at most one reaction push per post per 10 minutes. */
+/** Spec 7.5 / Appendix A: at most one reaction notification per post per 10 minutes. */
 export const REACTION_THROTTLE_MINUTES = 10;
 
-/** Longest name or shop we put in a push line (FCM shows ~2 lines anyway). */
-export const PUSH_NAME_MAX = 60;
+/** Longest name or shop we put in a notification line (Android shows ~2 lines anyway). */
+export const NAME_MAX = 60;
 
-export const PUSH_TITLE = 'BoLui';
+export const NOTIFICATION_TITLE = 'BoLui';
+
+export const INBOX_RETENTION_DAYS = 30;
+
+/** Without a cursor the inbox starts here, so a fresh install does not replay old alerts. */
+export const INBOX_DEFAULT_WINDOW_HOURS = 24;
+
+export const NOTIFICATION_TARGET_TYPES = ['post', 'group', 'friends', 'insight'] as const;
+export type NotificationTargetType = (typeof NOTIFICATION_TARGET_TYPES)[number];
 
 export interface NotificationPayloads {
   friend_request_received: { fromName: string; requestId: string };
@@ -34,17 +43,15 @@ export interface NotificationPayloads {
 
 export type NotificationPayload<E extends NotificationEvent> = NotificationPayloads[E];
 
-/** Data message keys the app routes on: {type, id} (deep link), or {type: "sync"}. */
-export interface PushData {
-  type: string;
+export interface NotificationTarget {
+  type: NotificationTargetType;
   id: string;
-  [key: string]: string;
 }
 
 export interface BuiltMessage {
   title: string;
   body: string;
-  data: PushData;
+  target: NotificationTarget;
 }
 
 const MONTH_NAMES = [
@@ -78,44 +85,45 @@ export function formatRinggit(amount: string): string {
 }
 
 /** Collapses whitespace and cuts long names with an ellipsis. */
-export function clip(value: string, max = PUSH_NAME_MAX): string {
+export function clip(value: string, max = NAME_MAX): string {
   const s = value.replace(/\s+/g, ' ').trim();
   return s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`;
 }
 
-/** Spec 7.5 text and the deep-link data for one event. */
+/** Spec 7.5 text and the deep-link target for one event. */
 export function buildMessage<E extends NotificationEvent>(
   event: E,
   payload: NotificationPayload<E>,
 ): BuiltMessage {
   const p = payload;
-  const msg = (body: string, id: string): BuiltMessage => ({
-    title: PUSH_TITLE,
+  const msg = (body: string, type: NotificationTargetType, id: string): BuiltMessage => ({
+    title: NOTIFICATION_TITLE,
     body,
-    data: { type: event, id },
+    target: { type, id },
   });
   switch (event) {
     case 'friend_request_received': {
       const x = p as NotificationPayloads['friend_request_received'];
-      return msg(`${clip(x.fromName)} wants to be friends`, x.requestId);
+      return msg(`${clip(x.fromName)} wants to be friends`, 'friends', x.requestId);
     }
     case 'friend_request_accepted': {
       const x = p as NotificationPayloads['friend_request_accepted'];
-      return msg(`${clip(x.byName)} accepted your friend request`, x.userId);
+      return msg(`${clip(x.byName)} accepted your friend request`, 'friends', x.userId);
     }
     case 'join_request': {
       const x = p as NotificationPayloads['join_request'];
-      return msg(`${clip(x.requesterName)} asked to join ${clip(x.groupName)}`, x.groupId);
+      return msg(`${clip(x.requesterName)} asked to join ${clip(x.groupName)}`, 'group', x.groupId);
     }
     case 'join_approved': {
       const x = p as NotificationPayloads['join_approved'];
-      return msg(`You joined ${clip(x.groupName)}`, x.groupId);
+      return msg(`You joined ${clip(x.groupName)}`, 'group', x.groupId);
     }
     case 'new_post': {
       const x = p as NotificationPayloads['new_post'];
       const prep = x.type === 'received' ? 'from' : 'at';
       return msg(
         `${clip(x.authorName)} shared a payment: ${formatRinggit(x.amount)} ${prep} ${clip(x.counterpartyName)}`,
+        'post',
         x.postId,
       );
     }
@@ -125,11 +133,11 @@ export function buildMessage<E extends NotificationEvent>(
         x.othersCount <= 0
           ? ''
           : ` and ${x.othersCount} ${x.othersCount === 1 ? 'other' : 'others'}`;
-      return msg(`${clip(x.reactorName)}${others} reacted to your post`, x.postId);
+      return msg(`${clip(x.reactorName)}${others} reacted to your post`, 'post', x.postId);
     }
     case 'insight_ready': {
       const x = p as NotificationPayloads['insight_ready'];
-      return msg(`Your ${monthLabel(x.month)} summary is ready`, x.month);
+      return msg(`Your ${monthLabel(x.month)} summary is ready`, 'insight', x.month);
     }
     default:
       throw new Error(`Unknown notification event: ${String(event)}`);
@@ -158,14 +166,4 @@ export function uniqueRecipients(
     out.push(id);
   }
   return out;
-}
-
-/** FCM error codes that mean the token is dead and must be removed (TC-PSH-03). */
-export const INVALID_TOKEN_CODES: readonly string[] = [
-  'messaging/registration-token-not-registered',
-  'messaging/invalid-registration-token',
-];
-
-export function isInvalidTokenCode(code: string | undefined | null): boolean {
-  return !!code && INVALID_TOKEN_CODES.includes(code);
 }

@@ -11,8 +11,6 @@ export const REDACTED_FIELDS = [
   'caption',
   'email',
   'token',
-  'fcmToken',
-  'fcm_token',
   'authorization',
   'password',
   'secret',

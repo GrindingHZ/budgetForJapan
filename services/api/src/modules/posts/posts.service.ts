@@ -158,7 +158,7 @@ export class PostsService {
     if (change !== 'unchanged') {
       await this.repo.upsertReaction(postId, viewer.id, kind, this.clock.now());
       if (row.author_id !== viewer.id) {
-        // Spec 7.5: at most one push per post per 10 minutes (throttled in notifications).
+        // Spec 7.5: at most one notification per post per 10 minutes (throttled in notifications).
         const reactors = await this.repo.reactorIds(row.author_id, postId);
         await this.notifications.notify('reaction', [row.author_id], {
           reactorName: viewer.displayName,
@@ -247,7 +247,7 @@ export class PostsService {
     return d ? { name: d.name, colorHex: d.colorHex, canonicalId: d.id } : null;
   }
 
-  /** "New post" push to everyone in the audience except the author and blocked users. */
+  /** "New post" notification to everyone in the audience except the author and blocked users. */
   private async notifyNewPost(
     author: User,
     postId: string,
@@ -274,7 +274,7 @@ export class PostsService {
     } catch (err) {
       this.logger.warn(
         { err: err instanceof Error ? err.message : String(err) },
-        'Post push failed',
+        'Post notification failed',
       );
     }
   }
