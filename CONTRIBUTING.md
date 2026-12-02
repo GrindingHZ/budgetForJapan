@@ -22,11 +22,11 @@ Commits go straight to `main` for now (ADR 0007). Once branch protection is on, 
 
 ## CI
 
-`ci.yml` runs only the workflows for the areas a change touches (`mobile`, `api`, `infra`) plus PR checks. The `all-green` job is the one required check.
+`ci.yml` runs only the workflows for the areas a change touches (`mobile`, `api`) plus PR checks. The `all-green` job is the one required check.
 
 ## Releases
 
-release-please keeps one release PR per package: `apps/mobile` → `mobile-vX.Y.Z`, `services/api` → `api-vX.Y.Z`.
+release-please keeps a release PR for the app; merging it tags `mobile-vX.Y.Z`.
 
-- A mobile release builds the signed APK and updates `android/latest.json` ([release APK](docs/runbooks/release-apk.md)). The versionCode (`+N` in `pubspec.yaml`) must increase every release.
-- An API release deploys prod; every API change on `main` deploys AWS dev ([deploy AWS](docs/runbooks/deploy-aws.md)).
+- A mobile release publishes the signed APK and `latest.json` on the GitHub Release ([release APK](docs/runbooks/release-apk.md)). The versionCode (`+N` in `pubspec.yaml`) must increase every release.
+- The API deploys to Render on every push to `main` that touches `services/api` ([deploy](docs/runbooks/deploy-render.md)).

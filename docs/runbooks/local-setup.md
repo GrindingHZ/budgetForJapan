@@ -25,7 +25,7 @@ curl localhost:3000/health
 | --------------- | --------- | ------------------------------------------------------ |
 | api             | 3000      | Runs migrations on start, reloads on code changes      |
 | postgres        | 5433      | `postgres://bolui:bolui@localhost:5433/bolui`          |
-| localstack (S3) | 4566      | Buckets `app-media-local` and `bolui-releases`         |
+| localstack (S3) | 4566      | Stand-in for Supabase Storage; bucket `app-media-local` |
 
 After editing `.env`, run `docker compose up -d api`. `make down` stops the stack; `make down-v` also deletes its data.
 

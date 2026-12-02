@@ -8,7 +8,7 @@ nothing here changes domain rules, data, sync or API behaviour. All of it lives 
 ## Name
 
 **BoLui** — Malaysian Hokkien slang *bô lui*, "no money". The app is the friend who makes sure you are never bo lui at month end. Tagline: "Every ringgit, one swipe." The pocket icon stays: an empty pocket.
-Application ids: `my.bolui.app` (prod), `my.bolui.app.staging`, `my.bolui.app.dev`.
+Application ids: `my.bolui.app` (prod), `my.bolui.app.dev`.
 
 ## Principles
 

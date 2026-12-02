@@ -1,6 +1,6 @@
 # 0009. Cloud: AWS ap-southeast-5 (Malaysia) with CDK
 
-- Status: Accepted
+- Status: Superseded by 0020
 - Date: 30 Nov 2026
 - Deciders: product owner, mobile lead, backend lead
 
