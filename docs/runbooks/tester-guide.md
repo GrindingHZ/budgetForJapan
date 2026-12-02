@@ -57,4 +57,4 @@ BoLui checks for updates once a day and shows **Update available**. Tap it, and 
 
 ## 6. Reporting a bug
 
-Use the "Bug report" issue template. Include the steps, what you expected, what happened, the app version (Settings → About) and the environment (staging or prod). **Do not paste real notification text with balances or account numbers.** Describe it instead, or mask the numbers.
+Use the "Bug report" issue template. Include the steps, what you expected, what happened, the app version (Settings → About) and whether it was the dev or the released app. **Do not paste real notification text with balances or account numbers.** Describe it instead, or mask the numbers.

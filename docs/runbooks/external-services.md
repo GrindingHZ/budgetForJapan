@@ -1,6 +1,6 @@
 # External services
 
-Local secrets live in the root `.env` (git-ignored); on AWS they live in Secrets Manager. After editing `.env`, run `docker compose up -d api`.
+Local secrets live in the root `.env` (git-ignored); in production they live in the Render dashboard. After editing `.env`, run `docker compose up -d api`.
 
 ## GitHub
 
@@ -8,7 +8,7 @@ Repository: `github.com/GrindingHZ/budgetForJapan`.
 
 1. Settings → Actions → allow actions. Each push runs `ci`; its `all-green` job is the required check.
 2. Run the `labels` workflow once.
-3. Create the environments `dev` and `prod`; add a required reviewer to `prod`.
+3. Create the environment `prod` (used by the release workflow).
 4. Turn on secret scanning with push protection.
 5. Add branch protection on `main` once changes go through pull requests.
 
@@ -36,15 +36,15 @@ Test emails such as `you+clerk_test@example.com` accept the code `424242`.
 
 ## Firebase (push)
 
-The dev and staging apps share a `bolui-dev` project; prod uses `bolui-prod`.
+The dev app uses a `bolui-dev` project; prod uses `bolui-prod`.
 
-1. Create the project and add Android apps `my.bolui.app.dev` and `my.bolui.app.staging`.
-2. Copy `google-services.json` to `apps/mobile/android/app/src/dev/` and `src/staging/`.
+1. Create the project and add the Android app `my.bolui.app.dev`.
+2. Copy `google-services.json` to `apps/mobile/android/app/src/dev/`.
 3. Project settings → Service accounts → generate a key, then add it to `.env` on one line:
    `echo "FCM_SERVICE_ACCOUNT_JSON='$(jq -c . key.json)'" >> .env`
 4. Run the app with push on: `fvm flutter run --flavor dev --dart-define-from-file=env/local.json --dart-define=FCM_ENABLED=true`.
 
-For prod, add `my.bolui.app` to `bolui-prod`, put its file in `src/prod/`, and its service-account key in Secrets Manager.
+For prod, add `my.bolui.app` to `bolui-prod`, put its file in `src/prod/`, and its service-account key in Render (`FCM_SERVICE_ACCOUNT_JSON`).
 
 ## Android release key
 
@@ -54,16 +54,9 @@ Every release must use the same key, or installed apps can't update.
 2. Local release builds read `apps/mobile/android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`).
 3. For CI, add the secrets `ANDROID_KEYSTORE_BASE64` (`base64 -i ~/bolui-release.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
 
-## AWS
+## Hosting
 
-Full steps: [deploy AWS](deploy-aws.md). In short:
-
-1. Enable the opt-in region **ap-southeast-5** (Malaysia).
-2. Request an ACM certificate in that region for `api-dev.<domain>`.
-3. `cd infra/cdk && npm ci && npx cdk bootstrap`, then `npx cdk deploy --all -c env=dev -c account=<id> -c domain=<domain> -c certificateArn=<arn> -c githubRepo=GrindingHZ/budgetForJapan -c apiDesiredCount=0`.
-4. Fill the secret `bolui-dev/app` with `CLERK_SECRET_KEY`, `ANTHROPIC_API_KEY` and `FCM_SERVICE_ACCOUNT_JSON` (plus `CLERK_WEBHOOK_SECRET` if used).
-5. Set the GitHub variable `AWS_DEPLOY_ROLE_ARN_DEV`, run the `deploy` workflow, then deploy again without `apiDesiredCount=0`.
-6. Point `api-dev.<domain>` at the load balancer and set `API_BASE_URL` in `apps/mobile/env/staging.json`.
+The API runs on Render with a Supabase database and photo storage: [deploy](deploy-render.md).
 
 ## GitHub secrets and variables
 
@@ -72,8 +65,6 @@ Full steps: [deploy AWS](deploy-aws.md). In short:
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | secret   | release-mobile |
 | `CLERK_PUBLISHABLE_KEY_PROD`                                                                        | secret   | release-mobile |
 | `API_BASE_URL_PROD`                                                                                 | variable | release-mobile |
-| `AWS_DEPLOY_ROLE_ARN_DEV`, `AWS_DEPLOY_ROLE_ARN_PROD`                                               | variable | deploy         |
-| `AWS_RELEASE_ROLE_ARN`                                                                              | variable | release-mobile |
 
 ## Real-phone checks before a release
 
