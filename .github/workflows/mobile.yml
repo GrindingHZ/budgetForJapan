@@ -32,9 +32,9 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
@@ -71,12 +71,12 @@ jobs:
       - name: Unit and widget tests
         run: flutter test --coverage
 
+      - name: Build dev debug APK
+        run: flutter build apk --debug --flavor dev --dart-define-from-file=env/local.json
+
       - name: Android (Kotlin) unit tests
         working-directory: apps/mobile/android
         run: ./gradlew :app:testDevDebugUnitTest --no-daemon
-
-      - name: Build dev debug APK
-        run: flutter build apk --debug --flavor dev --dart-define-from-file=env/local.json
 
       - uses: actions/upload-artifact@v4
         with:
@@ -99,7 +99,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Enable KVM
         run: |
@@ -107,7 +107,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
