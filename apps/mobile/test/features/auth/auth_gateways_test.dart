@@ -199,36 +199,33 @@ void main() {
     });
   });
 
-  test(
-    'SessionAuthGateway restores only a sign-in it recorded',
-    () async {
-      final prefs = SharedPreferencesAsync();
-      final store = PrefsSessionStore(prefs);
-      final clerk = FakeClerk();
-      SessionAuthGateway gateway() => SessionAuthGateway(
-        clerk: ClerkAuthGateway(publishableKey: 'pk_test_x', client: clerk),
-        store: store,
-      );
-      final g = gateway();
-      expect(g.options, {SignInOption.google, SignInOption.emailCode});
-      await g.sendEmailCode('mei@example.com');
-      await g.verifyEmailCode('424242');
-      expect(await g.sessionToken(), 'jwt-1');
+  test('SessionAuthGateway restores only a sign-in it recorded', () async {
+    final prefs = SharedPreferencesAsync();
+    final store = PrefsSessionStore(prefs);
+    final clerk = FakeClerk();
+    SessionAuthGateway gateway() => SessionAuthGateway(
+      clerk: ClerkAuthGateway(publishableKey: 'pk_test_x', client: clerk),
+      store: store,
+    );
+    final g = gateway();
+    expect(g.options, {SignInOption.google, SignInOption.emailCode});
+    await g.sendEmailCode('mei@example.com');
+    await g.verifyEmailCode('424242');
+    expect(await g.sessionToken(), 'jwt-1');
 
-      final restarted = gateway();
-      expect((await restarted.restore())!.subject, 'user_clerk_1');
-      expect(await restarted.sessionToken(), 'jwt-1');
+    final restarted = gateway();
+    expect((await restarted.restore())!.subject, 'user_clerk_1');
+    expect(await restarted.sessionToken(), 'jwt-1');
 
-      // A method from an older build (the removed dev sign-in) reads as
-      // signed out.
-      await prefs.setString(SessionKeys.method, 'dev');
-      final old = gateway();
-      expect(await old.restore(), isNull);
-      expect(await old.sessionToken(), isNull);
+    // A method from an older build (the removed dev sign-in) reads as
+    // signed out.
+    await prefs.setString(SessionKeys.method, 'dev');
+    final old = gateway();
+    expect(await old.restore(), isNull);
+    expect(await old.sessionToken(), isNull);
 
-      await restarted.signOut();
-      expect(await store.method(), isNull);
-      expect(await gateway().restore(), isNull);
-    },
-  );
+    await restarted.signOut();
+    expect(await store.method(), isNull);
+    expect(await gateway().restore(), isNull);
+  });
 }

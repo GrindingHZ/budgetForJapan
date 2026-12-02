@@ -142,7 +142,10 @@ void main() {
       c.dispose();
 
       gateway = FakeAuthGateway(
-        restored: const AuthSession(method: AuthMethod.clerk, subject: 'clerk_1'),
+        restored: const AuthSession(
+          method: AuthMethod.clerk,
+          subject: 'clerk_1',
+        ),
       );
       repo.meFails = const NetworkFailure('offline');
       hooks = RecordingHooks();

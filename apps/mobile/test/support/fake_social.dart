@@ -369,10 +369,9 @@ class FakePostsRepository with _Failing implements PostsRepository {
     ticketCalls++;
     return PhotoUploadTicket(
       key: 'posts/me/photo-$ticketCalls.jpg',
-      url: 'http://s3.test/bucket',
-      fields: const {'key': 'posts/me/photo.jpg'},
+      url: 'https://storage.test/upload/sign/post-photos/photo.jpg',
+      headers: const {'Content-Type': 'image/jpeg'},
       expiresAt: DateTime.utc(2026, 11, 30, 5),
-      maxBytes: 5242880,
     );
   });
 }

@@ -25,12 +25,11 @@ class UpdateCheckStore {
   Future<void> setLastCheck(int ms) => _prefs.setInt(key, ms);
 }
 
-/// The self-updater (TR-UPD-01), a port of Koban `UpdateRepository` with the
-/// S3 manifest `android/latest.json` instead of GitHub releases: once a day
-/// it reads the manifest; Download saves the APK to the cache, checks its
-/// SHA-256 here and gives it to the native installer, which checks the
-/// package name and version code (ApkCheck) before the PackageInstaller
-/// session (TC-UPD-01).
+/// The self-updater (TR-UPD-01), a port of Koban `UpdateRepository`: once a
+/// day it reads `latest.json` of the latest GitHub release; Download saves the
+/// APK to the cache, checks its SHA-256 here and gives it to the native
+/// installer, which checks the package name and version code (ApkCheck)
+/// before the PackageInstaller session (TC-UPD-01).
 class UpdateRepository {
   UpdateRepository({
     required Dio http,
@@ -48,6 +47,15 @@ class UpdateRepository {
        _now = now {
     installer.onStatus(_onInstallStatus);
   }
+
+  /// A plain dio: no API headers, no auth. GitHub answers the manifest and
+  /// the APK with redirects to its asset host, which GET follows.
+  static Dio buildDio() => Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 60),
+    ),
+  );
 
   /// The longest wait for data of a download (also for the headers).
   final Duration noDataLimit;

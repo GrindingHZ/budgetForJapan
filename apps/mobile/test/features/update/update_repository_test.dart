@@ -14,11 +14,13 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'update_fakes.dart';
 
 const t = 100000000;
-const manifestUrl = 'https://releases.example.test/android/latest.json';
-const apkUrl = 'https://releases.example.test/android/7/app-release.apk';
+const manifestUrl =
+    'https://github.com/GrindingHZ/budgetForJapan/releases/latest/download/latest.json';
+const apkUrl =
+    'https://github.com/GrindingHZ/budgetForJapan/releases/download/mobile-v0.7.0/bolui-0.7.0.apk';
 
-/// TR-UPD-01 / TC-UPD-01, a port of Koban update_repository_test with the S3
-/// manifest and the SHA-256 check.
+/// TR-UPD-01 / TC-UPD-01, a port of Koban update_repository_test with the
+/// SHA-256 check.
 void main() {
   late FakeUpdateInstaller installer;
   late String cache;
@@ -319,4 +321,68 @@ void main() {
     await repo.downloadAndInstall();
     expect(installer.installs, hasLength(1));
   });
+
+  // dio leaves redirects to its adapter (dart:io HttpClient), so a fake
+  // adapter cannot show them followed: this uses a loopback server.
+  test(
+    'GitHub release links: the manifest and the APK follow 302 redirects',
+    () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      final base = 'http://${server.address.host}:${server.port}';
+      const tag = '/releases/download/mobile-v0.7.0';
+      final redirects = <String>[];
+      server.listen((req) async {
+        final res = req.response;
+        final path = req.uri.path;
+        void redirect(String to) {
+          redirects.add(path);
+          res
+            ..statusCode = HttpStatus.found
+            ..headers.set(HttpHeaders.locationHeader, to);
+        }
+
+        switch (path) {
+          case '/releases/latest/download/latest.json':
+            redirect('$tag/latest.json');
+          case '$tag/latest.json':
+            redirect('/objects/latest.json?sig=1');
+          case '$tag/bolui-0.7.0.apk':
+            redirect('/objects/bolui-0.7.0.apk?sig=2');
+          case '/objects/latest.json':
+            res.write(manifest(apkUrl: '$base$tag/bolui-0.7.0.apk'));
+          case '/objects/bolui-0.7.0.apk':
+            res
+              ..contentLength = apkBytes.length
+              ..add(apkBytes);
+          default:
+            res.statusCode = HttpStatus.notFound;
+        }
+        await res.close();
+      });
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      final dio = UpdateRepository.buildDio();
+      addTearDown(dio.close);
+      repo = UpdateRepository(
+        http: dio,
+        store: UpdateCheckStore(SharedPreferencesAsync()),
+        installer: installer,
+        manifestUrl: '$base/releases/latest/download/latest.json',
+        cacheDir: () async => Directory(cache),
+        now: () => DateTime.fromMillisecondsSinceEpoch(t),
+      );
+      await repo.check(manual: true);
+      expect(repo.state.value, isA<UpdateAvailable>());
+      await repo.downloadAndInstall();
+      expect(installer.installs, [
+        ('$cache/updates/bolui-7.apk', 'my.bolui.app.dev', 7, apkBytes.length),
+      ]);
+      expect(redirects, [
+        '/releases/latest/download/latest.json',
+        '$tag/latest.json',
+        '$tag/bolui-0.7.0.apk',
+      ]);
+    },
+  );
 }

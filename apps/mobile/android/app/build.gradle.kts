@@ -10,7 +10,7 @@ plugins {
 // Firebase (push) is optional: the Google Services plugin runs only when at least one
 // flavor has src/<flavor>/google-services.json. A flavor without the file still builds,
 // with a warning, and the app keeps push off unless built with FCM_ENABLED=true.
-val firebaseConfigured = listOf("dev", "staging", "prod").any { file("src/$it/google-services.json").exists() }
+val firebaseConfigured = listOf("dev", "prod").any { file("src/$it/google-services.json").exists() }
 if (firebaseConfigured) {
     apply(plugin = "com.google.gms.google-services")
     extensions.configure<com.google.gms.googleservices.GoogleServicesPlugin.GoogleServicesPluginConfig> {
@@ -68,8 +68,8 @@ android {
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
 
-    // TR-NET-02: three flavors with their own application id and app name, so
-    // all three can sit on one phone and test data never mixes with real data.
+    // TR-NET-02: two flavors with their own application id and app name, so
+    // both can sit on one phone and test data never mixes with real data.
     // Each flavor has its own network_security_config.xml (TR-NET-03) and,
     // once the Firebase projects exist, its own google-services.json.
     flavorDimensions += "env"
@@ -78,11 +78,6 @@ android {
             dimension = "env"
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "BoLui Dev")
-        }
-        create("staging") {
-            dimension = "env"
-            applicationIdSuffix = ".staging"
-            resValue("string", "app_name", "BoLui Staging")
         }
         create("prod") {
             dimension = "env"

@@ -11,7 +11,8 @@ import 'package:bolui/features/update/presentation/screens/update_screen.dart';
 import '../../support/harness.dart';
 import 'update_fakes.dart';
 
-const manifestUrl = 'https://releases.example.test/android/latest.json';
+const manifestUrl =
+    'https://github.com/GrindingHZ/budgetForJapan/releases/latest/download/latest.json';
 
 void main() {
   late FakeUpdateInstaller installer;

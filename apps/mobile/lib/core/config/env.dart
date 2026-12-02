@@ -9,7 +9,7 @@ abstract final class Env {
     'CLERK_PUBLISHABLE_KEY',
   );
 
-  /// dev | staging | prod. Sent as X-App-Env (TR-NET-08).
+  /// dev | prod. Sent as X-App-Env (TR-NET-08).
   static const String envName = String.fromEnvironment(
     'ENV_NAME',
     defaultValue: 'dev',
