@@ -1,12 +1,5 @@
-# Mobile APK release (spec 15.6, TR-UPD-01, TR-VC-15).
-# Trigger: tag mobile-vX.Y.Z (or called by release-please.yml with the tag).
-# Builds the signed prod release APK, computes SHA-256, uploads it to the releases
-# bucket under android/<versionCode>/, and only then writes android/latest.json,
-# so a half-finished upload is never offered to the self-updater.
-#
-# Secrets (GitHub environment "prod"): ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
-#   ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, CLERK_PUBLISHABLE_KEY_PROD.
-# Variables: AWS_RELEASE_ROLE_ARN (OIDC), API_BASE_URL_PROD.
+# Builds the signed prod APK and publishes it on the GitHub Release for the tag.
+# latest.json is uploaded last, so the in-app updater never sees a half-published release.
 name: release-mobile
 
 on:
@@ -16,7 +9,6 @@ on:
   workflow_call:
     inputs:
       tag:
-        description: Release tag, e.g. mobile-v1.2.0
         type: string
         required: true
   workflow_dispatch:
@@ -28,20 +20,18 @@ on:
 
 permissions:
   contents: write
-  id-token: write
 
 concurrency:
   group: release-mobile
   cancel-in-progress: false
 
 env:
-  AWS_REGION: ap-southeast-5
   FLUTTER_VERSION: '3.41.4'
   TAG: ${{ inputs.tag || github.ref_name }}
+  REPO_URL: https://github.com/${{ github.repository }}
 
 jobs:
   apk:
-    name: build, sign, publish APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: prod
@@ -74,18 +64,7 @@ jobs:
           channel: stable
           cache: true
 
-      - uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ vars.AWS_RELEASE_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Read releases bucket from SSM
-        id: rel
-        run: |
-          echo "bucket=$(aws ssm get-parameter --name /bolui/prod/releases/bucket-name --query Parameter.Value --output text)" >> "$GITHUB_OUTPUT"
-          echo "base=$(aws ssm get-parameter --name /bolui/prod/releases/base-url --query Parameter.Value --output text)" >> "$GITHUB_OUTPUT"
-
-      - name: Write signing config (never committed; TR-VC-08)
+      - name: Write signing config
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -93,81 +72,44 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          cat > android/key.properties <<EOF
+          cat > android/key.properties <<PROPS
           storeFile=$RUNNER_TEMP/release.jks
           storePassword=$STORE_PASSWORD
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PASSWORD
-          EOF
+          PROPS
 
-      - name: Write env/prod.json (TR-NET-01, values injected by CI)
+      - name: Write env/prod.json
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL_PROD }}
           CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_PUBLISHABLE_KEY_PROD }}
-          RELEASES_MANIFEST_URL: ${{ steps.rel.outputs.base }}/android/latest.json
         run: |
-          jq -n --arg api "$API_BASE_URL" --arg clerk "$CLERK_PUBLISHABLE_KEY" --arg man "$RELEASES_MANIFEST_URL" \
+          jq -n --arg api "$API_BASE_URL" --arg clerk "$CLERK_PUBLISHABLE_KEY" \
+            --arg man "$REPO_URL/releases/latest/download/latest.json" \
             '{API_BASE_URL:$api, CLERK_PUBLISHABLE_KEY:$clerk, ENV_NAME:"prod", RELEASES_MANIFEST_URL:$man}' > env/prod.json
 
       - run: flutter pub get
 
-      - name: Build release APK (prod flavor)
+      - name: Build release APK
         run: flutter build apk --release --flavor prod --dart-define-from-file=env/prod.json
 
-      - name: SHA-256
-        id: sha
+      - name: Publish APK, then latest.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.ver.outputs.name }}
+          CODE: ${{ steps.ver.outputs.code }}
         run: |
-          apk=build/app/outputs/flutter-apk/app-prod-release.apk
+          apk="$RUNNER_TEMP/bolui-$NAME.apk"
+          cp build/app/outputs/flutter-apk/app-prod-release.apk "$apk"
           sum=$(sha256sum "$apk" | awk '{print $1}')
-          echo "apk=$apk" >> "$GITHUB_OUTPUT"
-          echo "sum=$sum" >> "$GITHUB_OUTPUT"
-          echo "SHA-256: $sum" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload APK to android/<versionCode>/
-        env:
-          BUCKET: ${{ steps.rel.outputs.bucket }}
-          CODE: ${{ steps.ver.outputs.code }}
-          NAME: ${{ steps.ver.outputs.name }}
-          APK: ${{ steps.sha.outputs.apk }}
-          SUM: ${{ steps.sha.outputs.sum }}
-        run: |
-          key="android/$CODE/bolui-$NAME.apk"
-          if aws s3api head-object --bucket "$BUCKET" --key "$key" >/dev/null 2>&1; then
-            echo "::error::$key already exists; versionCode must increase with every release"; exit 1
-          fi
-          aws s3 cp "$APK" "s3://$BUCKET/$key" \
-            --content-type application/vnd.android.package-archive \
-            --metadata "sha256=$SUM"
-          printf '%s  bolui-%s.apk\n' "$SUM" "$NAME" > "$RUNNER_TEMP/sha256.txt"
-          aws s3 cp "$RUNNER_TEMP/sha256.txt" "s3://$BUCKET/android/$CODE/sha256.txt" --content-type text/plain
-
-      - name: Write android/latest.json (last)
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BUCKET: ${{ steps.rel.outputs.bucket }}
-          BASE: ${{ steps.rel.outputs.base }}
-          CODE: ${{ steps.ver.outputs.code }}
-          NAME: ${{ steps.ver.outputs.name }}
-          SUM: ${{ steps.sha.outputs.sum }}
-        run: |
-          notes=$(gh release view "$TAG" --json body --jq .body 2>/dev/null | head -c 2000 || true)
-          [ -n "$notes" ] || notes="BoLui $NAME"
-          jq -n --argjson code "$CODE" --arg name "$NAME" --arg url "$BASE/android/$CODE/bolui-$NAME.apk" \
-            --arg sha "$SUM" --arg notes "$notes" \
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "BoLui $NAME" --notes "BoLui $NAME"
+          gh release upload "$TAG" "$apk" --clobber
+          notes=$(gh release view "$TAG" --json body --jq .body | head -c 2000)
+          jq -n --argjson code "$CODE" --arg name "$NAME" --arg sha "$sum" --arg notes "$notes" \
+            --arg url "$REPO_URL/releases/download/$TAG/bolui-$NAME.apk" \
             '{versionCode:$code, versionName:$name, apkUrl:$url, sha256:$sha, notes:$notes}' > "$RUNNER_TEMP/latest.json"
-          cat "$RUNNER_TEMP/latest.json"
-          aws s3 cp "$RUNNER_TEMP/latest.json" "s3://$BUCKET/android/latest.json" \
-            --content-type application/json --cache-control "no-cache, max-age=0"
-
-      - name: Attach APK to the GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          APK: ${{ steps.sha.outputs.apk }}
-          NAME: ${{ steps.ver.outputs.name }}
-        run: |
-          cp "$APK" "$RUNNER_TEMP/bolui-$NAME.apk"
-          gh release upload "$TAG" "$RUNNER_TEMP/bolui-$NAME.apk" "$RUNNER_TEMP/sha256.txt" --clobber || \
-            echo "::warning::No GitHub Release for $TAG; APK is in S3 only."
+          gh release upload "$TAG" "$RUNNER_TEMP/latest.json" --clobber
+          echo "SHA-256: $sum" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove signing material
         if: always()
