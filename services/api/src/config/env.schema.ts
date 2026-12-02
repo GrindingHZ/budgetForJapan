@@ -40,7 +40,6 @@ export const envSchema = z
       emptyToUndefined,
       z.string().min(8, 'CROWD_HASH_SECRET must be at least 8 characters').optional(),
     ),
-    FCM_SERVICE_ACCOUNT_JSON: optionalString,
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

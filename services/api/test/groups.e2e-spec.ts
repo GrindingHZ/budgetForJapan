@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { addDays } from '../src/common/time/time.rules';
 import { api, startApp } from './helpers/app';
-import { groupWith, pushes, socialUser, SocialUser, travel } from './helpers/social';
+import { groupWith, inbox, socialUser, SocialUser, travel } from './helpers/social';
 
 const CODE = /^GRP-[A-HJ-NP-Z2-9]{4}$/;
 
@@ -47,7 +47,7 @@ describe('Groups, codes and join requests (BR-GRP, TC-GRP-*)', () => {
       .expect(400);
   });
 
-  it('TC-GRP-02: join by code, owner approves → member; pushes to owner and requester', async () => {
+  it('TC-GRP-02: join by code, owner approves → member; notifies owner and requester', async () => {
     const owner = await socialUser(app, 'gjo', 'Owner');
     const kev = await socialUser(app, 'gjk', 'Kev');
     const g = await api(app, owner.username)
@@ -56,11 +56,12 @@ describe('Groups, codes and join requests (BR-GRP, TC-GRP-*)', () => {
       .expect(201);
     const jr = await ask(kev, g.body.code.toLowerCase()).expect(201);
     expect(jr.body).toMatchObject({ groupId: g.body.id, status: 'pending', user: { id: kev.id } });
-    expect(pushes(app).sentTo(owner.token)).toEqual([
-      expect.objectContaining({
+    expect(await inbox(app, owner)).toEqual([
+      {
+        type: 'join_request',
         body: 'Kev asked to join Housemates',
-        data: { type: 'join_request', id: g.body.id },
-      }),
+        target: { type: 'group', id: g.body.id },
+      },
     ]);
     await ask(kev, g.body.code)
       .expect(409)
@@ -82,11 +83,12 @@ describe('Groups, codes and join requests (BR-GRP, TC-GRP-*)', () => {
       .post(`/v1/join-requests/${jr.body.id}/approve`)
       .expect(200);
     expect(ok.body.status).toBe('approved');
-    expect(pushes(app).sentTo(kev.token)).toEqual([
-      expect.objectContaining({
+    expect(await inbox(app, kev)).toEqual([
+      {
+        type: 'join_approved',
         body: 'You joined Housemates',
-        data: { type: 'join_approved', id: g.body.id },
-      }),
+        target: { type: 'group', id: g.body.id },
+      },
     ]);
     const seen = await api(app, kev.username).get(`/v1/groups/${g.body.id}`).expect(200);
     expect(seen.body).toMatchObject({ memberCount: 2, isOwner: false, pendingRequestCount: null });
@@ -248,7 +250,7 @@ describe('Groups, codes and join requests (BR-GRP, TC-GRP-*)', () => {
     await api(app, owner.username).delete(`/v1/groups/${g.id}/members/${u.id}`).expect(404);
   });
 
-  it('BR-PSH-01: join pushes respect the toggles', async () => {
+  it('BR-PSH-01: join notifications respect the toggles', async () => {
     const owner = await socialUser(app, 'gpo');
     const u = await socialUser(app, 'gpu');
     await api(app, owner.username)
@@ -262,7 +264,7 @@ describe('Groups, codes and join requests (BR-GRP, TC-GRP-*)', () => {
     const g = await api(app, owner.username).post('/v1/groups').send({ name: 'Quiet' }).expect(201);
     const jr = await ask(u, g.body.code).expect(201);
     await api(app, owner.username).post(`/v1/join-requests/${jr.body.id}/approve`).expect(200);
-    expect(pushes(app).sentTo(owner.token)).toEqual([]);
-    expect(pushes(app).sentTo(u.token)).toEqual([]);
+    expect(await inbox(app, owner)).toEqual([]);
+    expect(await inbox(app, u)).toEqual([]);
   });
 });

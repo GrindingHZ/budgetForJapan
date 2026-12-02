@@ -11,10 +11,11 @@ import {
 } from '../src/modules/media/object-storage';
 import { api, seenResponses, startApp } from './helpers/app';
 import {
+  allInboxText,
   befriend,
   groupWith,
+  inbox,
   memoryStorage,
-  pushes,
   socialUser,
   SocialUser,
   syncPayments,
@@ -75,7 +76,6 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
         rawNotificationText: `You have SPENT RM 1234.50 AT ZUS ${marker}`,
       },
     ]);
-    pushes(app).clear();
     const id = uuidv7();
     const res = await share(author, paymentId, { caption: '  Kopi time  ' }, id).expect(201);
     expect(res.body).toMatchObject({
@@ -101,15 +101,18 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
     expect(seen.body).toMatchObject({ isMine: false, paymentId: null, audience: null });
     expect(JSON.stringify(seen.body)).not.toContain(marker);
     expect(JSON.stringify(res.body)).not.toContain(marker);
-    // New post push to the audience, not the author (spec 7.5).
-    expect(pushes(app).sentTo(friend.token)).toEqual([
-      expect.objectContaining({
+    // New post notification to the audience, not the author (spec 7.5).
+    const newPosts = async (u: SocialUser) =>
+      (await inbox(app, u)).filter((n) => n.type === 'new_post');
+    expect(await newPosts(friend)).toEqual([
+      {
+        type: 'new_post',
         body: 'Mei Ling shared a payment: RM 1,234.50 at ZUS Coffee',
-        data: { type: 'new_post', id },
-      }),
+        target: { type: 'post', id },
+      },
     ]);
-    expect(pushes(app).sentTo(author.token)).toEqual([]);
-    expect(pushes(app).sent.some((m) => JSON.stringify(m).includes(marker))).toBe(false);
+    expect(await newPosts(author)).toEqual([]);
+    expect(await allInboxText(app)).not.toContain(marker);
 
     // TR-API-02: same id + same body → 200 with the same record; a different body → 409.
     const again = await share(author, paymentId, { caption: 'Kopi time' }, id).expect(200);
@@ -450,7 +453,7 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
     await api(app, stranger.username).get(`/v1/posts/${postId}/reactions`).expect(404);
   });
 
-  it('TC-PSH-02: 5 reactions in 2 minutes → one push; after 10 minutes another', async () => {
+  it('TC-PSH-02: 5 reactions in 2 minutes → one notification; after 10 minutes another', async () => {
     const author = await socialUser(app, 'tha', 'Author');
     const viewers: SocialUser[] = [];
     for (let i = 0; i < 5; i++) {
@@ -460,7 +463,7 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
     }
     const [paymentId] = await syncPayments(app, author, [{}]);
     const postId = (await share(author, paymentId).expect(201)).body.id;
-    pushes(app).clear();
+    const reactions = async () => (await inbox(app, author)).filter((n) => n.type === 'reaction');
     const t0 = new Date();
     for (let i = 0; i < 5; i++) {
       travel(app, new Date(t0.getTime() + i * 25_000));
@@ -469,18 +472,19 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
         .send({ kind: 'same' })
         .expect(200);
     }
-    expect(pushes(app).sentTo(author.token)).toEqual([
-      expect.objectContaining({
+    expect(await reactions()).toEqual([
+      {
+        type: 'reaction',
         body: 'Viewer 0 reacted to your post',
-        data: { type: 'reaction', id: postId },
-      }),
+        target: { type: 'post', id: postId },
+      },
     ]);
     travel(app, new Date(t0.getTime() + 11 * 60_000));
     await api(app, viewers[0].username)
       .put(`/v1/posts/${postId}/reaction`)
       .send({ kind: 'smart' })
       .expect(200);
-    const sent = pushes(app).sentTo(author.token);
+    const sent = await reactions();
     expect(sent).toHaveLength(2);
     expect(sent[1].body).toBe('Viewer 0 and 4 others reacted to your post');
   });
@@ -566,6 +570,6 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
       /^\/v1\/(feed|posts|groups|friends|friend-requests|blocks|join-requests|media|me\/notices)/;
     const leaks = seenResponses.filter((r) => socialPaths.test(r.path) && r.body.includes(marker));
     expect(leaks).toEqual([]);
-    expect(pushes(app).sent.some((m) => JSON.stringify(m).includes(marker))).toBe(false);
+    expect(await allInboxText(app)).not.toContain(marker);
   });
 });

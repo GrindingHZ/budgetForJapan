@@ -45,6 +45,14 @@ export class CleanupRepository {
     return returningCount(raw);
   }
 
+  async purgeNotifications(before: Date): Promise<number> {
+    const raw: unknown = await this.dataSource.query(
+      `DELETE FROM user_notifications WHERE created_at < $1 RETURNING id`,
+      [before],
+    );
+    return returningCount(raw);
+  }
+
   /** Which of these photo keys a post (deleted or not) still uses. */
   async referencedPhotoKeys(keys: string[]): Promise<Set<string>> {
     if (keys.length === 0) return new Set();

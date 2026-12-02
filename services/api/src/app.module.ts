@@ -16,7 +16,6 @@ import { JobSchedulerModule } from './jobs/job-scheduler';
 import { AuthModule } from './modules/auth/auth.module';
 import { ClerkModule } from './modules/auth/clerk/clerk.module';
 import { CategoriesModule } from './modules/categories/categories.module';
-import { DevicesModule } from './modules/devices/devices.module';
 import { FriendsModule } from './modules/friends/friends.module';
 import { GroupsModule } from './modules/groups/groups.module';
 import { HealthModule } from './modules/health/health.module';
@@ -24,7 +23,6 @@ import { LeaderboardModule } from './modules/leaderboard/leaderboard.module';
 import { InsightsDevModule } from './modules/insights/insights-dev.module';
 import { InsightsModule } from './modules/insights/insights.module';
 import { MediaModule } from './modules/media/media.module';
-import { NotificationsDevModule } from './modules/notifications/notifications-dev.controller';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { PostsModule } from './modules/posts/posts.module';
@@ -66,7 +64,6 @@ export class AppModule {
         HealthModule,
         AuthModule,
         UsersModule,
-        DevicesModule,
         CategoriesModule,
         PaymentsModule,
         SuggestionsModule,
@@ -77,7 +74,7 @@ export class AppModule {
         LeaderboardModule,
         SyncModule,
         InsightsModule,
-        ...(config.devAuth ? [InsightsDevModule, NotificationsDevModule] : []),
+        ...(config.devAuth ? [InsightsDevModule] : []),
         ...(scheduleJobs ? [JobSchedulerModule] : []),
       ],
       providers: [

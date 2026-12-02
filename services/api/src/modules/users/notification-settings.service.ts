@@ -7,7 +7,7 @@ import {
 import { NOTIFICATION_EVENTS, NotificationEvent } from './entities/notification-setting.entity';
 import { UsersRepository } from './users.repository';
 
-/** BR-PSH-01: each push event can be turned off; default all on (no row = on). */
+/** BR-PSH-01: each notification event can be turned off; default all on (no row = on). */
 @Injectable()
 export class NotificationSettingsService {
   constructor(private readonly repo: UsersRepository) {}
@@ -33,7 +33,7 @@ export class NotificationSettingsService {
     return this.get(userId);
   }
 
-  /** For the notifications module (P5): may this event be pushed to the user? */
+  /** For the notifications module (P5): may this event be sent to the user? */
   async isEnabled(userId: string, event: NotificationEvent): Promise<boolean> {
     const settings = await this.get(userId);
     return settings[EVENT_FIELDS[event]];

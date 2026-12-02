@@ -309,32 +309,6 @@
         ],
         "type": "object"
       },
-      "DeviceDto": {
-        "properties": {
-          "appVersion": {
-            "nullable": true,
-            "type": "string"
-          },
-          "deviceId": {
-            "type": "string"
-          },
-          "lastSeenAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "pushEnabled": {
-            "description": "Whether an FCM token is registered (the token is not echoed).",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "deviceId",
-          "pushEnabled",
-          "appVersion",
-          "lastSeenAt"
-        ],
-        "type": "object"
-      },
       "ErrorCode": {
         "enum": [
           "VALIDATION_FAILED",
@@ -1293,6 +1267,84 @@
         ],
         "type": "object"
       },
+      "NotificationDto": {
+        "properties": {
+          "body": {
+            "example": "Mei Ling wants to be friends",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "target": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationTargetDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "title": {
+            "example": "BoLui",
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationEvent"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "body",
+          "target",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "NotificationEvent": {
+        "enum": [
+          "friend_request_received",
+          "friend_request_accepted",
+          "join_request",
+          "join_approved",
+          "new_post",
+          "reaction",
+          "insight_ready"
+        ],
+        "type": "string"
+      },
+      "NotificationListDto": {
+        "properties": {
+          "items": {
+            "description": "Oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/NotificationDto"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "description": "Position after the last item; store it and pass it as `after` next time. Null when items is empty (keep the previous cursor). A full page means more may follow.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
       "NotificationSettingsDto": {
         "properties": {
           "friendRequestAccepted": {
@@ -1327,6 +1379,35 @@
           "insightReady"
         ],
         "type": "object"
+      },
+      "NotificationTargetDto": {
+        "properties": {
+          "id": {
+            "description": "post: post id; group: group id; friends: friend request id (friend_request_received) or the new friend’s user id (friend_request_accepted); insight: month YYYY-MM.",
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationTargetType"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "type": "object"
+      },
+      "NotificationTargetType": {
+        "enum": [
+          "post",
+          "group",
+          "friends",
+          "insight"
+        ],
+        "type": "string"
       },
       "PaymentSyncDataDto": {
         "properties": {
@@ -1676,21 +1757,6 @@
         "required": [
           "Content-Type"
         ],
-        "type": "object"
-      },
-      "PutDeviceDto": {
-        "properties": {
-          "appVersion": {
-            "description": "App versionCode.",
-            "example": "12",
-            "type": "string"
-          },
-          "fcmToken": {
-            "description": "FCM token; null when the build has no Firebase project.",
-            "nullable": true,
-            "type": "string"
-          }
-        },
         "type": "object"
       },
       "PutReactionDto": {
@@ -2617,197 +2683,6 @@
         "summary": "Unblock a user",
         "tags": [
           "friends"
-        ]
-      }
-    },
-    "/v1/devices/{deviceId}": {
-      "delete": {
-        "operationId": "deleteDevice",
-        "parameters": [
-          {
-            "description": "App versionCode (TR-NET-08).",
-            "in": "header",
-            "name": "X-App-Version",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "App ENV_NAME (TR-NET-08).",
-            "in": "header",
-            "name": "X-App-Env",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Client device id (UUID or 8–64 of A–Z a–z 0–9 _ -).",
-            "in": "path",
-            "name": "deviceId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "UNAUTHENTICATED"
-          },
-          "426": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "UPGRADE_REQUIRED"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "RATE_LIMITED"
-          }
-        },
-        "security": [
-          {
-            "clerk": []
-          }
-        ],
-        "summary": "Remove the device on sign out",
-        "tags": [
-          "devices"
-        ]
-      },
-      "put": {
-        "operationId": "putDevice",
-        "parameters": [
-          {
-            "description": "App versionCode (TR-NET-08).",
-            "in": "header",
-            "name": "X-App-Version",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "App ENV_NAME (TR-NET-08).",
-            "in": "header",
-            "name": "X-App-Env",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Client device id (UUID or 8–64 of A–Z a–z 0–9 _ -).",
-            "in": "path",
-            "name": "deviceId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PutDeviceDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeviceDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "UNAUTHENTICATED"
-          },
-          "426": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "UPGRADE_REQUIRED"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "RATE_LIMITED"
-          }
-        },
-        "security": [
-          {
-            "clerk": []
-          }
-        ],
-        "summary": "Register or update an FCM token",
-        "tags": [
-          "devices"
         ]
       }
     },
@@ -5869,7 +5744,7 @@
             "clerk": []
           }
         ],
-        "summary": "Push toggles (BR-PSH-01)",
+        "summary": "Notification toggles (BR-PSH-01)",
         "tags": [
           "users"
         ]
@@ -5963,9 +5838,125 @@
             "clerk": []
           }
         ],
-        "summary": "Change push toggles",
+        "summary": "Change notification toggles",
         "tags": [
           "users"
+        ]
+      }
+    },
+    "/v1/me/notifications": {
+      "get": {
+        "operationId": "listNotifications",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextCursor of an earlier response. Omitted: only items from the last 24 hours are returned.",
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 50,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationListDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "CONSENT_REQUIRED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          }
+        ],
+        "summary": "Inbox items after a cursor, oldest first; the app shows them as local notifications",
+        "tags": [
+          "notifications"
         ]
       }
     },

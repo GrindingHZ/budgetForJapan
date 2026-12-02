@@ -3,9 +3,9 @@ import { DataSource } from 'typeorm';
 import { INSIGHTS_MONTHLY } from '../src/jobs/job-definitions';
 import { runJob } from '../src/jobs/job-runner';
 import { InsightsService } from '../src/modules/insights/insights.service';
-import { LogPushSender, PushSender } from '../src/modules/notifications/push-sender';
 import { AppConfig } from '../src/config/app-config';
 import { api, consentedUser, startApp } from './helpers/app';
+import { inbox } from './helpers/social';
 import { paymentData, upsert, uuidv7 } from './helpers/sync';
 
 const RAW = 'You have transferred RM 450.00 to ALI BIN ABU. Ref 7781';
@@ -79,11 +79,6 @@ describe('Insights (BR-INS, TC-INS-06/07)', () => {
 
   it('dev generate → list → one month with live facts; no raw text or person names', async () => {
     const { username, id } = await consentedUser(app, 'in');
-    await api(app, username)
-      .put('/v1/devices/device-ins-push-1')
-      .send({ fcmToken: `tok-${id}` })
-      .expect(200);
-    const sender = app.get<LogPushSender>(PushSender);
     await seedMonth(username, '2026-08');
 
     const gen = await api(app, username).post('/v1/dev/insights/2026-08/generate').expect(200);
@@ -97,8 +92,12 @@ describe('Insights (BR-INS, TC-INS-06/07)', () => {
       failed: 0,
     });
     // "Your August 2026 summary is ready" (spec 7.5).
-    expect(sender.sentTo(`tok-${id}`).map((m) => m.body)).toEqual([
-      'Your August 2026 summary is ready',
+    expect(await inbox(app, { id })).toEqual([
+      {
+        type: 'insight_ready',
+        body: 'Your August 2026 summary is ready',
+        target: { type: 'insight', id: '2026-08' },
+      },
     ]);
 
     const list = await api(app, username).get('/v1/insights').expect(200);

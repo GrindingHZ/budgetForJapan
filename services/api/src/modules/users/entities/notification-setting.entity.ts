@@ -1,7 +1,7 @@
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 import { TimestampedEntity } from '../../../database/base.entity';
 
-/** Push event types users can switch off (BR-PSH-01, spec 7.5). */
+/** Notification event types users can switch off (BR-PSH-01, spec 7.5). */
 export const NOTIFICATION_EVENTS = [
   'friend_request_received',
   'friend_request_accepted',

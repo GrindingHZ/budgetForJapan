@@ -57,14 +57,13 @@ or CORS is needed: the phone uploads with a pre-signed PUT and views with a pre-
 
 ## Configuration
 
-Locally nothing is required. Three optional secrets (put them in the repo root `.env` for compose,
+Locally nothing is required. Two optional secrets (put them in the repo root `.env` for compose,
 or export them for a host run):
 
 | Variable | Effect |
 | --- | --- |
 | `CLERK_SECRET_KEY` | Clerk auth. Without it the API starts but every authenticated route returns 401. |
 | `ANTHROPIC_API_KEY` | Uses Anthropic (`claude-haiku-5-5` for category guesses, `claude-opus-5-5` for insights). Empty: the built-in fake AI. |
-| `FCM_SERVICE_ACCOUNT_JSON` | Firebase service account JSON for push. Empty: push is off (messages are only logged). |
 
 In production (`NODE_ENV=production`) the API refuses to start unless these are set:
 
@@ -82,7 +81,7 @@ Optional everywhere:
 
 | Variable | Default |
 | --- | --- |
-| `ANTHROPIC_API_KEY`, `FCM_SERVICE_ACCOUNT_JSON` | unset (above) |
+| `ANTHROPIC_API_KEY` | unset (above) |
 | `CLERK_WEBHOOK_SECRET` | unset; svix secret for `POST /v1/webhooks/clerk` |
 | `CLERK_AUTHORIZED_PARTIES` | unset; comma-separated `azp` values to accept |
 | `CLERK_JWT_KEY` | unset; Clerk PEM public key for networkless token checks |
@@ -105,6 +104,14 @@ pre-signed PUT valid 15 minutes whose signature covers `Content-Type`. A PUT can
 size, so `POST /v1/posts` checks the stored object with HeadObject (exists, under the caller's
 prefix, ≤ 5 MB, JPEG/PNG) before using `photoKey`.
 
+## Notifications
+
+There is no push (ADR 0021). Other modules call `NotificationsService.notify(event, userIds,
+payload)`, which stores one `user_notifications` row per recipient with the spec 7.5 text, skipping
+users who turned the event off and throttling reactions to one per post per 10 minutes. The app
+reads `GET /v1/me/notifications?after=<cursor>` after each sync and shows new items as local
+notifications.
+
 ## Jobs
 
 The API process schedules the jobs (`@nestjs/schedule`, `Asia/Kuala_Lumpur`) in every environment
@@ -113,7 +120,7 @@ except tests:
 | Job | When | By hand |
 | --- | --- | --- |
 | `insights-monthly` | 00:30 on the 1st | `npm run job:insights` |
-| `cleanup-daily` (expired requests, tombstones, AI cache, push throttles, orphan photos) | 03:00 daily | `npm run job:cleanup` |
+| `cleanup-daily` (expired requests, tombstones, AI cache, reaction throttles, inbox items over 30 days, orphan photos) | 03:00 daily | `npm run job:cleanup` |
 | `account-deletion` | every 15 minutes | `npm run job:account-deletion` |
 
 Each run takes a Postgres advisory lock first, so several instances (or a run by hand) never run
@@ -140,8 +147,8 @@ AI contract run against the real API: `RUN_AI_CONTRACT=1 ANTHROPIC_API_KEY=sk-..
 ## Tests and dev auth
 
 The e2e suite signs in with an `X-Dev-User: <username>` header (the user is created on first use)
-instead of Clerk tokens, and gets two extra routes: `POST /v1/dev/insights/{month}/generate` and
-`POST /v1/dev/push-test`. This is switched on only in code, by the test helpers
+instead of Clerk tokens, and gets one extra route: `POST /v1/dev/insights/{month}/generate`.
+This is switched on only in code, by the test helpers
 (`startApp()` in `test/helpers/app.ts` passes `AppConfig.fromEnv(env, { devAuth: true })`). No
 environment variable enables it, and `AppConfig` refuses it when `NODE_ENV=production`.
 

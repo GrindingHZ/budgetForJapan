@@ -25,7 +25,7 @@ keys are sorted recursively and the file ends with a newline.
 - Auth: `Authorization: Bearer <Clerk session token>` on every non-public route.
 - Errors: `{"error": {"code", "message", "details"}}` with the codes in schema `ErrorCode`.
   Map codes, never messages.
-- Lists: `{items, nextCursor}`; `nextCursor` is null at the end.
+- Lists: `{items, nextCursor}`; `nextCursor` is null at the end (the notification inbox differs, below).
 
 ## Sync (spec 12.6 / 13.6)
 
@@ -68,7 +68,7 @@ keys are sorted recursively and the file ends with a newline.
   payments, priority order. `changedSinceWritten: true` → show "Written before later changes".
   Show the label "Summary written by AI from the facts below." for `summarySource: ai`.
   404 `NOT_FOUND` when there is no insight for that month.
-- Push event `insight_ready` ("Your <month> summary is ready") when a new insight is stored.
+- Inbox event `insight_ready` ("Your <month> summary is ready") when a new insight is stored.
 
 ## Social: friends, groups, posts, leaderboard (spec 7, 8, 13.4)
 
@@ -144,10 +144,23 @@ means "you can see it but only the owner/author may do this". Lists are `{items,
   rank, 1, 1, 3), then `ranked: false` members ("No payments yet this month", `rank: null`).
   Members only (404 otherwise).
 
-**Push (spec 7.5)**
+## Notification inbox (spec 7.5, ADR 0021)
 
-- Data payload `{type, id}`: `friend_request_received` (id = request id), `friend_request_accepted`
-  (id = the new friend's user id), `join_request` / `join_approved` (group id), `new_post` /
-  `reaction` (post id), `insight_ready` (month `YYYY-MM`). A data-only `{type: "sync"}` message
-  means "pull now". Reaction pushes are throttled to one per post per 10 minutes. Each type can be
-  switched off with `PATCH /v1/me/notification-settings`.
+There is no push. The server stores each alert in the recipient's inbox and the app shows new
+items as local notifications after it syncs.
+
+- `GET /v1/me/notifications?after=<cursor>&limit=1..50` (default 50) → `{items: [{id, type, title,
+  body, target, createdAt}], nextCursor}`, **oldest first** after the cursor. Needs consent (403
+  `CONSENT_REQUIRED`). Without `after` only items from the last 24 hours are returned, so a fresh
+  install does not replay old alerts.
+- `nextCursor` is the position after the last item: store it and send it as `after` next time.
+  It is null only when `items` is empty; then keep the cursor you had. A full page (`limit` items)
+  means more may follow: ask again with the new cursor. A malformed cursor is 400
+  `VALIDATION_FAILED`.
+- `type` and `target` (`{type, id}`, nullable): `friend_request_received` → `friends` + request id,
+  `friend_request_accepted` → `friends` + the new friend's user id, `join_request` /
+  `join_approved` → `group` + group id, `new_post` / `reaction` → `post` + post id,
+  `insight_ready` → `insight` + month `YYYY-MM`. `title` and `body` are ready to show; they never
+  contain raw bank notification text.
+- Reactions are throttled to one item per post per 10 minutes. Each type can be switched off with
+  `PATCH /v1/me/notification-settings` (off = nothing is stored). Items are deleted after 30 days.

@@ -7,7 +7,7 @@ import { CrowdDirectoryService } from '../src/modules/suggestions/crowd-director
 import { api, consentedUser, startApp, uname } from './helpers/app';
 import { paymentData, upsert, uuidv7 } from './helpers/sync';
 
-describe('Users, devices and account deletion', () => {
+describe('Users and account deletion', () => {
   let app: INestApplication;
   let ds: DataSource;
 
@@ -118,29 +118,6 @@ describe('Users, devices and account deletion', () => {
     await c.patch('/v1/me/notification-settings').send({ newPost: 'yes' }).expect(400);
   });
 
-  it("PUT/DELETE /v1/devices/{deviceId}; a token moves with the phone; other users' devices are untouched", async () => {
-    const a = uname('dva');
-    const b = uname('dvb');
-    const devA = uuidv7();
-    const put = await api(app, a)
-      .put(`/v1/devices/${devA}`)
-      .send({ fcmToken: 'tok-1', appVersion: '7' })
-      .expect(200);
-    expect(put.body).toMatchObject({ deviceId: devA, pushEnabled: true, appVersion: '7' });
-    expect(JSON.stringify(put.body)).not.toContain('tok-1');
-    const devB = uuidv7();
-    await api(app, b).put(`/v1/devices/${devB}`).send({ fcmToken: 'tok-1' }).expect(200);
-    expect(await ds.query(`SELECT id FROM devices WHERE fcm_token = 'tok-1'`)).toEqual([
-      { id: devB },
-    ]);
-    await api(app, b).put(`/v1/devices/${devB}`).send({ fcmToken: null }).expect(200);
-    await api(app, a).delete(`/v1/devices/${devB}`).expect(204);
-    expect(await ds.query(`SELECT 1 FROM devices WHERE id = $1`, [devB])).toHaveLength(1);
-    await api(app, b).delete(`/v1/devices/${devB}`).expect(204);
-    expect(await ds.query(`SELECT 1 FROM devices WHERE id = $1`, [devB])).toHaveLength(0);
-    await api(app, a).put('/v1/devices/bad id!').send({}).expect(400);
-  });
-
   it('DELETE /v1/me → 202 deleting; the job deletes everything and hands owned groups over (BR-ACC-08)', async () => {
     const owner = await consentedUser(app, 'del');
     const member = await consentedUser(app, 'mem');
@@ -179,6 +156,10 @@ describe('Users, devices and account deletion', () => {
       `INSERT INTO insights (user_id, month, facts, summary, summary_source) VALUES ($1, '2026-10', '[]', 's', 'template')`,
       [owner.id],
     );
+    await ds.query(
+      `INSERT INTO user_notifications (user_id, type, title, body) VALUES ($1, 'insight_ready', 'BoLui', 'x')`,
+      [owner.id],
+    );
     const key = `deleted shop ${Date.now()}`;
     await api(app, owner.username)
       .post('/v1/sync/push')
@@ -209,7 +190,7 @@ describe('Users, devices and account deletion', () => {
       ['friend_requests', 'from_user_id'],
       ['friendships', 'user_a_id'],
       ['notification_settings', 'user_id'],
-      ['devices', 'user_id'],
+      ['user_notifications', 'user_id'],
     ]) {
       expect(await ds.query(`SELECT 1 FROM ${table} WHERE ${col} = $1`, [owner.id])).toHaveLength(
         0,

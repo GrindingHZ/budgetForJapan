@@ -2,24 +2,25 @@ import {
   buildMessage,
   clip,
   formatRinggit,
-  isInvalidTokenCode,
   monthLabel,
   throttleKey,
   uniqueRecipients,
 } from '../notifications.rules';
 
 describe('notifications.rules (spec 7.5, BR-PSH-02)', () => {
-  it('builds every 7.5 text with {type, id} deep-link data', () => {
+  it('builds every 7.5 text with its deep-link target', () => {
     expect(
       buildMessage('friend_request_received', { fromName: 'Mei Ling', requestId: 'r1' }),
     ).toEqual({
       title: 'BoLui',
       body: 'Mei Ling wants to be friends',
-      data: { type: 'friend_request_received', id: 'r1' },
+      target: { type: 'friends', id: 'r1' },
     });
-    expect(buildMessage('friend_request_accepted', { byName: 'Aiman', userId: 'u2' }).body).toBe(
-      'Aiman accepted your friend request',
-    );
+    expect(buildMessage('friend_request_accepted', { byName: 'Aiman', userId: 'u2' })).toEqual({
+      title: 'BoLui',
+      body: 'Aiman accepted your friend request',
+      target: { type: 'friends', id: 'u2' },
+    });
     const join = buildMessage('join_request', {
       requesterName: 'Kev',
       groupName: 'Housemates',
@@ -27,7 +28,7 @@ describe('notifications.rules (spec 7.5, BR-PSH-02)', () => {
       requestId: 'j1',
     });
     expect(join.body).toBe('Kev asked to join Housemates');
-    expect(join.data).toEqual({ type: 'join_request', id: 'g1' });
+    expect(join.target).toEqual({ type: 'group', id: 'g1' });
     expect(buildMessage('join_approved', { groupName: 'Housemates', groupId: 'g1' }).body).toBe(
       'You joined Housemates',
     );
@@ -42,7 +43,7 @@ describe('notifications.rules (spec 7.5, BR-PSH-02)', () => {
     ).toEqual({
       title: 'BoLui',
       body: 'Mei Ling shared a payment: RM 12.50 at ZUS Coffee',
-      data: { type: 'new_post', id: 'p1' },
+      target: { type: 'post', id: 'p1' },
     });
     expect(
       buildMessage('new_post', {
@@ -54,8 +55,11 @@ describe('notifications.rules (spec 7.5, BR-PSH-02)', () => {
       }).body,
     ).toBe('A shared a payment: RM 1,500.00 from Acme');
     expect(
-      buildMessage('reaction', { reactorName: 'Aiman', othersCount: 4, postId: 'p1' }).body,
-    ).toBe('Aiman and 4 others reacted to your post');
+      buildMessage('reaction', { reactorName: 'Aiman', othersCount: 4, postId: 'p1' }),
+    ).toMatchObject({
+      body: 'Aiman and 4 others reacted to your post',
+      target: { type: 'post', id: 'p1' },
+    });
     expect(
       buildMessage('reaction', { reactorName: 'Aiman', othersCount: 1, postId: 'p1' }).body,
     ).toBe('Aiman and 1 other reacted to your post');
@@ -65,7 +69,7 @@ describe('notifications.rules (spec 7.5, BR-PSH-02)', () => {
     expect(buildMessage('insight_ready', { month: '2026-11' })).toEqual({
       title: 'BoLui',
       body: 'Your November 2026 summary is ready',
-      data: { type: 'insight_ready', id: '2026-11' },
+      target: { type: 'insight', id: '2026-11' },
     });
     expect(() => buildMessage('nope' as never, {} as never)).toThrow();
   });
@@ -83,7 +87,7 @@ describe('notifications.rules (spec 7.5, BR-PSH-02)', () => {
     expect(long.endsWith('…')).toBe(true);
   });
 
-  it('only reaction pushes are throttled, per post (TC-PSH-02)', () => {
+  it('only reaction notifications are throttled, per post (TC-PSH-02)', () => {
     expect(throttleKey('reaction', { reactorName: 'a', othersCount: 0, postId: 'p9' })).toBe(
       'reaction:p9',
     );
@@ -92,12 +96,5 @@ describe('notifications.rules (spec 7.5, BR-PSH-02)', () => {
 
   it('recipients are unique and exclude given users', () => {
     expect(uniqueRecipients(['a', 'b', 'a', '', 'c'], ['c'])).toEqual(['a', 'b']);
-  });
-
-  it('recognises dead-token FCM codes (TC-PSH-03)', () => {
-    expect(isInvalidTokenCode('messaging/registration-token-not-registered')).toBe(true);
-    expect(isInvalidTokenCode('messaging/invalid-registration-token')).toBe(true);
-    expect(isInvalidTokenCode('messaging/internal-error')).toBe(false);
-    expect(isInvalidTokenCode(undefined)).toBe(false);
   });
 });

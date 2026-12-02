@@ -17,7 +17,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { ERROR_CODES } from '../../../common/errors/error-codes';
-import { DEVICE_ID_PATTERN } from '../../devices/dto/device.dto';
 import {
   CURSOR_PATTERN,
   PULL_MAX_LIMIT,
@@ -34,6 +33,8 @@ import {
   PaymentSyncDataDto,
   PlanTargetsSyncDataDto,
 } from './sync-data.dto';
+
+const DEVICE_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
 
 const DATA_SCHEMAS = {
   oneOf: [

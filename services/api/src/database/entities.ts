@@ -1,5 +1,4 @@
 import { Category } from '../modules/categories/entities/category.entity';
-import { Device } from '../modules/devices/entities/device.entity';
 import { Block } from '../modules/friends/entities/block.entity';
 import { FriendRequest } from '../modules/friends/entities/friend-request.entity';
 import { Friendship } from '../modules/friends/entities/friendship.entity';
@@ -9,6 +8,7 @@ import { JoinRequest } from '../modules/groups/entities/join-request.entity';
 import { RemovedNotice } from '../modules/groups/entities/removed-notice.entity';
 import { Insight } from '../modules/insights/entities/insight.entity';
 import { PushThrottle } from '../modules/notifications/entities/push-throttle.entity';
+import { UserNotification } from '../modules/notifications/entities/user-notification.entity';
 import { Payment } from '../modules/payments/entities/payment.entity';
 import { PostAudience } from '../modules/posts/entities/post-audience.entity';
 import { Post } from '../modules/posts/entities/post.entity';
@@ -27,7 +27,6 @@ import { User } from '../modules/users/entities/user.entity';
 export const ENTITIES = [
   User,
   NotificationSetting,
-  Device,
   Payment,
   Category,
   PlanTarget,
@@ -49,4 +48,5 @@ export const ENTITIES = [
   Reaction,
   Insight,
   PushThrottle,
+  UserNotification,
 ];
