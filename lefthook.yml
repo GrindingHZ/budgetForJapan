@@ -31,7 +31,6 @@ pre-commit:
         - 'packages/api-contract/openapi.json'
         - '**/package-lock.json'
         - '**/CHANGELOG.md'
-        - '**/cdk.out/**'
       run: npx --no-install prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
 

@@ -42,8 +42,7 @@ body:
       options:
         - Local emulator (dev flavor)
         - Local USB phone (dev flavor)
-        - AWS dev (staging flavor)
-        - AWS prod (prod flavor)
+        - Production (prod flavor, Render)
         - CI
     validations:
       required: true

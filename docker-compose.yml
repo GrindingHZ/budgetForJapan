@@ -1,4 +1,5 @@
-# Local stack: Postgres, S3 (LocalStack) and the API. Secrets come from the root .env.
+# Local stack: Postgres, an S3 stand-in for Supabase Storage (LocalStack) and the API.
+# Secrets come from the root .env.
 name: bolui
 
 services:
@@ -23,7 +24,7 @@ services:
     restart: unless-stopped
     environment:
       SERVICES: s3
-      AWS_DEFAULT_REGION: ap-southeast-5
+      AWS_DEFAULT_REGION: ap-southeast-1
     ports:
       - '4566:4566'
     volumes:
@@ -43,6 +44,7 @@ services:
       DATABASE_URL: postgres://bolui:bolui@postgres:5432/bolui
       S3_ENDPOINT: http://localstack:4566
       S3_PUBLIC_ENDPOINT: http://10.0.2.2:4566 # the emulator's address for this machine
+      AWS_REGION: ap-southeast-1
       AWS_ACCESS_KEY_ID: test
       AWS_SECRET_ACCESS_KEY: test
       CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}

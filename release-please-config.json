@@ -58,12 +58,6 @@
       "component": "mobile",
       "package-name": "mobile",
       "changelog-path": "CHANGELOG.md"
-    },
-    "services/api": {
-      "release-type": "node",
-      "component": "api",
-      "package-name": "api",
-      "changelog-path": "CHANGELOG.md"
     }
   }
 }
