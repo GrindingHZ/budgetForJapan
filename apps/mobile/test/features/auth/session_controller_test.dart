@@ -123,7 +123,7 @@ void main() {
 
       // Sign out and in again: no consent, no username step.
       await ctl(c).signOut();
-      expect(hooks.events, ['in', 'out+device']);
+      expect(hooks.events, ['in', 'out']);
       expect(await SessionFlags.isSignedIn(app.prefs), isFalse);
       final updates = repo.updates.length;
       await ctl(c).verifyEmailCode('424242');

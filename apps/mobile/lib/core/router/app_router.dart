@@ -89,8 +89,8 @@ final List<RouteBase> _fullScreen = [
     builder: (_, s) =>
         ShareSheetScreen(paymentId: s.pathParameters['paymentId']!),
   ),
-  // Social (P5/P6): deep-link targets and their screens. `/friends` (push
-  // `friend_request_received`) is the Social tab with Friends open.
+  // Social (P5/P6): deep-link targets and their screens. `/friends`
+  // (notification `friend_request_received`) is the Social tab with Friends open.
   GoRoute(
     path: Routes.friends,
     redirect: (_, s) => Routes.socialTab(
@@ -132,7 +132,7 @@ final List<RouteBase> _fullScreen = [
 
 GoRouter buildRouter({String initialLocation = Routes.home}) => GoRouter(
   initialLocation: initialLocation,
-  // bolui:// links (QR, push, shared links) → app routes (deep_links.dart).
+  // bolui:// links (QR, shared links) → app routes (deep_links.dart).
   redirect: (_, state) => deepLinkLocation(state.uri),
   routes: [
     StatefulShellRoute.indexedStack(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/data/datasources/remote/account_remote.dart';
@@ -21,7 +23,7 @@ import '../../features/sync/domain/usecases/sync_scheduler.dart';
 import '../config/env.dart';
 import '../network/api_client.dart';
 import '../network/connectivity_watcher.dart';
-import '../push/push_inbox.dart';
+import 'notifications.dart';
 import 'providers.dart';
 
 /// Composition root of accounts (features/auth) and sync (features/sync).
@@ -124,7 +126,11 @@ final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
       if (ref.read(upgradeRequiredProvider)) {
         return const SyncReport(SyncOutcome.blocked);
       }
-      return engine.run();
+      final report = await engine.run();
+      if (report.outcome == SyncOutcome.ok) {
+        unawaited(ref.read(notificationPollerProvider).run());
+      }
+      return report;
     },
     clock: ref.watch(clockProvider),
   );
@@ -134,15 +140,6 @@ final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
 
 final backgroundSyncProvider = Provider<BackgroundSync>(
   (ref) => WorkmanagerBackgroundSync(backgroundSyncDispatcher),
-);
-
-final pushMessagingProvider = Provider<PushMessaging>(
-  (ref) => Env.fcmEnabled
-      ? FcmPushMessaging(
-          backgroundHandler: fcmBackgroundHandler,
-          inbox: ref.watch(pushInboxProvider),
-        )
-      : const NoPushMessaging(),
 );
 
 final connectivityWatcherProvider = Provider<ConnectivityWatcher>(
@@ -157,15 +154,13 @@ final appResumesProvider = Provider<Stream<void> Function()?>(
 final syncCoordinatorProvider = Provider<SyncCoordinator>((ref) {
   final c = SyncCoordinator(
     scheduler: ref.watch(syncSchedulerProvider),
-    api: ref.watch(syncApiProvider),
     store: ref.watch(syncStoreProvider),
-    appVersion: ref.watch(appVersionCodeProvider),
     connectivity: ref.watch(connectivityWatcherProvider),
     background: ref.watch(backgroundSyncProvider),
-    push: ref.watch(pushMessagingProvider),
+    onLeave: () => ref.read(notificationsRepositoryProvider).clearCursor(),
     resumes: ref.watch(appResumesProvider),
   );
-  ref.onDispose(() => c.onSignedOut(removeDevice: false));
+  ref.onDispose(c.stop);
   return c;
 });
 

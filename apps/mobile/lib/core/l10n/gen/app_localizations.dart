@@ -1273,7 +1273,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifIntro.
   ///
   /// In en, this message translates to:
-  /// **'Choose which push notifications BoLui sends to this phone.'**
+  /// **'Choose which notifications BoLui shows on this phone. They arrive when BoLui syncs: right away while it is open, otherwise within about 15 minutes.'**
   String get notifIntro;
 
   /// No description provided for @notifFriendRequestReceived.
@@ -1375,7 +1375,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifSignedOut.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to choose push notifications.'**
+  /// **'Sign in to choose notifications.'**
   String get notifSignedOut;
 
   /// No description provided for @notifTrackingNote.
@@ -1384,23 +1384,11 @@ abstract class AppLocalizations {
   /// **'\"Payment tracking stopped\" alerts come from this phone and are always on.'**
   String get notifTrackingNote;
 
-  /// No description provided for @notifPushOffNote.
+  /// No description provided for @notifChannelSocial.
   ///
   /// In en, this message translates to:
-  /// **'Push is not set up in this build. Your choices are saved for later.'**
-  String get notifPushOffNote;
-
-  /// No description provided for @pushOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get pushOpen;
-
-  /// No description provided for @pushNewMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'New notification'**
-  String get pushNewMessage;
+  /// **'Friends and groups'**
+  String get notifChannelSocial;
 
   /// No description provided for @updateInstalled.
   ///
@@ -1567,7 +1555,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyWhoBody.
   ///
   /// In en, this message translates to:
-  /// **'Only you see the bank notification text. It is never in a post, push, AI request, insight, crowd vote, log or analytics event. Other people see only your display name, username, the posts you share with them, reactions on those posts and group leaderboard totals.'**
+  /// **'Only you see the bank notification text. It is never in a post, notification, AI request, insight, crowd vote, log or analytics event. Other people see only your display name, username, the posts you share with them, reactions on those posts and group leaderboard totals.'**
   String get privacyWhoBody;
 
   /// No description provided for @privacyAiTitle.

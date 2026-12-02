@@ -1,12 +1,12 @@
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../../../../core/database/open_database.dart';
+import '../../../../core/di/notifications.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/di/session.dart';
-import 'platform_services.dart';
+import '../../domain/usecases/sync_engine.dart';
 
 /// TR-SYN-04: the workmanager callback (every 15 min with a network
 /// constraint). It runs in its own isolate: it opens the database, restores
@@ -19,13 +19,14 @@ void backgroundSyncDispatcher() {
   });
 }
 
-/// FCM data message `{type: "sync"}` while the app is in the background.
-@pragma('vm:entry-point')
-Future<void> fcmBackgroundHandler(RemoteMessage message) async {
-  if (isSyncMessage(message.data)) await runBackgroundSync();
-}
+/// No session controller in this isolate: the user is the cached profile.
+final backgroundNotificationUser = notificationUserProvider.overrideWith(
+  (ref) =>
+      () async => (await ref.read(sessionStoreProvider).cachedMe())?.id,
+);
 
-/// One sync outside the UI. Signed out (or no consent): nothing to do.
+/// One sync outside the UI, then the new notifications. Signed out (or no
+/// consent): nothing to do.
 Future<SyncRunResultCode> runBackgroundSync({
   ProviderContainer Function()? makeContainer,
 }) async {
@@ -42,6 +43,7 @@ Future<SyncRunResultCode> runBackgroundSync({
               onUnauthorized: () async {},
             ),
           ),
+          backgroundNotificationUser,
         ],
       );
   try {
@@ -52,6 +54,9 @@ Future<SyncRunResultCode> runBackgroundSync({
       return SyncRunResultCode.signedOut;
     }
     final report = await container.read(syncEngineProvider).run();
+    if (report.outcome == SyncOutcome.ok) {
+      await container.read(notificationPollerProvider).run();
+    }
     return SyncRunResultCode.values.byName(report.outcome.name);
   } catch (_) {
     return SyncRunResultCode.failed;

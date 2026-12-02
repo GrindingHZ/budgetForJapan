@@ -70,21 +70,21 @@ void main() {
     expect(find.byKey(const Key('leaderboard')), findsOneWidget);
   });
 
-  appTest('/friends (push friend_request_received) opens Social → Friends', (
-    tester,
-    app,
-  ) async {
-    await existingUser(app);
-    s.friends.incoming.add(request('r1', user('meiling', name: 'Mei Ling')));
-    await pumpAppRouter(
-      tester,
-      app,
-      location: '/friends?tab=requests',
-      extra: s.overrides,
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('friend-accept-r1')), findsOneWidget);
-  });
+  appTest(
+    '/friends (notification friend_request_received) opens Social → Friends',
+    (tester, app) async {
+      await existingUser(app);
+      s.friends.incoming.add(request('r1', user('meiling', name: 'Mei Ling')));
+      await pumpAppRouter(
+        tester,
+        app,
+        location: '/friends?tab=requests',
+        extra: s.overrides,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('friend-accept-r1')), findsOneWidget);
+    },
+  );
 
   appTest('the Social tab shows the feed when signed in', (tester, app) async {
     await existingUser(app);

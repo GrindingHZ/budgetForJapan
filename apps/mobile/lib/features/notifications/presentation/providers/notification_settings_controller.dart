@@ -23,7 +23,7 @@ class NotificationSettingsController
 
   /// Sets [event] to [on]. Returns false (and rolls the toggle back) when the
   /// server did not save it.
-  Future<bool> toggle(PushEvent event, bool on) async {
+  Future<bool> toggle(NotificationEvent event, bool on) async {
     final current = state.value;
     if (current == null || current.isOn(event) == on) return true;
     state = AsyncData(current.withEvent(event, on));

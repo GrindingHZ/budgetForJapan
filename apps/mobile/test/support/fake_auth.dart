@@ -151,6 +151,5 @@ class RecordingHooks implements SessionHooks {
   Future<void> onSignedIn() async => events.add('in');
 
   @override
-  Future<void> onSignedOut({required bool removeDevice}) async =>
-      events.add(removeDevice ? 'out+device' : 'out');
+  Future<void> onSignedOut() async => events.add('out');
 }

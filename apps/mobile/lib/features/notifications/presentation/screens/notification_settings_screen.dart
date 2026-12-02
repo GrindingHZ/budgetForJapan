@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/config/env.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
@@ -10,23 +9,32 @@ import '../../domain/entities/notification_settings.dart';
 import '../providers/notification_settings_controller.dart';
 
 /// The title and hint of each toggle (spec 7.5 events).
-(String, String) pushEventTexts(AppLocalizations l, PushEvent e) => switch (e) {
-  PushEvent.friendRequestReceived => (
+(String, String) notificationEventTexts(
+  AppLocalizations l,
+  NotificationEvent e,
+) => switch (e) {
+  NotificationEvent.friendRequestReceived => (
     l.notifFriendRequestReceived,
     l.notifFriendRequestReceivedHint,
   ),
-  PushEvent.friendRequestAccepted => (
+  NotificationEvent.friendRequestAccepted => (
     l.notifFriendRequestAccepted,
     l.notifFriendRequestAcceptedHint,
   ),
-  PushEvent.joinRequest => (l.notifJoinRequest, l.notifJoinRequestHint),
-  PushEvent.joinApproved => (l.notifJoinApproved, l.notifJoinApprovedHint),
-  PushEvent.newPost => (l.notifNewPost, l.notifNewPostHint),
-  PushEvent.reaction => (l.notifReaction, l.notifReactionHint),
-  PushEvent.insightReady => (l.notifInsightReady, l.notifInsightReadyHint),
+  NotificationEvent.joinRequest => (l.notifJoinRequest, l.notifJoinRequestHint),
+  NotificationEvent.joinApproved => (
+    l.notifJoinApproved,
+    l.notifJoinApprovedHint,
+  ),
+  NotificationEvent.newPost => (l.notifNewPost, l.notifNewPostHint),
+  NotificationEvent.reaction => (l.notifReaction, l.notifReactionHint),
+  NotificationEvent.insightReady => (
+    l.notifInsightReady,
+    l.notifInsightReadyHint,
+  ),
 };
 
-/// Settings → Notifications: one switch per push event (BR-PSH-01).
+/// Settings → Notifications: one switch per event (BR-PSH-01).
 class NotificationSettingsScreen extends ConsumerWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -49,7 +57,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
       ),
     );
 
-    Future<void> toggle(PushEvent e, bool on) async {
+    Future<void> toggle(NotificationEvent e, bool on) async {
       final messenger = ScaffoldMessenger.of(context);
       final ok = await ref
           .read(notificationSettingsProvider.notifier)
@@ -96,18 +104,16 @@ class NotificationSettingsScreen extends ConsumerWidget {
             : ListView(
                 children: [
                   note(l.notifIntro),
-                  for (final e in PushEvent.values)
+                  for (final e in NotificationEvent.values)
                     SwitchListTile(
                       key: Key('notif-${e.wireName}'),
                       value: s.isOn(e),
-                      title: Text(pushEventTexts(l, e).$1),
-                      subtitle: Text(pushEventTexts(l, e).$2),
+                      title: Text(notificationEventTexts(l, e).$1),
+                      subtitle: Text(notificationEventTexts(l, e).$2),
                       onChanged: (on) => toggle(e, on),
                     ),
                   const Divider(),
                   note(l.notifTrackingNote),
-                  if (!Env.fcmEnabled)
-                    note(l.notifPushOffNote, key: const Key('notif-push-off')),
                 ],
               ),
       ),

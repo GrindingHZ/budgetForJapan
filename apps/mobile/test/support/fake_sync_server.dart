@@ -201,8 +201,6 @@ class FakeSyncApi implements SyncApi {
   int pushes = 0;
   int pulls = 0;
   final pullSince = <String?>[];
-  final putDevices = <String>[];
-  final deletedDevices = <String>[];
 
   /// Runs before a push is applied (to edit a row while it is in flight).
   Future<void> Function()? beforePush;
@@ -239,21 +237,5 @@ class FakeSyncApi implements SyncApi {
     pulls++;
     pullSince.add(since);
     return server.pull(since, limit);
-  }
-
-  @override
-  Future<void> putDevice(
-    String deviceId, {
-    String? fcmToken,
-    required String appVersion,
-  }) async {
-    _check();
-    putDevices.add(deviceId);
-  }
-
-  @override
-  Future<void> deleteDevice(String deviceId) async {
-    _check();
-    deletedDevices.add(deviceId);
   }
 }

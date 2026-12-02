@@ -37,7 +37,7 @@ abstract final class Routes {
   static String group(String id) => '/groups/$id';
   static const insights = '/me/insights';
 
-  /// One month of Insights, [month] = `YYYY-MM` (push `insight_ready`).
+  /// One month of Insights, [month] = `YYYY-MM` (notification `insight_ready`).
   static String insightMonth(String month) => '$insights/$month';
 
   // Settings.

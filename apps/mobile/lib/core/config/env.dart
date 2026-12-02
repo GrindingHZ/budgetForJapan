@@ -22,10 +22,6 @@ abstract final class Env {
 
   static bool get isProd => envName == 'prod';
 
-  /// FCM is optional until a Firebase project exists: only builds with
-  /// `--dart-define=FCM_ENABLED=true` (and a google-services.json) start it.
-  static const bool fcmEnabled = bool.fromEnvironment('FCM_ENABLED');
-
   /// TR-NET-11: non-prod builds show a banner with ENV_NAME and the API host.
   static bool get showBanner => !isProd;
 

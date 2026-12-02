@@ -41,23 +41,4 @@ class SyncRemote implements SyncApi {
         );
         return SyncDto.pullResponse(r.data!);
       });
-
-  @override
-  Future<void> putDevice(
-    String deviceId, {
-    String? fcmToken,
-    required String appVersion,
-  }) => guardApi(() async {
-    await _dio.put<Object?>(
-      ApiEndpoints.putDevice.path({'deviceId': deviceId}),
-      data: SyncDto.putDevice(fcmToken: fcmToken, appVersion: appVersion),
-    );
-  });
-
-  @override
-  Future<void> deleteDevice(String deviceId) => guardApi(() async {
-    await _dio.delete<Object?>(
-      ApiEndpoints.deleteDevice.path({'deviceId': deviceId}),
-    );
-  });
 }

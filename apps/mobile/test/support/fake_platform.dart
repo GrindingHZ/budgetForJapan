@@ -109,7 +109,10 @@ class FakeDeviceControl implements DeviceControl {
   Future<bool> notificationsAllowed() async => true;
 
   @override
-  Future<bool> requestNotificationPermission() async => true;
+  Future<bool> requestNotificationPermission() async {
+    calls.add('requestNotificationPermission');
+    return true;
+  }
 
   @override
   Future<void> openAppNotificationSettings() async =>

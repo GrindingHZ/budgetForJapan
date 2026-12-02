@@ -665,7 +665,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifIntro =>
-      'Choose which push notifications BoLui sends to this phone.';
+      'Choose which notifications BoLui shows on this phone. They arrive when BoLui syncs: right away while it is open, otherwise within about 15 minutes.';
 
   @override
   String get notifFriendRequestReceived => 'Friend requests';
@@ -718,21 +718,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifLoadFailed => 'Couldn\'t load your notification settings.';
 
   @override
-  String get notifSignedOut => 'Sign in to choose push notifications.';
+  String get notifSignedOut => 'Sign in to choose notifications.';
 
   @override
   String get notifTrackingNote =>
       '\"Payment tracking stopped\" alerts come from this phone and are always on.';
 
   @override
-  String get notifPushOffNote =>
-      'Push is not set up in this build. Your choices are saved for later.';
-
-  @override
-  String get pushOpen => 'Open';
-
-  @override
-  String get pushNewMessage => 'New notification';
+  String get notifChannelSocial => 'Friends and groups';
 
   @override
   String updateInstalled(String version, String code) {
@@ -833,7 +826,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyWhoBody =>
-      'Only you see the bank notification text. It is never in a post, push, AI request, insight, crowd vote, log or analytics event. Other people see only your display name, username, the posts you share with them, reactions on those posts and group leaderboard totals.';
+      'Only you see the bank notification text. It is never in a post, notification, AI request, insight, crowd vote, log or analytics event. Other people see only your display name, username, the posts you share with them, reactions on those posts and group leaderboard totals.';
 
   @override
   String get privacyAiTitle => 'AI';

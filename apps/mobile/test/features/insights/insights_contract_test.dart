@@ -7,12 +7,14 @@ import 'package:bolui/features/insights/data/datasources/remote/insights_remote.
 import 'package:bolui/features/insights/data/models/insight_dto.dart';
 import 'package:bolui/features/insights/domain/entities/insight.dart';
 import 'package:bolui/features/notifications/data/datasources/remote/notification_settings_remote.dart';
+import 'package:bolui/features/notifications/data/datasources/remote/notifications_remote.dart';
+import 'package:bolui/features/notifications/data/models/app_notification_dto.dart';
 import 'package:bolui/features/notifications/data/models/notification_settings_dto.dart';
 import 'package:bolui/features/notifications/domain/entities/notification_settings.dart';
 
 import '../../support/http_spy.dart';
 
-/// ADR 0004: insights and notification settings against openapi.json.
+/// ADR 0004: insights and notifications against openapi.json.
 void main() {
   final spec =
       jsonDecode(
@@ -33,6 +35,7 @@ void main() {
     for (final e in [
       ApiEndpoints.listInsights,
       ApiEndpoints.getInsight,
+      ApiEndpoints.listNotifications,
       ApiEndpoints.getNotificationSettings,
       ApiEndpoints.updateNotificationSettings,
     ]) {
@@ -49,7 +52,72 @@ void main() {
         if ((p as Map)['in'] == 'query') p['name'],
     };
     expect(query, containsAll(['cursor', 'limit']));
+    final notifQuery = {
+      for (final p
+          in (paths['/v1/me/notifications']!['get']! as Map)['parameters']
+              as List)
+        if ((p as Map)['in'] == 'query') p['name'],
+    };
+    expect(notifQuery, containsAll(['after', 'limit']));
   });
+
+  test('notification DTO fields match the contract', () {
+    expect(
+      props(AppNotificationDto.listSchema),
+      AppNotificationDto.listFields.toSet(),
+    );
+    expect(
+      props(AppNotificationDto.itemSchema),
+      AppNotificationDto.itemFields.toSet(),
+    );
+    expect(
+      props(AppNotificationDto.targetSchema),
+      AppNotificationDto.targetFields.toSet(),
+    );
+    final targets = (schemas['NotificationTargetType']!['enum']! as List)
+        .cast<String>();
+    expect(targets.toSet(), {'post', 'group', 'friends', 'insight'});
+  });
+
+  test(
+    'the notifications remote sends after and limit and reads a page',
+    () async {
+      final spy = HttpSpy(
+        respond: (_) async => {
+          'items': [
+            {
+              'id': 'n1',
+              'type': 'friend_request_received',
+              'title': 'BoLui',
+              'body': 'Mei Ling wants to be friends',
+              'target': {'type': 'friends', 'id': 'r1'},
+              'createdAt': '2026-11-30T04:00:00.000Z',
+            },
+            {
+              'id': 'n2',
+              'type': 'insight_ready',
+              'title': 'BoLui',
+              'body': 'Your October summary is ready',
+              'target': null,
+              'createdAt': '2026-11-30T05:00:00.000Z',
+            },
+          ],
+          'nextCursor': 'c2',
+        },
+      );
+      final page = await NotificationsRemote(
+        spy.dio(),
+      ).list(after: 'c1', limit: 50);
+      expect(spy.requests.single.path, '/v1/me/notifications');
+      expect(spy.requests.single.query, {'after': 'c1', 'limit': 50});
+      expect(page.nextCursor, 'c2');
+      expect(page.items.first.target!.type, 'friends');
+      expect(page.items.first.target!.id, 'r1');
+      expect(page.items.first.title, 'BoLui');
+      expect(page.items.last.target, isNull);
+      expect(page.items.last.createdAt, DateTime.utc(2026, 11, 30, 5));
+    },
+  );
 
   test('insight DTO fields match the contract', () {
     expect(props(InsightDto.listSchema), InsightDto.listFields.toSet());
@@ -128,8 +196,8 @@ void main() {
       },
     );
     final remote = NotificationSettingsRemote(spy.dio());
-    expect((await remote.get()).isOn(PushEvent.reaction), isFalse);
-    await remote.update({PushEvent.reaction: false});
+    expect((await remote.get()).isOn(NotificationEvent.reaction), isFalse);
+    await remote.update({NotificationEvent.reaction: false});
     expect(spy.requests.last.method, 'PATCH');
     expect(spy.requests.last.path, '/v1/me/notification-settings');
     expect(spy.requests.last.body, {'reaction': false});

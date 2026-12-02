@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'capture_main.dart' as capture;
 import 'core/database/open_database.dart';
+import 'core/di/notifications.dart';
 import 'core/di/providers.dart';
 import 'core/di/repositories.dart';
 import 'core/di/session.dart';
@@ -14,7 +15,7 @@ import 'core/router/routes.dart';
 import 'core/widgets/env_banner.dart';
 import 'core/widgets/server_notice_banner.dart';
 import 'features/auth/presentation/providers/session_controller.dart';
-import 'features/notifications/presentation/widgets/push_listener.dart';
+import 'features/notifications/presentation/widgets/notification_tap_listener.dart';
 
 /// The headless capture engine's entry point. Native `DartEntrypoint(path,
 /// "captureMain")` looks only in the root library, so this forwards to the
@@ -37,6 +38,7 @@ Future<void> main() async {
   // Restores the session; when signed in with consent, sync starts (P3).
   container.read(sessionControllerProvider);
   container.read(onlineFeaturesEnabledProvider);
+  await deliverLaunchTap(container);
   runApp(
     UncontrolledProviderScope(container: container, child: const BoLuiApp()),
   );
@@ -62,8 +64,7 @@ class BoLuiApp extends ConsumerWidget {
     builder: (context, child) => EnvBanner(
       child: ServerNoticeBanner(
         onUpdateTap: () => ref.read(routerProvider).push(Routes.updates),
-        // TR-PSH-10: pushes in front and taps on a push.
-        child: PushListener(
+        child: NotificationTapListener(
           onOpen: (location) => ref.read(routerProvider).push(location),
           child: child ?? const SizedBox(),
         ),

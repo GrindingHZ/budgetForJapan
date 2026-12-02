@@ -28,8 +28,20 @@ Keys: `API_BASE_URL`, `CLERK_PUBLISHABLE_KEY`, `ENV_NAME` (`dev` or `prod`; dev 
 environment banner), `RELEASES_MANIFEST_URL` (self-updater `latest.json`; every file points at
 the latest GitHub Release).
 
-Push is optional: build with `--dart-define=FCM_ENABLED=true` and a `google-services.json` to turn
-on FCM. Without it the app syncs on saves, start/resume, network back and every 15 min.
+The app syncs on saves, start/resume, network back and every 15 min (workmanager in the
+background).
+
+## Notifications
+
+There is no push service. After each successful sync the app fetches
+`GET /v1/me/notifications?after=<cursor>` and shows each new item as a local notification on the
+"Friends and groups" channel; a tap opens the post, group, friend requests or monthly summary. So
+notifications arrive right away while the app is open and within about 15 minutes when it is in
+the background (Android may delay background work further in Doze or with battery restrictions).
+The cursor is kept per signed-in user and cleared on sign out; the first fetch after sign-in shows
+only the last 24 hours. Android 13+ asks once for the notification permission when online features
+turn on; if it is denied, the app works the same without notifications. Settings → Notifications
+chooses which events the server creates.
 
 ## Run against the local API
 

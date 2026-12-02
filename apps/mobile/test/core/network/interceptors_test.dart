@@ -251,9 +251,9 @@ void main() {
 
   test('ApiEndpoint fills and encodes path parameters', () {
     expect(
-      ApiEndpoints.putDevice.path({'deviceId': 'a b'}),
-      '/v1/devices/a%20b',
+      ApiEndpoints.getInsight.path({'month': 'a b'}),
+      '/v1/insights/a%20b',
     );
-    expect(() => ApiEndpoints.putDevice.path(), throwsArgumentError);
+    expect(() => ApiEndpoints.getInsight.path(), throwsArgumentError);
   });
 }

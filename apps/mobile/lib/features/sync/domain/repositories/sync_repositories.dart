@@ -1,22 +1,12 @@
 import '../entities/sync_models.dart';
 
-/// The sync routes (POST /v1/sync/push, GET /v1/sync/pull, devices). Throws
+/// The sync routes (POST /v1/sync/push, GET /v1/sync/pull). Throws
 /// `Failure`s (ApiFailure with the code, NetworkFailure without a response).
 abstract interface class SyncApi {
   Future<List<PushResult>> push(String deviceId, List<OutboxEntry> changes);
 
   /// [since] null pulls from the start.
   Future<PullPage> pull({String? since, required int limit});
-
-  /// TR-PSH-10: PUT /v1/devices/{deviceId}.
-  Future<void> putDevice(
-    String deviceId, {
-    String? fcmToken,
-    required String appVersion,
-  });
-
-  /// BR-ACC-07: DELETE /v1/devices/{deviceId} on sign out.
-  Future<void> deleteDevice(String deviceId);
 }
 
 /// The local side of sync: outbox, synced tables and sync_state.

@@ -7,18 +7,6 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Firebase (push) is optional: the Google Services plugin runs only when at least one
-// flavor has src/<flavor>/google-services.json. A flavor without the file still builds,
-// with a warning, and the app keeps push off unless built with FCM_ENABLED=true.
-val firebaseConfigured = listOf("dev", "prod").any { file("src/$it/google-services.json").exists() }
-if (firebaseConfigured) {
-    apply(plugin = "com.google.gms.google-services")
-    extensions.configure<com.google.gms.googleservices.GoogleServicesPlugin.GoogleServicesPluginConfig> {
-        missingGoogleServicesStrategy =
-            com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.WARN
-    }
-}
-
 // Release signing (15.6): android/key.properties (storeFile, storePassword, keyAlias,
 // keyPassword) when present, written by CI; otherwise the debug key, so local
 // release builds still work. Never commit key.properties or the keystore.
@@ -40,6 +28,8 @@ android {
     }
 
     compileOptions {
+        // flutter_local_notifications needs desugaring.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -70,8 +60,7 @@ android {
 
     // TR-NET-02: two flavors with their own application id and app name, so
     // both can sit on one phone and test data never mixes with real data.
-    // Each flavor has its own network_security_config.xml (TR-NET-03) and,
-    // once the Firebase projects exist, its own google-services.json.
+    // Each flavor has its own network_security_config.xml (TR-NET-03).
     flavorDimensions += "env"
     productFlavors {
         create("dev") {
@@ -108,6 +97,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("androidx.core:core-ktx:1.13.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
