@@ -34,17 +34,6 @@ Test emails such as `you+clerk_test@example.com` accept the code `424242`.
 2. Set `ANTHROPIC_API_KEY` in `.env`. Without it the API uses a built-in fake.
 3. Check the real API once: `cd services/api && RUN_AI_CONTRACT=1 ANTHROPIC_API_KEY=… npx jest src/modules/ai/__tests__/anthropic.contract.spec.ts`.
 
-## Firebase (push)
-
-The dev app uses a `bolui-dev` project; prod uses `bolui-prod`.
-
-1. Create the project and add the Android app `my.bolui.app.dev`.
-2. Copy `google-services.json` to `apps/mobile/android/app/src/dev/`.
-3. Project settings → Service accounts → generate a key, then add it to `.env` on one line:
-   `echo "FCM_SERVICE_ACCOUNT_JSON='$(jq -c . key.json)'" >> .env`
-4. Run the app with push on: `fvm flutter run --flavor dev --dart-define-from-file=env/local.json --dart-define=FCM_ENABLED=true`.
-
-For prod, add `my.bolui.app` to `bolui-prod`, put its file in `src/prod/`, and its service-account key in Render (`FCM_SERVICE_ACCOUNT_JSON`).
 
 ## Android release key
 
