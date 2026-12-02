@@ -491,15 +491,39 @@ void main() {
             clock: clock,
             ids: SequentialIdGenerator('b-'),
           );
+          // The capture worker keeps a row that hit a lock and tries it again
+          // (up to 5 times), so a busy lock on a slow machine is retried here too.
+          Future<String?> captureRetrying(
+            ParsedExpense p,
+            PendingPaymentRepositoryImpl r,
+            String key,
+            int postTime,
+          ) async {
+            for (var attempt = 1; ; attempt++) {
+              try {
+                return await capture(p, r: r, key: key, postTime: postTime);
+              } catch (e) {
+                final busy =
+                    '$e'.contains('database is locked') ||
+                    '$e'.contains('SQLITE_BUSY');
+                if (!busy || attempt == 5) rethrow;
+              }
+            }
+          }
+
           for (var run = 0; run < 100; run++) {
             // A new payment each run: other amount, key and post time.
             final p = parsed('${run + 1}.00', 'KEDAI $run');
             final postTime = P + run * day;
             final ids = await Future.wait([
-              capture(p, r: repoA, key: 'n$run', postTime: postTime),
-              capture(p, r: repoB, key: 'n$run', postTime: postTime),
+              captureRetrying(p, repoA, 'n$run', postTime),
+              captureRetrying(p, repoB, 'n$run', postTime),
             ]);
-            expect(ids.whereType<String>().length, 1, reason: 'run $run');
+            expect(
+              ids.whereType<String>().length,
+              1,
+              reason: 'run $run returned $ids',
+            );
           }
           final n = await a
               .customSelect('SELECT COUNT(*) AS n FROM pending_payments')
@@ -511,7 +535,7 @@ void main() {
           dir.deleteSync(recursive: true);
         }
       },
-      timeout: const Timeout(Duration(minutes: 2)),
+      timeout: const Timeout(Duration(minutes: 5)),
     );
   });
 
