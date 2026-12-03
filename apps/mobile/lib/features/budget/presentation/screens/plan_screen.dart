@@ -222,7 +222,8 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
         valueDetail: target == null ? null : l.planOfTarget(Money.rm(target)),
         meter: income ? meterOf(line) : null,
         color: line.status == BucketStatus.over ? c.fgNegative : b.color(c),
-        detail: income ? [percentText(l, line), ?left].join(' · ') : null,
+        // What is left says more than the share; the pill gives the status.
+        detail: income ? left ?? percentText(l, line) : null,
         detailKey: Key('percent-${b.name}'),
         pill: words == null
             ? null
@@ -383,9 +384,8 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
           ListCell(
             key: const Key('plan-uncategorized'),
             media: warn,
-            title:
-                '${l.planUncategorized(s.uncategorizedSpentCount)} · '
-                '${Money.rm(s.uncategorizedSpent)}',
+            title: l.planUncategorized(s.uncategorizedSpentCount),
+            description: Money.rm(s.uncategorizedSpent),
             end: TertiaryButton(
               label: l.categorise,
               compact: true,

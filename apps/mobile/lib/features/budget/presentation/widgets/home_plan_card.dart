@@ -40,8 +40,15 @@ class HomePlanCard extends ConsumerWidget {
         value: amount,
         meter: planned ? meterOf(line) : null,
         color: line.status == BucketStatus.over ? c.fgNegative : b.color(c),
-        detail: planned ? [percentText(l, line), ?words].join(' · ') : null,
+        // Status first, in its colour; the share of the target on the right.
+        detail: planned ? sentenceCase(words ?? percentText(l, line)) : null,
         detailColor: statusColor(c, line.status),
+        pill: planned && words != null
+            ? Text(
+                percentText(l, line),
+                style: AppText.money(AppText.label2).copyWith(color: c.fgMuted),
+              )
+            : null,
         onTap: open,
         chevron: true,
       );
