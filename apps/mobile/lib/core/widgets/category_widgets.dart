@@ -4,25 +4,13 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../features/categories/domain/entities/category.dart';
 import '../l10n/l10n.dart';
 import '../theme/tokens.dart';
+import 'category_icons.dart';
 import 'ui/ui.dart';
 
-/// The icon of a category: by its canonical id (a custom one that "works
-/// like" a default borrows that icon), else a tag.
-IconData categoryIcon(Category? category) {
-  if (category == null) return PhosphorIconsRegular.question;
-  return switch (category.canonicalId ?? category.id) {
-    'food' => PhosphorIconsRegular.forkKnife,
-    'groceries' => PhosphorIconsRegular.shoppingCart,
-    'transport' => PhosphorIconsRegular.bus,
-    'bills' => PhosphorIconsRegular.receipt,
-    'shopping' => PhosphorIconsRegular.shoppingBag,
-    'savings' => PhosphorIconsRegular.piggyBank,
-    'other' => PhosphorIconsRegular.dotsThreeCircle,
-    'income' => PhosphorIconsRegular.wallet,
-    'refund' => PhosphorIconsRegular.arrowCounterClockwise,
-    _ => PhosphorIconsRegular.tag,
-  };
-}
+/// The icon of a category ([CategoryIcons]); a question mark for none.
+IconData categoryIcon(Category? category) => category == null
+    ? PhosphorIconsRegular.question
+    : CategoryIcons.of(category.canonicalId);
 
 /// The colour of a category (grey when there is none).
 Color categoryColor(Category? category) =>
