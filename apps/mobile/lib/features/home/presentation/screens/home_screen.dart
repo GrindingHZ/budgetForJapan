@@ -16,10 +16,11 @@ import '../providers/home_providers.dart';
 import '../widgets/spend_header.dart';
 import '../widgets/tracking_pill.dart';
 
-/// Home (spec 10.1): search, tracking status, what was spent with its chart,
-/// the payments to check, this month's 50/30/20 (a slot the budget feature
-/// fills), the monthly summary teaser and the latest payments. Add payment and
-/// Check payments stay pinned at the bottom.
+/// Home (spec 10.1), "Am I OK this month?": search and Add payment, tracking
+/// status, what is left to spend (or what was spent) with its chart, this
+/// month's 50/30/20 (a slot the budget feature fills), the monthly summary
+/// promo and the latest payments. Payments to check live in the navigation
+/// island, so Home has no banner or pinned Check for them.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -28,7 +29,6 @@ class HomeScreen extends ConsumerWidget {
     final l = context.l10n;
     final c = context.colors;
     final status = ref.watch(trackingStatusProvider).value;
-    final waiting = ref.watch(waitingCountProvider).value ?? 0;
     final latest = ref.watch(latestPaymentsProvider);
     final categories = ref.watch(categoryMapProvider);
     final planCard = ref.watch(homePlanCardSlotProvider);
@@ -50,29 +50,19 @@ class HomeScreen extends ConsumerWidget {
             child: BoLuiMark(size: 28, color: c.fgPrimary),
           ),
         ),
-      ),
-      bottomNavigationBar: Material(
-        color: c.bg,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.gutter,
-            AppSpace.s8,
-            AppSpace.gutter,
-            AppSpace.s12,
-          ),
-          child: ButtonPair(
-            primary: PrimaryButton(
+        // Most payments arrive by themselves; a typed one (cash) is an
+        // occasional action, so it sits with search rather than pinned.
+        actions: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: AppSpace.s12),
+            child: CircleIconButton(
               key: const Key('home-add-payment'),
-              label: l.addPayment,
+              icon: PhosphorIconsBold.plus,
+              tooltip: l.addPayment,
               onPressed: () => context.pushOnce(Routes.addPayment),
             ),
-            secondary: SecondaryButton(
-              key: const Key('home-check-payments'),
-              label: l.homeCheck,
-              onPressed: () => context.pushOnce(Routes.checkPayments),
-            ),
           ),
-        ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(trackingStatusProvider),
@@ -94,18 +84,11 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpace.s16),
             ],
-            const SpendHeader(),
-            const SizedBox(height: AppSpace.s16),
-            if (waiting > 0)
-              ListCell.navigation(
-                key: const Key('waiting-card'),
-                media: const IconCircle.primary(
-                  PhosphorIconsRegular.handSwipeRight,
-                ),
-                title: l.waitingCount(waiting),
-                description: l.homeWaitingBody,
-                onTap: () => context.pushOnce(Routes.checkPayments),
-              ),
+            // Before the first payment the empty state says it all.
+            if (!noPayments) ...[
+              const SpendHeader(),
+              const SizedBox(height: AppSpace.s16),
+            ],
             if (!noPayments) ...[
               ?planCard?.call(context),
               ?insightCard?.call(context),
@@ -125,9 +108,11 @@ class HomeScreen extends ConsumerWidget {
                   ? [
                       EmptyState(
                         key: const Key('home-empty'),
-                        icon: PhosphorIconsRegular.receipt,
+                        illustration: BoLuiIllustration.spending,
                         title: l.homeEmptyTitle,
                         body: l.noPaymentsYet,
+                        actionLabel: l.addPayment,
+                        onAction: () => context.pushOnce(Routes.addPayment),
                       ),
                     ]
                   : [

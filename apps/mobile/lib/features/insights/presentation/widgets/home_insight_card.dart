@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
@@ -45,7 +44,7 @@ class HomeInsightCard extends ConsumerWidget {
       ),
       child: PromoCard(
         key: const Key('home-insight'),
-        media: const IconCircle.primary(PhosphorIconsRegular.sparkle),
+        illustration: BoLuiIllustration.summaryReady,
         title: l.homeInsightTitle(
           _monthName.format(DateTime.utc(last.year, last.month)),
         ),
