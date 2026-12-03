@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.4.0](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.3.0...mobile-v0.4.0) (2026-12-03)
+
+
+### Features
+
+* **mobile:** add My posts under Me and a profile photo you can change, shown on every avatar ([481ee40](https://github.com/GrindingHZ/budgetForJapan/commit/481ee40f7c0ee7027e6b4adf2ab57f962a80e9f8))
+* **mobile:** hide empty 0% buckets, a zero Left and unchanged categories ([0aad7b1](https://github.com/GrindingHZ/budgetForJapan/commit/0aad7b1eaaab48d57485a0f9741ce5865d10b985))
+* **mobile:** label past months by name and the current one as 1 Dec – Now ([48c51bb](https://github.com/GrindingHZ/budgetForJapan/commit/48c51bbefff6f3c37b24dd102a7cd90578f8036d))
+* **mobile:** open search ready to type from Home and drop focus on a tap outside ([47af240](https://github.com/GrindingHZ/budgetForJapan/commit/47af2400330770532b9f6ec3cf9868c87e4faf48))
+* **mobile:** pick a month with data from a grid in Plan and Activity ([92f67f6](https://github.com/GrindingHZ/budgetForJapan/commit/92f67f6630215d20300ba835b63d8610aa1f8a45))
+* **mobile:** react with emoji, keeping the words for screen readers ([83eb820](https://github.com/GrindingHZ/budgetForJapan/commit/83eb8200d2faf03bb452af0a36b10a06874cb7ac))
+* **mobile:** show bucket status and share as separate parts instead of dotted text ([9467be3](https://github.com/GrindingHZ/budgetForJapan/commit/9467be3aeae65ca65b3066b526bed8ac08cab8a5))
+* **mobile:** show friends' photos in From friends on Home ([2287c34](https://github.com/GrindingHZ/budgetForJapan/commit/2287c344d57519302806f2ad778fce8befb34bef))
+* **mobile:** show the newest posts from friends at the bottom of Home with See all ([692b837](https://github.com/GrindingHZ/budgetForJapan/commit/692b8371237cd93a65c6859f1927c1e80fc2c7d2))
+* **mobile:** show your live posts atop the feed with time left, and older ones in an Archive on Me ([dd5c6b3](https://github.com/GrindingHZ/budgetForJapan/commit/dd5c6b385d3a98a31fbec4235cef7d2c3cedfccf))
+* **mobile:** switch Home between left to spend and spent with a named two-way pill ([6ea040a](https://github.com/GrindingHZ/budgetForJapan/commit/6ea040af925af9febc9dcaef2fd047e56c84beca))
+
+
+### Bug fixes
+
+* **mobile:** leave my own posts out of From friends on Home ([8007949](https://github.com/GrindingHZ/budgetForJapan/commit/80079493d5a52f81102257d8b540c13a3d6efd42))
+* **mobile:** report a failed photo upload as such, not as a missing post ([e63127b](https://github.com/GrindingHZ/budgetForJapan/commit/e63127b994ca541fd118e69cfd07d9da3e0f6489))
+
 ## [0.3.0](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.2.0...mobile-v0.3.0) (2026-12-03)
 
 
