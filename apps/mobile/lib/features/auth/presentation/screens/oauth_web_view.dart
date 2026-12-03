@@ -24,6 +24,7 @@ class OAuthWebView extends StatefulWidget {
 
 class _OAuthWebViewState extends State<OAuthWebView> {
   late final WebViewController _controller;
+  bool _done = false;
 
   @override
   void initState() {
@@ -35,7 +36,11 @@ class _OAuthWebViewState extends State<OAuthWebView> {
         NavigationDelegate(
           onNavigationRequest: (req) {
             if (req.url.startsWith(r.redirectPrefix)) {
-              Navigator.of(context).pop(Uri.parse(req.url));
+              // A second redirect request would pop the sign-in screen too.
+              if (!_done && mounted) {
+                _done = true;
+                Navigator.of(context).pop(Uri.parse(req.url));
+              }
               return NavigationDecision.prevent;
             }
             return NavigationDecision.navigate;
