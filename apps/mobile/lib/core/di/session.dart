@@ -90,6 +90,30 @@ final onlineFeaturesEnabledProvider = Provider<bool>(
   (ref) => ref.watch(sessionControllerProvider).isOnline,
 );
 
+/// The signed-in account, or null when signed out. It keeps its value through
+/// the sign-in steps (different account, consent, profile), so it changes
+/// once per sign-in or sign-out. Providers that hold per-account UI state
+/// (selected month, filters, tabs) watch it to start over for the next
+/// account.
+class SessionUserId extends Notifier<String?> {
+  @override
+  String? build() {
+    ref.listen(sessionControllerProvider, (_, s) {
+      if (s.stage == SessionStage.signedIn) state = s.me?.id;
+      if (s.stage == SessionStage.signedOut) state = null;
+    });
+    final s = ref.read(sessionControllerProvider);
+    return s.isOnline ? s.me?.id : null;
+  }
+
+  @override
+  bool updateShouldNotify(String? previous, String? next) => previous != next;
+}
+
+final sessionUserIdProvider = NotifierProvider<SessionUserId, String?>(
+  SessionUserId.new,
+);
+
 /// The Me tab header: loading while the session restores, then the signed-in
 /// profile (null when not signed in).
 final signedInProfileProvider = Provider<AsyncValue<Me?>>((ref) {

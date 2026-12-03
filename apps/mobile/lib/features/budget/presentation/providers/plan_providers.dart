@@ -20,7 +20,10 @@ final currentMonthProvider = Provider<YearMonth>(
 /// The month the Plan screen shows. Next stops at the current month.
 class PlanMonthController extends Notifier<YearMonth> {
   @override
-  YearMonth build() => ref.watch(currentMonthProvider);
+  YearMonth build() {
+    ref.watch(sessionUserIdProvider);
+    return ref.watch(currentMonthProvider);
+  }
 
   void previous() => state = MonthNav.previous(state);
 

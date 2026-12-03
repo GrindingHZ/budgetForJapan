@@ -143,7 +143,10 @@ class ReactionOverrides extends Notifier<Map<String, ReactionState>> {
   final _inFlight = <String>{};
 
   @override
-  Map<String, ReactionState> build() => const {};
+  Map<String, ReactionState> build() {
+    ref.watch(sessionUserIdProvider);
+    return const {};
+  }
 
   /// The state to show for [post].
   ReactionState of(Post post) => state[post.id] ?? post.reactions;

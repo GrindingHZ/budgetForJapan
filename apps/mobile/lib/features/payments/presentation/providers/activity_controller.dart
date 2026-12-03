@@ -35,6 +35,7 @@ class ActivityState {
 class ActivityController extends Notifier<ActivityState> {
   @override
   ActivityState build() {
+    ref.watch(sessionUserIdProvider);
     final current = ref.watch(calendarMonthProvider);
     return ActivityState(month: current, currentMonth: current);
   }

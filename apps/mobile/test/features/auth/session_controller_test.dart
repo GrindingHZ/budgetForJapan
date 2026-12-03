@@ -7,7 +7,9 @@ import 'package:bolui/features/auth/data/repositories/prefs_session_store.dart';
 import 'package:bolui/features/auth/domain/entities/auth_session.dart';
 import 'package:bolui/features/auth/domain/entities/me.dart';
 import 'package:bolui/features/auth/presentation/providers/session_controller.dart';
+import 'package:bolui/features/budget/presentation/providers/plan_providers.dart';
 import 'package:bolui/features/capture/data/services/payment_apps.dart';
+import 'package:bolui/features/payments/presentation/providers/activity_controller.dart';
 
 import '../../support/fake_auth.dart';
 import '../../support/harness.dart';
@@ -233,6 +235,37 @@ void main() {
       expect(await countRows(app.db, 'payments'), 1);
     },
   );
+
+  test('per-account UI state starts over after an account switch', () async {
+    await _withLocalData(app);
+    repo.current = testMe(username: 'meiling', needsConsent: false);
+    final c = await start();
+    final ids = <String?>[];
+    c.listen(sessionUserIdProvider, (_, id) => ids.add(id));
+    await ctl(c).verifyEmailCode('424242');
+    expect(c.read(sessionUserIdProvider), 'user-1');
+
+    final thisMonth = c.read(planMonthProvider);
+    c.read(planMonthProvider.notifier).previous();
+    c.read(activityControllerProvider.notifier).setQuery('zus');
+    c.read(activityControllerProvider.notifier).setAllTime(true);
+    // A profile change is the same account: nothing starts over.
+    await ctl(c).changeDisplayName('Mei');
+    expect(c.read(planMonthProvider), isNot(thisMonth));
+
+    await ctl(c).signOut();
+    repo.current = testMe(id: 'user-2', username: 'arif', needsConsent: false);
+    await ctl(c).verifyEmailCode('424242');
+    expect(stage(c), SessionStage.differentAccount);
+    expect(c.read(sessionUserIdProvider), isNull);
+    await ctl(c).removePhoneData();
+
+    expect(ids, ['user-1', null, 'user-2']);
+    expect(c.read(planMonthProvider), thisMonth);
+    final activity = c.read(activityControllerProvider);
+    expect(activity.filter.query, '');
+    expect(activity.allTime, isFalse);
+  });
 
   test('BR-ACC-08 delete needs the typed username; phone data stays', () async {
     await _withLocalData(app);
