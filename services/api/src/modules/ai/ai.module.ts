@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { AppConfig } from '../../config/app-config';
 import {
   AI_BATCH_POLL_MS,
@@ -33,10 +33,15 @@ export const AI_MAX_RETRIES = 2;
     {
       provide: CATEGORY_GUESSER,
       inject: [AppConfig, ANTHROPIC_CLIENT],
-      useFactory: (config: AppConfig, client: Anthropic | null): CategoryGuesser =>
-        client
-          ? new AnthropicCategoryGuesser(client, config.ai.guessModel)
-          : new FakeCategoryGuesser(),
+      useFactory: (config: AppConfig, client: Anthropic | null): CategoryGuesser => {
+        const logger = new Logger(AiModule.name);
+        if (client) {
+          logger.log(`Category guesser: Anthropic ${config.ai.guessModel}`);
+          return new AnthropicCategoryGuesser(client, config.ai.guessModel);
+        }
+        logger.warn('Category guesser: fake word table (ANTHROPIC_API_KEY is not set)');
+        return new FakeCategoryGuesser();
+      },
     },
     {
       provide: INSIGHT_WRITER,
