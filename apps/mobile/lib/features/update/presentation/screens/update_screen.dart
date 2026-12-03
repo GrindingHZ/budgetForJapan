@@ -89,7 +89,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         media,
-        const SizedBox(height: AppSpace.s16),
+        const SizedBox(height: AppSpace.s24),
         Text(
           title,
           key: key,
@@ -117,9 +117,9 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
       UpdateChecking() => (const <Widget>[], [checkButton(busy: true)]),
       UpdateUpToDate() => (
         [
-          Text(
+          hero(
+            const Illustration(BoLuiIllustration.update, size: 120),
             l.updateUpToDate,
-            style: AppText.body.copyWith(color: c.fgMuted),
           ),
         ],
         [checkButton()],
@@ -129,10 +129,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
       UpdateInstalling(:final update) => (
         [
           hero(
-            const IconCircle.primary(
-              PhosphorIconsRegular.downloadSimple,
-              size: 56,
-            ),
+            const Illustration(BoLuiIllustration.update, size: 120),
             l.updateAvailableTitle,
             key: const Key('update-available'),
             body: l.updateAvailableBody(update.versionName),
@@ -199,11 +196,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
       UpdateFailed(:final error, :final retry) => (
         [
           hero(
-            IconCircle.category(
-              PhosphorIconsRegular.warningCircle,
-              tint: c.fgNegative,
-              size: 56,
-            ),
+            const Illustration(BoLuiIllustration.error, size: 120),
             updateErrorText(l, error),
             key: Key('update-failed-${error.name}'),
           ),
@@ -232,6 +225,21 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                 padding: const EdgeInsets.only(bottom: AppSpace.s24),
                 children: [
                   LargeTitle(l.settingsUpdates),
+                  if (content.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpace.gutter,
+                        AppSpace.s16,
+                        AppSpace.gutter,
+                        AppSpace.s32,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: content,
+                      ),
+                    )
+                  else
+                    const SizedBox(height: AppSpace.s16),
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpace.gutter,
@@ -250,7 +258,6 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                   const SizedBox(height: AppSpace.s8),
                   ListCell(
                     key: const Key('update-last-check'),
-                    media: const IconCircle(PhosphorIconsRegular.clock),
                     title: l.updateLastChecked,
                     value: lastCheck == null
                         ? null
@@ -297,16 +304,6 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                         ),
                       ),
                     ),
-                  const SizedBox(height: AppSpace.s16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.gutter,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: content,
-                    ),
-                  ),
                 ],
               ),
             ),
