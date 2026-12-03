@@ -38,6 +38,7 @@ dependencies:
   share_plus: ^13.3.1
   flutter_local_notifications: ^22.3.3
   phosphor_flutter: ^2.1.0
+  flutter_svg: ^2.3.4
 
 dev_dependencies:
   flutter_test:
@@ -60,6 +61,8 @@ flutter:
   generate: true
   assets:
     - assets/fonts/OFL.txt
+    - assets/illustrations/light/
+    - assets/illustrations/dark/
   fonts:
     - family: Inter
       fonts:

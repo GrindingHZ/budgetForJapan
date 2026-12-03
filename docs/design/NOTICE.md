@@ -10,7 +10,13 @@ Copyright 2026 Coinbase. Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). Changes: values re-implemented in
 Dart/Flutter (`apps/mobile/lib/core/theme/`), green chosen as the primary hue, a
 BoLui-specific primary wash and warning tones, Inter in place of Coinbase fonts.
-No Coinbase code, fonts, logos, names or illustrations are used.
+
+The spot and hero illustrations in `apps/mobile/assets/illustrations/` come from
+`@coinbase/cds-illustrations` (same repository and licence). Changes: recoloured
+to BoLui's palette (CDS blue to green, the green accent to indigo) in light and
+dark versions, renamed by use. Illustrations showing Coinbase or Base marks,
+Coinbase cards or cryptocurrencies are not used. No Coinbase code, fonts, logos
+or names are used.
 
 ## Inter
 

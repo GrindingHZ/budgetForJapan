@@ -15,6 +15,7 @@ export 'code_input.dart';
 export 'empty_state.dart';
 export 'flow_scaffold.dart';
 export 'icon_circle.dart';
+export 'illustration.dart';
 export 'line_chart.dart';
 export 'list_cell.dart';
 export 'number_pad.dart';

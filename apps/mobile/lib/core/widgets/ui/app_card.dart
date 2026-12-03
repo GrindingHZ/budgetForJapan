@@ -3,6 +3,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
+import 'illustration.dart';
 
 /// How an [AppCard] separates from the screen.
 enum AppCardStyle { outlined, filled }
@@ -45,13 +46,15 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// A dismissible promo on the grey surface: icon, title, body, link.
+/// A dismissible promo on the grey surface: title, body and link, with an
+/// illustration on the right (or an icon above the title).
 class PromoCard extends StatelessWidget {
   const PromoCard({
     super.key,
     required this.title,
     this.body,
     this.media,
+    this.illustration,
     this.actionLabel,
     this.onAction,
     this.onDismiss,
@@ -60,8 +63,11 @@ class PromoCard extends StatelessWidget {
   final String title;
   final String? body;
 
-  /// Usually an [IconCircle.primary]; never a drawn illustration.
+  /// An [IconCircle.primary] above the title.
   final Widget? media;
+
+  /// Drawn on the right, Coinbase style; takes precedence over [media].
+  final BoLuiIllustration? illustration;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -90,7 +96,7 @@ class PromoCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (media != null) ...[
+                  if (media != null && illustration == null) ...[
                     media!,
                     const SizedBox(height: AppSpace.s12),
                   ],
@@ -113,6 +119,14 @@ class PromoCard extends StatelessWidget {
               ),
             ),
           ),
+          if (illustration != null)
+            Padding(
+              padding: EdgeInsets.only(
+                top: AppSpace.s4,
+                right: onDismiss == null ? AppSpace.s8 : 0,
+              ),
+              child: Illustration(illustration!, size: 72),
+            ),
           if (onDismiss != null)
             IconButton(
               onPressed: onDismiss,
