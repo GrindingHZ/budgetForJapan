@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/social.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/online_gate.dart';
@@ -126,7 +126,7 @@ class _GroupTile extends StatelessWidget {
       ),
       child: ListTile(
         key: Key('group-${group.id}'),
-        onTap: () => context.push(Routes.group(group.id)),
+        onTap: () => context.pushOnce(Routes.group(group.id)),
         leading: Icon(Icons.groups_outlined, color: c.primary),
         title: Text(group.name, style: BoLuiType.body),
         subtitle: Text(
@@ -156,7 +156,7 @@ Future<void> createGroup(BuildContext context, WidgetRef ref) async {
     () => ref.read(groupsActionsProvider).create(name),
     kind: SocialAction.groupCreate,
   );
-  if (g != null && context.mounted) await context.push(Routes.group(g.id));
+  if (g != null && context.mounted) await context.pushOnce(Routes.group(g.id));
 }
 
 /// BR-GRP-03: ask to join with a code (typed or a scanned QR).

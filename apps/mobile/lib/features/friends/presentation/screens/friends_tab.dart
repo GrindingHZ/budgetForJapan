@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/online_gate.dart';
@@ -38,7 +38,7 @@ Future<void> scanFriendQr(BuildContext context) async {
     ).showSnackBar(SnackBar(content: Text(l.friendsCodeInvalid)));
     return;
   }
-  await context.push(Routes.friendsAddCode(code));
+  await context.pushOnce(Routes.friendsAddCode(code));
 }
 
 class _FriendsBody extends ConsumerWidget {
@@ -75,13 +75,13 @@ class _FriendsBody extends ConsumerWidget {
           children: [
             FilledButton.icon(
               key: const Key('friends-add'),
-              onPressed: () => context.push(Routes.friendsAdd),
+              onPressed: () => context.pushOnce(Routes.friendsAdd),
               icon: const Icon(Icons.person_add_alt),
               label: Text(l.friendsAdd),
             ),
             OutlinedButton.icon(
               key: const Key('friends-my-qr'),
-              onPressed: () => context.push(Routes.friendsQr),
+              onPressed: () => context.pushOnce(Routes.friendsQr),
               icon: const Icon(Icons.qr_code),
               label: Text(l.friendsMyQr),
             ),
@@ -93,7 +93,7 @@ class _FriendsBody extends ConsumerWidget {
             ),
             TextButton(
               key: const Key('friends-blocked'),
-              onPressed: () => context.push(Routes.friendsBlocks),
+              onPressed: () => context.pushOnce(Routes.friendsBlocks),
               child: Text(l.friendsBlockedTitle),
             ),
           ],

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../domain/entities/update_state.dart';
@@ -59,7 +59,7 @@ class _UpdateBannerState extends ConsumerState<UpdateBanner> {
         child: InkWell(
           key: const Key('home-update-banner'),
           borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
-          onTap: () => context.push(Routes.updates),
+          onTap: () => context.pushOnce(Routes.updates),
           child: Padding(
             padding: const EdgeInsets.all(BoLuiSpace.m),
             child: Row(

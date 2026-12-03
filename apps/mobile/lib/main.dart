@@ -11,6 +11,7 @@ import 'core/di/session.dart';
 import 'core/l10n/l10n.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/router/push_once.dart';
 import 'core/router/routes.dart';
 import 'core/widgets/env_banner.dart';
 import 'core/widgets/server_notice_banner.dart';
@@ -63,9 +64,9 @@ class BoLuiApp extends ConsumerWidget {
     routerConfig: ref.watch(routerProvider),
     builder: (context, child) => EnvBanner(
       child: ServerNoticeBanner(
-        onUpdateTap: () => ref.read(routerProvider).push(Routes.updates),
+        onUpdateTap: () => ref.read(routerProvider).pushOnce(Routes.updates),
         child: NotificationTapListener(
-          onOpen: (location) => ref.read(routerProvider).push(location),
+          onOpen: (location) => ref.read(routerProvider).pushOnce(location),
           child: child ?? const SizedBox(),
         ),
       ),

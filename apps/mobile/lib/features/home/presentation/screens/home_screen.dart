@@ -6,6 +6,7 @@ import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/di/slots.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/payment_row.dart';
@@ -33,7 +34,7 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l.appTitle)),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('home-add-payment'),
-        onPressed: () => context.push(Routes.addPayment),
+        onPressed: () => context.pushOnce(Routes.addPayment),
         icon: const Icon(Icons.add),
         label: Text(l.addPayment),
       ),
@@ -52,14 +53,14 @@ class HomeScreen extends ConsumerWidget {
               alignment: Alignment.centerLeft,
               child: TrackingPill(
                 status: status,
-                onFix: () => context.push(Routes.troubleshooting),
+                onFix: () => context.pushOnce(Routes.troubleshooting),
               ),
             ),
             const SizedBox(height: BoLuiSpace.m),
             if (waiting > 0) ...[
               _WaitingCard(
                 count: waiting,
-                onTap: () => context.push(Routes.checkPayments),
+                onTap: () => context.pushOnce(Routes.checkPayments),
               ),
               const SizedBox(height: BoLuiSpace.m),
             ],
@@ -100,7 +101,8 @@ class HomeScreen extends ConsumerWidget {
                               payment: p,
                               category: categories[p.categoryId],
                               now: now,
-                              onTap: () => context.push(Routes.payment(p.id)),
+                              onTap: () =>
+                                  context.pushOnce(Routes.payment(p.id)),
                             ),
                         ],
                       ),

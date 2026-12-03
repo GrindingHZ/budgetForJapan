@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/providers.dart';
 import '../../../../core/di/session.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/date_labels.dart';
@@ -55,7 +55,7 @@ class SyncStatusScreen extends ConsumerWidget {
               key: const Key('sync-upgrade'),
               leading: Icon(Icons.system_update, color: c.danger),
               title: Text(l.updateRequiredBanner),
-              onTap: () => context.push(Routes.updates),
+              onTap: () => context.pushOnce(Routes.updates),
             ),
           if (skew)
             ListTile(
@@ -68,7 +68,7 @@ class SyncStatusScreen extends ConsumerWidget {
               key: const Key('sync-signed-out'),
               title: Text(l.syncSignedOut),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(Routes.signIn),
+              onTap: () => context.pushOnce(Routes.signIn),
             )
           else
             ListTile(key: const Key('sync-state'), title: Text(stateText)),
@@ -101,7 +101,7 @@ class SyncStatusScreen extends ConsumerWidget {
             ),
             title: Text(l.syncIssues),
             trailing: Text('${status.issues}', style: BoLuiType.title),
-            onTap: () => context.push(Routes.syncIssues),
+            onTap: () => context.pushOnce(Routes.syncIssues),
           ),
           Padding(
             padding: const EdgeInsets.all(BoLuiSpace.m),

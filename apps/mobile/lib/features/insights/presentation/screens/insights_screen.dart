@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/providers.dart';
 import '../../../../core/di/session.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/date_labels.dart';
@@ -47,7 +47,7 @@ class InsightsScreen extends ConsumerWidget {
         l.insightsSignedOut,
         key: const Key('insights-signed-out'),
         action: FilledButton(
-          onPressed: () => context.push(Routes.signIn),
+          onPressed: () => context.pushOnce(Routes.signIn),
           child: Text(l.accountSignIn),
         ),
       );
@@ -124,7 +124,7 @@ class _MonthCard extends StatelessWidget {
           style: BoLuiType.caption.copyWith(color: c.muted),
         ),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.push(Routes.insightMonth(month.month)),
+        onTap: () => context.pushOnce(Routes.insightMonth(month.month)),
       ),
     );
   }

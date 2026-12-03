@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/online_gate.dart';
@@ -100,7 +100,7 @@ class _FeedBody extends ConsumerWidget {
           final p = s.posts[i];
           return PostCard(
             post: p,
-            onTap: () => context.push(Routes.post(p.id)),
+            onTap: () => context.pushOnce(Routes.post(p.id)),
             onPhotoError: refresh,
           );
         },

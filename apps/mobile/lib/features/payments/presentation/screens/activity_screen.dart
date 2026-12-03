@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/money.dart';
@@ -37,7 +37,7 @@ class ActivityScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton(
         key: const Key('activity-add'),
         tooltip: l.addPayment,
-        onPressed: () => context.push(Routes.addPayment),
+        onPressed: () => context.pushOnce(Routes.addPayment),
         child: const Icon(Icons.add),
       ),
       body: Column(
@@ -166,7 +166,7 @@ class ActivityScreen extends ConsumerWidget {
                         payment: p,
                         category: byId[p.categoryId],
                         now: now,
-                        onTap: () => context.push(Routes.payment(p.id)),
+                        onTap: () => context.pushOnce(Routes.payment(p.id)),
                       ),
                   ],
                 );

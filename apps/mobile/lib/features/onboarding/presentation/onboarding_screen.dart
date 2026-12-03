@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/router/push_once.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/tokens.dart';
 import '../domain/onboarding_rules.dart';
@@ -91,7 +92,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
           FilledButton(
             key: const Key('onb-apps'),
             onPressed: () async {
-              await context.push<bool>(Routes.paymentApps);
+              final opened = context.pushOnce<bool>(Routes.paymentApps);
+              if (opened == null) return;
+              await opened;
               controller.appsDone();
             },
             child: Text(l.paymentAppsTitle),
