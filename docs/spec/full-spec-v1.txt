@@ -222,7 +222,7 @@ Type
 Bucket
 Counts as income
 food
-Food & Dining
+Food
 Spent
 Wants
 –
@@ -237,17 +237,7 @@ Spent
 Needs
 –
 bills
-Bills & Utilities
-Spent
-Needs
-–
-housing
-Rent & Housing
-Spent
-Needs
-–
-health
-Health
+Bills
 Spent
 Needs
 –
@@ -256,18 +246,8 @@ Shopping
 Spent
 Wants
 –
-entertainment
-Entertainment
-Spent
-Wants
-–
-transfer_out
-Transfer to people
-Spent
-Wants
-–
 savings
-Savings & Investments
+Savings
 Spent
 Savings
 –
@@ -276,40 +256,22 @@ Other
 Spent
 Wants
 –
-salary
-Salary
-Received
-–
-Yes
-side_income
-Freelance & Side income
-Received
-–
-Yes
-gift_in
-Gifts & Transfers in
+income
+Income
 Received
 –
 Yes
 refund
-Refund
+Refunds
 Received
 –
 No
-repayment
-Repayment from people
-Received
-–
-No
-other_income
-Other income
-Received
-–
-Yes
+
+ADR 0022 cut the list from 17 to 9 and merged the retired ids: housing, health → bills; entertainment → shopping; transfer_out → other; salary, side_income, gift_in, other_income → income; repayment → refund. Payments, “Works like…” links, crowd votes and posts were remapped on the server and on the phone.
 
 BR-CAT-01  A category is for Spent or for Received, never both. The card’s category list shows only categories of the card’s type.
 BR-CAT-02  Every Spent category is in exactly one bucket. The user can move any Spent category to another bucket. The change applies to all months, past ones included, because the bucket belongs to the category.
-BR-CAT-03  Every Received category has Counts as income on or off. Refund and Repayment start off, so getting money back is not counted as earning it.
+BR-CAT-03  Every Received category has Counts as income on or off. Refunds starts off, so getting money back is not counted as earning it.
 BR-CAT-04  The user can add a category: name (1–30 characters, unique per type, ignoring case), type, bucket (Spent) or counts-as-income (Received), and optionally “Works like…” one default category. That link gives the new category a canonical id, which is used for the crowd directory, AI guesses and leaderboard category tabs. Without the link, the category is personal: it counts in Total and in its bucket only.
 BR-CAT-05  The user can rename any category and archive a custom one. Archived categories keep their past payments but are not offered for new ones. Default categories cannot be deleted, only renamed.
 BR-CAT-06  Changing a saved payment’s category asks: “Also change the past N payments to <counterparty>?” with Change all and Only this one, and Undo (Koban applyToPast). N counts the same counterparty key and type.
@@ -447,7 +409,7 @@ BR-LB-01  Each group has a leaderboard per calendar month (MYT). The current mon
 BR-LB-02  A member’s total for the month = sum of their counted Spent payments (BR-BUD-02), excluding Savings-bucket categories (saving is not spending) and payments marked Hide from leaderboards. Uncategorized Spent counts in Total.
 BR-LB-03  Lowest total ranks first. Equal totals share a rank, and the next rank skips (1, 1, 3). Within a tie, order by display name.
 BR-LB-04  A member is ranked only if they have at least one saved payment of any kind in that month. Other members are listed below as “No payments yet this month”, so not using the app does not win.
-BR-LB-05  Category tabs: Total, then one tab per default Spent category except Savings (Food, Groceries, Transport, Bills, Housing, Health, Shopping, Entertainment, Transfer to people, Other). A category tab sums by canonical id, so custom categories linked by “Works like…” count in their default category’s tab. In a category tab, ranked members with RM 0 rank first.
+BR-LB-05  Category tabs: Total, then one tab per default Spent category except Savings (Food, Groceries, Transport, Bills, Shopping, Other). A category tab sums by canonical id, so custom categories linked by “Works like…” count in their default category’s tab. In a category tab, ranked members with RM 0 rank first.
 BR-LB-06  Members see each other’s total per tab and rank, not single payments. Single payments are visible only through posts.
 BR-LB-07  Every payment has Hide from leaderboards (default off). Hidden payments still count in the user’s own totals. (Koban “Count in group totals”)
 BR-LB-08  A member’s whole month counts, even if they joined the group mid-month. A member who left is not shown, past months included.
@@ -2368,23 +2330,21 @@ B.1 Category guess (system prompt)
 You classify Malaysian shop names into budget categories for a money app.
 For each shop in the input, choose the one most likely category id from the allowed list,
 and give a confidence from 0 to 1 that a typical customer paying this shop is paying for
-that category. Give 0.3 or less when the name does not say what the shop sells, for example
-a holding company name. Use only the name. Return every key exactly as given, once.
+that category. A name in Malay, Chinese, Korean, Japanese or another language often names
+a dish or a food word (for example nasi, mee, kopi, dim sum, dosirak, ramen, sushi); such a
+shop is a food shop. Give 0.3 or less when the name does not say what the shop sells, for
+example a holding company name. Use only the name. Return every key exactly as given, once.
  
 Allowed categories (Spent):
-food: restaurants, cafes, hawker stalls, bakeries, food delivery
-groceries: supermarkets, convenience stores, mini markets, wet markets
+food: restaurants of any cuisine, cafes, kopitiams, hawker stalls, food courts, bakeries, food delivery
+groceries: supermarkets, hypermarkets, convenience stores, mini marts, wet markets
 transport: e-hailing rides, fuel, tolls, parking, public transport, car service
-bills: electricity, water, internet, mobile plans, insurance, utilities
-housing: rent, maintenance fees, home repair
-health: clinics, pharmacies, hospitals, dental, optical
-shopping: retail, marketplaces, clothes, electronics, beauty
-entertainment: cinemas, streaming, games, events, sports, travel
+bills: electricity, water, internet, mobile plans, insurance, rent, maintenance fees, clinics, pharmacies, hospitals, dental
+shopping: retail, marketplaces, clothes, electronics, beauty, cinemas, streaming, games, events, sports, travel
 savings: savings and investment products, unit trusts, brokers
-transfer_out: never use for a shop
 other: anything else
 
-The Received prompt is the same with the Received categories (salary, side_income, gift_in, refund, repayment, other_income) and their descriptions. The user message is JSON: {"type":"spent","shops":["jaya grocer","zus coffee"]}.
+The Received prompt is the same with the Received categories and their descriptions (income: salary and wages, freelance and gig work, side business sales, gifts, ang pow, duit raya; refund: refunds, reversals and cashback from shops and services, money paid back). The user message is JSON: {"type":"spent","shops":["jaya grocer","zus coffee"]}.
 B.2 Insight summary (system prompt)
 You write a short monthly money summary for one person, using only the facts given.
 Rules:
