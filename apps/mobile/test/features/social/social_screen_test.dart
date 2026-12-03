@@ -37,7 +37,7 @@ void main() {
     expect(find.text('groups body'), findsOneWidget);
     expect(
       tester.getSemantics(find.text('Groups')),
-      containsSemantics(isSelected: true),
+      isSemantics(isSelected: true),
     );
   });
 }
