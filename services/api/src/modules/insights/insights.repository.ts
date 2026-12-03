@@ -79,6 +79,24 @@ export class InsightsRepository {
     }));
   }
 
+  /**
+   * BR-INS-06: whether the user changed what the facts read after `since` (server time): a
+   * payment paid in [start, end) (deleted ones too), a category, a shop/person setting or the
+   * plan targets.
+   */
+  async changedSince(userId: string, start: Date, end: Date, since: Date): Promise<boolean> {
+    const rows: { changed: boolean }[] = await this.dataSource.query(
+      `SELECT EXISTS (SELECT 1 FROM payments WHERE user_id = $1 AND paid_at >= $2
+                         AND paid_at < $3 AND updated_at > $4)
+           OR EXISTS (SELECT 1 FROM categories WHERE user_id = $1 AND updated_at > $4)
+           OR EXISTS (SELECT 1 FROM counterparty_overrides WHERE user_id = $1 AND updated_at > $4)
+           OR EXISTS (SELECT 1 FROM plan_targets WHERE user_id = $1 AND updated_at > $4)
+           AS changed`,
+      [userId, start, end, since],
+    );
+    return rows[0]?.changed === true;
+  }
+
   /** Names of non-business counterparties of the month, own transfers included (TR-AI-12). */
   async personNames(userId: string, start: Date, end: Date): Promise<string[]> {
     const rows: { counterparty_name: string }[] = await this.dataSource.query(

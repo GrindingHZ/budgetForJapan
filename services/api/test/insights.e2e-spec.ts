@@ -166,6 +166,19 @@ describe('Insights (BR-INS, TC-INS-06/07)', () => {
     expect(after.body.facts[1].text).toContain('GrabFood RM 420.00');
   });
 
+  it('BR-INS-06: facts written under older fact rules are not "later changes"', async () => {
+    const { id, username } = await consentedUser(app, 'ir');
+    await seedMonth(username, '2026-08');
+    await api(app, username).post('/v1/dev/insights/2026-08/generate').expect(200);
+    // As if the fact rules changed after the summary was written.
+    await ds.query(
+      `UPDATE insights SET facts = facts - 0 WHERE user_id = $1 AND month = '2026-08'`,
+      [id],
+    );
+    const one = await api(app, username).get('/v1/insights/2026-08').expect(200);
+    expect(one.body.changedSinceWritten).toBe(false);
+  });
+
   it('F10: the final group rank comes from the leaderboard (Total tab)', async () => {
     const a = await consentedUser(app, 'ra');
     const b = await consentedUser(app, 'rb');

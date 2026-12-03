@@ -80,6 +80,7 @@ function setup() {
       email: 'mei@example.com',
     }),
     save: jest.fn().mockResolvedValue(true),
+    changedSince: jest.fn().mockResolvedValue(true),
     find: jest.fn(),
     list: jest.fn(),
   } as unknown as jest.Mocked<InsightsRepository>;
@@ -345,5 +346,19 @@ describe('InsightsService list / getMonth (BR-INS-05/06)', () => {
     expect((await svc.getMonth(U1, MONTH)).changedSinceWritten).toBe(true);
     repo.find.mockResolvedValue(row(MONTH, 'corrupt'));
     expect((await svc.getMonth(U1, MONTH)).changedSinceWritten).toBe(true);
+  });
+
+  it('BR-INS-06 changed fact rules without edits since then are not "later changes"', async () => {
+    const { svc, repo } = setup();
+    const { facts } = await svc.factsFor(U1, MONTH);
+    repo.find.mockResolvedValue(row(MONTH, facts.slice(1)));
+    repo.changedSince.mockResolvedValue(false);
+    expect((await svc.getMonth(U1, MONTH)).changedSinceWritten).toBe(false);
+    expect(repo.changedSince).toHaveBeenCalledWith(
+      U1,
+      new Date('2026-07-31T16:00:00.000Z'),
+      new Date('2026-11-30T16:00:00.000Z'),
+      new Date('2026-12-01T00:00:00.000Z'),
+    );
   });
 });

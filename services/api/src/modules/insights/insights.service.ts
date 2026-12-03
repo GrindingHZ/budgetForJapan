@@ -240,7 +240,11 @@ export class InsightsService {
     if (!isValidMonth(month)) throw AppError.validation('month must be YYYY-MM.', { month });
     const row = await this.repo.find(userId, month);
     if (!row) throw AppError.notFound('Insight');
-    const { facts } = await this.factsFor(userId, month);
+    const window = mytMonthRange(factsWindowStart(month));
+    const [{ facts }, edited] = await Promise.all([
+      this.factsFor(userId, month),
+      this.repo.changedSince(userId, window.start, mytMonthRange(month).end, row.createdAt),
+    ]);
     const stored = Array.isArray(row.facts) ? (row.facts as Fact[]) : [];
     return {
       month: row.month,
@@ -248,7 +252,9 @@ export class InsightsService {
       summary: row.summary,
       summarySource: row.summarySource,
       writtenAt: row.createdAt.toISOString(),
-      changedSinceWritten: factsChanged(stored, facts),
+      // Only the user's own edits count: a change of the fact rules (or of other members'
+      // group ranks) since the summary was written is not "later changes".
+      changedSinceWritten: edited && factsChanged(stored, facts),
       facts: toAiFacts(facts),
     };
   }
