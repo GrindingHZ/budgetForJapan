@@ -37,6 +37,10 @@ export class User extends BaseEntity {
   @Column({ type: 'text', unique: true })
   friendCode!: string;
 
+  /** Storage key of the profile photo (avatars/{userId}/{uuid}.jpg); null = initials. */
+  @Column({ type: 'text', nullable: true })
+  avatarKey!: string | null;
+
   @Column({ type: 'timestamptz', nullable: true })
   deletionRequestedAt!: Date | null;
 

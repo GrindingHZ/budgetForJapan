@@ -55,6 +55,7 @@ function row(over: Partial<PostRow> = {}): PostRow {
     cursor_ts: '2026-11-30T04:00:00.000000Z',
     author_username: 'ana',
     author_display_name: 'Ana',
+    author_avatar_key: null,
     ...over,
   };
 }
@@ -84,6 +85,12 @@ describe('PostsService (BR-PST, BR-REA, TR-FED)', () => {
       insertPost: jest.fn(),
       insertAudiences: jest.fn(),
       listAudiences: jest.fn().mockResolvedValue([{ audience: 'friends', groupId: null }]),
+      listAudiencesOf: jest
+        .fn()
+        .mockImplementation((ids: string[]) =>
+          Promise.resolve(ids.map((postId) => ({ postId, audience: 'friends', groupId: null }))),
+        ),
+      myPostsPage: jest.fn().mockResolvedValue([]),
       visiblePost: jest.fn().mockResolvedValue(row()),
       reactionCounts: jest.fn().mockResolvedValue([{ post_id: PID, kind: 'like', n: '2' }]),
       myReactions: jest.fn().mockResolvedValue([]),
@@ -120,6 +127,7 @@ describe('PostsService (BR-PST, BR-REA, TR-FED)', () => {
       verifyPostPhoto: jest.fn(),
       photoUrl: jest.fn((k: string) => Promise.resolve(`https://s3/${k}`)),
       deletePhoto: jest.fn(),
+      avatarUrl: jest.fn((k: string | null) => Promise.resolve(k ? `https://s3/${k}` : null)),
     } as unknown as jest.Mocked<MediaService>;
     notifications = { notify: jest.fn() } as unknown as jest.Mocked<NotificationsService>;
     svc = new PostsService(repo, payments, categories, friends, groups, media, notifications, {
@@ -330,6 +338,7 @@ describe('PostsService (BR-PST, BR-REA, TR-FED)', () => {
         user_id: 'v',
         username: null,
         display_name: 'Vic',
+        avatar_key: null,
         kind: 'like',
         updated_at: NOW,
         cursor_ts: 'x',
@@ -337,7 +346,7 @@ describe('PostsService (BR-PST, BR-REA, TR-FED)', () => {
     ]);
     expect((await svc.reactors('a', PID, undefined)).items).toEqual([
       {
-        user: { id: 'v', username: '', displayName: 'Vic' },
+        user: { id: 'v', username: '', displayName: 'Vic', avatarUrl: null },
         kind: 'like',
         reactedAt: NOW.toISOString(),
       },

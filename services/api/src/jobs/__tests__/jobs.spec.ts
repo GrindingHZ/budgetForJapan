@@ -32,6 +32,7 @@ describe('CleanupService (spec 13.10)', () => {
       purgePushThrottles: jest.fn().mockResolvedValue(5),
       purgeNotifications: jest.fn().mockResolvedValue(7),
       referencedPhotoKeys: jest.fn().mockResolvedValue(new Set(['k'])),
+      referencedAvatarKeys: jest.fn().mockResolvedValue(new Set(['a'])),
     } as unknown as jest.Mocked<CleanupRepository>;
     const sync = {
       purgeTombstones: jest.fn().mockResolvedValue({ payments: 4 }),
@@ -40,6 +41,10 @@ describe('CleanupService (spec 13.10)', () => {
       deleteOrphanPhotos: jest.fn(async (_cutoff: Date, referenced: (k: string[]) => unknown) => {
         await referenced(['k']);
         return 6;
+      }),
+      deleteOrphanAvatars: jest.fn(async (_cutoff: Date, referenced: (k: string[]) => unknown) => {
+        await referenced(['a']);
+        return 3;
       }),
     } as unknown as jest.Mocked<MediaService>;
     const report = await new CleanupService(repo, sync, media, { now: () => now }).run();
@@ -50,6 +55,7 @@ describe('CleanupService (spec 13.10)', () => {
       pushThrottlesPurged: 5,
       notificationsPurged: 7,
       orphanPhotosDeleted: 6,
+      orphanAvatarsDeleted: 3,
     });
     expect(repo.purgePushThrottles).toHaveBeenCalledWith(new Date('2026-11-29T19:00:00.000Z'));
     expect(repo.purgeNotifications).toHaveBeenCalledWith(new Date('2026-10-31T19:00:00.000Z'));
@@ -63,6 +69,11 @@ describe('CleanupService (spec 13.10)', () => {
       expect.any(Function),
     );
     expect(repo.referencedPhotoKeys).toHaveBeenCalledWith(['k']);
+    expect(media.deleteOrphanAvatars).toHaveBeenCalledWith(
+      new Date('2026-11-29T19:00:00.000Z'),
+      expect.any(Function),
+    );
+    expect(repo.referencedAvatarKeys).toHaveBeenCalledWith(['a']);
   });
 });
 

@@ -4,9 +4,11 @@ import { EntityManager } from 'typeorm';
 import { AppError } from '../../common/errors/app-error';
 import { decodeTimeIdCursor, DEFAULT_PAGE_LIMIT, toPage } from '../../common/pagination/cursor';
 import { Clock } from '../../common/time/clock';
+import { MediaService } from '../media/media.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { User } from '../users/entities/user.entity';
 import { isUniqueViolation } from '../users/users.service';
+import { UserSummaryDto } from '../users/dto/me.dto';
 import {
   GroupDto,
   GroupListDto,
@@ -55,6 +57,7 @@ export class GroupsService {
     private readonly repo: GroupsRepository,
     private readonly notifications: NotificationsService,
     private readonly clock: Clock,
+    private readonly media: MediaService,
   ) {}
 
   // ---- exported checks for posts, leaderboard and insights ----
@@ -138,11 +141,13 @@ export class GroupsService {
       joinedAt: (me?.joined_at ?? group.createdAt).toISOString(),
       maxMembers: MAX_GROUP_MEMBERS,
       codeCreatedAt: group.codeCreatedAt.toISOString(),
-      members: members.map((m) => ({
-        user: { id: m.user_id, username: m.username ?? '', displayName: m.display_name },
-        joinedAt: m.joined_at.toISOString(),
-        isOwner: m.user_id === group.ownerId,
-      })),
+      members: await Promise.all(
+        members.map(async (m) => ({
+          user: await this.person(m),
+          joinedAt: m.joined_at.toISOString(),
+          isOwner: m.user_id === group.ownerId,
+        })),
+      ),
       pendingRequestCount: isOwner
         ? await this.repo.countPendingJoinRequests(groupId, this.clock.now())
         : null,
@@ -269,15 +274,17 @@ export class GroupsService {
     );
     const page = toPage(rows, limit, (r) => ({ t: r.cursor_ts, i: r.id }));
     return {
-      items: page.items.map((r) => ({
-        id: r.id,
-        groupId: r.group_id,
-        groupName: group.name,
-        user: { id: r.user_id, username: r.username ?? '', displayName: r.display_name },
-        status: r.status,
-        createdAt: r.created_at.toISOString(),
-        expiresAt: r.expires_at.toISOString(),
-      })),
+      items: await Promise.all(
+        page.items.map(async (r) => ({
+          id: r.id,
+          groupId: r.group_id,
+          groupName: group.name,
+          user: await this.person(r),
+          status: r.status,
+          createdAt: r.created_at.toISOString(),
+          expiresAt: r.expires_at.toISOString(),
+        })),
+      ),
       nextCursor: page.nextCursor,
     };
   }
@@ -406,7 +413,22 @@ export class GroupsService {
     };
   }
 
-  private toJoinDto(r: JoinRequest, group: Group, requester: User): JoinRequestDto {
+  /** A member or requester row as a user summary (photo link only when there is a photo). */
+  private async person(r: {
+    user_id: string;
+    username: string | null;
+    display_name: string;
+    avatar_key: string | null;
+  }): Promise<UserSummaryDto> {
+    return {
+      id: r.user_id,
+      username: r.username ?? '',
+      displayName: r.display_name,
+      avatarUrl: await this.media.avatarUrl(r.avatar_key),
+    };
+  }
+
+  private async toJoinDto(r: JoinRequest, group: Group, requester: User): Promise<JoinRequestDto> {
     return {
       id: r.id,
       groupId: group.id,
@@ -415,6 +437,7 @@ export class GroupsService {
         id: requester.id,
         username: requester.username ?? '',
         displayName: requester.displayName,
+        avatarUrl: await this.media.avatarUrl(requester.avatarKey),
       },
       status: r.status,
       createdAt: r.createdAt.toISOString(),
@@ -428,7 +451,12 @@ export class GroupsService {
       id: r.id,
       groupId: group.id,
       groupName: group.name,
-      user: { id: r.userId, username: p?.username ?? '', displayName: p?.display_name ?? '' },
+      user: {
+        id: r.userId,
+        username: p?.username ?? '',
+        displayName: p?.display_name ?? '',
+        avatarUrl: await this.media.avatarUrl(p?.avatar_key),
+      },
       status: r.status,
       createdAt: r.createdAt.toISOString(),
       expiresAt: r.expiresAt.toISOString(),

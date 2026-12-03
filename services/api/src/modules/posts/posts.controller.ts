@@ -75,6 +75,16 @@ export class PostsController {
     return this.posts.feed(user.id, q.cursor, q.limit);
   }
 
+  @Get('me/posts')
+  @ApiOperation({
+    operationId: 'getMyPosts',
+    summary: 'Your own posts, newest first, with their audience; paged like the feed',
+  })
+  @ApiOkResponse({ type: FeedPageDto })
+  myPosts(@CurrentUser() user: User, @Query() q: PageQueryDto): Promise<FeedPageDto> {
+    return this.posts.myPosts(user.id, q.cursor, q.limit);
+  }
+
   @Get('posts/:id')
   @ApiOperation({ operationId: 'getPost', summary: 'One post (404 when not visible, TR-FED-03)' })
   @ApiOkResponse({ type: PostDto })

@@ -226,6 +226,62 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
     await api(app, both.username).get('/v1/feed?limit=51').expect(400);
   });
 
+  it('GET /v1/me/posts: only my live posts, newest first, paged like the feed, with the audience', async () => {
+    const me = await socialUser(app, 'mp');
+    const friend = await socialUser(app, 'mpf');
+    await befriend(app, me, friend);
+    const g = await groupWith(app, me, [friend], 'Mine');
+    // The friend's posts are in my feed but never in my posts.
+    const [theirs] = await syncPayments(app, friend, [{}]);
+    const theirPost = (await share(friend, theirs).expect(201)).body.id;
+    const payments = await syncPayments(app, me, [{}, {}, {}, {}, {}]);
+    const ids: string[] = [];
+    for (const [i, p] of payments.entries()) {
+      const audience = i === 0 ? { friends: false, groupIds: [g.id] } : undefined;
+      const res = await share(me, p, audience ? { audience } : {}).expect(201);
+      ids.push(res.body.id);
+    }
+    expect(await feedIds(me)).toContain(theirPost);
+
+    const mine = async (q = '?limit=50') =>
+      (await api(app, me.username).get(`/v1/me/posts${q}`).expect(200)).body as {
+        items: { id: string; isMine: boolean; audience: unknown; author: { id: string } }[];
+        nextCursor: string | null;
+      };
+    const all = await mine();
+    expect(all.items.map((p) => p.id)).toEqual([...ids].reverse());
+    expect(all.nextCursor).toBeNull();
+    for (const p of all.items) expect(p).toMatchObject({ isMine: true, author: { id: me.id } });
+    expect(all.items.at(-1)?.audience).toEqual({ friends: false, groupIds: [g.id] });
+    expect(all.items[0].audience).toEqual({ friends: true, groupIds: [] });
+
+    // Paging: same cursor rules as the feed.
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const page = await mine(cursor ? `?limit=2&cursor=${cursor}` : '?limit=2');
+      expect(page.items.length).toBeLessThanOrEqual(2);
+      seen.push(...page.items.map((p) => p.id));
+      cursor = page.nextCursor;
+    } while (cursor);
+    expect(seen).toEqual([...ids].reverse());
+    await api(app, me.username).get('/v1/me/posts?cursor=nope').expect(400);
+    await api(app, me.username).get('/v1/me/posts?limit=51').expect(400);
+
+    // A deleted post is gone; the friend's own list never shows mine.
+    await api(app, me.username).delete(`/v1/posts/${ids[2]}`).expect(204);
+    expect((await mine()).items.map((p) => p.id)).toEqual(
+      [...ids].reverse().filter((id) => id !== ids[2]),
+    );
+    const friendsList = await api(app, friend.username).get('/v1/me/posts').expect(200);
+    expect(friendsList.body.items.map((p: { id: string }) => p.id)).toEqual([theirPost]);
+    // Without a username or consent the route is refused like the feed.
+    const fresh = await api(app, 'mpnew' + String(Date.now()).slice(-6))
+      .get('/v1/me/posts')
+      .expect(403);
+    expect(fresh.body.error.code).toBe('CONSENT_REQUIRED');
+  });
+
   it('TC-PST-06: editing or deleting the payment later does not change the post (snapshot)', async () => {
     const u = await socialUser(app, 'sn');
     const [paymentId] = await syncPayments(app, u, [{ amount: '12.50', counterpartyName: 'Jaya' }]);

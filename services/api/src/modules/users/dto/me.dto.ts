@@ -43,6 +43,13 @@ export class MeDto {
   @ApiProperty({ example: 'K7Q2MZ9D' })
   friendCode!: string;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Profile photo, pre-signed GET valid 60 minutes; null = no photo (initials).',
+  })
+  avatarUrl!: string | null;
+
   @ApiProperty({ enum: ['active', 'deleting'] })
   status!: 'active' | 'deleting';
 
@@ -104,6 +111,24 @@ export class UserSummaryDto {
 
   @ApiProperty({ example: 'Mei Ling' })
   displayName!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Profile photo, pre-signed GET valid 60 minutes; null = no photo (initials).',
+  })
+  avatarUrl!: string | null;
+}
+
+export class SetAvatarDto {
+  @ApiProperty({
+    example: 'avatars/0193f6b2-…/0193f6b3-….jpg',
+    description: 'key from POST /v1/media/avatar, after the upload.',
+  })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  photoKey!: string;
 }
 
 export class UserSearchQueryDto {

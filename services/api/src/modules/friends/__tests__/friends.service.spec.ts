@@ -1,3 +1,5 @@
+import { MediaService } from '../../media/media.service';
+import { InMemoryObjectStorage } from '../../media/object-storage';
 import { AppError } from '../../../common/errors/app-error';
 import { encodeCursor } from '../../../common/pagination/cursor';
 import { NotificationsService } from '../../notifications/notifications.service';
@@ -63,9 +65,23 @@ describe('FriendsService (BR-FRD-01..04)', () => {
     users = {
       findActiveForFriendRequest: jest.fn().mockResolvedValue(b),
       findById: jest.fn((id: string) => Promise.resolve(id === 'gone' ? null : user(id))),
+      toSummary: jest.fn((u: User) =>
+        Promise.resolve({
+          id: u.id,
+          username: u.username ?? '',
+          displayName: u.displayName,
+          avatarUrl: null,
+        }),
+      ),
     } as unknown as jest.Mocked<UsersService>;
     notifications = { notify: jest.fn() } as unknown as jest.Mocked<NotificationsService>;
-    svc = new FriendsService(repo, users, notifications, { now: () => NOW });
+    svc = new FriendsService(
+      repo,
+      users,
+      notifications,
+      { now: () => NOW },
+      new MediaService(new InMemoryObjectStorage()),
+    );
   });
 
   it('sends a request and pushes "wants to be friends"', async () => {
@@ -179,6 +195,7 @@ describe('FriendsService (BR-FRD-01..04)', () => {
       id: 'gone',
       username: '',
       displayName: '',
+      avatarUrl: null,
     });
   });
 
@@ -191,11 +208,15 @@ describe('FriendsService (BR-FRD-01..04)', () => {
       user_id: 'b',
       username: null,
       display_name: 'Ben',
+      avatar_key: null,
     };
     repo.listPending.mockResolvedValueOnce([row, { ...row, id: 'x' }]);
     const page = await svc.listRequests('a', 'in', undefined, 1);
     expect(page.items).toEqual([
-      expect.objectContaining({ id: row.id, user: { id: 'b', username: '', displayName: 'Ben' } }),
+      expect.objectContaining({
+        id: row.id,
+        user: { id: 'b', username: '', displayName: 'Ben', avatarUrl: null },
+      }),
     ]);
     expect(page.nextCursor).not.toBeNull();
     expect(repo.listPending).toHaveBeenCalledWith(
@@ -215,10 +236,24 @@ describe('FriendsService (BR-FRD-01..04)', () => {
     );
 
     repo.listFriends.mockResolvedValueOnce([
-      { user_id: 'b', username: 'ben', display_name: 'Ben', since: NOW },
+      {
+        user_id: 'b',
+        username: 'ben',
+        display_name: 'Ben',
+        avatar_key: 'avatars/b/1.jpg',
+        since: NOW,
+      },
     ]);
     expect((await svc.listFriends('a', undefined)).items).toEqual([
-      { user: { id: 'b', username: 'ben', displayName: 'Ben' }, since: NOW.toISOString() },
+      {
+        user: {
+          id: 'b',
+          username: 'ben',
+          displayName: 'Ben',
+          avatarUrl: expect.stringContaining('avatars/b/1.jpg'),
+        },
+        since: NOW.toISOString(),
+      },
     ]);
     const cursor = encodeCursor({ n: 'Ben', i: row.id });
     await svc.listFriends('a', cursor, 5);
@@ -228,7 +263,14 @@ describe('FriendsService (BR-FRD-01..04)', () => {
     });
 
     repo.listBlocks.mockResolvedValueOnce([
-      { user_id: 'b', username: 'ben', display_name: 'Ben', blocked_at: NOW, cursor_ts: 'x' },
+      {
+        user_id: 'b',
+        username: 'ben',
+        display_name: 'Ben',
+        avatar_key: null,
+        blocked_at: NOW,
+        cursor_ts: 'x',
+      },
     ]);
     expect((await svc.listBlocks('a', undefined)).items[0].blockedAt).toBe(NOW.toISOString());
   });
@@ -239,7 +281,7 @@ describe('FriendsService (BR-FRD-01..04)', () => {
     expect(repo.deleteFriendship).toHaveBeenCalledWith('a', 'b', {});
     expect(repo.cancelPendingBetween).toHaveBeenCalledWith('a', 'b', NOW, {});
     expect(dto).toEqual({
-      user: { id: 'b', username: 'b', displayName: 'b' },
+      user: { id: 'b', username: 'b', displayName: 'b', avatarUrl: null },
       blockedAt: NOW.toISOString(),
     });
     await expect(svc.block(a, 'a')).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });

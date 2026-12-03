@@ -40,6 +40,8 @@ export interface MemberTotal {
   userId: string;
   username: string | null;
   displayName: string;
+  /** Profile photo storage key, passed through for the entry's avatar. */
+  avatarKey?: string | null;
   /** BR-LB-04: at least one saved payment of any kind in the month. */
   ranked: boolean;
   /** Sum for the tab, 2-decimal string. */

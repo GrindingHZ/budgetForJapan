@@ -29,4 +29,22 @@ export class MediaController {
   ): Promise<PostPhotoUploadDto> {
     return this.media.createPostPhotoUpload(user.id, dto);
   }
+
+  @Post('avatar')
+  @ApiOperation({
+    operationId: 'createAvatarUpload',
+    summary:
+      'Pre-signed PUT for a profile photo: JPEG/PNG, ≤ 5 MB, valid 15 min; then PUT /v1/me/avatar',
+  })
+  @ApiCreatedResponse({ type: PostPhotoUploadDto })
+  @ApiErrors(
+    { status: 403, codes: 'CONSENT_REQUIRED, USERNAME_REQUIRED' },
+    { status: 413, codes: 'PAYLOAD_TOO_LARGE (over 5 MB)' },
+  )
+  createAvatar(
+    @CurrentUser() user: User,
+    @Body() dto: CreatePostPhotoUploadDto,
+  ): Promise<PostPhotoUploadDto> {
+    return this.media.createAvatarUpload(user.id, dto);
+  }
 }

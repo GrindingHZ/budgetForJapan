@@ -1,5 +1,7 @@
 import { s3ClientFor } from '../media.module';
 import {
+  avatarKey,
+  avatarKeyProblem,
   isPostPhotoType,
   keysWrittenBefore,
   photoKeyProblem,
@@ -35,6 +37,15 @@ describe('media.rules (BR-PST-03, TR-MED-01)', () => {
     expect(photoKeyProblem(USER, `posts/${OTHER}/${ID}.jpg`)).toBe('not_yours');
     expect(photoKeyProblem(USER, `posts/${USER}/../${ID}.jpg`)).toBe('format');
     expect(photoKeyProblem(USER, `posts/${USER}/${ID}.gif`)).toBe('format');
+  });
+
+  it('avatar keys are avatars/{userId}/{uuid}.{jpg|png}, the caller’s only', () => {
+    expect(avatarKey(USER.toUpperCase(), ID, 'image/jpeg')).toBe(`avatars/${USER}/${ID}.jpg`);
+    expect(avatarKeyProblem(USER, `avatars/${USER}/${ID}.png`)).toBeNull();
+    expect(avatarKeyProblem(USER, `avatars/${OTHER}/${ID}.jpg`)).toBe('not_yours');
+    // A post photo key is not an avatar key, and the other way round.
+    expect(avatarKeyProblem(USER, `posts/${USER}/${ID}.jpg`)).toBe('format');
+    expect(photoKeyProblem(USER, `avatars/${USER}/${ID}.jpg`)).toBe('format');
   });
 
   it('HeadObject result: exists, size, type matching the extension', () => {
@@ -135,6 +146,47 @@ describe('MediaService', () => {
       `posts/${USER}/used.jpg`,
     ]);
     await expect(media.deleteOrphanPhotos(cutoff, referenced)).resolves.toBe(0);
+  });
+});
+
+describe('MediaService avatars', () => {
+  it('signs an avatar PUT under avatars/{userId}/ with the same limits, verifies it, links it', async () => {
+    const s = new InMemoryObjectStorage();
+    const media = new MediaService(s);
+    const up = await media.createAvatarUpload(USER, { contentType: 'image/jpeg', sizeBytes: 50 });
+    expect(up.key).toMatch(new RegExp(`^avatars/${USER}/[0-9a-f-]{36}\\.jpg$`));
+    expect(up.url).toContain('X-Amz-Expires=900');
+    await expect(
+      media.createAvatarUpload(USER, {
+        contentType: 'image/jpeg',
+        sizeBytes: POST_PHOTO_MAX_BYTES + 1,
+      }),
+    ).rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
+    await expect(media.verifyAvatar(USER, up.key)).rejects.toMatchObject({
+      details: { reason: 'missing' },
+    });
+    s.simulatePut(up.url, { size: 50, contentType: 'image/jpeg' });
+    await expect(media.verifyAvatar(USER, up.key)).resolves.toBeUndefined();
+    await expect(media.verifyAvatar(OTHER, up.key)).rejects.toMatchObject({
+      details: { reason: 'not_yours' },
+    });
+    expect(await media.avatarUrl(up.key)).toContain('X-Amz-Expires=3600');
+    expect(await media.avatarUrl(null)).toBeNull();
+  });
+
+  it('deletes avatar uploads no user uses, and never post photos', async () => {
+    const s = new InMemoryObjectStorage();
+    const media = new MediaService(s);
+    const old = new Date('2026-11-29T00:00:00Z');
+    s.putObject(`avatars/${USER}/used.jpg`, { lastModified: old });
+    s.putObject(`avatars/${USER}/orphan.jpg`, { lastModified: old });
+    s.putObject(`posts/${USER}/photo.jpg`, { lastModified: old });
+    const deleted = await media.deleteOrphanAvatars(
+      new Date('2026-12-01T00:00:00Z'),
+      async (keys) => new Set(keys.filter((k) => k.endsWith('used.jpg'))),
+    );
+    expect(deleted).toBe(1);
+    expect([...s.objects].sort()).toEqual([`avatars/${USER}/used.jpg`, `posts/${USER}/photo.jpg`]);
   });
 });
 

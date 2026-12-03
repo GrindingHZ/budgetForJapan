@@ -10,6 +10,9 @@ export const VIEW_URL_SECONDS = 60 * 60;
 
 export const POST_PHOTO_PREFIX = 'posts/';
 
+/** Profile photos: same types and size limit as post photos, under their own prefix. */
+export const AVATAR_PREFIX = 'avatars/';
+
 /** cleanup-daily deletes an upload that no post uses after this long. */
 export const ORPHAN_PHOTO_HOURS = 24;
 
@@ -19,6 +22,7 @@ export const POST_PHOTO_CONTENT_TYPES = Object.keys(POST_PHOTO_TYPES) as PostPho
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const KEY_PATTERN = new RegExp(`^posts/(${UUID})/(${UUID})\\.(jpg|png)$`);
+const AVATAR_KEY_PATTERN = new RegExp(`^avatars/(${UUID})/(${UUID})\\.(jpg|png)$`);
 
 export function isPostPhotoType(value: string): value is PostPhotoType {
   return Object.prototype.hasOwnProperty.call(POST_PHOTO_TYPES, value);
@@ -27,6 +31,11 @@ export function isPostPhotoType(value: string): value is PostPhotoType {
 /** posts/{userId}/{uuid}.{jpg|png} (TR-MED-01). */
 export function postPhotoKey(userId: string, id: string, contentType: PostPhotoType): string {
   return `${POST_PHOTO_PREFIX}${userId.toLowerCase()}/${id.toLowerCase()}.${POST_PHOTO_TYPES[contentType]}`;
+}
+
+/** avatars/{userId}/{uuid}.{jpg|png}: a new key per upload, so a cached old photo never shows. */
+export function avatarKey(userId: string, id: string, contentType: PostPhotoType): string {
+  return `${AVATAR_PREFIX}${userId.toLowerCase()}/${id.toLowerCase()}.${POST_PHOTO_TYPES[contentType]}`;
 }
 
 export type UploadProblem = 'type' | 'too_large' | 'too_small';
@@ -43,7 +52,16 @@ export type PhotoKeyProblem = 'format' | 'not_yours';
 
 /** A photoKey sent with a post must be a post photo key under the caller's prefix. */
 export function photoKeyProblem(userId: string, key: string): PhotoKeyProblem | null {
-  const m = KEY_PATTERN.exec(key);
+  return keyProblem(KEY_PATTERN, userId, key);
+}
+
+/** A photoKey sent to PUT /v1/me/avatar must be an avatar key under the caller's prefix. */
+export function avatarKeyProblem(userId: string, key: string): PhotoKeyProblem | null {
+  return keyProblem(AVATAR_KEY_PATTERN, userId, key);
+}
+
+function keyProblem(pattern: RegExp, userId: string, key: string): PhotoKeyProblem | null {
+  const m = pattern.exec(key);
   if (!m) return 'format';
   return m[1] === userId.toLowerCase() ? null : 'not_yours';
 }

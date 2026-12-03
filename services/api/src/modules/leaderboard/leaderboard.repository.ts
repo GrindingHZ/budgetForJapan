@@ -6,6 +6,7 @@ export interface LeaderboardRow {
   id: string;
   username: string | null;
   display_name: string;
+  avatar_key: string | null;
   ranked: boolean;
   total: string;
 }
@@ -26,7 +27,7 @@ export class LeaderboardRepository {
   monthlyTotals(groupId: string, start: Date, end: Date, tab: string): Promise<LeaderboardRow[]> {
     return this.dataSource.query(
       `WITH members AS (
-         SELECT u.id, u.username, u.display_name FROM group_members gm JOIN users u ON u.id = gm.user_id
+         SELECT u.id, u.username, u.display_name, u.avatar_key FROM group_members gm JOIN users u ON u.id = gm.user_id
           WHERE gm.group_id = $1 AND u.status = 'active'),
        active AS (
          SELECT DISTINCT p.user_id FROM payments p JOIN members m ON m.id = p.user_id
@@ -46,12 +47,12 @@ export class LeaderboardRepository {
                          CASE WHEN c.id IS NULL AND p.category_id = ANY($6::text[]) THEN 'savings' END,
                          'none') <> 'savings'
           GROUP BY 1, 2)
-       SELECT m.id, m.username, m.display_name, (a.user_id IS NOT NULL) AS ranked,
+       SELECT m.id, m.username, m.display_name, m.avatar_key, (a.user_id IS NOT NULL) AS ranked,
               COALESCE(SUM(s.total) FILTER (WHERE $4 = 'total' OR s.tab = $4), 0)::text AS total
          FROM members m
          LEFT JOIN active a ON a.user_id = m.id
          LEFT JOIN spent s ON s.user_id = m.id
-        GROUP BY m.id, m.username, m.display_name, a.user_id`,
+        GROUP BY m.id, m.username, m.display_name, m.avatar_key, a.user_id`,
       [groupId, start, end, tab, DEFAULT_IDS, SAVINGS_IDS],
     );
   }

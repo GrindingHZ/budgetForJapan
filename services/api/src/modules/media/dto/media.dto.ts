@@ -23,7 +23,8 @@ export class PostPhotoUploadHeadersDto {
 export class PostPhotoUploadDto {
   @ApiProperty({
     example: 'posts/0193f6b2-…/0193f6b3-….jpg',
-    description: 'Send as photoKey with POST /v1/posts after the upload.',
+    description:
+      'After the upload, send as photoKey with POST /v1/posts (post photo) or PUT /v1/me/avatar (profile photo).',
   })
   key!: string;
 

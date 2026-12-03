@@ -9,6 +9,7 @@ import {
 } from '../../common/pagination/cursor';
 import { Clock } from '../../common/time/clock';
 import { addDays } from '../../common/time/time.rules';
+import { MediaService } from '../media/media.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { UserSummaryDto } from '../users/dto/me.dto';
 import { User } from '../users/entities/user.entity';
@@ -32,14 +33,6 @@ import {
   requestExpiresAt,
 } from './friends.rules';
 
-function summaryOf(row: PersonRow): UserSummaryDto {
-  return { id: row.user_id, username: row.username ?? '', displayName: row.display_name };
-}
-
-function userSummary(u: User): UserSummaryDto {
-  return { id: u.id, username: u.username ?? '', displayName: u.displayName };
-}
-
 /** Friend requests, friendships and blocks (BR-FRD-01..04). */
 @Injectable()
 export class FriendsService {
@@ -48,7 +41,17 @@ export class FriendsService {
     private readonly users: UsersService,
     private readonly notifications: NotificationsService,
     private readonly clock: Clock,
+    private readonly media: MediaService,
   ) {}
+
+  private async summaryOf(row: PersonRow): Promise<UserSummaryDto> {
+    return {
+      id: row.user_id,
+      username: row.username ?? '',
+      displayName: row.display_name,
+      avatarUrl: await this.media.avatarUrl(row.avatar_key),
+    };
+  }
 
   // ---- exported checks used by posts, feed and other modules ----
 
@@ -126,13 +129,13 @@ export class FriendsService {
         byName: caller.displayName,
         userId: caller.id,
       });
-      return this.toRequestDto(outcome.request, 'in', userSummary(target));
+      return this.toRequestDto(outcome.request, 'in', await this.users.toSummary(target));
     }
     await this.notifications.notify('friend_request_received', [target.id], {
       fromName: caller.displayName,
       requestId: outcome.request.id,
     });
-    return this.toRequestDto(outcome.request, 'out', userSummary(target));
+    return this.toRequestDto(outcome.request, 'out', await this.users.toSummary(target));
   }
 
   /** GET /v1/friend-requests?direction=in|out: live pending requests, newest first. */
@@ -152,14 +155,16 @@ export class FriendsService {
     );
     const page = toPage(rows, limit, (r) => ({ t: r.cursor_ts, i: r.id }));
     return {
-      items: page.items.map((r) => ({
-        id: r.id,
-        direction,
-        user: summaryOf(r),
-        status: r.status,
-        createdAt: r.created_at.toISOString(),
-        expiresAt: requestExpiresAt(r.created_at).toISOString(),
-      })),
+      items: await Promise.all(
+        page.items.map(async (r) => ({
+          id: r.id,
+          direction,
+          user: await this.summaryOf(r),
+          status: r.status,
+          createdAt: r.created_at.toISOString(),
+          expiresAt: requestExpiresAt(r.created_at).toISOString(),
+        })),
+      ),
       nextCursor: page.nextCursor,
     };
   }
@@ -226,7 +231,12 @@ export class FriendsService {
     const rows = await this.repo.listFriends(userId, c, limit + 1);
     const page = toPage(rows, limit, (r) => ({ n: r.display_name, i: r.user_id }));
     return {
-      items: page.items.map((r) => ({ user: summaryOf(r), since: r.since.toISOString() })),
+      items: await Promise.all(
+        page.items.map(async (r) => ({
+          user: await this.summaryOf(r),
+          since: r.since.toISOString(),
+        })),
+      ),
       nextCursor: page.nextCursor,
     };
   }
@@ -253,7 +263,7 @@ export class FriendsService {
       await this.repo.cancelPendingBetween(caller.id, target.id, now, m);
       return (await this.repo.findBlock(caller.id, target.id, m))?.createdAt ?? now;
     });
-    return { user: userSummary(target), blockedAt: blockedAt.toISOString() };
+    return { user: await this.users.toSummary(target), blockedAt: blockedAt.toISOString() };
   }
 
   async listBlocks(
@@ -264,10 +274,12 @@ export class FriendsService {
     const rows = await this.repo.listBlocks(userId, decodeTimeIdCursor(cursor), limit + 1);
     const page = toPage(rows, limit, (r) => ({ t: r.cursor_ts, i: r.user_id }));
     return {
-      items: page.items.map((r) => ({
-        user: summaryOf(r),
-        blockedAt: r.blocked_at.toISOString(),
-      })),
+      items: await Promise.all(
+        page.items.map(async (r) => ({
+          user: await this.summaryOf(r),
+          blockedAt: r.blocked_at.toISOString(),
+        })),
+      ),
       nextCursor: page.nextCursor,
     };
   }
@@ -322,7 +334,7 @@ export class FriendsService {
 
   private async summaryById(id: string): Promise<UserSummaryDto> {
     const u = await this.users.findById(id);
-    return u ? userSummary(u) : { id, username: '', displayName: '' };
+    return u ? this.users.toSummary(u) : { id, username: '', displayName: '', avatarUrl: null };
   }
 
   private toRequestDto(

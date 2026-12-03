@@ -4,6 +4,7 @@ import { AppError } from '../../common/errors/app-error';
 import { Clock } from '../../common/time/clock';
 import { ClerkGateway } from '../auth/clerk/clerk.gateway';
 import { CategoriesService } from '../categories/categories.service';
+import { MediaService } from '../media/media.service';
 import {
   AccountDeletionDto,
   FriendCodeDto,
@@ -45,6 +46,7 @@ export class UsersService {
     private readonly categories: CategoriesService,
     private readonly clerk: ClerkGateway,
     private readonly clock: Clock,
+    private readonly media: MediaService,
   ) {}
 
   findById(id: string): Promise<User | null> {
@@ -134,7 +136,7 @@ export class UsersService {
     throw new Error('Could not create user');
   }
 
-  toMe(user: User): MeDto {
+  async toMe(user: User): Promise<MeDto> {
     const allowedAt = usernameChangeAllowedAt(user.usernameChangedAt);
     return {
       id: user.id,
@@ -152,6 +154,7 @@ export class UsersService {
       needsUsername: user.username === null,
       needsConsent: user.consentVersion === null,
       friendCode: user.friendCode,
+      avatarUrl: await this.media.avatarUrl(user.avatarKey),
       status: user.status,
       createdAt: user.createdAt.toISOString(),
     };
@@ -240,11 +243,55 @@ export class UsersService {
     const username = normalizeUsername(raw);
     if (!isValidUsername(username)) return { items: [], nextCursor: null };
     const found = await this.repo.searchByUsername(username, caller.id);
-    return { items: found ? [this.toSummary(found)] : [], nextCursor: null };
+    return { items: found ? [await this.toSummary(found)] : [], nextCursor: null };
   }
 
-  toSummary(user: User): UserSummaryDto {
-    return { id: user.id, username: user.username ?? '', displayName: user.displayName };
+  async toSummary(user: User): Promise<UserSummaryDto> {
+    return {
+      id: user.id,
+      username: user.username ?? '',
+      displayName: user.displayName,
+      avatarUrl: await this.media.avatarUrl(user.avatarKey),
+    };
+  }
+
+  /**
+   * PUT /v1/me/avatar: the upload must be the caller's (avatars/{userId}/) and pass the same
+   * HeadObject checks as post photos. The photo it replaces is deleted after the switch; if
+   * that delete fails, cleanup-daily removes it as an orphan.
+   */
+  async setAvatar(user: User, rawKey: string): Promise<MeDto> {
+    const key = rawKey.trim();
+    await this.media.verifyAvatar(user.id, key);
+    const old = user.avatarKey;
+    if (old !== key) {
+      await this.repo.update(user.id, { avatarKey: key });
+      user.avatarKey = key;
+      if (old) await this.deleteAvatarObject(old);
+    }
+    return this.toMe(user);
+  }
+
+  /** DELETE /v1/me/avatar: back to initials; the photo is deleted. Idempotent. */
+  async removeAvatar(user: User): Promise<MeDto> {
+    const old = user.avatarKey;
+    if (old) {
+      await this.repo.update(user.id, { avatarKey: null });
+      user.avatarKey = null;
+      await this.deleteAvatarObject(old);
+    }
+    return this.toMe(user);
+  }
+
+  private async deleteAvatarObject(key: string): Promise<void> {
+    try {
+      await this.media.deletePhoto(key);
+    } catch (err) {
+      this.logger.warn(
+        { err: err instanceof Error ? err.message : String(err) },
+        'Old profile photo not deleted; cleanup-daily will remove it',
+      );
+    }
   }
 
   /** Friend request target by username (exact, ignoring case) or friend code (BR-FRD-01). */

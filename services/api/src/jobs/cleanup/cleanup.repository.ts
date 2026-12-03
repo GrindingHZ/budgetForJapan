@@ -53,4 +53,14 @@ export class CleanupRepository {
     );
     return new Set(rows.map((r) => r.photo_key));
   }
+
+  /** Which of these avatar keys a user still uses as their profile photo. */
+  async referencedAvatarKeys(keys: string[]): Promise<Set<string>> {
+    if (keys.length === 0) return new Set();
+    const rows = await this.dataSource.query<{ avatar_key: string }[]>(
+      `SELECT avatar_key FROM users WHERE avatar_key = ANY($1::text[])`,
+      [keys],
+    );
+    return new Set(rows.map((r) => r.avatar_key));
+  }
 }

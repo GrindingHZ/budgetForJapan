@@ -136,6 +136,17 @@ export class PostsService {
     return { items: await this.toDtos(viewerId, page.items), nextCursor: page.nextCursor };
   }
 
+  /** GET /v1/me/posts: my own posts, newest first, with their audience (author only). */
+  async myPosts(
+    authorId: string,
+    cursor: string | undefined,
+    limit = DEFAULT_PAGE_LIMIT,
+  ): Promise<FeedPageDto> {
+    const rows = await this.repo.myPostsPage(authorId, decodeTimeIdCursor(cursor), limit + 1);
+    const page = toPage(rows, limit, (r) => ({ t: r.cursor_ts, i: r.id }));
+    return { items: await this.toDtos(authorId, page.items), nextCursor: page.nextCursor };
+  }
+
   /** GET /v1/posts/{id}: 404 when the viewer may not see it (TR-FED-03). */
   async get(viewerId: string, postId: string): Promise<PostDto> {
     const row = await this.visibleOr404(viewerId, postId);
@@ -196,11 +207,18 @@ export class PostsService {
     );
     const page = toPage(rows, limit, (r) => ({ t: r.cursor_ts, i: r.user_id }));
     return {
-      items: page.items.map((r) => ({
-        user: { id: r.user_id, username: r.username ?? '', displayName: r.display_name },
-        kind: r.kind,
-        reactedAt: r.updated_at.toISOString(),
-      })),
+      items: await Promise.all(
+        page.items.map(async (r) => ({
+          user: {
+            id: r.user_id,
+            username: r.username ?? '',
+            displayName: r.display_name,
+            avatarUrl: await this.media.avatarUrl(r.avatar_key),
+          },
+          kind: r.kind,
+          reactedAt: r.updated_at.toISOString(),
+        })),
+      ),
       nextCursor: page.nextCursor,
     };
   }
@@ -299,8 +317,10 @@ export class PostsService {
       this.repo.myReactions(viewerId, ids),
     ]);
     const ownIds = rows.filter((r) => r.author_id === viewerId).map((r) => r.id);
-    const audiences = new Map<string, PostAudienceDto>();
-    for (const id of ownIds) audiences.set(id, audienceOf(await this.repo.listAudiences(id)));
+    const ownAudiences = await this.repo.listAudiencesOf(ownIds);
+    const audiences = new Map<string, PostAudienceDto>(
+      ownIds.map((id) => [id, audienceOf(ownAudiences.filter((a) => a.postId === id))]),
+    );
     return Promise.all(
       rows.map(async (r) => {
         const isMine = r.author_id === viewerId;
@@ -310,6 +330,7 @@ export class PostsService {
             id: r.author_id,
             username: r.author_username ?? '',
             displayName: r.author_display_name,
+            avatarUrl: await this.media.avatarUrl(r.author_avatar_key),
           },
           isMine,
           paymentId: isMine ? r.payment_id : null,

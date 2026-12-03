@@ -1,3 +1,5 @@
+import { MediaService } from '../../media/media.service';
+import { InMemoryObjectStorage } from '../../media/object-storage';
 import { AppError } from '../../../common/errors/app-error';
 import { ClerkGateway } from '../../auth/clerk/clerk.gateway';
 import { CategoriesService } from '../../categories/categories.service';
@@ -19,6 +21,7 @@ function makeUser(over: Partial<User> = {}): User {
     consentVersion: null,
     consentAt: null,
     friendCode: 'ABCD2345',
+    avatarKey: null,
     deletionRequestedAt: null,
     status: 'active',
     createdAt: NOW,
@@ -45,7 +48,13 @@ describe('UsersService', () => {
     deleteUser: jest.fn(),
   } as unknown as jest.Mocked<ClerkGateway>;
   const clock = { now: () => new Date(NOW) };
-  const svc = new UsersService(repo, categories, clerk, clock);
+  const svc = new UsersService(
+    repo,
+    categories,
+    clerk,
+    clock,
+    new MediaService(new InMemoryObjectStorage()),
+  );
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -231,7 +240,7 @@ describe('UsersService', () => {
       makeUser({ id: 'u9', username: 'raj.k', displayName: 'Raj' }),
     );
     await expect(svc.search(makeUser(), 'RAJ.K')).resolves.toEqual({
-      items: [{ id: 'u9', username: 'raj.k', displayName: 'Raj' }],
+      items: [{ id: 'u9', username: 'raj.k', displayName: 'Raj', avatarUrl: null }],
       nextCursor: null,
     });
     repo.searchByUsername.mockResolvedValueOnce(null);
@@ -244,7 +253,8 @@ describe('UsersService', () => {
       link: 'bolui://friend/ABCD2345',
     });
     expect(
-      svc.toMe(makeUser({ usernameChangedAt: new Date('2026-01-01') })).usernameChangeAllowedAt,
+      (await svc.toMe(makeUser({ usernameChangedAt: new Date('2026-01-01') })))
+        .usernameChangeAllowedAt,
     ).toBeNull();
     repo.findById.mockResolvedValueOnce(null);
     await expect(svc.findById('x')).resolves.toBeNull();
