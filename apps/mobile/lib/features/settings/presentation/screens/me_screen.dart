@@ -12,8 +12,9 @@ import '../providers/me_providers.dart';
 import '../widgets/settings_tiles.dart';
 import '../../../../core/widgets/page_parts.dart';
 
-/// Me (ui-direction.md): the profile hub. Who is signed in, a few numbers,
-/// then Insights, friends and groups, Settings and help.
+/// Me (ui-direction.md): the profile hub. Who is signed in and a few numbers,
+/// then what people come here for, by weight: Insights, Settings, then the
+/// rest. Friends and groups open from the numbers and the Social tab.
 class MeScreen extends ConsumerWidget {
   const MeScreen({super.key});
 
@@ -34,31 +35,19 @@ class MeScreen extends ConsumerWidget {
           else
             _ProfileHeader(name: me?.displayName, username: me?.username),
           const _Stats(),
-          SettingsHeader(l.meYourMoney),
-          SettingsLink(
-            key: const Key('me-insights'),
-            icon: PhosphorIconsRegular.chartLineUp,
-            title: l.insights,
-            description: l.meInsightsBody,
-            route: Routes.insights,
+          const SizedBox(height: AppSpace.s16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+            child: PromoCard(
+              key: const Key('me-insights'),
+              title: l.insights,
+              body: l.meInsightsCardBody,
+              actionLabel: l.meInsightsAction,
+              illustration: BoLuiIllustration.insight,
+              onAction: () => context.push(Routes.insights),
+            ),
           ),
-          SettingsHeader(l.navSocial),
-          // The Social tab itself, not a copy pushed over Me.
-          ListCell.navigation(
-            key: const Key('me-friends'),
-            media: const IconCircle(PhosphorIconsRegular.users),
-            title: l.socialFriends,
-            description: l.meFriendsBody,
-            onTap: () => context.go(Routes.socialTab('friends')),
-          ),
-          ListCell.navigation(
-            key: const Key('me-groups'),
-            media: const IconCircle(PhosphorIconsRegular.usersThree),
-            title: l.socialGroups,
-            description: l.meGroupsBody,
-            onTap: () => context.go(Routes.socialTab('groups')),
-          ),
-          SettingsHeader(l.meAppSection),
+          const SizedBox(height: AppSpace.s16),
           SettingsLink(
             key: const Key('me-settings'),
             icon: PhosphorIconsRegular.gear,
@@ -67,16 +56,28 @@ class MeScreen extends ConsumerWidget {
             route: Routes.settings,
           ),
           SettingsLink(
+            key: const Key('me-privacy'),
+            icon: PhosphorIconsRegular.shieldCheck,
+            title: l.settingsPrivacy,
+            route: Routes.privacy,
+          ),
+          SettingsLink(
             key: const Key('me-about'),
             icon: PhosphorIconsRegular.info,
             title: l.settingsAboutApp,
             route: Routes.about,
           ),
-          SettingsLink(
-            icon: PhosphorIconsRegular.shieldCheck,
-            title: l.settingsPrivacy,
-            route: Routes.privacy,
-          ),
+          if (me != null)
+            // Signing out keeps the phone's data: a plain row, not a red one.
+            ListCell(
+              key: const Key('me-sign-out'),
+              media: const IconCircle(PhosphorIconsRegular.signOut),
+              title: l.accountSignOut,
+              onTap: () async {
+                if (!await confirmSignOut(context)) return;
+                await ref.read(signOutProvider)();
+              },
+            ),
         ],
       ),
     );
