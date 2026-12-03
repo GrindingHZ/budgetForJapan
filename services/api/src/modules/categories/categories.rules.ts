@@ -22,7 +22,7 @@ export interface DefaultCategory {
 export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
   {
     id: 'food',
-    name: 'Food & Dining',
+    name: 'Food',
     type: 'spent',
     bucket: 'wants',
     countsAsIncome: false,
@@ -49,30 +49,12 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
   },
   {
     id: 'bills',
-    name: 'Bills & Utilities',
+    name: 'Bills',
     type: 'spent',
     bucket: 'needs',
     countsAsIncome: false,
     colorHex: '#E07A0F',
     sortOrder: 3,
-  },
-  {
-    id: 'housing',
-    name: 'Rent & Housing',
-    type: 'spent',
-    bucket: 'needs',
-    countsAsIncome: false,
-    colorHex: '#8D6E63',
-    sortOrder: 4,
-  },
-  {
-    id: 'health',
-    name: 'Health',
-    type: 'spent',
-    bucket: 'needs',
-    countsAsIncome: false,
-    colorHex: '#0E9C95',
-    sortOrder: 5,
   },
   {
     id: 'shopping',
@@ -81,34 +63,16 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
     bucket: 'wants',
     countsAsIncome: false,
     colorHex: '#7B4FD6',
-    sortOrder: 6,
-  },
-  {
-    id: 'entertainment',
-    name: 'Entertainment',
-    type: 'spent',
-    bucket: 'wants',
-    countsAsIncome: false,
-    colorHex: '#6E9A12',
-    sortOrder: 7,
-  },
-  {
-    id: 'transfer_out',
-    name: 'Transfer to people',
-    type: 'spent',
-    bucket: 'wants',
-    countsAsIncome: false,
-    colorHex: '#546E7A',
-    sortOrder: 8,
+    sortOrder: 4,
   },
   {
     id: 'savings',
-    name: 'Savings & Investments',
+    name: 'Savings',
     type: 'spent',
     bucket: 'savings',
     countsAsIncome: false,
     colorHex: '#2BA36B',
-    sortOrder: 9,
+    sortOrder: 5,
   },
   {
     id: 'other',
@@ -117,63 +81,47 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
     bucket: 'wants',
     countsAsIncome: false,
     colorHex: '#6B7686',
-    sortOrder: 10,
+    sortOrder: 6,
   },
   {
-    id: 'salary',
-    name: 'Salary',
+    id: 'income',
+    name: 'Income',
     type: 'received',
     bucket: null,
     countsAsIncome: true,
     colorHex: '#13804B',
-    sortOrder: 11,
-  },
-  {
-    id: 'side_income',
-    name: 'Freelance & Side income',
-    type: 'received',
-    bucket: null,
-    countsAsIncome: true,
-    colorHex: '#00897B',
-    sortOrder: 12,
-  },
-  {
-    id: 'gift_in',
-    name: 'Gifts & Transfers in',
-    type: 'received',
-    bucket: null,
-    countsAsIncome: true,
-    colorHex: '#AD1457',
-    sortOrder: 13,
+    sortOrder: 7,
   },
   {
     id: 'refund',
-    name: 'Refund',
+    name: 'Refunds',
     type: 'received',
     bucket: null,
     countsAsIncome: false,
     colorHex: '#5C6BC0',
-    sortOrder: 14,
-  },
-  {
-    id: 'repayment',
-    name: 'Repayment from people',
-    type: 'received',
-    bucket: null,
-    countsAsIncome: false,
-    colorHex: '#7CB342',
-    sortOrder: 15,
-  },
-  {
-    id: 'other_income',
-    name: 'Other income',
-    type: 'received',
-    bucket: null,
-    countsAsIncome: true,
-    colorHex: '#78909C',
-    sortOrder: 16,
+    sortOrder: 8,
   },
 ];
+
+/** Default ids removed by ADR 0022, and the default each one merged into. */
+export const RETIRED_CATEGORY_IDS: Readonly<Record<string, string>> = {
+  housing: 'bills',
+  health: 'bills',
+  entertainment: 'shopping',
+  transfer_out: 'other',
+  salary: 'income',
+  side_income: 'income',
+  gift_in: 'income',
+  other_income: 'income',
+  repayment: 'refund',
+};
+
+/** An id an older app may still send, mapped to the current default (ADR 0022). */
+export function currentCategoryId(id: string): string;
+export function currentCategoryId(id: string | null): string | null;
+export function currentCategoryId(id: string | null): string | null {
+  return id === null ? null : (RETIRED_CATEGORY_IDS[id] ?? id);
+}
 
 /** Colour for payments with no category. */
 export const UNCATEGORIZED_COLOR = '#9E9E9E';

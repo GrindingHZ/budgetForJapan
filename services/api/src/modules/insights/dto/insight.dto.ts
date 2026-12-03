@@ -18,8 +18,7 @@ export class InsightFactDto {
   priority!: number;
 
   @ApiProperty({
-    example:
-      'Food & Dining is up from the average of recent months: RM 812.40 against RM 590.10 (38% more)',
+    example: 'Food is up from the average of recent months: RM 812.40 against RM 590.10 (38% more)',
   })
   text!: string;
 

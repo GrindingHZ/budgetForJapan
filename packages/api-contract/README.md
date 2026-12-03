@@ -107,7 +107,7 @@ means "you can see it but only the owner/author may do this". Lists are `{items,
 - `DELETE /v1/groups/{id}/members/{userId}`: your own id = leave (the earliest member becomes owner;
   the last one out deletes the group); another id = remove (owner only).
 - **Removed notices**: `GET /v1/me/notices` returns `{items: [{kind: "removed_from_group",
-  groupName, message}]}` and consumes them, so call it once per app start and show each item once
+groupName, message}]}` and consumes them, so call it once per app start and show each item once
   (BR-GRP-05). They are not part of `GET /v1/me`.
 
 **Photos and posts (BR-PST-01..07, TR-MED-01, TR-FED-01..03)**
@@ -138,9 +138,9 @@ means "you can see it but only the owner/author may do this". Lists are `{items,
 
 **Leaderboard (section 8)**
 
-- `GET /v1/groups/{id}/leaderboard?month=YYYY-MM&tab=total|food|groceries|transport|bills|housing|health|shopping|entertainment|transfer_out|other`
+- `GET /v1/groups/{id}/leaderboard?month=YYYY-MM&tab=total|food|groceries|transport|bills|shopping|other`
   (defaults: this MYT month, `total`) → `{month, isCurrentMonth, tab, tabs[{id, name, colorHex}],
-  entries[{user, rank, ranked, total, isMe}]}`. Ranked members first (lowest total; ties share a
+entries[{user, rank, ranked, total, isMe}]}`. Ranked members first (lowest total; ties share a
   rank, 1, 1, 3), then `ranked: false` members ("No payments yet this month", `rank: null`).
   Members only (404 otherwise).
 
@@ -150,7 +150,7 @@ There is no push. The server stores each alert in the recipient's inbox and the 
 items as local notifications after it syncs.
 
 - `GET /v1/me/notifications?after=<cursor>&limit=1..50` (default 50) → `{items: [{id, type, title,
-  body, target, createdAt}], nextCursor}`, **oldest first** after the cursor. Needs consent (403
+body, target, createdAt}], nextCursor}`, **oldest first** after the cursor. Needs consent (403
   `CONSENT_REQUIRED`). Without `after` only items from the last 24 hours are returned, so a fresh
   install does not replay old alerts.
 - `nextCursor` is the position after the last item: store it and send it as `after` next time.

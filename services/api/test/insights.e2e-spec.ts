@@ -36,7 +36,7 @@ describe('Insights (BR-INS, TC-INS-06/07)', () => {
         paymentData({
           type: 'received',
           amount: '5000.00',
-          categoryId: 'salary',
+          categoryId: 'income',
           counterpartyName: 'Acme Sdn Bhd',
           counterpartyKey: 'acme',
           paidAt: at(1),
@@ -59,7 +59,7 @@ describe('Insights (BR-INS, TC-INS-06/07)', () => {
         uuidv7(),
         paymentData({
           amount: '450.00',
-          categoryId: 'transfer_out',
+          categoryId: 'other',
           counterpartyName: 'ALI BIN ABU',
           counterpartyKey: 'ali bin abu',
           counterpartyClass: 'person',

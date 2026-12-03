@@ -53,7 +53,7 @@ describe('suggestions.rules', () => {
     expect(milliToString(620)).toBe('0.620');
   });
 
-  it('TC-SUG-15 / TR-AI-08: unknown keys, bad ids, transfer_out and bad confidences are dropped', () => {
+  it('TC-SUG-15 / TR-AI-08: unknown keys, bad ids, retired ids and bad confidences are dropped', () => {
     const valid = validateGuesses(
       'spent',
       ['jaya grocer', 'zus coffee', 'tnb', 'shell', 'mydin', 'odd'],
@@ -61,8 +61,8 @@ describe('suggestions.rules', () => {
         { key: 'jaya grocer', categoryId: 'groceries', confidence: 0.9 },
         { key: 'not sent', categoryId: 'food', confidence: 0.9 },
         { key: 'jaya grocer', categoryId: 'food', confidence: 0.9 }, // second answer for a key
-        { key: 'zus coffee', categoryId: 'salary', confidence: 0.9 }, // other type
-        { key: 'tnb', categoryId: 'transfer_out', confidence: 0.9 }, // never for a shop
+        { key: 'zus coffee', categoryId: 'income', confidence: 0.9 }, // other type
+        { key: 'tnb', categoryId: 'transfer_out', confidence: 0.9 }, // retired (ADR 0022)
         { key: 'shell', categoryId: 'transport', confidence: 1.2 },
         { key: 'mydin', categoryId: 'groceries', confidence: Number.NaN },
         { key: 'odd', categoryId: 'groceries', confidence: '0.9' },
@@ -70,8 +70,8 @@ describe('suggestions.rules', () => {
     );
     expect(valid).toEqual([{ key: 'jaya grocer', canonicalId: 'groceries', confidenceMilli: 900 }]);
     expect(
-      validateGuesses('received', ['acme'], [{ key: 'acme', categoryId: 'salary', confidence: 0 }]),
-    ).toEqual([{ key: 'acme', canonicalId: 'salary', confidenceMilli: 0 }]);
+      validateGuesses('received', ['acme'], [{ key: 'acme', categoryId: 'income', confidence: 0 }]),
+    ).toEqual([{ key: 'acme', canonicalId: 'income', confidenceMilli: 0 }]);
   });
 
   it('crowd view and when the AI runs (BR-AIG-01)', () => {

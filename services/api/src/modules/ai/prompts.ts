@@ -8,35 +8,29 @@ import type { CategoryType } from '../categories/categories.rules';
 const GUESS_PREAMBLE = `You classify Malaysian shop names into budget categories for a money app.
 For each shop in the input, choose the one most likely category id from the allowed list,
 and give a confidence from 0 to 1 that a typical customer paying this shop is paying for
-that category. Give 0.3 or less when the name does not say what the shop sells, for example
-a holding company name. Use only the name. Return every key exactly as given, once.`;
+that category. A name in Malay, Chinese, Korean, Japanese or another language often names
+a dish or a food word (for example nasi, mee, kopi, dim sum, dosirak, ramen, sushi); such a
+shop is a food shop. Give 0.3 or less when the name does not say what the shop sells, for
+example a holding company name. Use only the name. Return every key exactly as given, once.`;
 
 /** B.1 Category guess (system prompt), Spent. */
 export const GUESS_SYSTEM_PROMPT_SPENT = `${GUESS_PREAMBLE}
 
 Allowed categories (Spent):
-food: restaurants, cafes, hawker stalls, bakeries, food delivery
-groceries: supermarkets, convenience stores, mini markets, wet markets
+food: restaurants of any cuisine, cafes, kopitiams, hawker stalls, food courts, bakeries, food delivery
+groceries: supermarkets, hypermarkets, convenience stores, mini marts, wet markets
 transport: e-hailing rides, fuel, tolls, parking, public transport, car service
-bills: electricity, water, internet, mobile plans, insurance, utilities
-housing: rent, maintenance fees, home repair
-health: clinics, pharmacies, hospitals, dental, optical
-shopping: retail, marketplaces, clothes, electronics, beauty
-entertainment: cinemas, streaming, games, events, sports, travel
+bills: electricity, water, internet, mobile plans, insurance, rent, maintenance fees, clinics, pharmacies, hospitals, dental
+shopping: retail, marketplaces, clothes, electronics, beauty, cinemas, streaming, games, events, sports, travel
 savings: savings and investment products, unit trusts, brokers
-transfer_out: never use for a shop
 other: anything else`;
 
 /** B.1 Category guess (system prompt), Received. */
 export const GUESS_SYSTEM_PROMPT_RECEIVED = `${GUESS_PREAMBLE}
 
 Allowed categories (Received):
-salary: salary and wages paid by an employer
-side_income: freelance work, gig platforms, side business sales
-gift_in: gifts, ang pow, duit raya, money sent by family or friends
-refund: refunds, reversals and cashback from shops and services
-repayment: money paid back for something paid on someone's behalf
-other_income: anything else`;
+income: salary and wages, freelance and gig work, side business sales, gifts, ang pow, duit raya
+refund: refunds, reversals and cashback from shops and services, money paid back`;
 
 export function guessSystemPrompt(type: CategoryType): string {
   return type === 'spent' ? GUESS_SYSTEM_PROMPT_SPENT : GUESS_SYSTEM_PROMPT_RECEIVED;

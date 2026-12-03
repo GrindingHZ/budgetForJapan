@@ -175,7 +175,7 @@ describe('PostsService (BR-PST, BR-REA, TR-FED)', () => {
   it('falls back to the default category, or none', async () => {
     categories.findOne.mockResolvedValueOnce(null);
     await svc.create(author, dto());
-    expect(repo.insertPost.mock.calls[0][0]).toMatchObject({ categoryName: 'Food & Dining' });
+    expect(repo.insertPost.mock.calls[0][0]).toMatchObject({ categoryName: 'Food' });
     categories.findOne.mockResolvedValueOnce(null);
     payments.findOwnedLive.mockResolvedValueOnce(payment({ categoryId: 'custom-x' }));
     await svc.create(author, dto());

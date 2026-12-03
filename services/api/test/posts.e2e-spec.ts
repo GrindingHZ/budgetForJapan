@@ -87,7 +87,7 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
       currency: 'MYR',
       type: 'spent',
       counterpartyName: 'ZUS Coffee',
-      categoryName: 'Food & Dining',
+      categoryName: 'Food',
       categoryCanonicalId: 'food',
       colorHex: '#E5483B',
       paidOn: '2026-12-01',

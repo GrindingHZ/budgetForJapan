@@ -18,7 +18,7 @@ export class CategoriesService {
   constructor(private readonly repo: CategoriesRepository) {}
 
   /**
-   * Creates the 17 default categories for a new user (spec 5.1). They carry the epoch as
+   * Creates the default categories for a new user (spec 5.1). They carry the epoch as
    * client updatedAt, so the phone's own copy always wins a merge (TR-SYN-05).
    */
   async ensureDefaults(userId: string, manager?: EntityManager): Promise<void> {

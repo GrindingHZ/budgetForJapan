@@ -1,6 +1,7 @@
 import {
   categoryProblems,
   CategoryShape,
+  currentCategoryId,
   DEFAULT_CATEGORIES,
   defaultCategoriesOfType,
   effectiveCanonicalId,
@@ -8,6 +9,7 @@ import {
   isCanonicalIdFor,
   isDefaultCategoryId,
   LEADERBOARD_CATEGORY_TABS,
+  RETIRED_CATEGORY_IDS,
 } from '../categories.rules';
 
 const custom = (over: Partial<CategoryShape> = {}): CategoryShape => ({
@@ -22,17 +24,43 @@ const custom = (over: Partial<CategoryShape> = {}): CategoryShape => ({
 });
 
 describe('categories.rules (spec 5.1)', () => {
-  it('has the 17 canonical defaults with buckets and income flags', () => {
-    expect(DEFAULT_CATEGORIES).toHaveLength(17);
-    expect(defaultCategoriesOfType('spent')).toHaveLength(11);
-    expect(defaultCategoriesOfType('received')).toHaveLength(6);
+  it('has the 9 canonical defaults with buckets and income flags (ADR 0022)', () => {
+    expect(DEFAULT_CATEGORIES.map((c) => c.id)).toEqual([
+      'food',
+      'groceries',
+      'transport',
+      'bills',
+      'shopping',
+      'savings',
+      'other',
+      'income',
+      'refund',
+    ]);
+    expect(defaultCategoriesOfType('spent')).toHaveLength(7);
+    expect(defaultCategoriesOfType('received')).toHaveLength(2);
+    expect(getDefaultCategory('food')).toMatchObject({ name: 'Food', bucket: 'wants' });
+    expect(getDefaultCategory('bills')).toMatchObject({ name: 'Bills', bucket: 'needs' });
     expect(getDefaultCategory('groceries')).toMatchObject({ bucket: 'needs', colorHex: '#2E9E5B' });
     expect(getDefaultCategory('savings')?.bucket).toBe('savings');
-    // BR-CAT-03: refund and repayment are not income.
-    expect(getDefaultCategory('refund')?.countsAsIncome).toBe(false);
-    expect(getDefaultCategory('repayment')?.countsAsIncome).toBe(false);
-    expect(getDefaultCategory('salary')?.countsAsIncome).toBe(true);
-    expect(new Set(DEFAULT_CATEGORIES.map((c) => c.sortOrder)).size).toBe(17);
+    // BR-CAT-03: refunds are not income.
+    expect(getDefaultCategory('refund')).toMatchObject({ name: 'Refunds', countsAsIncome: false });
+    expect(getDefaultCategory('income')?.countsAsIncome).toBe(true);
+    expect(new Set(DEFAULT_CATEGORIES.map((c) => c.sortOrder)).size).toBe(9);
+  });
+
+  it('ADR 0022: retired ids map to a default of the same type', () => {
+    for (const [old, now] of Object.entries(RETIRED_CATEGORY_IDS)) {
+      expect(isDefaultCategoryId(old)).toBe(false);
+      expect(isDefaultCategoryId(now)).toBe(true);
+    }
+    expect(currentCategoryId('housing')).toBe('bills');
+    expect(currentCategoryId('health')).toBe('bills');
+    expect(currentCategoryId('entertainment')).toBe('shopping');
+    expect(currentCategoryId('transfer_out')).toBe('other');
+    expect(currentCategoryId('gift_in')).toBe('income');
+    expect(currentCategoryId('repayment')).toBe('refund');
+    expect(currentCategoryId('groceries')).toBe('groceries');
+    expect(currentCategoryId(null)).toBeNull();
   });
 
   it('BR-LB-05: leaderboard tabs are the Spent defaults except Savings', () => {
@@ -41,11 +69,7 @@ describe('categories.rules (spec 5.1)', () => {
       'groceries',
       'transport',
       'bills',
-      'housing',
-      'health',
       'shopping',
-      'entertainment',
-      'transfer_out',
       'other',
     ]);
   });
@@ -69,7 +93,7 @@ describe('categories.rules (spec 5.1)', () => {
     ).toEqual(['a received category has no bucket']);
     expect(categoryProblems(custom({ countsAsIncome: true }))).toHaveLength(1);
     expect(categoryProblems(custom({ colorHex: 'red' }))).toHaveLength(1);
-    expect(categoryProblems(custom({ canonicalId: 'salary' }))).toHaveLength(1);
+    expect(categoryProblems(custom({ canonicalId: 'income' }))).toHaveLength(1);
     expect(categoryProblems(custom({ id: 'food', type: 'received', bucket: null }))).toContain(
       'default category food is a spent category',
     );

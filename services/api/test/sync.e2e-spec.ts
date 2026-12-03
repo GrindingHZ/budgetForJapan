@@ -48,7 +48,7 @@ describe('Sync (spec 13.6)', () => {
       data: { amount: '12.50', categoryId: 'groceries' },
     });
     expect(p.body.changes.filter((c: { entity: string }) => c.entity === 'category')).toHaveLength(
-      17,
+      9,
     );
     expect(p.body).toMatchObject({ hasMore: false, fullResync: false });
     expect(p.body.nextCursor).toBe(p.body.changes[p.body.changes.length - 1].changeSeq);
@@ -193,7 +193,7 @@ describe('Sync (spec 13.6)', () => {
     const res = await push(username, [
       upsert('payment', bad, paymentData({ categoryId: 'no_such_category' })),
       upsert('payment', good, paymentData()),
-      upsert('payment', wrongType, paymentData({ categoryId: 'salary' })),
+      upsert('payment', wrongType, paymentData({ categoryId: 'income' })),
     ]);
     expect(res.body.results[0]).toMatchObject({
       id: bad,
@@ -363,7 +363,7 @@ describe('Sync (spec 13.6)', () => {
     let pages = 0;
     let hasMore = true;
     while (hasMore) {
-      const page = await pull(username, cursor, 5);
+      const page = await pull(username, cursor, 2);
       expect(page.body.fullResync).toBe(false);
       cursor = page.body.nextCursor;
       hasMore = page.body.hasMore;

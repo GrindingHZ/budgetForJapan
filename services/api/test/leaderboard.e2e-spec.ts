@@ -73,11 +73,7 @@ describe('Group leaderboard (section 8, TC-LB-*)', () => {
       'groceries',
       'transport',
       'bills',
-      'housing',
-      'health',
       'shopping',
-      'entertainment',
-      'transfer_out',
       'other',
     ]);
     expect(lb.tabs[0].name).toBe('Total');
@@ -110,7 +106,7 @@ describe('Group leaderboard (section 8, TC-LB-*)', () => {
       { amount: '500.00', paidAt: oct(2), hiddenFromLeaderboards: true },
       { amount: '300.00', paidAt: oct(2), categoryId: 'savings' },
       { amount: '200.00', paidAt: oct(2), ownTransfer: true },
-      { amount: '900.00', paidAt: oct(2), type: 'received', categoryId: 'salary' },
+      { amount: '900.00', paidAt: oct(2), type: 'received', categoryId: 'income' },
       { amount: '40.00', paidAt: oct(2) },
       { amount: '7.00', paidAt: oct(2), categoryId: null },
     ]);

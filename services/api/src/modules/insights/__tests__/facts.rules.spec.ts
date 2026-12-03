@@ -42,7 +42,7 @@ const AUG = '2026-08-11T04:00:00.000Z';
 const salary = (amount: string, at: string) =>
   pay(amount, at, {
     type: 'received',
-    categoryId: 'salary',
+    categoryId: 'income',
     counterpartyKey: 'acme',
     counterpartyName: 'Acme',
   });
@@ -121,7 +121,7 @@ describe('facts.rules: plan totals (BR-BUD-03..06)', () => {
       [
         pay('10.00', NOV, { categoryId: null }),
         pay('5.00', NOV, { categoryId: 'gone' }),
-        pay('7.00', NOV, { categoryId: 'salary' }), // wrong type → uncategorized
+        pay('7.00', NOV, { categoryId: 'income' }), // wrong type → uncategorized
         pay('3.00', NOV, { type: 'received', categoryId: null }),
         pay('4.00', NOV, { type: 'received', categoryId: 'refund' }),
       ],
@@ -156,14 +156,14 @@ describe('facts.rules F01–F11 at and around thresholds (TC-INS-01)', () => {
   it('F03: +25% and RM 50 shown exactly at the threshold, not below', () => {
     const at = get(facts([...history, pay('500.00', NOV)]), 'F03')!;
     expect(at.text).toBe(
-      'Food & Dining is up from the average of recent months: RM 500.00 against RM 400.00 (25% more)',
+      'Food is up from the average of recent months: RM 500.00 against RM 400.00 (25% more)',
     );
     expect(at.display).toEqual(['RM 500.00', 'RM 400.00', '25%']);
-    expect(at.names).toContain('Food & Dining');
+    expect(at.names).toContain('Food');
     expect(get(facts([...history, pay('499.99', NOV)]), 'F03')).toBeUndefined();
     // 25% down.
     expect(get(facts([...history, pay('300.00', NOV)]), 'F03')!.text).toContain(
-      'Food & Dining is down from the average of recent months: RM 300.00 against RM 400.00 (25% less)',
+      'Food is down from the average of recent months: RM 300.00 against RM 400.00 (25% less)',
     );
     expect(get(facts([...history, pay('300.01', NOV)]), 'F03')).toBeUndefined();
   });
@@ -200,10 +200,10 @@ describe('facts.rules F01–F11 at and around thresholds (TC-INS-01)', () => {
       pay('300.00', NOV, { categoryId: 'groceries' }),
       pay('200.00', NOV, { categoryId: 'transport' }),
       pay('160.00', NOV, { categoryId: 'shopping' }),
-      pay('999.00', NOV, { categoryId: 'entertainment' }),
+      pay('999.00', NOV, { categoryId: 'bills' }),
     ]);
     const f03 = get(list, 'F03')!;
-    expect(f03.names).toEqual(['November 2026', 'Food & Dining', 'Groceries', 'Transport']);
+    expect(f03.names).toEqual(['November 2026', 'Food', 'Groceries', 'Transport']);
   });
 
   it('F04 / TC-INS-02: top 3 businesses by Spent; persons are left out', () => {
@@ -301,10 +301,10 @@ describe('facts.rules F01–F11 at and around thresholds (TC-INS-01)', () => {
       pay('300.00', NOV, {
         counterpartyName: 'ALI BIN ABU',
         counterpartyClass: 'person',
-        categoryId: 'transfer_out',
+        categoryId: 'other',
       }),
     ]);
-    expect(get(person, 'F08')!.text).toBe('The largest payment was RM 300.00 (Transfer to people)');
+    expect(get(person, 'F08')!.text).toBe('The largest payment was RM 300.00 (Other)');
   });
 
   it('F09: count and total of uncategorized payments', () => {

@@ -45,7 +45,7 @@ describe('crowd.rules (BR-CRD-01..03)', () => {
     ).toBe('food');
     // Not a default of this type, or no payments → no vote.
     expect(
-      chooseVote([{ canonicalId: 'salary', count: 9, lastPaidAt: d('2026-11-01') }], 'spent'),
+      chooseVote([{ canonicalId: 'income', count: 9, lastPaidAt: d('2026-11-01') }], 'spent'),
     ).toBeNull();
     expect(
       chooseVote([{ canonicalId: 'food', count: 0, lastPaidAt: d('2026-11-01') }], 'spent'),
@@ -169,10 +169,10 @@ describe('CrowdDirectoryService', () => {
   it('removeAllVotes (BR-ACC-08)', async () => {
     repo.listVotesOf.mockResolvedValueOnce([
       { counterpartyKey: 'a', type: 'spent', canonicalId: 'food' },
-      { counterpartyKey: 'b', type: 'received', canonicalId: 'salary' },
+      { counterpartyKey: 'b', type: 'received', canonicalId: 'income' },
     ] as never);
     await expect(svc.removeAllVotes('u1', m)).resolves.toBe(2);
-    expect(repo.decrementDirectory).toHaveBeenCalledWith('b', 'received', 'salary', m);
+    expect(repo.decrementDirectory).toHaveBeenCalledWith('b', 'received', 'income', m);
   });
 
   it('lookup evaluates each key', async () => {

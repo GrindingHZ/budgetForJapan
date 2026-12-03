@@ -79,7 +79,7 @@ describe('AnthropicCategoryGuesser (TR-AI-02..08)', () => {
     expect(
       JSON.parse(JSON.stringify(buildGuessParams('m', 'received', ['acme']))).output_config.format
         .schema.properties.results.items.properties.categoryId.enum,
-    ).toEqual(['salary', 'side_income', 'gift_in', 'refund', 'repayment', 'other_income']);
+    ).toEqual(['income', 'refund']);
   });
 
   it('returns the parsed results with an 8 s deadline', async () => {
@@ -248,6 +248,10 @@ describe('Fake providers', () => {
       confidence: 0.62,
     });
     expect(fakeGuess('spent', 'kopi saigon')).toMatchObject({ categoryId: 'food' });
+    expect(fakeGuess('spent', 'manna dossirak')).toMatchObject({ categoryId: 'food' });
+    expect(fakeGuess('spent', 'seoul korean restaurant')).toMatchObject({ categoryId: 'food' });
+    expect(fakeGuess('spent', '99 speedmart')).toMatchObject({ categoryId: 'groceries' });
+    expect(fakeGuess('spent', 'klinik kesihatan')).toMatchObject({ categoryId: 'bills' });
     expect(fakeGuess('spent', 'petronas bangsar')).toMatchObject({ categoryId: 'transport' });
     expect(fakeGuess('spent', 'acme holdings')).toEqual({
       key: 'acme holdings',
@@ -256,7 +260,7 @@ describe('Fake providers', () => {
     });
     expect(fakeGuess('received', 'shopee refund')).toMatchObject({ categoryId: 'refund' });
     expect(fakeGuess('received', 'kedai runcit ah seng')).toMatchObject({
-      categoryId: 'other_income',
+      categoryId: 'income',
     });
     await expect(new FakeCategoryGuesser().guess('spent', ['shell'])).resolves.toEqual({
       model: 'fake',
