@@ -46,6 +46,8 @@ void main() {
     await app.prefs.setBool(PaymentApps.chosenKey, true);
     await app.pumpRouter(tester, location: '/me');
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('me-settings')));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Privacy notice'), 200);
     await tester.tap(find.text('Privacy notice'));
     await tester.pumpAndSettle();

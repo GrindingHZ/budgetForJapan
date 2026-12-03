@@ -1186,6 +1186,72 @@ abstract class AppLocalizations {
   /// **'About'**
   String get settingsAbout;
 
+  /// No description provided for @settingsPaymentsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get settingsPaymentsSection;
+
+  /// No description provided for @settingsAccountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and privacy'**
+  String get settingsAccountSection;
+
+  /// No description provided for @settingsAboutApp.
+  ///
+  /// In en, this message translates to:
+  /// **'About BoLui'**
+  String get settingsAboutApp;
+
+  /// No description provided for @settingsLicences.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences'**
+  String get settingsLicences;
+
+  /// No description provided for @settingsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get settingsOpen;
+
+  /// No description provided for @meSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get meSignedOut;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get aboutVersion;
+
+  /// No description provided for @developerOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer options'**
+  String get developerOptionsTitle;
+
+  /// No description provided for @developerOptionsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer options on'**
+  String get developerOptionsOn;
+
+  /// No description provided for @developerOptionsAlreadyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer options are already on'**
+  String get developerOptionsAlreadyOn;
+
+  /// No description provided for @developerOptionsUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use developer options'**
+  String get developerOptionsUse;
+
   /// No description provided for @insightsEmpty.
   ///
   /// In en, this message translates to:
@@ -1612,11 +1678,11 @@ abstract class AppLocalizations {
   /// **'Open Account'**
   String get privacyOpenAccount;
 
-  /// No description provided for @aboutBody.
+  /// No description provided for @aboutApi.
   ///
   /// In en, this message translates to:
-  /// **'API {host} · version {version}'**
-  String aboutBody(String host, String version);
+  /// **'API {host}'**
+  String aboutApi(String host);
 
   /// No description provided for @socialFeed.
   ///

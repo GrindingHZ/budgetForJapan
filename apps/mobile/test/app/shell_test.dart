@@ -36,7 +36,7 @@ void main() {
     expect(find.text('Groups'), findsOneWidget);
     await tester.tap(find.text('Me'));
     await tester.pumpAndSettle();
-    expect(find.text('Troubleshooting'), findsOneWidget);
+    expect(find.byKey(const Key('me-settings')), findsOneWidget);
     await tester.tap(find.text('Plan'));
     await tester.pumpAndSettle();
     // The Plan branch is the 50/30/20 screen.
