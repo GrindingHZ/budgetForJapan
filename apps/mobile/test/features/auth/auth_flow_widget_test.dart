@@ -11,6 +11,7 @@ import 'package:bolui/core/l10n/l10n.dart';
 import 'package:bolui/core/router/routes.dart';
 import 'package:bolui/core/theme/app_theme.dart';
 import 'package:bolui/features/auth/data/repositories/prefs_session_store.dart';
+import 'package:bolui/features/auth/domain/repositories/auth_gateway.dart';
 import 'package:bolui/features/auth/presentation/screens/account_screen.dart';
 import 'package:bolui/features/auth/presentation/screens/auth_flow_screen.dart';
 import 'package:bolui/features/sync/presentation/screens/sync_screens.dart';
@@ -82,10 +83,11 @@ void main() {
       find.byKey(const Key('sign-in-email')),
       'mei@example.com',
     );
+    await tester.pump(); // Continue turns on with a valid email.
     await tester.tap(find.byKey(const Key('sign-in-send-code')));
     await tester.pumpAndSettle();
+    // The sixth digit submits the code.
     await tester.enterText(find.byKey(const Key('sign-in-code')), '424242');
-    await tester.tap(find.byKey(const Key('sign-in-verify')));
     await tester.pumpAndSettle();
   }
 
@@ -137,6 +139,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('account-sign-out')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('account-sign-out-confirm')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('account-signed-out')), findsOneWidget);
     await tester.tap(find.byKey(const Key('account-sign-in')));
     await tester.pumpAndSettle();
@@ -175,7 +179,15 @@ void main() {
     await signInWithEmail(tester);
     expect(find.text("Remove this phone's data first?"), findsWidgets);
     expect(find.byKey(const Key('diff-account-remove')), findsOneWidget);
+    // Neither choice is preselected: Continue waits for one.
+    final next = find.descendant(
+      of: find.byKey(const Key('diff-account-continue')),
+      matching: find.byType(FilledButton),
+    );
+    expect(tester.widget<FilledButton>(next).onPressed, isNull);
     await tester.tap(find.byKey(const Key('diff-account-keep')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('diff-account-continue')));
     await tester.pumpAndSettle();
     expect(find.text('start'), findsOneWidget);
     expect(hooks.events, ['in']);
@@ -196,13 +208,77 @@ void main() {
       find.byKey(const Key('sign-in-email')),
       'mei@example.com',
     );
+    await tester.pump(); // Continue turns on with a valid email.
     await tester.tap(find.byKey(const Key('sign-in-send-code')));
     await tester.pumpAndSettle();
-    expect(find.text('We sent a code to mei@example.com.'), findsOneWidget);
+    expect(
+      find.text(
+        'Enter the 6-digit code we sent to mei@example.com.',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('sign-in-resend')), findsOneWidget);
     await tester.enterText(find.byKey(const Key('sign-in-code')), '424242');
-    await tester.tap(find.byKey(const Key('sign-in-verify')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('consent-agree')), findsOneWidget);
+  });
+
+  appTest('Continue waits for an email; a wrong code shows under the boxes', (
+    tester,
+    app,
+  ) async {
+    final router = await pumpFlow(tester, app);
+    await openSignIn(tester, router);
+    FilledButton cont() => tester.widget<FilledButton>(
+      find.descendant(
+        of: find.byKey(const Key('sign-in-send-code')),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(cont().onPressed, isNull);
+    await tester.enterText(find.byKey(const Key('sign-in-email')), 'mei@ex');
+    await tester.pump();
+    expect(cont().onPressed, isNull);
+    await tester.enterText(
+      find.byKey(const Key('sign-in-email')),
+      'mei@example.com',
+    );
+    await tester.pump();
+    expect(cont().onPressed, isNotNull);
+    await tester.tap(find.byKey(const Key('sign-in-send-code')));
+    await tester.pumpAndSettle();
+
+    gateway.failWith = const AuthException(AuthError.codeInvalid);
+    await tester.enterText(find.byKey(const Key('sign-in-code')), '111111');
+    await tester.pumpAndSettle();
+    expect(find.text('That code is wrong or has expired.'), findsOneWidget);
+    expect(find.byKey(const Key('consent-agree')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('sign-in-go-back')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sign-in-email')), findsOneWidget);
+    expect(find.byKey(const Key('sign-in-code')), findsNothing);
+  });
+
+  appTest('BR-ACC-07 Remove is picked, then Continue removes', (
+    tester,
+    app,
+  ) async {
+    await OutboxWriter(app.db, app.clock).savePayment(
+      paymentRow('p1', now: app.clock.now().millisecondsSinceEpoch),
+    );
+    await app.prefs.setString(SessionKeys.lastAccountId, 'someone-else');
+    repo.current = testMe(username: 'meiling', needsConsent: false);
+    final router = await pumpFlow(tester, app);
+    await openSignIn(tester, router);
+    await signInWithEmail(tester);
+    await tester.tap(find.byKey(const Key('diff-account-remove')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('diff-account-continue')));
+    await tester.pumpAndSettle();
+    expect(find.text('start'), findsOneWidget);
+    expect(await app.db.select(app.db.payments).get(), isEmpty);
   });
 
   appTest('BR-ACC-08 Delete account needs the typed username', (
@@ -217,7 +293,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('account-delete')));
     await tester.pumpAndSettle();
-    final confirm = find.byKey(const Key('delete-confirm'));
+    final confirm = find.descendant(
+      of: find.byKey(const Key('delete-confirm')),
+      matching: find.byType(FilledButton),
+    );
     expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
     await tester.enterText(find.byKey(const Key('delete-username')), 'meiling');
     await tester.pump();
@@ -257,7 +336,7 @@ void main() {
       find.text('The server did not accept this change.\nbad'),
       findsOneWidget,
     );
-    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.tap(find.byTooltip('Discard'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sync-issue-discard-ok')));
     await tester.pumpAndSettle();

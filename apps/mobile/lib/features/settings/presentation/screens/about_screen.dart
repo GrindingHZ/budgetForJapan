@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/config/env.dart';
 import '../../../../core/di/providers.dart';
@@ -7,6 +8,7 @@ import '../../../../core/di/session.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/date_labels.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../providers/developer_options_provider.dart';
 
 final _versionProvider = FutureProvider.autoDispose<String>((ref) async {
@@ -35,74 +37,79 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
     if (++_taps < AboutScreen.developerTaps) return;
     _taps = 0;
     final l = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
     final wasOn = await ref.read(developerOptionsProvider.future);
     if (!wasOn) await ref.read(developerOptionsProvider.notifier).set(true);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            wasOn ? l.developerOptionsAlreadyOn : l.developerOptionsOn,
-          ),
-        ),
-      );
+    if (!mounted) return;
+    showToast(
+      context,
+      wasOn ? l.developerOptionsAlreadyOn : l.developerOptionsOn,
+      icon: PhosphorIconsFill.code,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final c = context.colors;
     final version = ref.watch(_versionProvider).value ?? '…';
+    final lastSync = switch (ref.watch(lastSuccessfulSyncProvider)) {
+      null => l.syncNever,
+      final t => DateLabels.dayTime(
+        t.millisecondsSinceEpoch,
+        now: ref.watch(clockProvider).now(),
+      ),
+    };
     return Scaffold(
-      appBar: AppBar(title: Text(l.settingsAbout)),
+      appBar: AppTopBar(title: l.settingsAbout),
       body: ListView(
+        padding: const EdgeInsets.only(bottom: AppSpace.s32),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              BoLuiSpace.m,
-              BoLuiSpace.m,
-              BoLuiSpace.m,
-              BoLuiSpace.s,
+              AppSpace.gutter,
+              AppSpace.s32,
+              AppSpace.gutter,
+              AppSpace.s24,
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l.appTitle, style: BoLuiType.title),
-                Text(l.tagline),
+                const BoLuiLogo(height: 36),
+                const SizedBox(height: AppSpace.s12),
+                Text(
+                  l.tagline,
+                  textAlign: TextAlign.center,
+                  style: AppText.body.copyWith(color: c.fgMuted),
+                ),
               ],
             ),
           ),
-          ListTile(
+          ListCell(
             key: const Key('about-version'),
-            title: Text(l.aboutVersion),
-            subtitle: Text(version),
+            media: const IconCircle(PhosphorIconsRegular.info),
+            title: l.aboutVersion,
+            value: version,
             onTap: _tapVersion,
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l.aboutApi(Env.apiHost.isEmpty ? '—' : Env.apiHost),
-                  key: const Key('about-api'),
-                ),
-                Text(Env.envName),
-                // TR-NET-11: the last successful sync, in all builds.
-                Text(
-                  l.aboutLastSync(switch (ref.watch(
-                    lastSuccessfulSyncProvider,
-                  )) {
-                    null => l.syncNever,
-                    final t => DateLabels.dayTime(
-                      t.millisecondsSinceEpoch,
-                      now: ref.watch(clockProvider).now(),
-                    ),
-                  }),
-                  key: const Key('about-last-sync'),
-                ),
-              ],
-            ),
+          ListCell(
+            key: const Key('about-api'),
+            media: const IconCircle(PhosphorIconsRegular.globeSimple),
+            title: l.aboutServer,
+            description: Env.apiHost.isEmpty ? '—' : Env.apiHost,
+            value: Env.envName,
+          ),
+          // TR-NET-11: the last successful sync, in all builds.
+          ListCell(
+            key: const Key('about-last-sync'),
+            media: const IconCircle(PhosphorIconsRegular.cloudCheck),
+            title: l.syncLastSuccess,
+            value: lastSync,
+          ),
+          ListCell.navigation(
+            key: const Key('about-licences'),
+            media: const IconCircle(PhosphorIconsRegular.fileText),
+            title: l.settingsLicences,
+            onTap: () =>
+                showLicensePage(context: context, applicationName: l.appTitle),
           ),
         ],
       ),

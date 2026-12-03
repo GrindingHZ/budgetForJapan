@@ -577,6 +577,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get troubleshootingTitle => 'Troubleshooting';
 
   @override
+  String get tsTrackingSection => 'Payment tracking';
+
+  @override
+  String get tsOpen => 'Open';
+
+  @override
   String get restartTracking => 'Restart payment tracking';
 
   @override
@@ -679,6 +685,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get getStarted => 'Get started';
 
   @override
+  String get onbSetupTitle => 'Set up BoLui';
+
+  @override
   String onbStep(int n, int total) {
     return 'Step $n of $total';
   }
@@ -705,6 +714,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onbAppsTitle => 'Pick your payment apps';
+
+  @override
+  String get onbPickApps => 'Pick payment apps';
 
   @override
   String get onbRunningTitle => 'Keep tracking running';
@@ -775,7 +787,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meSignedOut => 'Not signed in';
 
   @override
+  String get meSignedOutBody => 'Your payments stay on this phone.';
+
+  @override
+  String get meInsightsBody => 'Your monthly summaries';
+
+  @override
+  String get meSettingsBody => 'Payments, account and notifications';
+
+  @override
   String get aboutVersion => 'Version';
+
+  @override
+  String get aboutServer => 'Server';
 
   @override
   String get developerOptionsTitle => 'Developer options';
@@ -791,6 +815,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get developerDesignSystem => 'Design system';
+
+  @override
+  String get developerToolsSection => 'Tools';
 
   @override
   String get designSystemDarkMode => 'Dark mode';
@@ -1085,11 +1112,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyOpenAccount => 'Open Account';
-
-  @override
-  String aboutApi(String host) {
-    return 'API $host';
-  }
 
   @override
   String get socialFeed => 'Feed';
@@ -1978,25 +2000,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInTitle => 'Sign in';
 
   @override
+  String get signInHeading => 'Sign in to BoLui';
+
+  @override
   String get signInIntro =>
-      'Sign in with your email to sync your payments and use friends, groups and AI suggestions. We\'ll email you a one-time code. Capture, Check payments and your plan work without an account.';
+      'Sync your payments and use friends, groups and AI suggestions. Capture, Check payments and your plan work without an account.';
 
   @override
   String get signInEmailLabel => 'Email';
 
   @override
-  String get signInSendCode => 'Send code';
+  String get signInEmailHint => 'you@example.com';
 
   @override
-  String get signInCodeLabel => 'One-time code';
+  String get signInSendCode => 'Continue';
 
   @override
-  String signInCodeSent(String email) {
-    return 'We sent a code to $email.';
+  String signInLegal(String link) {
+    return 'We\'ll email you a one-time code. By continuing you agree to the $link.';
   }
 
   @override
-  String get signInVerify => 'Sign in';
+  String get signInVerifyTitle => 'Verify your email';
+
+  @override
+  String get signInCodeLabel => 'Enter code';
+
+  @override
+  String signInCodeSent(String email) {
+    return 'Enter the 6-digit code we sent to $email.';
+  }
+
+  @override
+  String get signInGoBack => 'Go back';
+
+  @override
+  String get signInCodeResent => 'We sent a new code.';
 
   @override
   String get signInClerkMissing => 'Sign-in is not set up in this build.';
@@ -2039,10 +2078,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'This phone has payments and settings from another account. Remove them, or keep them and merge them into this account.';
 
   @override
-  String get diffAccountRemove => 'Remove';
+  String get diffAccountRemove => 'Remove this phone\'s data';
+
+  @override
+  String get diffAccountRemoveBody =>
+      'Payments and settings from the other account are deleted from this phone. This account\'s data downloads.';
 
   @override
   String get diffAccountKeep => 'Keep and merge';
+
+  @override
+  String get diffAccountKeepBody =>
+      'Payments and settings on this phone are uploaded into this account, even though they came from another account.';
 
   @override
   String get consentTitle => 'What BoLui uploads';
@@ -2068,6 +2115,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get consentPrivacy =>
       'Only you can see the notification text. Signed out, nothing is sent for AI reading. You can delete your account at any time in Settings.';
+
+  @override
+  String get consentSetupTitle => 'Complete your setup';
+
+  @override
+  String get consentStepEmail => 'Verify your email';
+
+  @override
+  String get consentStepAgree => 'Agree to upload';
+
+  @override
+  String get consentStepAgreeBody =>
+      'Payments, categories and settings sync to your account';
+
+  @override
+  String get consentStepProfile => 'Pick a username';
 
   @override
   String get consentAgree => 'I agree';
@@ -2136,7 +2199,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get accountProfileSection => 'Profile';
+
+  @override
   String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSignOutTitle => 'Sign out of BoLui?';
 
   @override
   String get accountSignOutBody =>
@@ -2178,6 +2247,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncIssues => 'Sync issues';
+
+  @override
+  String get syncHistorySection => 'History';
 
   @override
   String get syncNow => 'Sync now';
@@ -2242,11 +2314,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clockSkewBanner => 'Your phone\'s clock is off';
-
-  @override
-  String aboutLastSync(String when) {
-    return 'Last successful sync: $when';
-  }
 
   @override
   String aboutAppVersion(String version, String code) {
