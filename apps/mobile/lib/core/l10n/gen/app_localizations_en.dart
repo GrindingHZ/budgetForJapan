@@ -659,6 +659,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get developerOptionsUse => 'Use developer options';
 
   @override
+  String get developerDesignSystem => 'Design system';
+
+  @override
+  String get designSystemDarkMode => 'Dark mode';
+
+  @override
+  String get uiBack => 'Back';
+
+  @override
+  String get uiDismiss => 'Dismiss';
+
+  @override
+  String get uiResendCode => 'Resend code';
+
+  @override
+  String uiResendCodeIn(int seconds) {
+    return 'Resend code in $seconds';
+  }
+
+  @override
+  String uiApproxMinutes(int minutes) {
+    return 'Approx. $minutes min';
+  }
+
+  @override
+  String get uiStepDone => 'Done';
+
+  @override
+  String get uiStepCurrent => 'Current step';
+
+  @override
+  String get uiStepTodo => 'Not started';
+
+  @override
   String get insightsEmpty =>
       'No monthly summaries yet. BoLui writes one on the 1st of each month for the month before.';
 

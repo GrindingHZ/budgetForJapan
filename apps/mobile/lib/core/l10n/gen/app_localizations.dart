@@ -1270,6 +1270,66 @@ abstract class AppLocalizations {
   /// **'Use developer options'**
   String get developerOptionsUse;
 
+  /// No description provided for @developerDesignSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Design system'**
+  String get developerDesignSystem;
+
+  /// No description provided for @designSystemDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get designSystemDarkMode;
+
+  /// No description provided for @uiBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get uiBack;
+
+  /// No description provided for @uiDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get uiDismiss;
+
+  /// No description provided for @uiResendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get uiResendCode;
+
+  /// No description provided for @uiResendCodeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {seconds}'**
+  String uiResendCodeIn(int seconds);
+
+  /// No description provided for @uiApproxMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Approx. {minutes} min'**
+  String uiApproxMinutes(int minutes);
+
+  /// No description provided for @uiStepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get uiStepDone;
+
+  /// No description provided for @uiStepCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current step'**
+  String get uiStepCurrent;
+
+  /// No description provided for @uiStepTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get uiStepTodo;
+
   /// No description provided for @insightsEmpty.
   ///
   /// In en, this message translates to:

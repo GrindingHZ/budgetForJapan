@@ -29,6 +29,7 @@ import '../../features/payments/presentation/screens/add_payment_screen.dart';
 import '../../features/payments/presentation/screens/payment_detail_screen.dart';
 import '../../features/posts/presentation/screens/share_sheet_screen.dart';
 import '../../features/settings/presentation/screens/about_screen.dart';
+import '../../features/settings/presentation/screens/design_system_screen.dart';
 import '../../features/settings/presentation/screens/developer_options_screen.dart';
 import '../../features/settings/presentation/screens/me_screen.dart';
 import '../../features/settings/presentation/screens/my_accounts_screen.dart';
@@ -133,6 +134,10 @@ final List<RouteBase> _fullScreen = [
   GoRoute(
     path: Routes.developerOptions,
     builder: (_, _) => const DeveloperOptionsScreen(),
+  ),
+  GoRoute(
+    path: Routes.designSystem,
+    builder: (_, _) => const DesignSystemScreen(),
   ),
   ..._settingsPlaceholders,
 ];
