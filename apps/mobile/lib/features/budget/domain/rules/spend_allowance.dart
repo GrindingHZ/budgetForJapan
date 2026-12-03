@@ -18,7 +18,8 @@ class SpendAllowance {
   /// The month whose Income the limit is based on.
   final YearMonth incomeMonth;
 
-  /// No income yet this month: the limit uses last month's Income.
+  /// This month's Income so far is below last month's (the salary has not
+  /// come yet): the limit uses last month's Income.
   final bool fromEarlierMonth;
 
   /// Income × (Needs % + Wants %), exact.
@@ -46,19 +47,16 @@ class SpendAllowance {
   }
 
   /// [thisMonth] is the current month's plan, [lastMonth] the one before.
-  /// Uses this month's Income when there is some, else last month's; null
-  /// when neither month has Income.
+  /// Uses whichever Income is larger: before payday, this month's Income is
+  /// only small transfers, and a limit built on it says nothing. Null when
+  /// neither month has Income.
   static SpendAllowance? of({
     required PlanSummary thisMonth,
     required PlanSummary lastMonth,
     required DateTime now,
   }) {
-    final base = thisMonth.hasIncome
-        ? thisMonth
-        : lastMonth.hasIncome
-        ? lastMonth
-        : null;
-    if (base == null) return null;
+    if (!thisMonth.hasIncome && !lastMonth.hasIncome) return null;
+    final base = lastMonth.income > thisMonth.income ? lastMonth : thisMonth;
     final t = thisMonth.targets;
     final day = Myt.wall(now).day;
     return SpendAllowance(
