@@ -11,6 +11,10 @@ import '../../theme/tokens.dart';
 /// jumps where it changes, from a zero baseline. [slots] is the length of the
 /// whole window (e.g. the days of the month), so the part still to come stays
 /// empty.
+///
+/// A [stepped] chart can also draw [compare], an earlier period's running
+/// total on the same slots as a grey dashed step line, and [reference], a
+/// level (a limit) as a dashed horizontal line. Both share the y scale.
 class LineChart extends StatefulWidget {
   const LineChart({
     super.key,
@@ -20,6 +24,8 @@ class LineChart extends StatefulWidget {
     this.onScrub,
     this.stepped = false,
     this.slots,
+    this.compare,
+    this.reference,
   });
 
   final List<double> values;
@@ -28,6 +34,13 @@ class LineChart extends StatefulWidget {
   final ValueChanged<int?>? onScrub;
   final bool stepped;
   final int? slots;
+
+  /// [stepped] only: one value per slot from the first, may run past
+  /// [values].
+  final List<double>? compare;
+
+  /// [stepped] only: a level drawn across the whole width.
+  final double? reference;
 
   @override
   State<LineChart> createState() => _LineChartState();
@@ -47,7 +60,10 @@ class _LineChartState extends State<LineChart> {
     widget.onScrub?.call(i);
   }
 
-  int get _slots => math.max(widget.slots ?? 0, widget.values.length);
+  int get _slots => math.max(
+    math.max(widget.slots ?? 0, widget.values.length),
+    widget.compare?.length ?? 0,
+  );
 
   void _end() {
     if (_index == null) return;
@@ -74,6 +90,12 @@ class _LineChartState extends State<LineChart> {
             stepped: widget.stepped,
             slots: _slots,
             baseline: widget.stepped ? c.line : null,
+            compare: widget.stepped ? widget.compare : null,
+            reference: widget.stepped ? widget.reference : null,
+            compareColor: Theme.of(context).brightness == Brightness.dark
+                ? DarkSpectrum.gray50
+                : LightSpectrum.gray30,
+            referenceColor: c.fgMuted,
           ),
         );
         if (!interactive) return paint;
@@ -140,6 +162,10 @@ class _ChartPainter extends CustomPainter {
     this.stepped = false,
     this.slots = 0,
     this.baseline,
+    this.compare,
+    this.reference,
+    this.compareColor,
+    this.referenceColor,
   });
 
   final List<double> values;
@@ -153,6 +179,10 @@ class _ChartPainter extends CustomPainter {
   final bool stepped;
   final int slots;
   final Color? baseline;
+  final List<double>? compare;
+  final double? reference;
+  final Color? compareColor;
+  final Color? referenceColor;
 
   double get _pad => strokeWidth + (endDot ? 4 : 0);
 
@@ -163,20 +193,40 @@ class _ChartPainter extends CustomPainter {
 
   /// The step line: up at the start of each slot, flat across it. Returns the
   /// path and the end of each value's step.
-  (Path, List<Offset>) _steps(Size size) {
-    final hi = values.reduce(math.max);
+  (Path, List<Offset>) _steps(List<double> series, double hi, Size size) {
     final w = size.width / slots;
     final base = _y(0, hi, size);
     final path = Path()..moveTo(0, base);
     final ends = <Offset>[];
-    for (var i = 0; i < values.length; i++) {
-      final y = _y(values[i], hi, size);
+    for (var i = 0; i < series.length; i++) {
+      final y = _y(series[i], hi, size);
       path
         ..lineTo(i * w, y)
         ..lineTo((i + 1) * w, y);
       ends.add(Offset((i + 1) * w, y));
     }
     return (path, ends);
+  }
+
+  /// The top of the stepped scale: every series and the reference fit.
+  double get _steppedHi => [
+    ...values,
+    ...?compare,
+    ?reference,
+  ].fold<double>(0, math.max);
+
+  static void _dashed(
+    Canvas canvas,
+    Path path,
+    Paint paint, {
+    double on = 4,
+    double off = 4,
+  }) {
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += on + off) {
+        canvas.drawPath(m.extractPath(d, math.min(d + on, m.length)), paint);
+      }
+    }
   }
 
   List<Offset> _points(Size size) {
@@ -242,7 +292,7 @@ class _ChartPainter extends CustomPainter {
     final List<Offset> pts;
     final Path line;
     if (stepped) {
-      (line, pts) = _steps(size);
+      (line, pts) = _steps(values, _steppedHi, size);
     } else {
       pts = _points(size);
       line = _smooth(pts);
@@ -256,6 +306,33 @@ class _ChartPainter extends CustomPainter {
         Paint()
           ..color = base
           ..strokeWidth = 1,
+      );
+    }
+    final ref = reference;
+    if (ref != null && stepped) {
+      final y = _y(ref, _steppedHi, size);
+      _dashed(
+        canvas,
+        Path()
+          ..moveTo(0, y)
+          ..lineTo(size.width, y),
+        Paint()
+          ..color = referenceColor ?? color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+        on: 2,
+        off: 3,
+      );
+    }
+    final earlier = compare;
+    if (earlier != null && earlier.isNotEmpty && stepped) {
+      _dashed(
+        canvas,
+        _steps(earlier, _steppedHi, size).$1,
+        Paint()
+          ..color = compareColor ?? color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
       );
     }
     if (fill) {
@@ -320,5 +397,9 @@ class _ChartPainter extends CustomPainter {
       old.background != background ||
       old.stepped != stepped ||
       old.slots != slots ||
-      old.baseline != baseline;
+      old.baseline != baseline ||
+      old.compare != compare ||
+      old.reference != reference ||
+      old.compareColor != compareColor ||
+      old.referenceColor != referenceColor;
 }
