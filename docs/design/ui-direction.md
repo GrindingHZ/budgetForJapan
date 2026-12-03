@@ -13,8 +13,8 @@ Flutter. Presentation only: nothing here changes domain rules, data, sync or API
 ## Name and brand
 
 **BoLui** — Malaysian Hokkien slang *bô lui*, "no money". Tagline: "Every ringgit, one swipe."
-The mark is the empty pocket from the launcher icon (`docs/design/brand/bolui_mark.svg`, painted
-by `BoLuiMark` from the same path data). The wordmark is "BoLui" in Inter Display Bold
+The mark is a lowercase "b" whose bowl is an empty coin (*bô lui*, no money), in
+`docs/design/brand/bolui_mark.svg`, painted by `BoLuiMark` from the same path data. The wordmark is "BoLui" in Inter Display Bold
 (`BoLuiLogo`). Launch: solid primary green, centred white mark, white wordmark at the bottom
 (Android splash and `BoLuiLaunchScreen`, the first Flutter frame).
 Application ids: `my.bolui.app` (prod), `my.bolui.app.dev` (slate launcher icon).
@@ -32,12 +32,17 @@ Application ids: `my.bolui.app` (prod), `my.bolui.app.dev` (slate launcher icon)
    amount is the biggest thing in its card. Spent = `fg`, received = `fgPositive` with "+".
 5. **Icons**: Phosphor (`phosphor_flutter`), regular weight; fill weight for selected states.
    No Material icons in new UI.
-6. **No fake illustrations**: never draw logos or pictures from stacked shapes. Empty states and
-   promos use an icon in a tinted circle (`IconCircle.primary`, `EmptyState`, `PromoCard`).
+6. **Real illustrations only**: never draw logos or pictures from stacked shapes. Empty, error,
+   success and onboarding states and promo cards use the CDS illustrations recoloured green
+   (`Illustration`, `EmptyState.illustration`, `PromoCard.illustration`); small spots fall back to an
+   icon in a tinted circle.
 7. **Flat**: no shadows; surfaces separate by colour (`bgAlternate`) or a hairline (`line`).
 8. **Calm and honest**: no confetti or emoji in chrome; AI output carries a "Suggested" /
    "Written by AI" `StatusPill`.
-9. Light is the primary look; the app follows the system theme (`ThemeMode.system`).
+9. **Navigation is an island**: a floating dark capsule with icon-only tabs that grows a live
+   status ("2 payments to check") like Apple's Dynamic Island. See `screen-intent.md` for what
+   each screen is for.
+10. Light is the primary look; the app follows the system theme (`ThemeMode.system`).
 
 ## Colour
 
