@@ -92,6 +92,61 @@ void main() {
     expect(a.daysLeft, 29);
   });
 
+  test('a small transfer before payday does not shrink the limit: last '
+      'month\'s larger Income is used', () {
+    final now = Myt.instant(2026, 12, 3, 12);
+    int dec(int day) => Myt.instant(2026, 12, day, 12).millisecondsSinceEpoch;
+    final payments = [
+      pay(
+        '4500.00',
+        type: PaymentType.received,
+        category: 'income',
+        at: _at(11, 25),
+      ),
+      pay('45.00', type: PaymentType.received, category: 'income', at: dec(1)),
+      pay('200.00', category: 'food', at: dec(2)),
+    ];
+    const december = YearMonth(2026, 12);
+    final a = SpendAllowance.of(
+      thisMonth: plan(payments, month: december, now: now),
+      lastMonth: plan(payments, month: nov, now: now),
+      now: now,
+    )!;
+    expect(a.fromEarlierMonth, isTrue);
+    expect(a.incomeMonth, nov);
+    expect(a.limit, d('3600'));
+    expect(a.left, d('3400'));
+  });
+
+  test('once this month\'s Income passes last month\'s, it is used', () {
+    final now = Myt.instant(2026, 12, 26, 12);
+    int dec(int day) => Myt.instant(2026, 12, day, 12).millisecondsSinceEpoch;
+    final payments = [
+      pay(
+        '4500.00',
+        type: PaymentType.received,
+        category: 'income',
+        at: _at(11, 25),
+      ),
+      pay('45.00', type: PaymentType.received, category: 'income', at: dec(1)),
+      pay(
+        '4500.00',
+        type: PaymentType.received,
+        category: 'income',
+        at: dec(25),
+      ),
+    ];
+    const december = YearMonth(2026, 12);
+    final a = SpendAllowance.of(
+      thisMonth: plan(payments, month: december, now: now),
+      lastMonth: plan(payments, month: nov, now: now),
+      now: now,
+    )!;
+    expect(a.fromEarlierMonth, isFalse);
+    expect(a.incomeMonth, december);
+    expect(a.limit, d('3636'));
+  });
+
   test('over the limit: negative left and no daily amount', () {
     final now = Myt.instant(2026, 11, 20, 12);
     final payments = [
