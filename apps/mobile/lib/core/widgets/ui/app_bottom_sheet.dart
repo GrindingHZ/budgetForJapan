@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../theme/tokens.dart';
 
+/// How sheets move: a quick rise that settles softly, a faster drop.
+final sheetAnimation = AnimationStyle(
+  duration: const Duration(milliseconds: 380),
+  curve: Curves.fastEaseInToSlowEaseOut,
+  reverseDuration: const Duration(milliseconds: 260),
+  reverseCurve: Curves.easeInCubic,
+);
+
 /// Opens a modal sheet (radius 24 top, drag handle) with an optional bold
 /// title, sized to its content and lifted above the keyboard.
 Future<T?> showAppBottomSheet<T>({
@@ -14,6 +22,7 @@ Future<T?> showAppBottomSheet<T>({
   isScrollControlled: true,
   useSafeArea: true,
   isDismissible: isDismissible,
+  sheetAnimationStyle: sheetAnimation,
   builder: (context) {
     final c = context.colors;
     return Padding(
