@@ -362,6 +362,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sync-issue-discard-ok')));
     await tester.pumpAndSettle();
-    expect(find.text('No sync issues.'), findsOneWidget);
+    expect(find.text('No sync issues'), findsOneWidget);
   });
 }

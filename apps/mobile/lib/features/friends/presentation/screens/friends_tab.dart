@@ -47,7 +47,6 @@ class _FriendsBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = context.colors;
     final friends = ref.watch(friendsListProvider);
     final incoming = ref.watch(
       friendRequestsProvider(RequestDirection.incoming),
@@ -166,21 +165,17 @@ class _FriendsBody extends ConsumerWidget {
 
     switch (friends) {
       case AsyncData(:final value):
-        children.add(SectionHeader(title: l.friendsCount(value.length)));
         if (value.isEmpty) {
           children.add(
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.gutter,
-                vertical: AppSpace.s8,
-              ),
-              child: Text(
-                l.friendsEmpty,
-                key: const Key('friends-empty'),
-                style: AppText.body.copyWith(color: c.fgMuted),
-              ),
+            EmptyState(
+              key: const Key('friends-empty'),
+              illustration: BoLuiIllustration.friends,
+              title: l.friendsEmptyTitle,
+              body: l.friendsEmptyBody,
             ),
           );
+        } else {
+          children.add(SectionHeader(title: l.friendsCount(value.length)));
         }
         for (final f in value) {
           children.add(
@@ -195,6 +190,7 @@ class _FriendsBody extends ConsumerWidget {
         children.add(
           SocialErrorView(
             message: SocialErrors.text(l, error),
+            error: error,
             onRetry: actions.refresh,
           ),
         );

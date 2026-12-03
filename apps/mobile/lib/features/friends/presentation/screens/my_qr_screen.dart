@@ -77,6 +77,7 @@ class MyQrScreen extends ConsumerWidget {
           ),
           AsyncValue(:final error?) => SocialErrorView(
             message: SocialErrors.text(l, error),
+            error: error,
             onRetry: () => ref.invalidate(myFriendCodeProvider),
           ),
           _ => const Center(

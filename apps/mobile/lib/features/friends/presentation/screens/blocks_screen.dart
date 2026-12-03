@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
@@ -43,8 +42,9 @@ class BlocksScreen extends ConsumerWidget {
               header,
               EmptyState(
                 key: const Key('blocks-empty'),
-                icon: PhosphorIconsRegular.prohibit,
-                title: l.friendsBlockedEmpty,
+                illustration: BoLuiIllustration.privacy,
+                title: l.friendsBlockedEmptyTitle,
+                body: l.friendsBlockedEmpty,
               ),
             ],
           ),
@@ -73,6 +73,7 @@ class BlocksScreen extends ConsumerWidget {
           ),
           AsyncValue(:final error?) => SocialErrorView(
             message: SocialErrors.text(l, error),
+            error: error,
             onRetry: () => ref.invalidate(blocksProvider),
           ),
           _ => ListView(

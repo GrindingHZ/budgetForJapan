@@ -124,7 +124,7 @@ void main() {
     appTest('an empty log says so', (tester, app) async {
       await app.pump(tester, const NotificationLogScreen());
       await tester.pumpAndSettle();
-      expect(find.textContaining('No notifications yet'), findsOneWidget);
+      expect(find.text('Nothing logged yet'), findsOneWidget);
     });
   });
 
