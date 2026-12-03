@@ -662,9 +662,23 @@ class _ProfileViewState extends ConsumerState<ProfileView> with _Busy {
         ? Icon(PhosphorIconsFill.checkCircle, color: c.fgPositive)
         : null;
     return AuthPage(
-      title: l.profileTitle,
-      body: Text(l.profileDisplayNameHelp),
+      title: l.consentSetupTitle,
+      body: MetaLine(text: l.uiApproxMinutes(1)),
       content: [
+        Gutter(
+          AppStepper(
+            steps: [
+              AppStep(title: l.consentStepEmail, state: AppStepState.done),
+              AppStep(title: l.consentStepAgree, state: AppStepState.done),
+              AppStep(
+                title: l.profileTitle,
+                description: l.profileDisplayNameHelp,
+                state: AppStepState.current,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.s24),
         Gutter(
           AppTextField(
             key: const Key('profile-username'),
@@ -673,6 +687,8 @@ class _ProfileViewState extends ConsumerState<ProfileView> with _Busy {
             prefix: const Text('@'),
             suffix: status,
             helper: help,
+            helperPositive:
+                !_checking && _availability == UsernameAvailability.available,
             error: error,
             autofillHints: const [AutofillHints.username],
             textInputAction: TextInputAction.next,

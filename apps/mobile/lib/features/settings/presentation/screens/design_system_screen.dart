@@ -17,15 +17,15 @@ class DesignSystemScreen extends StatefulWidget {
   State<DesignSystemScreen> createState() => _DesignSystemScreenState();
 }
 
-enum _Trade { buy, sell, convert }
+enum _Trade { spent, received }
 
 enum _Period { w1, m1, m3, y1, all }
 
 class _DesignSystemScreenState extends State<DesignSystemScreen> {
   bool? _dark;
-  _Trade _trade = _Trade.buy;
+  _Trade _trade = _Trade.spent;
   _Period _period = _Period.m1;
-  String _amount = '5';
+  String _amount = '12.50';
   bool _promo = true;
   bool _toggle = true;
   bool _agree = false;
@@ -207,7 +207,14 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpace.s4),
-                    Text(key, style: AppText.legal.copyWith(color: c.fgMuted)),
+                    // Breaks only between the words of a camelCase name.
+                    Text(
+                      key.replaceAllMapped(
+                        RegExp('(?<=[a-z])(?=[A-Z])'),
+                        (_) => '\u200B',
+                      ),
+                      style: AppText.legal.copyWith(color: c.fgMuted),
+                    ),
                   ],
                 ),
               ),
@@ -524,11 +531,7 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
       const SectionHeader(title: 'Amount entry'),
       Center(
         child: SegmentedTabs<_Trade>(
-          segments: const {
-            _Trade.buy: 'Spent',
-            _Trade.sell: 'Received',
-            _Trade.convert: 'Transfer',
-          },
+          segments: const {_Trade.spent: 'Spent', _Trade.received: 'Received'},
           selected: _trade,
           onChanged: (t) => setState(() => _trade = t),
         ),
@@ -545,15 +548,15 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            '≈ ¥ 162',
-            style: AppText.money(AppText.label1).copyWith(color: c.fgPrimary),
-          ),
-          const SizedBox(width: AppSpace.s4),
           Icon(
-            PhosphorIconsRegular.arrowsDownUp,
+            PhosphorIconsRegular.pencilSimpleLine,
             size: AppSize.iconS,
-            color: c.fgPrimary,
+            color: c.fgMuted,
+          ),
+          const SizedBox(width: AppSpace.s6),
+          Text(
+            'Added by hand',
+            style: AppText.label2.copyWith(color: c.fgMuted),
           ),
         ],
       ),

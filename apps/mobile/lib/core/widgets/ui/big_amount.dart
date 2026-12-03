@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../theme/tokens.dart';
 
-/// The keypad amount: huge tabular number, optional blinking cursor, muted
-/// currency ("5|RM"). Shrinks to fit its width.
+/// The keypad amount: muted currency prefix, huge tabular number, optional
+/// blinking cursor ("RM 5|"), as money is written everywhere else. Shrinks to
+/// fit its width.
 class BigAmount extends StatelessWidget {
   const BigAmount({
     super.key,
@@ -41,7 +42,7 @@ class BigAmount extends StatelessWidget {
     final size = style.fontSize ?? 80;
     final text = format(amount);
     return Semantics(
-      label: [text, ?currency].join(' '),
+      label: [?currency, text].join(' '),
       excludeSemantics: true,
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -49,6 +50,10 @@ class BigAmount extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            if (currency != null) ...[
+              Text(currency!, style: style.copyWith(color: c.fgMuted)),
+              SizedBox(width: size * 0.15),
+            ],
             Text(
               text,
               key: const Key('big-amount-number'),
@@ -59,10 +64,6 @@ class BigAmount extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: size * 0.04),
                 child: _Cursor(height: size * 0.85, color: c.fgPrimary),
               ),
-            if (currency != null) ...[
-              SizedBox(width: showCursor ? size * 0.06 : size * 0.15),
-              Text(currency!, style: style.copyWith(color: c.fgMuted)),
-            ],
           ],
         ),
       ),

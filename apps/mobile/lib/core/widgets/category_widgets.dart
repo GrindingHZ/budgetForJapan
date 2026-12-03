@@ -92,10 +92,13 @@ class CategorySheet extends StatelessWidget {
     final l = context.l10n;
     final c = context.colors;
     final byId = {for (final c in categories) c.id: c};
-    final top = [
-      for (final id in mostUsedIds)
-        if (byId[id] != null) byId[id]!,
-    ];
+    // A short list is all in view: Most used would only repeat its rows.
+    final top = categories.length <= _shortList
+        ? const <Category>[]
+        : [
+            for (final id in mostUsedIds)
+              if (byId[id] != null) byId[id]!,
+          ];
     Widget check(bool on) => on
         ? Icon(
             PhosphorIconsBold.check,
@@ -134,8 +137,9 @@ class CategorySheet extends StatelessWidget {
           if (top.isNotEmpty) ...[
             _Header(l.mostUsed, padding: header),
             ...top.map(tile),
-          ],
-          _Header(l.allCategoriesLabel, padding: header),
+            _Header(l.allCategoriesLabel, padding: header),
+          ] else
+            const SizedBox(height: AppSpace.s8),
           ...categories.map(tile),
           ListCell(
             media: const CategoryIcon(),
@@ -148,6 +152,8 @@ class CategorySheet extends StatelessWidget {
     );
   }
 }
+
+const _shortList = 6;
 
 class _Header extends StatelessWidget {
   const _Header(this.text, {required this.padding});

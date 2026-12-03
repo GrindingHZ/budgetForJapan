@@ -90,6 +90,38 @@ void main() {
     },
   );
 
+  appTest('a tiny income: no absurd percentages, one Savings message', (
+    tester,
+    app,
+  ) async {
+    await seedPayment(
+      app.db,
+      'inc',
+      name: 'LIM JIA WEI',
+      type: 'received',
+      amount: '45.00',
+      categoryId: 'income',
+      paidAt: _nov(1),
+    );
+    await seedPayment(
+      app.db,
+      'rent',
+      name: 'Landlord',
+      amount: '1200.00',
+      categoryId: 'bills',
+      paidAt: _nov(2),
+    );
+    await app.pump(tester, const PlanScreen());
+    await tester.pumpAndSettle();
+    // Needs: 1,200 of a RM 22.50 target.
+    expect(find.text('>999%'), findsOneWidget);
+    expect(find.textContaining('5333%'), findsNothing);
+    // Savings: the amount and the pill both say spending is over income.
+    expect(find.text('Over by RM 1,155.00'), findsWidgets);
+    expect(find.text('Spent more than income'), findsOneWidget);
+    expect(find.textContaining('hort by'), findsNothing);
+  });
+
   appTest(
     'TC-BUD-02 income RM 0: amounts only and "No income recorded this month."',
     (tester, app) async {
@@ -212,7 +244,7 @@ void main() {
         find.text('Categorise 1 payment to see your full income'),
         findsOneWidget,
       );
-      expect(find.text('1 uncategorized payment · RM 45.00'), findsOneWidget);
+      expect(find.text('1 uncategorised payment · RM 45.00'), findsOneWidget);
       await tester.tap(
         find.descendant(
           of: find.byKey(const Key('plan-uncategorized')),

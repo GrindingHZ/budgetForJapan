@@ -177,3 +177,11 @@ final sharedPaymentProvider = StreamProvider.autoDispose
     .family<Payment?, String>(
       (ref, id) => ref.watch(paymentRepositoryProvider).watchById(id),
     );
+
+/// The posts already made from a payment on this phone (BR-PST-05 links),
+/// so the Share sheet can say it was shared before.
+final sharedPostIdsProvider = FutureProvider.autoDispose
+    .family<List<String>, String>(
+      (ref, paymentId) =>
+          ref.read(postLinksRepositoryProvider).postIdsOf(paymentId),
+    );

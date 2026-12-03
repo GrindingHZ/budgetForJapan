@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -9,6 +10,7 @@ import '../../../../core/di/session.dart';
 import '../../../../core/di/social.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/periods.dart';
@@ -145,6 +147,7 @@ class _ShareBody extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpace.s24),
               gutter(SnapshotPreview(payment: p)),
+              if (!p.ownTransfer) _AlreadyShared(paymentId: p.id),
               if (p.ownTransfer)
                 gutter(
                   Padding(
@@ -422,6 +425,61 @@ class _PhotoPicker extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// BR-PST-05: a payment posted before says so, with a link to that post, so
+/// it is not posted twice by mistake.
+class _AlreadyShared extends ConsumerWidget {
+  const _AlreadyShared({required this.paymentId});
+
+  final String paymentId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ids = ref.watch(sharedPostIdsProvider(paymentId)).value;
+    if (ids == null || ids.isEmpty) return const SizedBox.shrink();
+    final l = context.l10n;
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.gutter,
+        AppSpace.s16,
+        AppSpace.gutter,
+        0,
+      ),
+      child: Row(
+        key: const Key('share-already-shared'),
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                StatusPill(
+                  label: l.shareAlreadyShared,
+                  tone: StatusTone.positive,
+                  icon: PhosphorIconsFill.checkCircle,
+                ),
+                const SizedBox(height: AppSpace.s6),
+                Text(
+                  l.shareAlreadySharedBody,
+                  style: AppText.label2.copyWith(color: c.fgMuted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpace.s12),
+          TertiaryButton(
+            key: const Key('share-view-post'),
+            label: l.shareViewPost,
+            expand: false,
+            compact: true,
+            onPressed: () => context.push(Routes.post(ids.last)),
+          ),
+        ],
+      ),
     );
   }
 }

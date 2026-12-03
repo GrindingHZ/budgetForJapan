@@ -38,12 +38,27 @@ StatusTone statusTone(BucketStatus? s) => switch (s) {
   null => StatusTone.neutral,
 };
 
-/// "92%" or "–" when there is no percentage (BR-BUD-09).
+/// Above this a percentage of the target says nothing (a tiny early income).
+const maxShownPercent = 999;
+
+/// "92%", ">999%", or "–" when there is no percentage (BR-BUD-09).
 String percentText(AppLocalizations l, BucketLine line) {
   final p = line.usedPercent;
   if (p == null) return l.planNoPercent;
+  if (p > maxShownPercent) return l.planUsedPctOver(maxShownPercent);
   return l.planUsedPct(p < 0 ? 0 : p);
 }
+
+/// The Savings (leftover) status. When spending is above income the amount
+/// already reads "Over by RM X", so the pill says the same thing instead of
+/// a second, different "short by" number.
+(String?, BucketStatus?) savingsStatus(
+  AppLocalizations l,
+  BucketLine savings,
+  Decimal leftover,
+) => leftover < Decimal.zero
+    ? (l.planOverIncome, BucketStatus.over)
+    : (statusWords(l, savings), savings.status);
 
 /// The bar fill: used ÷ target, 0…1.
 double barValue(BucketLine line) {

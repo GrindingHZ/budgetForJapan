@@ -27,7 +27,9 @@ class HomePlanCard extends ConsumerWidget {
     void open() => context.go(Routes.plan);
 
     Widget cell(Key key, Bucket b, BucketLine line, String amount) {
-      final words = statusWords(l, line);
+      final (words, status) = b == Bucket.savings
+          ? savingsStatus(l, line, s!.leftover)
+          : (statusWords(l, line), line.status);
       // Without income there is no target: amounts only (BR-BUD-09).
       final planned = s!.hasIncome;
       return ProgressCell(
@@ -38,7 +40,7 @@ class HomePlanCard extends ConsumerWidget {
         progress: planned ? barValue(line) : null,
         color: line.status == BucketStatus.over ? c.fgNegative : b.color(c),
         detail: planned ? [percentText(l, line), ?words].join(' · ') : null,
-        detailColor: statusColor(c, line.status),
+        detailColor: statusColor(c, status),
         onTap: open,
       );
     }

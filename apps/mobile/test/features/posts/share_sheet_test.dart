@@ -146,6 +146,21 @@ void main() {
     expect(find.textContaining('You have SPENT'), findsNothing);
   });
 
+  appTest('a payment posted before says Already shared, with its post', (
+    tester,
+    app,
+  ) async {
+    await seedPayment(app.db, 'p1');
+    await seedPayment(app.db, 'p2', name: 'Tealive');
+    await s.links.add('p1', 'post-1');
+    await open(tester, app, 'p1');
+    expect(find.byKey(const Key('share-already-shared')), findsOneWidget);
+    expect(find.text('Already shared'), findsOneWidget);
+    expect(find.byKey(const Key('share-view-post')), findsOneWidget);
+    await open(tester, app, 'p2');
+    expect(find.byKey(const Key('share-already-shared')), findsNothing);
+  });
+
   appTest('TC-PST-01 post to Friends and a group with a caption', (
     tester,
     app,

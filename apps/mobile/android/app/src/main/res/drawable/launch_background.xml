@@ -10,7 +10,7 @@
     <item
         android:width="72dp"
         android:height="22dp"
-        android:bottom="56dp"
+        android:bottom="88dp"
         android:gravity="bottom|center_horizontal"
         android:drawable="@drawable/launch_wordmark" />
 </layer-list>

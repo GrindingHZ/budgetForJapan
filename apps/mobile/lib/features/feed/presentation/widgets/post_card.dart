@@ -159,7 +159,10 @@ class SharedPaymentCell extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.s12),
+        // The shop takes the room (2 lines); the end column is only as wide
+        // as the amount.
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             IconCircle.category(CategoryIcons.of(canonicalId), tint: tint),
             const SizedBox(width: AppSpace.s12),
@@ -169,15 +172,29 @@ class SharedPaymentCell extends StatelessWidget {
                 children: [
                   Text(
                     shop.isEmpty ? l.unknownShop : shop,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.headline.copyWith(color: c.fg),
                   ),
-                  Text(
-                    category ?? l.uncategorized,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.label2.copyWith(color: c.fgMuted),
+                  const SizedBox(height: AppSpace.s2),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          '${category ?? l.uncategorized} · ',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.label2.copyWith(color: c.fgMuted),
+                        ),
+                      ),
+                      Text(
+                        date,
+                        key: dateKey,
+                        style: AppText.money(
+                          AppText.label2,
+                        ).copyWith(color: c.fgMuted),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -193,25 +210,10 @@ class SharedPaymentCell extends StatelessWidget {
                     AppText.headline,
                   ).copyWith(color: received ? c.fgPositive : c.fg),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      received ? l.received : l.spent,
-                      style: AppText.label2.copyWith(color: c.fgMuted),
-                    ),
-                    Text(
-                      ' · ',
-                      style: AppText.label2.copyWith(color: c.fgMuted),
-                    ),
-                    Text(
-                      date,
-                      key: dateKey,
-                      style: AppText.money(
-                        AppText.label2,
-                      ).copyWith(color: c.fgMuted),
-                    ),
-                  ],
+                const SizedBox(height: AppSpace.s2),
+                Text(
+                  received ? l.received : l.spent,
+                  style: AppText.label2.copyWith(color: c.fgMuted),
                 ),
               ],
             ),

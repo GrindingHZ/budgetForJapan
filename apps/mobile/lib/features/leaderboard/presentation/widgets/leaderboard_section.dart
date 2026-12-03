@@ -56,24 +56,14 @@ class _LeaderboardSectionState extends ConsumerState<LeaderboardSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(title: l.leaderboardTitle),
-        SingleChildScrollView(
+        _MonthStrip(
           key: const Key('leaderboard-month'),
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpace.gutter - AppSpace.s12,
-          ),
-          // Newest on the right, like a chart's period chips.
-          reverse: true,
-          child: PeriodChips<String>(
-            periods: {
-              for (final m in months.reversed)
-                m.wire: _short.format(
-                  DateTime.utc(m.month.year, m.month.month),
-                ),
-            },
-            selected: month,
-            onChanged: (v) => setState(() => _month = v),
-          ),
+          months: {
+            for (final m in months.reversed)
+              m.wire: _short.format(DateTime.utc(m.month.year, m.month.month)),
+          },
+          selected: month,
+          onChanged: (v) => setState(() => _month = v),
         ),
         if (_tabs.isNotEmpty)
           Padding(
@@ -211,6 +201,81 @@ class _RowTile extends StatelessWidget {
               )
             : null,
       ),
+    );
+  }
+}
+
+/// The month chips, oldest to newest. When they do not all fit, the strip
+/// opens on the newest and shows only whole chips: its width is a multiple of
+/// one chip, so nothing is cut at the edge until it is scrolled.
+class _MonthStrip extends StatelessWidget {
+  const _MonthStrip({
+    super.key,
+    required this.months,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  /// `YYYY-MM` → "Sep", oldest first.
+  final Map<String, String> months;
+  final String selected;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    var widest = 0.0;
+    for (final label in months.values) {
+      final text = TextPainter(
+        text: TextSpan(text: label, style: AppText.label1),
+        textScaler: scaler,
+        textDirection: Directionality.of(context),
+      )..layout();
+      if (text.width > widest) widest = text.width;
+      text.dispose();
+    }
+    // The chip's own padding, then a gap.
+    final slot = (widest + AppSpace.s24).ceilToDouble() + AppSpace.s4;
+    Widget chip(String wire) => SizedBox(
+      width: slot,
+      child: Center(
+        child: PeriodChips<String>(
+          periods: {wire: months[wire]!},
+          selected: selected,
+          onChanged: onChanged,
+        ),
+      ),
+    );
+    const edge = AppSpace.gutter - AppSpace.s8;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final fit = ((box.maxWidth - edge * 2) / slot).floor();
+        final wires = months.keys.toList();
+        if (wires.length <= fit) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: edge),
+            child: Row(children: [for (final w in wires) chip(w)]),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: edge),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(
+              width: fit * slot,
+              height: AppSpace.s40,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                // Newest on the right, like a chart's period chips.
+                reverse: true,
+                itemExtent: slot,
+                itemCount: wires.length,
+                itemBuilder: (context, i) => chip(wires[wires.length - 1 - i]),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

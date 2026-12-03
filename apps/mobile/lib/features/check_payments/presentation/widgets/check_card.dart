@@ -205,8 +205,8 @@ class CheckCard extends StatelessWidget {
             ListCell.toggle(
               key: const Key('card-own-transfer'),
               media: const IconCircle(PhosphorIconsRegular.arrowsLeftRight),
-              title: l.myOwnMoney,
-              description: l.ownTransferHint,
+              title: l.ownTransfer,
+              description: l.ownTransferSwitchHint,
               value: p.ownTransfer,
               onChanged: actions.onOwnTransfer,
             ),

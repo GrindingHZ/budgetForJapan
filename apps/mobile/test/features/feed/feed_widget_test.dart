@@ -102,7 +102,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('RM 12.50'), findsOneWidget);
     expect(find.text('ZUS COFFEE'), findsOneWidget);
-    expect(find.text('Food & Dining'), findsOneWidget);
+    expect(find.textContaining('Food & Dining'), findsOneWidget);
     expect(find.text('29 Nov 2026'), findsOneWidget);
     expect(find.text('Spent'), findsOneWidget);
     expect(find.text('Flat white'), findsOneWidget);
