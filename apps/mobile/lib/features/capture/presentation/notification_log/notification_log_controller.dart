@@ -95,9 +95,12 @@ class NotificationLogController extends Notifier<NotificationLogState> {
     _reading = true;
     try {
       final rows = await _listener.recentNotifications();
-      state = state.copyWith(rows: rows);
+      // The log may have closed during the read.
+      if (ref.mounted) state = state.copyWith(rows: rows);
     } catch (_) {
-      if (state.rows == null) state = state.copyWith(rows: const []);
+      if (ref.mounted && state.rows == null) {
+        state = state.copyWith(rows: const []);
+      }
     } finally {
       _reading = false;
     }
@@ -110,7 +113,7 @@ class NotificationLogController extends Notifier<NotificationLogState> {
       for (final r in state.rows ?? const <LoggedNotification>[]) r.id,
     ];
     await _listener.clearLog(ids: ids);
-    await refresh();
+    if (ref.mounted) await refresh();
   }
 
   /// "It's a payment": makes a card for the row. False when it has no amount.
@@ -126,7 +129,9 @@ class NotificationLogController extends Notifier<NotificationLogState> {
           title: n.title,
           postTime: n.postTime,
         );
-    if (ok) state = state.copyWith(forced: {...state.forced, n.id});
+    if (ok && ref.mounted) {
+      state = state.copyWith(forced: {...state.forced, n.id});
+    }
     return ok;
   }
 }

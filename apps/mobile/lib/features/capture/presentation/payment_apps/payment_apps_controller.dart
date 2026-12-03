@@ -71,11 +71,16 @@ class PaymentAppsController extends Notifier<PaymentAppsState> {
     } catch (_) {
       installed = const [];
     }
+    if (!ref.mounted) return;
     final apps = sortApps(installed, preselect);
     final paymentApps = ref.read(paymentAppsProvider);
+    final chosen = await paymentApps.chosen();
+    final allowlist = await paymentApps.load();
+    // The screen may have closed while the apps loaded.
+    if (!ref.mounted) return;
     final selected = initialSelection(
-      chosen: await paymentApps.chosen(),
-      allowlist: await paymentApps.load(),
+      chosen: chosen,
+      allowlist: allowlist,
       installed: {for (final a in apps) a.packageName},
       preselect: preselect,
     );
