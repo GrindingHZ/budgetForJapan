@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
@@ -23,8 +24,9 @@ class HomePlanCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final c = context.colors;
-    final month = ref.watch(currentMonthProvider);
-    final s = ref.watch(planSummaryProvider(month)).value;
+    final home = ref.watch(homePlanSummaryProvider).value;
+    final s = home?.$1;
+    final basedOn = home?.$2;
     void open() => context.go(Routes.plan);
 
     Widget cell(Key key, Bucket b, BucketLine line, String amount) {
@@ -57,7 +59,26 @@ class HomePlanCard extends ConsumerWidget {
         if (s == null)
           const SizedBox(height: 3 * 76)
         else ...[
-          if (!s.hasIncome)
+          if (basedOn != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.gutter,
+                0,
+                AppSpace.gutter,
+                AppSpace.s4,
+              ),
+              child: Text(
+                l.homeBasedOn(
+                  DateFormat(
+                    'MMMM',
+                    'en_US',
+                  ).format(DateTime.utc(basedOn.year, basedOn.month)),
+                ),
+                key: const Key('home-plan-based-on'),
+                style: AppText.label2.copyWith(color: c.fgMuted),
+              ),
+            )
+          else if (!s.hasIncome)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpace.gutter,

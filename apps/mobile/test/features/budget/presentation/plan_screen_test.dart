@@ -407,4 +407,49 @@ void main() {
     expect(find.textContaining('ver by'), findsNothing);
     expect(find.text('–'), findsNothing);
   });
+
+  appTest('Home measures the month against last month\'s income until this '
+      'month\'s passes it', (tester, app) async {
+    await seedPayment(
+      app.db,
+      'oct-salary',
+      name: 'Boss',
+      type: 'received',
+      amount: '5000.00',
+      categoryId: 'income',
+      paidAt: Myt.instant(2026, 10, 25, 12).millisecondsSinceEpoch,
+    );
+    await seedPayment(
+      app.db,
+      'gift',
+      name: 'Lim',
+      type: 'received',
+      amount: '45.00',
+      categoryId: 'income',
+      paidAt: _nov(1),
+    );
+    await seedPayment(
+      app.db,
+      'rent',
+      name: 'Landlord',
+      amount: '1500.00',
+      categoryId: 'bills',
+      paidAt: _nov(2),
+    );
+    await seedPayment(
+      app.db,
+      'food',
+      name: 'Kopi',
+      amount: '1700.00',
+      categoryId: 'food',
+      paidAt: _nov(4),
+    );
+    await app.pump(tester, const Scaffold(body: HomePlanCard()));
+    await tester.pumpAndSettle();
+    expect(find.text("Based on October's income"), findsOneWidget);
+    // Targets of RM 5,000: Needs 2,500, Wants 1,500.
+    expect(find.text('60% · on track'), findsOneWidget);
+    expect(find.text('113% · over by RM 200.00'), findsOneWidget);
+    expect(find.textContaining('More than your income'), findsNothing);
+  });
 }

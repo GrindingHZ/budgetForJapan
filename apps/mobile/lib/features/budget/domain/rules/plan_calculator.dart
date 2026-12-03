@@ -130,12 +130,15 @@ abstract final class PlanCalculator {
   /// [payments] may hold more than the month: only those with paidAt in the
   /// MYT [month] count (BR-BUD-01). [categories] are the user's categories by
   /// id, with today's buckets: a moved category moves every month (BR-CAT-02).
+  /// [expectedIncome], when given, stands in for the month's Income (Home
+  /// measures the month against last month's Income before payday).
   static PlanSummary calculate({
     required List<Payment> payments,
     required Map<String, Category> categories,
     required PlanTargets targets,
     required YearMonth month,
     required DateTime now,
+    Decimal? expectedIncome,
   }) {
     var income = Decimal.zero;
     var needs = Decimal.zero;
@@ -171,6 +174,7 @@ abstract final class PlanCalculator {
       }
     }
 
+    if (expectedIncome != null) income = expectedIncome;
     final spending = needs + wants + uncategorizedSpent; // BR-BUD-06
     final leftover = income - spending;
     final hasIncome = income > Decimal.zero;
