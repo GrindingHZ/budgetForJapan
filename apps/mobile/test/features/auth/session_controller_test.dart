@@ -95,6 +95,26 @@ void main() {
     },
   );
 
+  test('closing the flow half-way signs out of the provider', () async {
+    final c = await start();
+    await ctl(c).verifyEmailCode('424242');
+    await ctl(c).agreeToUpload();
+    expect(stage(c), SessionStage.profile);
+
+    await ctl(c).abandonSignIn();
+    expect(stage(c), SessionStage.signedOut);
+    expect(gateway.signOuts, 1);
+    expect(gateway.current, isNull);
+    expect(hooks.events, isEmpty);
+
+    // Nothing to end once signed in.
+    await ctl(c).verifyEmailCode('424242');
+    await ctl(c).submitProfile(username: 'meiling', displayName: 'Mei');
+    await ctl(c).abandonSignIn();
+    expect(stage(c), SessionStage.signedIn);
+    expect(gateway.signOuts, 1);
+  });
+
   test(
     'TC-AUTH-06 consent, then the username step once, then signed in',
     () async {

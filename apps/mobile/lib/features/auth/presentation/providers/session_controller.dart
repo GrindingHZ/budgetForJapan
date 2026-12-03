@@ -217,6 +217,24 @@ class SessionController extends Notifier<SessionState> {
     _set(const SessionState(SessionStage.signedOut));
   }
 
+  /// The account flow was closed before it finished (the different-account
+  /// prompt, the upload notice or the username step): the provider session
+  /// ends too, so the next Sign in starts at the email, with any email.
+  Future<void> abandonSignIn() async {
+    if (!_midFlow.contains(state.stage)) return;
+    try {
+      await _gateway.signOut();
+    } catch (_) {}
+    if (!_midFlow.contains(state.stage)) return;
+    _set(const SessionState(SessionStage.signedOut));
+  }
+
+  static const _midFlow = {
+    SessionStage.differentAccount,
+    SessionStage.consent,
+    SessionStage.profile,
+  };
+
   // -------------------------------------------------- BR-ACC-03/04
 
   Future<UsernameAvailability> checkUsername(String username) async {
