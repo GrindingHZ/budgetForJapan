@@ -86,15 +86,7 @@ class ActivityScreen extends ConsumerWidget {
               BoLuiSpace.m,
               0,
             ),
-            child: TextField(
-              key: const Key('activity-search'),
-              decoration: InputDecoration(
-                hintText: l.searchHint,
-                prefixIcon: const Icon(Icons.search),
-                isDense: true,
-              ),
-              onChanged: controller.setQuery,
-            ),
+            child: const _SearchField(),
           ),
           SizedBox(
             height: 48,
@@ -175,6 +167,47 @@ class ActivityScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The search box. It follows the filter, so a link that resets the filter
+/// (Plan → Categorise) also clears the text left in the box.
+class _SearchField extends ConsumerStatefulWidget {
+  const _SearchField();
+
+  @override
+  ConsumerState<_SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends ConsumerState<_SearchField> {
+  late final _text = TextEditingController(
+    text: ref.read(activityControllerProvider).filter.query,
+  );
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(activityControllerProvider.select((s) => s.filter.query), (
+      _,
+      q,
+    ) {
+      if (_text.text != q) _text.text = q;
+    });
+    return TextField(
+      key: const Key('activity-search'),
+      controller: _text,
+      decoration: InputDecoration(
+        hintText: context.l10n.searchHint,
+        prefixIcon: const Icon(Icons.search),
+        isDense: true,
+      ),
+      onChanged: ref.read(activityControllerProvider.notifier).setQuery,
     );
   }
 }
