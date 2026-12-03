@@ -20,26 +20,6 @@
         ],
         "type": "object"
       },
-      "AiGuessDto": {
-        "properties": {
-          "canonicalId": {
-            "example": "groceries",
-            "type": "string"
-          },
-          "confidence": {
-            "description": "Always a \"Suggested\" chip, never picked (BR-AIG-03/04).",
-            "example": 0.62,
-            "maximum": 1,
-            "minimum": 0.5,
-            "type": "number"
-          }
-        },
-        "required": [
-          "canonicalId",
-          "confidence"
-        ],
-        "type": "object"
-      },
       "BlockDto": {
         "properties": {
           "blockedAt": {
@@ -133,6 +113,15 @@
           "sortOrder"
         ],
         "type": "object"
+      },
+      "CounterpartyKind": {
+        "enum": [
+          "business",
+          "person",
+          "own_account",
+          "unknown"
+        ],
+        "type": "string"
       },
       "CounterpartyOverrideSyncDataDto": {
         "properties": {
@@ -334,7 +323,8 @@
           "UPGRADE_REQUIRED",
           "RATE_LIMITED",
           "INTERNAL",
-          "UPSTREAM_UNAVAILABLE"
+          "UPSTREAM_UNAVAILABLE",
+          "AI_UNAVAILABLE"
         ],
         "type": "string"
       },
@@ -371,6 +361,158 @@
         },
         "required": [
           "error"
+        ],
+        "type": "object"
+      },
+      "ExtractItemDto": {
+        "properties": {
+          "app": {
+            "description": "Package or app name that posted the notification.",
+            "example": "my.com.tngdigital.ewallet",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "id": {
+            "description": "The waiting payment id on the phone; echoed in the result.",
+            "example": "01938f2e-7c1a-7b3e-9d2f-1a2b3c4d5e6f",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "postedAt": {
+            "example": "2026-12-03T04:12:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "text": {
+            "description": "Notification text with the holder's own names replaced by [ME] (BR-AIX-02).",
+            "example": "RM 0.10 received from TANING MARIO for [ME]",
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 500,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "app",
+          "text"
+        ],
+        "type": "object"
+      },
+      "ExtractRequestDto": {
+        "properties": {
+          "items": {
+            "description": "Notifications captured while signed in (BR-AIX-01). Not stored, not logged.",
+            "items": {
+              "$ref": "#/components/schemas/ExtractItemDto"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "ExtractResponseDto": {
+        "properties": {
+          "model": {
+            "example": "claude-haiku-5-5",
+            "type": "string"
+          },
+          "results": {
+            "description": "At most one per sent id. A missing id got no answer; the phone retries it.",
+            "items": {
+              "$ref": "#/components/schemas/ExtractionDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "results"
+        ],
+        "type": "object"
+      },
+      "ExtractionDto": {
+        "properties": {
+          "amountSen": {
+            "example": 10,
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "categoryId": {
+            "description": "A default category id of `type`, or null (BR-AIX-03).",
+            "enum": [
+              "food",
+              "groceries",
+              "transport",
+              "bills",
+              "shopping",
+              "savings",
+              "other",
+              "income",
+              "refund"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "confidence": {
+            "example": 0.9,
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "counterparty": {
+            "description": "The other side; never the holder ([ME]).",
+            "example": "TANING MARIO",
+            "nullable": true,
+            "type": "string"
+          },
+          "counterpartyKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CounterpartyKind"
+              }
+            ]
+          },
+          "currency": {
+            "example": "MYR",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isPayment": {
+            "description": "False for promotions, OTPs, balance and other non-payments.",
+            "type": "boolean"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentType"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "isPayment",
+          "type",
+          "amountSen",
+          "currency",
+          "counterparty",
+          "counterpartyKind",
+          "categoryId",
+          "confidence"
         ],
         "type": "object"
       },
@@ -1074,16 +1216,6 @@
       },
       "LookupResultDto": {
         "properties": {
-          "ai": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AiGuessDto"
-              }
-            ],
-            "description": "Only when the crowd picked nothing (BR-AIG-01); null below 0.5, on AI failure or no answer.",
-            "nullable": true,
-            "type": "object"
-          },
           "crowd": {
             "allOf": [
               {
@@ -1109,8 +1241,7 @@
         "required": [
           "key",
           "type",
-          "crowd",
-          "ai"
+          "crowd"
         ],
         "type": "object"
       },
@@ -2683,6 +2814,122 @@
         "summary": "Unblock a user",
         "tags": [
           "friends"
+        ]
+      }
+    },
+    "/v1/capture/extract": {
+      "post": {
+        "operationId": "extractPayments",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "CONSENT_REQUIRED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "AI_UNAVAILABLE (no AI key, or the AI gave no answer; the app keeps its own reading)"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          }
+        ],
+        "summary": "Read up to 20 masked payment notifications with one AI call (BR-AIX-01..04, TR-AI-14)",
+        "tags": [
+          "capture"
         ]
       }
     },
@@ -6912,7 +7159,7 @@
             "clerk": []
           }
         ],
-        "summary": "Crowd directory and AI guess for up to 50 business keys (BR-CRD-02, BR-AIG-01..05). AI failures give ai: null, never an error.",
+        "summary": "Crowd directory answers for up to 50 business keys (BR-CRD-02)",
         "tags": [
           "suggestions"
         ]
