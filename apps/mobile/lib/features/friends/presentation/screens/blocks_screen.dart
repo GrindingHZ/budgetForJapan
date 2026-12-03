@@ -39,6 +39,7 @@ class BlocksScreen extends ConsumerWidget {
                     onPressed: () => runSocialAction(
                       context,
                       () => ref.read(friendsActionsProvider).unblock(b.user.id),
+                      once: ('unblock', b.user.id),
                       success: l.friendsUnblocked(b.user.name),
                     ),
                     child: Text(l.friendsUnblock),

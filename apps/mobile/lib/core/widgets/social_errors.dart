@@ -92,14 +92,21 @@ abstract final class SocialErrors {
   }
 }
 
+final _running = <Object>{};
+
 /// Runs one social action: a failure shows its text in a snack bar; a
 /// [success] text shows when it worked. Returns the value, or null on error.
+/// While an action with the same [once] key runs, another one returns null at
+/// once: a double tap on Accept would otherwise send a second request that
+/// fails and replaces the success message with an error.
 Future<T?> runSocialAction<T>(
   BuildContext context,
   Future<T> Function() action, {
   SocialAction kind = SocialAction.general,
   String? success,
+  Object? once,
 }) async {
+  if (once != null && !_running.add(once)) return null;
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l = context.l10n;
   try {
@@ -117,6 +124,8 @@ Future<T?> runSocialAction<T>(
         SnackBar(content: Text(SocialErrors.text(l, e, action: kind))),
       );
     return null;
+  } finally {
+    if (once != null) _running.remove(once);
   }
 }
 

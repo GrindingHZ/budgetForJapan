@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bolui/core/error/failure.dart';
@@ -75,6 +77,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('request-out-r2')), findsNothing);
     expect(s.friends.calls, containsAll(['accept', 'decline', 'cancel']));
+  });
+
+  appTest('a double tap on Accept sends one request and keeps the success '
+      'message', (tester, app) async {
+    s.friends.incoming.add(request('r1', user('meiling', name: 'Mei Ling')));
+    final answer = s.friends.gates['accept'] = Completer<void>();
+    await app.pump(tester, scaffold(const FriendsTab()), extra: s.overrides);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('friend-accept-r1')));
+    await tester.tap(find.byKey(const Key('friend-decline-r1')));
+    await tester.tap(find.byKey(const Key('friend-accept-r1')));
+    answer.complete();
+    await tester.pumpAndSettle();
+    expect(s.friends.calls.where((c) => c == 'accept'), hasLength(1));
+    expect(s.friends.calls, isNot(contains('decline')));
+    expect(find.text('You and Mei Ling are now friends'), findsOneWidget);
   });
 
   appTest('REQUEST_EXPIRED on accept shows its message', (tester, app) async {
