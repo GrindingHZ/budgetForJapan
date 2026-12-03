@@ -1,11 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/constants.dart';
 import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
+import '../../../../core/di/budget.dart';
 import '../../../../core/di/repositories.dart';
 import '../../../../core/utils/periods.dart';
+import '../../../budget/domain/entities/plan_targets.dart';
+import '../../../budget/domain/rules/plan_calculator.dart';
+import '../../../budget/domain/rules/spend_allowance.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../payments/domain/entities/payment.dart';
 import '../../../payments/domain/entities/payment_type.dart';
@@ -31,6 +37,7 @@ class SpendOverview {
     required this.previous,
     required this.ranges,
     required this.hasPayments,
+    this.compare,
   });
 
   final SpendRange range;
@@ -57,6 +64,11 @@ class SpendOverview {
 
   /// False before the first saved payment.
   final bool hasPayments;
+
+  /// [SpendRange.month] only: last month's running total, one value per day
+  /// from its 1st, as far as this month's days reach. Null without data that
+  /// far back.
+  final List<double>? compare;
 }
 
 /// The same rule as Spending in the plan (BR-BUD-02, BR-BUD-05, BR-BUD-06):
@@ -173,6 +185,19 @@ final spendOverviewProvider = Provider.autoDispose
       }
 
       final prev = previousWindow(shown, today);
+      final reachesBack = first != null && first.isBefore(start);
+      List<double>? compare;
+      if (shown == SpendRange.month && reachesBack) {
+        final from = DateTime.utc(today.year, today.month - 1, 1);
+        final days = DateTime.utc(today.year, today.month, 0).day;
+        final slots = DateTime.utc(today.year, today.month + 1, 0).day;
+        var total = Decimal.zero;
+        compare = [
+          for (var i = 0; i < math.min(days, slots); i++)
+            (total += daily[from.add(Duration(days: i))] ?? Decimal.zero)
+                .toDouble(),
+        ];
+      }
       return AsyncData(
         SpendOverview(
           range: shown,
@@ -182,11 +207,70 @@ final spendOverviewProvider = Provider.autoDispose
           slots: shown == SpendRange.month
               ? DateTime.utc(today.year, today.month + 1, 0).day
               : days.length,
-          previous: prev != null && first != null && first.isBefore(start)
-              ? sum(prev.$1, prev.$2)
-              : null,
+          previous: prev != null && reachesBack ? sum(prev.$1, prev.$2) : null,
           ranges: ranges,
           hasPayments: first != null,
+          compare: compare,
         ),
       );
     });
+
+final _targetsProvider = StreamProvider<PlanTargets>(
+  (ref) => ref.watch(planTargetsRepositoryProvider).watch(),
+);
+
+/// Home: what is left to spend this month with the Savings target kept
+/// (BR-BUD-06, BR-BUD-07). Null without income this month or last.
+final homeAllowanceProvider = Provider.autoDispose<AsyncValue<SpendAllowance?>>(
+  (ref) {
+    final payments = ref.watch(_allPaymentsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final targets = ref.watch(_targetsProvider);
+    for (final a in [payments, categories, targets]) {
+      if (a.hasError && !a.hasValue) return AsyncError(a.error!, a.stackTrace!);
+    }
+    if (!payments.hasValue || !categories.hasValue || !targets.hasValue) {
+      return const AsyncLoading();
+    }
+    final now = ref.watch(clockProvider).now();
+    final month = YearMonth.ofInstant(now);
+    PlanSummary plan(YearMonth m) => PlanCalculator.calculate(
+      payments: payments.requireValue,
+      categories: {for (final c in categories.requireValue) c.id: c},
+      targets: targets.requireValue,
+      month: m,
+      now: now,
+    );
+    return AsyncData(
+      SpendAllowance.of(
+        thisMonth: plan(month),
+        lastMonth: plan(month.plusMonths(-1)),
+        now: now,
+      ),
+    );
+  },
+);
+
+/// What the Home hero shows: what is left to spend, or what was spent.
+enum HomeHero { left, spent }
+
+/// The hero the user last chose; null until they choose (Left when there is
+/// income, else Spent).
+class HomeHeroController extends AsyncNotifier<HomeHero?> {
+  static const key = 'home.hero';
+
+  @override
+  Future<HomeHero?> build() async {
+    final saved = await ref.watch(prefsProvider).getString(key);
+    return HomeHero.values.where((m) => m.name == saved).firstOrNull;
+  }
+
+  Future<void> set(HomeHero mode) async {
+    state = AsyncData(mode);
+    await ref.read(prefsProvider).setString(key, mode.name);
+  }
+}
+
+final homeHeroProvider = AsyncNotifierProvider<HomeHeroController, HomeHero?>(
+  HomeHeroController.new,
+);

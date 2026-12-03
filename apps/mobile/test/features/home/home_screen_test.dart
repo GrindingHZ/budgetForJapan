@@ -7,10 +7,8 @@ import '../../support/harness.dart';
 import '../../support/seed.dart';
 
 void main() {
-  appTest('Home shows tracking on, the waiting count and the latest payments', (
-    tester,
-    app,
-  ) async {
+  appTest('Home shows tracking on and the latest payments; the waiting count '
+      'lives in the navigation island', (tester, app) async {
     await seedCard(app.db, 'c1');
     await seedCard(app.db, 'c2', amount: '8.00', postTime: 1796007600000);
     await seedPayment(app.db, 'p1');
@@ -22,7 +20,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Tracking payments'), findsOneWidget);
-    expect(find.text('2 payments to check'), findsOneWidget);
+    expect(find.text('2 payments to check'), findsNothing);
     expect(find.text('Jaya Grocer'), findsOneWidget);
     expect(
       find.descendant(

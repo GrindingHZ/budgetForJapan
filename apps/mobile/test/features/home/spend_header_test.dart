@@ -66,6 +66,10 @@ void main() {
         extra: [homePlanCardSlotProvider.overrideWithValue(null)],
       );
       await tester.pumpAndSettle();
+      // With income the hero opens on what is left; a tap shows the spent.
+      expect(_inHeader('Left to spend'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('home-hero')));
+      await tester.pumpAndSettle();
       expect(_inHeader('Spent this month'), findsOneWidget);
       expect(_inHeader('RM 120.00'), findsOneWidget);
       expect(
@@ -82,6 +86,68 @@ void main() {
       expect(_inHeader('RM 20.00'), findsOneWidget);
     },
   );
+
+  appTest('Left to spend keeps the Savings target and the choice is kept', (
+    tester,
+    app,
+  ) async {
+    await seedPayment(
+      app.db,
+      'r',
+      amount: '1000.00',
+      type: 'received',
+      categoryId: 'income',
+      paidAt: _at(2026, 11, 1),
+    );
+    await seedPayment(app.db, 'a', amount: '300.00', paidAt: _at(2026, 11, 3));
+    await app.pump(
+      tester,
+      const HomeScreen(),
+      extra: [homePlanCardSlotProvider.overrideWithValue(null)],
+    );
+    await tester.pumpAndSettle();
+    // 1,000 × (50% + 30%) − 300; 30 Nov is the last day.
+    expect(_inHeader('Left to spend'), findsOneWidget);
+    expect(_inHeader('RM 500.00'), findsOneWidget);
+    expect(_inHeader('of your RM 800.00 limit'), findsOneWidget);
+    expect(find.text('Limit RM 800.00'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home-hero')));
+    await tester.pumpAndSettle();
+    expect(_inHeader('Spent this month'), findsOneWidget);
+    expect(await app.prefs.getString('home.hero'), 'spent');
+  });
+
+  appTest('no income yet this month: based on last month\'s income', (
+    tester,
+    app,
+  ) async {
+    await seedPayment(
+      app.db,
+      'r',
+      amount: '1000.00',
+      type: 'received',
+      categoryId: 'income',
+      paidAt: _at(2026, 10, 25),
+    );
+    await seedPayment(app.db, 'a', amount: '900.00', paidAt: _at(2026, 11, 3));
+    await app.pump(tester, const HomeScreen());
+    await tester.pumpAndSettle();
+    expect(_inHeader('Over this month\'s limit'), findsOneWidget);
+    expect(_inHeader('RM 100.00'), findsOneWidget);
+    expect(_inHeader('Based on October\'s income'), findsOneWidget);
+  });
+
+  appTest('no income at all: Spent only, with a link to add income', (
+    tester,
+    app,
+  ) async {
+    await seedPayment(app.db, 'a', amount: '9.00', paidAt: _at(2026, 11, 3));
+    await app.pump(tester, const HomeScreen());
+    await tester.pumpAndSettle();
+    expect(_inHeader('Spent this month'), findsOneWidget);
+    expect(find.byKey(const Key('home-hero')), findsNothing);
+    expect(find.text("Add income to see what's left"), findsOneWidget);
+  });
 
   appTest('older payments add 3M, 1Y and All', (tester, app) async {
     await seedPayment(app.db, 'old', amount: '10.00', paidAt: _at(2025, 6, 1));

@@ -15,16 +15,16 @@ void main() {
     await app.prefs.setBool(PaymentApps.chosenKey, true);
   }
 
-  appTest('two taps on the Home waiting card before the next frame open '
-      'Check payments once', (tester, app) async {
+  appTest('two taps on the island\'s payments to check before the next frame '
+      'open Check payments once', (tester, app) async {
     await existingUser(app);
     await app.pumpRouter(tester);
     await tester.pumpAndSettle();
     await seedCard(app.db, 'c1');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('waiting-card')));
-    await tester.tap(find.byKey(const Key('waiting-card')));
+    await tester.tap(find.byKey(const Key('nav-status')));
+    await tester.tap(find.byKey(const Key('nav-status')));
     await tester.pumpAndSettle();
 
     expect(
