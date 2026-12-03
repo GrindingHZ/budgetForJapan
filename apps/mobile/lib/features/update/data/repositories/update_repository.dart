@@ -83,9 +83,32 @@ class UpdateRepository {
   bool get _busy =>
       _state.value is UpdateDownloading || _state.value is UpdateInstalling;
 
+  Future<void>? _checking;
+  bool _checkingManual = false;
+
   /// Reads the manifest. Does nothing while busy or when the schedule says no
   /// (automatic: once a day). Errors are silent for the automatic check.
+  /// One check runs at a time: an automatic check that ended after a manual
+  /// one would replace "Up to date" or the spinner with the idle state.
   Future<void> check({required bool manual}) async {
+    var running = _checking;
+    if (running != null && (!manual || _checkingManual)) return running;
+    while (running != null) {
+      await running;
+      running = _checking;
+      if (running != null && _checkingManual) return running;
+    }
+    _checkingManual = manual;
+    final run = _check(manual: manual);
+    _checking = run;
+    try {
+      await run;
+    } finally {
+      if (identical(_checking, run)) _checking = null;
+    }
+  }
+
+  Future<void> _check({required bool manual}) async {
     final now = _now().millisecondsSinceEpoch;
     if (_busy || _starting) return;
     if (!UpdateSchedule.shouldCheck(
