@@ -6,7 +6,6 @@
   "include-v-in-tag": true,
   "pull-request-title-pattern": "chore(release): release${component} ${version}",
   "pull-request-header": ":robot: Release PR created by release-please. Merging it tags the release and starts the release workflow.",
-  "last-release-sha": "bd14845bb1826719e2ed20bcbd3985f822f44d7a",
   "bump-minor-pre-major": true,
   "bump-patch-for-minor-pre-major": false,
   "changelog-sections": [
