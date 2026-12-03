@@ -142,9 +142,13 @@ class _Reactors extends ConsumerWidget {
                 media: UserAvatar(name: r.user.name),
                 title: r.user.name,
                 description: '@${r.user.username}',
-                end: StatusPill(
+                end: Semantics(
                   label: ReactionBar.label(l, r.kind),
-                  tone: StatusTone.primary,
+                  excludeSemantics: true,
+                  child: Text(
+                    ReactionBar.emoji(r.kind),
+                    style: const TextStyle(fontSize: 22),
+                  ),
                 ),
               ),
           ],

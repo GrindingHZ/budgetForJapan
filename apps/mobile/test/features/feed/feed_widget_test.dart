@@ -129,6 +129,15 @@ void main() {
     expect(chipText(tester, 'reaction-p1-wow'), 'Wow 2');
     expect(chipSelected(tester, 'reaction-p1-wow'), isTrue);
     expect(chipText(tester, 'reaction-p1-like'), 'Like');
+    // Emoji on screen, the word for screen readers.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('reaction-p1-wow')),
+        matching: find.text('😮'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Wow 2'), findsOneWidget);
   });
 
   appTest('BR-REA-01 tap sets, tap again removes; counts change at once', (

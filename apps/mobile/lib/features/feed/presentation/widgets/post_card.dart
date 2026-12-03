@@ -281,7 +281,7 @@ class PostPhoto extends StatelessWidget {
   }
 }
 
-/// Like, Wow, Same, Ouch, Smart as pills with counts; mine is on the
+/// Like, Wow, Same, Ouch, Smart as emoji pills with counts; mine is on the
 /// primary wash. Tap sets, tap mine again removes (BR-REA-01).
 class ReactionBar extends ConsumerWidget {
   const ReactionBar({super.key, required this.post});
@@ -296,6 +296,15 @@ class ReactionBar extends ConsumerWidget {
     ReactionKind.smart => l.reactionSmart,
   };
 
+  /// What the pill shows; [label] is what it reads out.
+  static String emoji(ReactionKind k) => switch (k) {
+    ReactionKind.like => '👍',
+    ReactionKind.wow => '😮',
+    ReactionKind.same => '🙋',
+    ReactionKind.ouch => '😬',
+    ReactionKind.smart => '💡',
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -307,6 +316,7 @@ class ReactionBar extends ConsumerWidget {
         for (final k in ReactionKind.values)
           ReactionPill(
             key: Key('reaction-${post.id}-${k.wire}'),
+            emoji: emoji(k),
             label: label(l, k),
             count: r.counts.of(k),
             selected: r.mine == k,
@@ -328,17 +338,19 @@ class ReactionBar extends ConsumerWidget {
   }
 }
 
-/// One reaction: label and count in a pill; selected = primary wash. The pill
+/// One reaction: emoji and count in a pill; selected = primary wash. The pill
 /// is 36 tall inside a 48-tall tap area.
 class ReactionPill extends StatelessWidget {
   const ReactionPill({
     super.key,
+    required this.emoji,
     required this.label,
     required this.count,
     required this.selected,
     required this.onTap,
   });
 
+  final String emoji;
   final String label;
   final int count;
   final bool selected;
@@ -350,7 +362,6 @@ class ReactionPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final fg = selected ? c.fgPrimary : c.fg;
     return Semantics(
       button: true,
       selected: selected,
@@ -375,7 +386,7 @@ class ReactionPill extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(label, style: AppText.label1.copyWith(color: fg)),
+                    Text(emoji, style: const TextStyle(fontSize: 18)),
                     if (count > 0) ...[
                       const SizedBox(width: AppSpace.s4),
                       Text(
