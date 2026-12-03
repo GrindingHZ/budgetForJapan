@@ -1,6 +1,6 @@
 # 0016. clerk_flutter 0.0.18-beta behind AuthGateway; dev sign-in only in dev builds
 
-- Status: Accepted
+- Status: Accepted; Google sign-in superseded by 0023
 - Date: 30 Nov 2026
 - Deciders: mobile lead
 
