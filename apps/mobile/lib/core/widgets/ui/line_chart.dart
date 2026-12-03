@@ -209,11 +209,8 @@ class _ChartPainter extends CustomPainter {
   }
 
   /// The top of the stepped scale: every series and the reference fit.
-  double get _steppedHi => [
-    ...values,
-    ...?compare,
-    ?reference,
-  ].fold<double>(0, math.max);
+  double get _steppedHi =>
+      [...values, ...?compare, ?reference].fold<double>(0, math.max);
 
   static void _dashed(
     Canvas canvas,
