@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
+import '../../../../core/theme/tokens.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../providers/developer_options_provider.dart';
 import '../widgets/settings_tiles.dart';
+import '../../../../core/widgets/page_parts.dart';
 
 /// Settings → Developer options: sync status, the notification log,
 /// troubleshooting and the manual update check.
@@ -17,46 +21,50 @@ class DeveloperOptionsScreen extends ConsumerWidget {
     final l = context.l10n;
     final on = ref.watch(developerOptionsProvider).value ?? true;
     return Scaffold(
-      appBar: AppBar(title: Text(l.developerOptionsTitle)),
+      appBar: const AppTopBar(),
       body: ListView(
+        padding: const EdgeInsets.only(bottom: AppSpace.s32),
         children: [
-          SwitchListTile(
+          LargeTitle(l.developerOptionsTitle),
+          const SizedBox(height: AppSpace.s8),
+          ListCell.toggle(
             key: const Key('dev-options-switch'),
-            title: Text(l.developerOptionsUse),
+            media: const IconCircle(PhosphorIconsRegular.code),
+            title: l.developerOptionsUse,
             value: on,
             onChanged: (v) async {
               await ref.read(developerOptionsProvider.notifier).set(v);
               if (!v && context.mounted && context.canPop()) context.pop();
             },
           ),
-          const Divider(),
+          SettingsHeader(l.developerToolsSection),
           SettingsLink(
             key: const Key('dev-sync'),
-            icon: Icons.sync,
+            icon: PhosphorIconsRegular.arrowsClockwise,
             title: l.settingsSync,
             route: Routes.sync,
           ),
           SettingsLink(
             key: const Key('dev-notification-log'),
-            icon: Icons.list_alt,
+            icon: PhosphorIconsRegular.listBullets,
             title: l.notificationLogTitle,
             route: Routes.notificationLog,
           ),
           SettingsLink(
             key: const Key('dev-troubleshooting'),
-            icon: Icons.build_outlined,
+            icon: PhosphorIconsRegular.wrench,
             title: l.troubleshootingTitle,
             route: Routes.troubleshooting,
           ),
           SettingsLink(
             key: const Key('dev-updates'),
-            icon: Icons.system_update_outlined,
+            icon: PhosphorIconsRegular.downloadSimple,
             title: l.settingsUpdates,
             route: Routes.updates,
           ),
           SettingsLink(
             key: const Key('dev-design-system'),
-            icon: Icons.palette_outlined,
+            icon: PhosphorIconsRegular.palette,
             title: l.developerDesignSystem,
             route: Routes.designSystem,
           ),

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/widgets/ui/ui.dart';
+import '../../../../core/widgets/page_parts.dart';
 
 /// Settings → Privacy notice (BR-PRV-06, PDPA): what is uploaded (BR-PRV-01),
 /// what stays on the phone (BR-PRV-02), who sees what (BR-PRV-03/04), AI
@@ -15,55 +18,57 @@ class PrivacyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
-    Widget section(String title, List<Widget> children, {Key? key}) => Padding(
-      key: key,
-      padding: const EdgeInsets.only(top: BoLuiSpace.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: BoLuiType.title),
-          const SizedBox(height: BoLuiSpace.s),
-          ...children,
-        ],
-      ),
+    final c = context.colors;
+    Widget pad(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+      child: child,
     );
-    Widget body(String text) => Text(text, style: BoLuiType.body);
-    Widget bullet(String text) => Padding(
-      padding: const EdgeInsets.only(bottom: BoLuiSpace.xs),
+    Widget body(String text) =>
+        pad(Text(text, style: AppText.body.copyWith(color: c.fgMuted)));
+    Widget section(String title, List<Widget> children, {Key? key}) => Column(
+      key: key,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(title: title),
+        ...children,
+      ],
+    );
+    // Not a ListCell: these lines must never be cut short.
+    Widget item(IconData icon, String text) => Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.gutter,
+        vertical: AppSpace.s8,
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 8, right: BoLuiSpace.s),
-            child: Icon(Icons.circle, size: 6, color: c.muted),
+          IconCircle(icon),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(
+            child: Text(text, style: AppText.body.copyWith(color: c.fg)),
           ),
-          Expanded(child: body(text)),
         ],
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: Text(l.settingsPrivacy)),
+      appBar: const AppTopBar(),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          BoLuiSpace.m,
-          BoLuiSpace.s,
-          BoLuiSpace.m,
-          BoLuiSpace.xl,
-        ),
+        padding: const EdgeInsets.only(bottom: AppSpace.s40),
         children: [
-          Text(
-            l.privacyIntro,
-            key: const Key('privacy-intro'),
-            style: BoLuiType.body.copyWith(color: c.muted),
+          LargeTitle(l.settingsPrivacy),
+          pad(
+            Text(
+              l.privacyIntro,
+              key: const Key('privacy-intro'),
+              style: AppText.body.copyWith(color: c.fgMuted),
+            ),
           ),
           section(l.privacyUploadedTitle, key: const Key('privacy-uploaded'), [
             body(l.privacyUploadedIntro),
-            const SizedBox(height: BoLuiSpace.s),
-            bullet(l.consentPayments),
-            bullet(l.consentCategories),
-            bullet(l.consentSettings),
-            bullet(l.privacyUploadedSocial),
+            const SizedBox(height: AppSpace.s8),
+            item(PhosphorIconsRegular.receipt, l.consentPayments),
+            item(PhosphorIconsRegular.squaresFour, l.consentCategories),
+            item(PhosphorIconsRegular.slidersHorizontal, l.consentSettings),
+            item(PhosphorIconsRegular.users, l.privacyUploadedSocial),
           ]),
           section(l.privacyStaysTitle, key: const Key('privacy-stays'), [
             body(l.consentStays),
@@ -74,13 +79,17 @@ class PrivacyScreen extends StatelessWidget {
           section(l.privacyConsentTitle, [body(l.privacyConsentBody)]),
           section(l.privacyDeleteTitle, key: const Key('privacy-delete'), [
             body(l.privacyDeleteBody),
-            const SizedBox(height: BoLuiSpace.s),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton(
-                key: const Key('privacy-open-account'),
-                onPressed: () => context.push(Routes.account),
-                child: Text(l.privacyOpenAccount),
+            const SizedBox(height: AppSpace.s16),
+            pad(
+              Align(
+                alignment: Alignment.centerLeft,
+                child: SecondaryButton(
+                  key: const Key('privacy-open-account'),
+                  label: l.privacyOpenAccount,
+                  compact: true,
+                  expand: false,
+                  onPressed: () => context.push(Routes.account),
+                ),
               ),
             ),
           ]),

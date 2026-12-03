@@ -120,8 +120,11 @@ void main() {
       expect(find.text('Reactions'), findsOneWidget);
       await tester.tap(find.byKey(const Key('notif-reaction')));
       await tester.pumpAndSettle();
-      final tile = tester.widget<SwitchListTile>(
-        find.byKey(const Key('notif-reaction')),
+      final tile = tester.widget<Switch>(
+        find.descendant(
+          of: find.byKey(const Key('notif-reaction')),
+          matching: find.byType(Switch),
+        ),
       );
       expect(tile.value, isFalse);
       expect(repo.stored.isOn(NotificationEvent.reaction), isFalse);
@@ -147,8 +150,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('notif-newPost')));
       await tester.pumpAndSettle();
-      final tile = tester.widget<SwitchListTile>(
-        find.byKey(const Key('notif-newPost')),
+      final tile = tester.widget<Switch>(
+        find.descendant(
+          of: find.byKey(const Key('notif-newPost')),
+          matching: find.byType(Switch),
+        ),
       );
       expect(tile.value, isTrue);
       expect(find.text("Couldn't save the change. Try again."), findsOneWidget);

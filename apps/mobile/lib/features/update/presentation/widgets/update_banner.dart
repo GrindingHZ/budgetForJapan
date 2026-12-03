@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../domain/entities/update_state.dart';
 import '../providers/update_providers.dart';
 
@@ -50,29 +52,33 @@ class _UpdateBannerState extends ConsumerState<UpdateBanner> {
       _ => null,
     };
     if (update == null) return const SizedBox.shrink();
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.only(bottom: BoLuiSpace.m),
+      padding: const EdgeInsets.only(bottom: AppSpace.s16),
       child: Material(
-        color: c.primary.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
+        color: c.bgAlternate,
+        borderRadius: BorderRadius.circular(AppRadius.card),
         child: InkWell(
           key: const Key('home-update-banner'),
-          borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           onTap: () => context.pushOnce(Routes.updates),
           child: Padding(
-            padding: const EdgeInsets.all(BoLuiSpace.m),
+            padding: const EdgeInsets.all(AppSpace.s16),
             child: Row(
               children: [
-                Icon(Icons.system_update_outlined, color: c.primary),
-                const SizedBox(width: BoLuiSpace.m),
+                const IconCircle.primary(PhosphorIconsRegular.downloadSimple),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Text(
                     context.l10n.updateBanner(update.versionName),
-                    style: BoLuiType.label.copyWith(color: c.ink),
+                    style: AppText.headline.copyWith(color: c.fg),
                   ),
                 ),
-                Icon(Icons.chevron_right, color: c.primary),
+                Icon(
+                  PhosphorIconsRegular.caretRight,
+                  size: AppSize.iconS + 4,
+                  color: c.fgMuted,
+                ),
               ],
             ),
           ),
