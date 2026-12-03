@@ -179,9 +179,8 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
       required String amount,
       String? name,
       Widget? footnote,
-      (String?, BucketStatus?)? status,
     }) {
-      final (words, tone) = status ?? (statusWords(l, line), line.status);
+      final words = statusWords(l, line);
       final target = line.targetAmount;
       // Without income there is no target: amounts only, no bar or status.
       return ProgressCell(
@@ -201,7 +200,7 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
             : StatusPill(
                 key: Key('status-${b.name}'),
                 label: sentenceCase(words),
-                tone: statusTone(tone),
+                tone: statusTone(line.status),
               ),
         footnote: footnote,
       );
@@ -335,8 +334,7 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
             Bucket.savings,
             s.savings,
             name: l.planLeftover,
-            amount: leftoverText(l, s.leftover),
-            status: savingsStatus(l, s.savings, s.leftover),
+            amount: leftoverText(l, s),
             footnote: moved,
           )
         else

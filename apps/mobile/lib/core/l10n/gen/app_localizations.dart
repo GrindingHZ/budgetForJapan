@@ -628,6 +628,18 @@ abstract class AppLocalizations {
   /// **'Shop'**
   String get fieldShop;
 
+  /// No description provided for @fieldFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get fieldFrom;
+
+  /// No description provided for @fieldPaidTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to'**
+  String get fieldPaidTo;
+
   /// No description provided for @fieldCategory.
   ///
   /// In en, this message translates to:
@@ -1546,11 +1558,11 @@ abstract class AppLocalizations {
   /// **'Group leaderboards and posts'**
   String get meGroupsBody;
 
-  /// No description provided for @meHelpSection.
+  /// No description provided for @meAppSection.
   ///
   /// In en, this message translates to:
-  /// **'Help and about'**
-  String get meHelpSection;
+  /// **'App'**
+  String get meAppSection;
 
   /// No description provided for @meStatPayments.
   ///
@@ -3568,11 +3580,11 @@ abstract class AppLocalizations {
   /// **'>{pct}%'**
   String planUsedPctOver(int pct);
 
-  /// No description provided for @planOverIncome.
+  /// No description provided for @planMoreThanIncome.
   ///
   /// In en, this message translates to:
-  /// **'spent more than income'**
-  String get planOverIncome;
+  /// **'More than your income'**
+  String get planMoreThanIncome;
 
   /// No description provided for @planNoCategoriesYet.
   ///

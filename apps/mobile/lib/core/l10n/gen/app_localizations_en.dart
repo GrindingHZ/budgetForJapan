@@ -316,6 +316,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldShop => 'Shop';
 
   @override
+  String get fieldFrom => 'From';
+
+  @override
+  String get fieldPaidTo => 'Paid to';
+
+  @override
   String get fieldCategory => 'Category';
 
   @override
@@ -812,7 +818,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meGroupsBody => 'Group leaderboards and posts';
 
   @override
-  String get meHelpSection => 'Help and about';
+  String get meAppSection => 'App';
 
   @override
   String get meStatPayments => 'Payments this month';
@@ -2002,7 +2008,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get planOverIncome => 'spent more than income';
+  String get planMoreThanIncome => 'More than your income';
 
   @override
   String get planNoCategoriesYet =>
