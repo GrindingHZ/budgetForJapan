@@ -42,7 +42,10 @@ class HomeFeedSection extends ConsumerWidget {
         for (final p in posts.take(shown))
           ListCell(
             key: Key('home-post-${p.id}'),
-            media: UserAvatar(name: p.author.name),
+            media: UserAvatar(
+              name: p.author.name,
+              photoUrl: p.author.avatarUrl,
+            ),
             title: p.author.name,
             description: (p.caption?.trim().isNotEmpty ?? false)
                 ? p.caption!.trim().split('\n').first
