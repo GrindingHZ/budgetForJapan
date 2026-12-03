@@ -10,8 +10,12 @@ import 'package:bolui/features/auth/presentation/providers/session_controller.da
 import 'package:bolui/features/budget/presentation/providers/plan_providers.dart';
 import 'package:bolui/features/capture/data/services/payment_apps.dart';
 import 'package:bolui/features/payments/presentation/providers/activity_controller.dart';
+import 'package:bolui/features/sync/data/datasources/local/sync_local_store.dart';
+import 'package:bolui/features/sync/data/mappers/sync_mappers.dart';
+import 'package:bolui/features/sync/domain/usecases/sync_engine.dart';
 
 import '../../support/fake_auth.dart';
+import '../../support/fake_sync_server.dart';
 import '../../support/harness.dart';
 import '../../support/sync_phone.dart';
 import '../../support/test_db.dart';
@@ -236,6 +240,61 @@ void main() {
     },
   );
 
+  test(
+    'an account switch on an empty phone pulls the new account from scratch',
+    () async {
+      final servers = {'user-1': FakeSyncServer(), 'user-2': FakeSyncServer()};
+      final now = app.clock.now().millisecondsSinceEpoch;
+      servers['user-2']!
+        ..put('payment', 'b1', _wirePayment('b1'), updatedAtMs: now)
+        ..put('payment', 'b2', _wirePayment('b2'), updatedAtMs: now);
+      // Account A only has changes the phone does not keep (a tombstone),
+      // so its pull moves the cursor past B's changes.
+      servers['user-1']!
+        ..put('payment', 'a1', _wirePayment('a1'), updatedAtMs: now)
+        ..put(
+          'payment',
+          'a1',
+          _wirePayment('a1'),
+          updatedAtMs: now + 1,
+          deletedAtMs: now + 1,
+        )
+        ..put('payment', 'a2', _wirePayment('a2'), updatedAtMs: now)
+        ..put(
+          'payment',
+          'a2',
+          _wirePayment('a2'),
+          updatedAtMs: now + 1,
+          deletedAtMs: now + 1,
+        );
+      final store = DriftSyncStore(app.db, clock: app.clock, ids: app.ids);
+      SyncEngine engine(FakeSyncApi api) =>
+          SyncEngine(api: api, store: store, clock: app.clock);
+
+      repo.current = testMe(id: 'user-1', username: 'mei', needsConsent: false);
+      final c = await start();
+      await ctl(c).verifyEmailCode('424242');
+      await engine(FakeSyncApi(servers['user-1']!)).run();
+      expect(await store.cursor(), isNotNull);
+      expect(await countRows(app.db, 'payments'), 0);
+
+      await ctl(c).signOut();
+      repo.current = testMe(
+        id: 'user-2',
+        username: 'arif',
+        needsConsent: false,
+      );
+      await ctl(c).verifyEmailCode('424242');
+      expect(stage(c), SessionStage.signedIn);
+      expect(await store.cursor(), isNull);
+
+      final b = FakeSyncApi(servers['user-2']!);
+      await engine(b).run();
+      expect(b.pullSince.first, isNull);
+      expect(await countRows(app.db, 'payments'), 2);
+    },
+  );
+
   test('per-account UI state starts over after an account switch', () async {
     await _withLocalData(app);
     repo.current = testMe(username: 'meiling', needsConsent: false);
@@ -305,3 +364,7 @@ Future<Object> _withLocalData(TestApp app) => OutboxWriter(
   app.db,
   app.clock,
 ).savePayment(paymentRow('p1', now: app.clock.now().millisecondsSinceEpoch));
+
+Map<String, Object?> _wirePayment(String id) => SyncMappers.paymentToWire(
+  paymentRow(id, now: testNow.millisecondsSinceEpoch),
+);

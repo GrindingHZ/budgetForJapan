@@ -124,13 +124,22 @@ class SessionController extends Notifier<SessionState> {
     }
     if (!ref.mounted) return;
     final store = ref.read(sessionStoreProvider);
+    final local = ref.read(localAccountDataProvider);
+    final lastAccountId = await store.lastAccountId();
     if (AccountRules.asksDifferentAccount(
-      lastAccountId: await store.lastAccountId(),
+      lastAccountId: lastAccountId,
       newAccountId: me.id,
-      phoneHasData: await ref.read(localAccountDataProvider).hasData(),
+      phoneHasData: await local.hasData(),
     )) {
       _set(SessionState(SessionStage.differentAccount, auth: s, me: me));
       return;
+    }
+    if (lastAccountId != null && lastAccountId != me.id) {
+      // Nothing to ask about, but the pull cursor and the other per-account
+      // state belong to the previous account: start from scratch.
+      await local.removeAll();
+      await store.setLastAccountId(me.id);
+      if (!ref.mounted) return;
     }
     await _advance(s, me);
   }
