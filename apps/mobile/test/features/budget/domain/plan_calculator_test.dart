@@ -163,10 +163,45 @@ void main() {
         pay('1200.00', category: 'food'),
       ]);
       expect(s.leftover, d('-200'));
-      expect(s.savings.status, BucketStatus.short);
-      expect(s.savings.difference, d('400')); // target 200 − (−200)
+      expect(s.spendingOverIncome, isTrue);
+      // The same amount as the leftover line, not target 200 − (−200).
+      expect(s.savings.status, BucketStatus.over);
+      expect(s.savings.difference, d('200'));
     },
   );
+
+  test('a leftover under the Savings target is short by the difference', () {
+    final s = plan([
+      pay('1000.00', type: PaymentType.received, category: 'income'),
+      pay('900.00', category: 'food'),
+    ]);
+    expect(s.savings.status, BucketStatus.short);
+    expect(s.savings.difference, d('100'));
+    expect(s.spendingOverIncome, isFalse);
+  });
+
+  test('a tiny income early in the month: percentages off scale', () {
+    final s = plan([
+      pay('45.00', type: PaymentType.received, category: 'income'),
+      pay('1569.25', category: 'bills'),
+      pay('196.25', category: 'food'),
+      pay('144.25', category: 'food'),
+    ]);
+    expect(s.needs.usedPercent, 6974);
+    expect(s.needs.percentOffScale, isTrue);
+    expect(s.needs.moreThanIncome, isTrue);
+    expect(s.wants.moreThanIncome, isTrue);
+    expect(s.savings.status, BucketStatus.over);
+    expect(s.savings.difference, -s.leftover);
+    expect(s.savings.moreThanIncome, isFalse);
+
+    final normal = plan([
+      pay('5000.00', type: PaymentType.received, category: 'income'),
+      pay('2300.00', category: 'bills'),
+    ]);
+    expect(normal.needs.percentOffScale, isFalse);
+    expect(normal.needs.moreThanIncome, isFalse);
+  });
 
   test(
     'TC-BUD-08 a payment at 2026-11-30T16:30Z (1 Dec 00:30 MYT) counts in December',
