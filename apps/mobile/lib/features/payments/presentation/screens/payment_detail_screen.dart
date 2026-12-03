@@ -166,6 +166,7 @@ class _Body extends ConsumerWidget {
     final categories = ref.watch(categoryMapProvider);
     final category = categories[p.categoryId];
     final received = p.type == PaymentType.received;
+    final person = p.counterpartyClass == CounterpartyClass.person;
     final now = ref.watch(clockProvider).now();
     final app = p.sourcePackage == null
         ? null
@@ -242,11 +243,20 @@ class _Body extends ConsumerWidget {
               const SizedBox(height: AppSpace.s16),
               ListCell.navigation(
                 key: const Key('detail-shop'),
-                media: const IconCircle(PhosphorIconsRegular.storefront),
+                media: IconCircle(
+                  person
+                      ? PhosphorIconsRegular.user
+                      : PhosphorIconsRegular.storefront,
+                ),
                 title: p.counterpartyName.isEmpty
                     ? l.unknownShop
                     : p.counterpartyName,
-                description: l.fieldShop,
+                // A person is who paid or was paid, not a shop.
+                description: !person
+                    ? l.fieldShop
+                    : received
+                    ? l.fieldFrom
+                    : l.fieldPaidTo,
                 onTap: () async {
                   final v = await InputSheets.text(
                     context,

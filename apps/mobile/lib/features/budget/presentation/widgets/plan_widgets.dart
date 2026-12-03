@@ -1,4 +1,3 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -38,27 +37,18 @@ StatusTone statusTone(BucketStatus? s) => switch (s) {
   null => StatusTone.neutral,
 };
 
-/// Above this a percentage of the target says nothing (a tiny early income).
-const maxShownPercent = 999;
-
-/// "92%", ">999%", or "–" when there is no percentage (BR-BUD-09).
+/// "92%", or "–" when there is no percentage (BR-BUD-09). Off the scale
+/// (a small early income): "More than your income" or ">999%".
 String percentText(AppLocalizations l, BucketLine line) {
   final p = line.usedPercent;
   if (p == null) return l.planNoPercent;
-  if (p > maxShownPercent) return l.planUsedPctOver(maxShownPercent);
+  if (line.percentOffScale) {
+    return line.moreThanIncome
+        ? l.planMoreThanIncome
+        : l.planUsedPctOver(BucketLine.maxShownPercent);
+  }
   return l.planUsedPct(p < 0 ? 0 : p);
 }
-
-/// The Savings (leftover) status. When spending is above income the amount
-/// already reads "Over by RM X", so the pill says the same thing instead of
-/// a second, different "short by" number.
-(String?, BucketStatus?) savingsStatus(
-  AppLocalizations l,
-  BucketLine savings,
-  Decimal leftover,
-) => leftover < Decimal.zero
-    ? (l.planOverIncome, BucketStatus.over)
-    : (statusWords(l, savings), savings.status);
 
 /// The bar fill: used ÷ target, 0…1.
 double barValue(BucketLine line) {
@@ -67,12 +57,11 @@ double barValue(BucketLine line) {
   return (p.clamp(0, 100)) / 100;
 }
 
-/// The amount of a Savings (leftover) line: negative shows as "Over by RM X"
-/// (BR-BUD-06).
-String leftoverText(AppLocalizations l, Decimal leftover) =>
-    leftover < Decimal.zero
-    ? l.planOverByAmount(Money.rm(-leftover))
-    : Money.rm(leftover);
+/// The amount of a Savings (leftover) line: Spending above Income shows as
+/// "Over by RM X" (BR-BUD-06), the same amount as its status.
+String leftoverText(AppLocalizations l, PlanSummary s) => s.spendingOverIncome
+    ? l.planOverByAmount(Money.rm(-s.leftover))
+    : Money.rm(s.leftover);
 
 /// The icon of a default category; custom ones follow what they work like.
 IconData categoryIcon(Category? c) =>

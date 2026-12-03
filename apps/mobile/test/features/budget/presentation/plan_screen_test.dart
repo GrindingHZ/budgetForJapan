@@ -113,12 +113,11 @@ void main() {
     );
     await app.pump(tester, const PlanScreen());
     await tester.pumpAndSettle();
-    // Needs: 1,200 of a RM 22.50 target.
-    expect(find.text('>999%'), findsOneWidget);
+    // Needs: 1,200 of a RM 22.50 target, more than the whole income.
+    expect(find.text('More than your income'), findsOneWidget);
     expect(find.textContaining('5333%'), findsNothing);
-    // Savings: the amount and the pill both say spending is over income.
-    expect(find.text('Over by RM 1,155.00'), findsWidgets);
-    expect(find.text('Spent more than income'), findsOneWidget);
+    // Savings: the amount and the pill say the same thing.
+    expect(find.text('Over by RM 1,155.00'), findsNWidgets(2));
     expect(find.textContaining('hort by'), findsNothing);
   });
 
