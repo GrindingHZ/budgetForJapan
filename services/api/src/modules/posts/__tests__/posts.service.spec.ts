@@ -275,6 +275,8 @@ describe('PostsService (BR-PST, BR-REA, TR-FED)', () => {
     await svc.feed('v', page.nextCursor ?? undefined);
     expect(repo.feedPage).toHaveBeenLastCalledWith(
       'v',
+      // 24 hours before the clock: only live posts (POST_VISIBLE_HOURS).
+      new Date(NOW.getTime() - 24 * 3_600_000),
       { t: '2026-11-30T04:00:00.000000Z', i: PID },
       21,
     );

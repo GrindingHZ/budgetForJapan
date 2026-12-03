@@ -9,9 +9,19 @@ import {
   reactionCounts,
   sameCreateRequest,
   snapshotOf,
+  liveSince,
+  POST_VISIBLE_HOURS,
+  visibleUntil,
 } from '../posts.rules';
 
 describe('posts.rules (BR-PST, BR-REA)', () => {
+  it('posts are live for 24 hours: liveSince and visibleUntil', () => {
+    const t = new Date('2026-12-01T10:00:00.000Z');
+    expect(POST_VISIBLE_HOURS).toBe(24);
+    expect(liveSince(t)).toEqual(new Date('2026-11-30T10:00:00.000Z'));
+    expect(visibleUntil(t)).toEqual(new Date('2026-12-02T10:00:00.000Z'));
+  });
+
   it('BR-PST-02/05: the snapshot copies amount, shop, category and the MYT date only', () => {
     const snap = snapshotOf(
       {

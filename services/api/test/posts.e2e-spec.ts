@@ -250,6 +250,10 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
       };
     const all = await mine();
     expect(all.items.map((p) => p.id)).toEqual([...ids].reverse());
+    // state=live is the default; nothing is archived yet.
+    expect((await mine('?state=live&limit=50')).items).toHaveLength(ids.length);
+    expect((await mine('?state=archived')).items).toEqual([]);
+    await api(app, me.username).get('/v1/me/posts?state=old').expect(400);
     expect(all.nextCursor).toBeNull();
     for (const p of all.items) expect(p).toMatchObject({ isMine: true, author: { id: me.id } });
     expect(all.items.at(-1)?.audience).toEqual({ friends: false, groupIds: [g.id] });
@@ -280,6 +284,79 @@ describe('Posts, feed and reactions (BR-PST, BR-REA, TC-PST-*, TC-REA-*)', () =>
       .get('/v1/me/posts')
       .expect(403);
     expect(fresh.body.error.code).toBe('CONSENT_REQUIRED');
+  });
+
+  it('24-hour posts: others see a post until 24 h, then 404; the author keeps it in the archive', async () => {
+    const author = await socialUser(app, 'lv', 'Lina');
+    const friend = await socialUser(app, 'lvf');
+    await befriend(app, author, friend);
+    const g = await groupWith(app, author, [friend], 'Day');
+    const [paymentId] = await syncPayments(app, author, [{ amount: '12.50' }]);
+    const t0 = new Date();
+    travel(app, t0);
+    const postId = (
+      await share(author, paymentId, { audience: { friends: true, groupIds: [g.id] } }).expect(201)
+    ).body.id;
+    const made = new Date(
+      (await api(app, author.username).get(`/v1/posts/${postId}`)).body.createdAt,
+    );
+    expect(
+      new Date((await api(app, author.username).get(`/v1/posts/${postId}`)).body.visibleUntil),
+    ).toEqual(new Date(made.getTime() + 24 * 3_600_000));
+    expect((await inbox(app, friend)).filter((n) => n.type === 'new_post')).toHaveLength(1);
+
+    const mine = async (state: string) =>
+      (
+        await api(app, author.username).get(`/v1/me/posts?state=${state}`).expect(200)
+      ).body.items.map((p: { id: string }) => p.id);
+
+    // 23 h 59 min: still live for everyone.
+    travel(app, new Date(made.getTime() + 24 * 3_600_000 - 60_000));
+    expect(await feedIds(friend)).toEqual([postId]);
+    expect(await feedIds(author)).toEqual([postId]);
+    await api(app, friend.username).get(`/v1/posts/${postId}`).expect(200);
+    await api(app, friend.username)
+      .put(`/v1/posts/${postId}/reaction`)
+      .send({ kind: 'wow' })
+      .expect(200);
+    expect(await mine('live')).toEqual([postId]);
+    expect(await mine('archived')).toEqual([]);
+    const reactionsBefore = (await inbox(app, author)).filter((n) => n.type === 'reaction');
+    expect(reactionsBefore).toHaveLength(1);
+
+    // 24 h 01 min: gone for others and out of every feed; the author still has it.
+    travel(app, new Date(made.getTime() + 24 * 3_600_000 + 60_000));
+    expect(await feedIds(friend)).toEqual([]);
+    expect(await feedIds(author)).toEqual([]);
+    await api(app, friend.username).get(`/v1/posts/${postId}`).expect(404);
+    await api(app, friend.username)
+      .put(`/v1/posts/${postId}/reaction`)
+      .send({ kind: 'like' })
+      .expect(404);
+    await api(app, friend.username).delete(`/v1/posts/${postId}/reaction`).expect(404);
+    expect((await inbox(app, author)).filter((n) => n.type === 'reaction')).toHaveLength(1);
+    const own = await api(app, author.username).get(`/v1/posts/${postId}`).expect(200);
+    expect(own.body.reactions).toMatchObject({ wow: 1 });
+    const reactors = await api(app, author.username)
+      .get(`/v1/posts/${postId}/reactions`)
+      .expect(200);
+    expect(reactors.body.items.map((r: { user: { id: string } }) => r.user.id)).toEqual([
+      friend.id,
+    ]);
+    expect(await mine('live')).toEqual([]);
+    expect(await mine('archived')).toEqual([postId]);
+
+    // The leaderboard counts payments, not posts: unchanged after the post leaves.
+    const board = await api(app, friend.username)
+      .get(`/v1/groups/${g.id}/leaderboard?month=2026-11`)
+      .expect(200);
+    expect(
+      board.body.entries.find((e: { user: { id: string } }) => e.user.id === author.id).total,
+    ).toBe('12.50');
+
+    // The author can still delete it from the archive.
+    await api(app, author.username).delete(`/v1/posts/${postId}`).expect(204);
+    expect(await mine('archived')).toEqual([]);
   });
 
   it('TC-PST-06: editing or deleting the payment later does not change the post (snapshot)', async () => {

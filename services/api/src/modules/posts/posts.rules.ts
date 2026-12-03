@@ -3,6 +3,25 @@ import { mytDateOf } from '../../common/time/time.rules';
 
 export const CAPTION_MAX = 280;
 
+/**
+ * Posts are seen for 24 hours after they are made (like a story): then they leave every feed
+ * and are 404 for everyone but the author, who finds them in the archive.
+ */
+export const POST_VISIBLE_HOURS = 24;
+
+/** Posts made after this instant are still live at `now`. */
+export function liveSince(now: Date): Date {
+  return new Date(now.getTime() - POST_VISIBLE_HOURS * 3_600_000);
+}
+
+/** When a post made at `createdAt` stops being seen by others. */
+export function visibleUntil(createdAt: Date): Date {
+  return new Date(createdAt.getTime() + POST_VISIBLE_HOURS * 3_600_000);
+}
+
+export const MY_POST_STATES = ['live', 'archived'] as const;
+export type MyPostState = (typeof MY_POST_STATES)[number];
+
 /** BR-REA-01: the fixed reaction set. */
 export const REACTION_KIND_LIST = ['like', 'wow', 'same', 'ouch', 'smart'] as const;
 export type ReactionKindName = (typeof REACTION_KIND_LIST)[number];

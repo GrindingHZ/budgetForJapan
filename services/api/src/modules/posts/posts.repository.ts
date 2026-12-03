@@ -96,17 +96,19 @@ export class PostsRepository {
   /**
    * TR-FED-01: posts the viewer may see now, newest first, each once, paged by
    * (created_at desc, id desc). Visible = own posts, Friends posts of current friends, and
-   * posts to groups the viewer is in now; blocked authors (either way) are excluded.
+   * posts to groups the viewer is in now; blocked authors (either way) are excluded. Only live
+   * posts (made after `liveSince`, own ones too) are in the feed.
    * The candidate set is built per audience so the query grows with what the viewer can see.
    */
   feedPage(
     viewerId: string,
+    liveSince: Date,
     cursor: { t: string; i: string } | null,
     limit: number,
   ): Promise<PostRow[]> {
     return this.m().query(
       `WITH visible AS (
-         SELECT p.id FROM posts p WHERE p.author_id = $1
+         SELECT p.id FROM posts p WHERE p.author_id = $1 AND p.created_at > $5
          UNION
          SELECT pa.post_id FROM post_audiences pa
            JOIN group_members gm ON gm.group_id = pa.group_id AND gm.user_id = $1
@@ -124,40 +126,48 @@ export class PostsRepository {
          JOIN posts p ON p.id = v.id
          JOIN users u ON u.id = p.author_id
         WHERE p.deleted_at IS NULL AND u.status = 'active' AND ${NOT_BLOCKED}
+          AND p.created_at > $5
           AND ($2::timestamptz IS NULL OR (p.created_at, p.id) < ($2::timestamptz, $3::uuid))
         ORDER BY p.created_at DESC, p.id DESC
         LIMIT $4`,
-      [viewerId, cursor?.t ?? null, cursor?.i ?? null, limit],
+      [viewerId, cursor?.t ?? null, cursor?.i ?? null, limit, liveSince],
     );
   }
 
   /**
-   * GET /v1/me/posts: the author's own live posts, newest first, paged like the feed by
-   * (created_at desc, id desc). Only the author's rows are read, so no audience join is needed.
+   * GET /v1/me/posts: the author's own posts that are not deleted, newest first, paged like the
+   * feed by (created_at desc, id desc): `live` = made after `liveSince`, `archived` = the rest.
+   * Only the author's rows are read, so no audience join is needed.
    */
   myPostsPage(
     authorId: string,
+    state: 'live' | 'archived',
+    liveSince: Date,
     cursor: { t: string; i: string } | null,
     limit: number,
   ): Promise<PostRow[]> {
+    const window = state === 'live' ? 'p.created_at > $5' : 'p.created_at <= $5';
     return this.m().query(
       `SELECT ${POST_COLUMNS}
          FROM posts p JOIN users u ON u.id = p.author_id
-        WHERE p.author_id = $1 AND p.deleted_at IS NULL
+        WHERE p.author_id = $1 AND p.deleted_at IS NULL AND ${window}
           AND ($2::timestamptz IS NULL OR (p.created_at, p.id) < ($2::timestamptz, $3::uuid))
         ORDER BY p.created_at DESC, p.id DESC
         LIMIT $4`,
-      [authorId, cursor?.t ?? null, cursor?.i ?? null, limit],
+      [authorId, cursor?.t ?? null, cursor?.i ?? null, limit, liveSince],
     );
   }
 
-  /** TR-FED-03: the same visibility rule for one post; null = not visible (404). */
-  async visiblePost(viewerId: string, postId: string): Promise<PostRow | null> {
+  /**
+   * TR-FED-03: the same visibility rule for one post; null = not visible (404). The author
+   * always sees their post; others only while it is live (made after `liveSince`).
+   */
+  async visiblePost(viewerId: string, postId: string, liveSince: Date): Promise<PostRow | null> {
     const rows: PostRow[] = await this.m().query(
       `SELECT ${POST_COLUMNS}
          FROM posts p JOIN users u ON u.id = p.author_id
         WHERE p.id = $2 AND p.deleted_at IS NULL AND u.status = 'active' AND ${NOT_BLOCKED}
-          AND (p.author_id = $1 OR EXISTS (
+          AND (p.author_id = $1 OR (p.created_at > $3 AND EXISTS (
                 SELECT 1 FROM post_audiences pa
                  WHERE pa.post_id = p.id AND (
                    (pa.audience = 'friends' AND EXISTS (
@@ -166,8 +176,8 @@ export class PostsRepository {
                          AND f.user_b_id = GREATEST(p.author_id, $1::uuid)))
                    OR (pa.audience = 'group' AND EXISTS (
                       SELECT 1 FROM group_members gm
-                       WHERE gm.group_id = pa.group_id AND gm.user_id = $1)))))`,
-      [viewerId, postId],
+                       WHERE gm.group_id = pa.group_id AND gm.user_id = $1))))))`,
+      [viewerId, postId, liveSince],
     );
     return rows[0] ?? null;
   }

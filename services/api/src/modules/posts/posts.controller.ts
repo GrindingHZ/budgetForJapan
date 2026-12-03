@@ -26,6 +26,7 @@ import { User } from '../users/entities/user.entity';
 import {
   CreatePostDto,
   FeedPageDto,
+  MyPostsQueryDto,
   PostDto,
   PutReactionDto,
   ReactionStateDto,
@@ -68,7 +69,8 @@ export class PostsController {
   @Get('feed')
   @ApiOperation({
     operationId: 'getFeed',
-    summary: 'Visible posts, newest first, each once (BR-PST-06/07, TR-FED-01)',
+    summary:
+      'Visible posts of the last 24 hours, newest first, each once (BR-PST-06/07, TR-FED-01)',
   })
   @ApiOkResponse({ type: FeedPageDto })
   feed(@CurrentUser() user: User, @Query() q: PageQueryDto): Promise<FeedPageDto> {
@@ -78,15 +80,19 @@ export class PostsController {
   @Get('me/posts')
   @ApiOperation({
     operationId: 'getMyPosts',
-    summary: 'Your own posts, newest first, with their audience; paged like the feed',
+    summary:
+      'Your own posts, newest first, with their audience: live (under 24 h) or archived; paged like the feed',
   })
   @ApiOkResponse({ type: FeedPageDto })
-  myPosts(@CurrentUser() user: User, @Query() q: PageQueryDto): Promise<FeedPageDto> {
-    return this.posts.myPosts(user.id, q.cursor, q.limit);
+  myPosts(@CurrentUser() user: User, @Query() q: MyPostsQueryDto): Promise<FeedPageDto> {
+    return this.posts.myPosts(user.id, q.state ?? 'live', q.cursor, q.limit);
   }
 
   @Get('posts/:id')
-  @ApiOperation({ operationId: 'getPost', summary: 'One post (404 when not visible, TR-FED-03)' })
+  @ApiOperation({
+    operationId: 'getPost',
+    summary: 'One post (404 when not visible; after 24 hours only the author sees it, TR-FED-03)',
+  })
   @ApiOkResponse({ type: PostDto })
   @ApiErrors({ status: 404, codes: 'NOT_FOUND' })
   get(@CurrentUser() user: User, @Param() p: IdParamDto): Promise<PostDto> {
