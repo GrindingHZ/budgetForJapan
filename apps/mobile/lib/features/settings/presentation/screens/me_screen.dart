@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/session.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../widgets/settings_tiles.dart';
+import '../../../../core/widgets/page_parts.dart';
 
 /// Me (ui-direction.md): who is signed in, Insights and Settings.
 class MeScreen extends ConsumerWidget {
@@ -15,56 +18,94 @@ class MeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final c = context.colors;
     final profile = ref.watch(signedInProfileProvider);
     final me = profile.value;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.meTitle),
-        actions: [
-          IconButton(
-            key: const Key('me-settings-action'),
-            tooltip: l.settingsOpen,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => context.push(Routes.settings),
-          ),
-        ],
+      appBar: AppTopBar(
+        nav: TopBarNav.none,
+        action: TopBarIcon(
+          key: const Key('me-settings-action'),
+          icon: PhosphorIconsRegular.gear,
+          tooltip: l.settingsOpen,
+          onPressed: () => context.push(Routes.settings),
+        ),
       ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: BoLuiSpace.s),
+        padding: const EdgeInsets.only(bottom: AppSpace.s32),
         children: [
-          if (!profile.isLoading)
-            ListTile(
+          if (profile.isLoading)
+            const SkeletonListCell()
+          else
+            InkWell(
               key: const Key('me-profile'),
-              leading: CircleAvatar(
-                child: me == null
-                    ? const Icon(Icons.person_outline)
-                    : Text(
-                        me.displayName.isEmpty
-                            ? '?'
-                            : me.displayName.characters.first.toUpperCase(),
-                      ),
-              ),
-              title: Text(me?.displayName ?? l.meSignedOut),
-              subtitle: me?.username == null ? null : Text('@${me!.username}'),
-              trailing: me == null
-                  ? TextButton(
-                      key: const Key('me-sign-in'),
-                      onPressed: () => context.push(Routes.signIn),
-                      child: Text(l.accountSignIn),
-                    )
-                  : const Icon(Icons.chevron_right),
               onTap: () => context.push(Routes.account),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.gutter,
+                  AppSpace.s8,
+                  AppSpace.gutter,
+                  AppSpace.s16,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        ProfileAvatar(name: me?.displayName),
+                        const SizedBox(width: AppSpace.s16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                me?.displayName ?? l.meSignedOut,
+                                style: AppText.title2.copyWith(color: c.fg),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                me == null
+                                    ? l.meSignedOutBody
+                                    : '@${me.username ?? ''}',
+                                style: AppText.body.copyWith(color: c.fgMuted),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (me != null)
+                          Icon(
+                            PhosphorIconsRegular.caretRight,
+                            size: AppSize.iconS + 4,
+                            color: c.fgMuted,
+                          ),
+                      ],
+                    ),
+                    if (me == null) ...[
+                      const SizedBox(height: AppSpace.s16),
+                      PrimaryButton(
+                        key: const Key('me-sign-in'),
+                        label: l.accountSignIn,
+                        onPressed: () => context.push(Routes.signIn),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
-          const Divider(),
           SettingsLink(
-            icon: Icons.insights_outlined,
+            icon: PhosphorIconsRegular.chartLineUp,
             title: l.insights,
+            description: l.meInsightsBody,
             route: Routes.insights,
           ),
           SettingsLink(
             key: const Key('me-settings'),
-            icon: Icons.settings_outlined,
+            icon: PhosphorIconsRegular.gear,
             title: l.settingsTitle,
+            description: l.meSettingsBody,
             route: Routes.settings,
           ),
         ],

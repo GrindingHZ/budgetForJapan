@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/repositories.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/input_sheets.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../../capture/domain/entities/my_account.dart';
+import '../../../../core/widgets/page_parts.dart';
 
 /// My accounts, live (BR-OWN-02).
 final myAccountsProvider = StreamProvider.autoDispose<List<MyAccount>>(
@@ -20,49 +23,70 @@ class MyAccountsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final async = ref.watch(myAccountsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l.settingsMyAccounts)),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('my-account-add'),
-        icon: const Icon(Icons.add),
-        label: Text(l.addMyAccount),
-        onPressed: () => _add(context, ref),
-      ),
-      body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(l.loadFailed)),
-        data: (accounts) => ListView(
-          padding: const EdgeInsets.only(bottom: 96),
+      appBar: const AppTopBar(),
+      body: SafeArea(
+        top: false,
+        child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(BoLuiSpace.m),
-              child: Text(
-                l.myAccountsBody,
-                style: BoLuiType.body.copyWith(color: c.muted),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: AppSpace.s24),
+                children: [
+                  LargeTitle(l.settingsMyAccounts, body: l.myAccountsBody),
+                  const SizedBox(height: AppSpace.s16),
+                  ...switch (async) {
+                    AsyncData(value: final accounts) when accounts.isEmpty => [
+                      EmptyState(
+                        key: const Key('my-accounts-empty'),
+                        icon: PhosphorIconsRegular.wallet,
+                        title: l.myAccountsEmpty,
+                      ),
+                    ],
+                    AsyncData(value: final accounts) => [
+                      for (final a in accounts)
+                        ListCell(
+                          key: Key('my-account-${a.id}'),
+                          media: const IconCircle(PhosphorIconsRegular.wallet),
+                          title: a.label,
+                          end: IconButton(
+                            key: Key('my-account-remove-${a.id}'),
+                            tooltip: l.remove,
+                            icon: Icon(
+                              PhosphorIconsRegular.trash,
+                              color: c.fgMuted,
+                            ),
+                            onPressed: () => _remove(context, ref, a),
+                          ),
+                        ),
+                    ],
+                    AsyncError() => [
+                      EmptyState(
+                        icon: PhosphorIconsRegular.warningCircle,
+                        title: l.loadFailed,
+                      ),
+                    ],
+                    _ => [const SkeletonListCell(), const SkeletonListCell()],
+                  },
+                ],
               ),
             ),
-            if (accounts.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(BoLuiSpace.m),
-                child: Text(
-                  l.myAccountsEmpty,
-                  key: const Key('my-accounts-empty'),
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.gutter,
+                AppSpace.s8,
+                AppSpace.gutter,
+                AppSpace.s16,
               ),
-            for (final a in accounts)
-              ListTile(
-                key: Key('my-account-${a.id}'),
-                leading: const Icon(Icons.account_balance_wallet_outlined),
-                title: Text(a.label),
-                trailing: IconButton(
-                  key: Key('my-account-remove-${a.id}'),
-                  tooltip: l.remove,
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => _remove(context, ref, a),
-                ),
+              child: PrimaryButton(
+                key: const Key('my-account-add'),
+                icon: PhosphorIconsBold.plus,
+                label: l.addMyAccount,
+                onPressed: () => _add(context, ref),
               ),
+            ),
           ],
         ),
       ),
@@ -79,17 +103,13 @@ class MyAccountsScreen extends ConsumerWidget {
     if (label == null || label.trim().isEmpty) return;
     final added = await ref.read(myAccountsRepositoryProvider).add(label);
     if (!context.mounted || added != null) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l.myAccountExists)));
+    showToast(context, l.myAccountExists, error: true);
   }
 
   Future<void> _remove(BuildContext context, WidgetRef ref, MyAccount a) async {
     final l = context.l10n;
     await ref.read(myAccountsRepositoryProvider).remove(a.id);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l.myAccountRemoved(a.label))));
+    showToast(context, l.myAccountRemoved(a.label));
   }
 }
