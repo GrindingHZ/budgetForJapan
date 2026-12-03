@@ -246,7 +246,7 @@ class _MonthStrip extends StatelessWidget {
         ),
       ),
     );
-    const edge = AppSpace.gutter - AppSpace.s8;
+    const edge = AppSpace.gutter - AppSpace.s6;
     return LayoutBuilder(
       builder: (context, box) {
         final fit = ((box.maxWidth - edge * 2) / slot).floor();

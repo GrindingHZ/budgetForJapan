@@ -83,6 +83,9 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
       }
     }
 
+    // Scrubbing hides the comparison but keeps its line, so the chart under
+    // the finger does not jump.
+    if (at != null && prev != null) delta = '\u00A0';
     final showChart = !_collapsed && o.hasPayments;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

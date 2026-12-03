@@ -277,7 +277,10 @@ class SnapshotPreview extends ConsumerWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.s12),
+        // Like the post: the shop gets the room (2 lines), the end column
+        // is only as wide as the amount.
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             IconCircle.category(
               CategoryIcons.of(category?.canonicalId),
@@ -292,15 +295,32 @@ class SnapshotPreview extends ConsumerWidget {
                     p.counterpartyName.isEmpty
                         ? l.unknownShop
                         : p.counterpartyName,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.headline.copyWith(color: c.fg),
                   ),
-                  Text(
-                    category?.name ?? l.uncategorized,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: muted,
+                  const SizedBox(height: AppSpace.s2),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          category?.name ?? l.uncategorized,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: muted,
+                        ),
+                      ),
+                      Text(' · ', style: muted),
+                      Flexible(
+                        child: Text(
+                          _date.format(Myt.wallOfMs(p.paidAt)),
+                          key: const Key('share-date'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.money(muted),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -316,18 +336,8 @@ class SnapshotPreview extends ConsumerWidget {
                     AppText.headline,
                   ).copyWith(color: received ? c.fgPositive : c.fg),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(received ? l.received : l.spent, style: muted),
-                    Text(' · ', style: muted),
-                    Text(
-                      _date.format(Myt.wallOfMs(p.paidAt)),
-                      key: const Key('share-date'),
-                      style: AppText.money(muted),
-                    ),
-                  ],
-                ),
+                const SizedBox(height: AppSpace.s2),
+                Text(received ? l.received : l.spent, style: muted),
               ],
             ),
           ],
