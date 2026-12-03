@@ -142,7 +142,7 @@ Map<String, (Decimal, int)> categorySums(
 }
 
 /// A change in whole percent and its direction; null when there is nothing
-/// to compare with.
+/// to compare with, or no change worth showing (0%).
 ({int percent, bool up})? changeOf(Decimal now, Decimal before) {
   if (before <= Decimal.zero) return null;
   final diff = now - before;
@@ -151,6 +151,7 @@ Map<String, (Decimal, int)> categorySums(
       .round()
       .toBigInt()
       .toInt();
+  if (pct == 0) return null;
   return (percent: pct, up: diff > Decimal.zero);
 }
 

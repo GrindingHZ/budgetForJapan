@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -263,3 +264,8 @@ class ProgressCell extends StatelessWidget {
     return InkWell(onTap: onTap, child: body);
   }
 }
+
+/// A bucket is worth a row unless its target is 0% and nothing went in it:
+/// then the row says nothing.
+bool bucketShown(BucketLine line, {Decimal? moved}) =>
+    line.targetPct > 0 || (moved ?? line.actual) > Decimal.zero;

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bolui/core/utils/periods.dart';
 import 'package:bolui/core/widgets/ui/ui.dart';
+import 'package:bolui/features/budget/domain/entities/plan_targets.dart';
+import 'package:bolui/features/budget/presentation/providers/plan_providers.dart';
 import 'package:bolui/features/budget/presentation/screens/plan_screen.dart';
 import 'package:bolui/features/budget/presentation/widgets/home_plan_card.dart';
 import 'package:bolui/features/capture/data/services/payment_apps.dart';
@@ -459,5 +461,47 @@ void main() {
     expect(find.text('Over by RM 200.00'), findsOneWidget);
     expect(find.text('113%'), findsOneWidget);
     expect(find.textContaining('More than your income'), findsNothing);
+  });
+
+  group('a bucket with a 0% target', () {
+    const noWants = PlanTargets(needsPct: 80, wantsPct: 0, savingsPct: 20);
+    final targets = planTargetsProvider.overrideWith(
+      (ref) => Stream.value(noWants),
+    );
+
+    Future<void> income(TestApp app) => seedPayment(
+      app.db,
+      'inc',
+      name: 'Boss',
+      type: 'received',
+      amount: '5000.00',
+      categoryId: 'income',
+      paidAt: _nov(1),
+    );
+
+    appTest('is left out while nothing goes in it', (tester, app) async {
+      await income(app);
+      await seedPayment(app.db, 'rent', amount: '1500.00', categoryId: 'bills');
+      await app.pump(
+        tester,
+        const Scaffold(body: HomePlanCard()),
+        extra: [targets],
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('home-bar-needs')), findsOneWidget);
+      expect(find.byKey(const Key('home-bar-wants')), findsNothing);
+    });
+
+    appTest('shows once something is spent in it', (tester, app) async {
+      await income(app);
+      await seedPayment(app.db, 'kopi', amount: '12.00', categoryId: 'food');
+      await app.pump(
+        tester,
+        const Scaffold(body: HomePlanCard()),
+        extra: [targets],
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('home-bar-wants')), findsOneWidget);
+    });
   });
 }

@@ -396,9 +396,13 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
             ),
           ),
         SectionHeader(title: l.planBucketsTitle),
-        bucket(Bucket.needs, s.needs, amount: Money.rm(s.needs.actual)),
-        bucket(Bucket.wants, s.wants, amount: Money.rm(s.wants.actual)),
-        if (income)
+        if (bucketShown(s.needs))
+          bucket(Bucket.needs, s.needs, amount: Money.rm(s.needs.actual)),
+        if (bucketShown(s.wants))
+          bucket(Bucket.wants, s.wants, amount: Money.rm(s.wants.actual)),
+        if (!bucketShown(s.savings, moved: s.movedToSavings))
+          const SizedBox.shrink()
+        else if (income)
           bucket(
             Bucket.savings,
             s.savings,
@@ -599,7 +603,10 @@ class _IncomeSplit extends StatelessWidget {
     ].where((p) => p.$1 > Decimal.zero).toList();
     final needsTarget = s.needs.targetAmount?.toDouble() ?? 0;
     final wantsTarget = s.wants.targetAmount?.toDouble() ?? 0;
-    final legend = [...parts, (left, c.bgSecondary, l.planLeft)];
+    final legend = [
+      ...parts,
+      if (left > Decimal.zero) (left, c.bgSecondary, l.planLeft),
+    ];
     return Column(
       key: const Key('plan-split'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
