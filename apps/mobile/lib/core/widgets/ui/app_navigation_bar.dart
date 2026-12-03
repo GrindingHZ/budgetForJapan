@@ -93,17 +93,48 @@ class AppNavigationBar extends StatelessWidget {
                   if (status != null) _StatusRow(status: status),
                   SizedBox(
                     height: _tabsHeight,
-                    child: Row(
+                    child: Stack(
                       children: [
-                        for (var i = 0; i < items.length; i++)
-                          Expanded(
-                            child: _NavButton(
-                              key: items[i].key,
-                              item: items[i],
-                              selected: i == selectedIndex,
-                              onTap: () => onSelected(i),
+                        // One green circle that glides to the selected tab.
+                        AnimatedAlign(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : AppMotion.slow1,
+                          // A slight overshoot, like a spring settling.
+                          curve: const Cubic(0.25, 1.12, 0.35, 1),
+                          alignment: Alignment(
+                            items.length < 2
+                                ? 0
+                                : -1 + 2 * selectedIndex / (items.length - 1),
+                            0,
+                          ),
+                          child: FractionallySizedBox(
+                            widthFactor: 1 / items.length,
+                            child: Center(
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: c.bgPrimary,
+                                ),
+                              ),
                             ),
                           ),
+                        ),
+                        Row(
+                          children: [
+                            for (var i = 0; i < items.length; i++)
+                              Expanded(
+                                child: _NavButton(
+                                  key: items[i].key,
+                                  item: items[i],
+                                  selected: i == selectedIndex,
+                                  onTap: () => onSelected(i),
+                                ),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -252,7 +283,6 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return Semantics(
       label: item.label,
       selected: selected,
@@ -269,10 +299,6 @@ class _NavButton extends StatelessWidget {
               curve: AppMotion.global,
               width: 44,
               height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected ? c.bgPrimary : Colors.transparent,
-              ),
               child: Icon(
                 selected ? item.selectedIcon : item.icon,
                 size: AppSize.iconM + 2,
