@@ -1,133 +1,109 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/animation.dart';
 
-/// The colour tokens of docs/design/ui-direction.md, light and dark.
-@immutable
-class BoLuiColors extends ThemeExtension<BoLuiColors> {
-  const BoLuiColors({
-    required this.primary,
-    required this.accent,
-    required this.onAccent,
-    required this.background,
-    required this.surface,
-    required this.surfaceVariant,
-    required this.ink,
-    required this.muted,
-    required this.received,
-    required this.danger,
-    required this.warn,
-    required this.needs,
-    required this.wants,
-    required this.savings,
-  });
+export 'colors.dart';
+export 'spectrum.dart';
+export 'typography.dart';
 
-  final Color primary;
-  final Color accent;
-  final Color onAccent;
-  final Color background;
-  final Color surface;
-  final Color surfaceVariant;
-  final Color ink;
-  final Color muted;
+/// Spacing scale (CDS space 0.25…10 in px). Screens use [gutter] at the sides.
+abstract final class AppSpace {
+  static const double s2 = 2;
+  static const double s4 = 4;
+  static const double s6 = 6;
+  static const double s8 = 8;
+  static const double s12 = 12;
+  static const double s16 = 16;
+  static const double s24 = 24;
+  static const double s32 = 32;
+  static const double s40 = 40;
+  static const double s48 = 48;
+  static const double s56 = 56;
+  static const double s64 = 64;
+  static const double s80 = 80;
 
-  /// Spent amounts are plain [ink].
-  Color get spent => ink;
-  final Color received;
-  final Color danger;
-  final Color warn;
-  final Color needs;
-  final Color wants;
-  final Color savings;
-
-  static const light = BoLuiColors(
-    primary: Color(0xFF0E7C66),
-    accent: Color(0xFFF2A93B),
-    onAccent: Color(0xFF2A1D05),
-    background: Color(0xFFF7F6F2),
-    surface: Color(0xFFFFFFFF),
-    surfaceVariant: Color(0xFFEFEDE6),
-    ink: Color(0xFF15191E),
-    muted: Color(0xFF5D6670),
-    received: Color(0xFF13804B),
-    danger: Color(0xFFC8372A),
-    warn: Color(0xFFA85A00),
-    needs: Color(0xFF2F6FDE),
-    wants: Color(0xFFE0663A),
-    savings: Color(0xFF2BA36B),
-  );
-
-  static const dark = BoLuiColors(
-    primary: Color(0xFF5ED3B5),
-    accent: Color(0xFFF5BC5E),
-    onAccent: Color(0xFF2A1D05),
-    background: Color(0xFF11161C),
-    surface: Color(0xFF1A2129),
-    surfaceVariant: Color(0xFF242C36),
-    ink: Color(0xFFECEFF3),
-    muted: Color(0xFF9BA6B2),
-    received: Color(0xFF6FD3A0),
-    danger: Color(0xFFFF7B6B),
-    warn: Color(0xFFF0B060),
-    needs: Color(0xFF6FA0FF),
-    wants: Color(0xFFFF9A72),
-    savings: Color(0xFF6FD3A0),
-  );
-
-  static BoLuiColors of(BuildContext context) =>
-      Theme.of(context).extension<BoLuiColors>() ?? light;
-
-  @override
-  BoLuiColors copyWith() => this;
-
-  @override
-  BoLuiColors lerp(ThemeExtension<BoLuiColors>? other, double t) =>
-      t < 0.5 ? this : (other as BoLuiColors? ?? this);
+  /// Horizontal screen padding. CDS uses 24; 20 suits 360-dp Android widths.
+  static const double gutter = 20;
 }
 
-/// Spacing (8-pt grid) and shapes (ui-direction.md).
+/// Corner radii (CDS borderRadius 100…1000).
+abstract final class AppRadius {
+  static const double r4 = 4;
+  static const double r8 = 8;
+  static const double r12 = 12;
+  static const double r16 = 16;
+  static const double r24 = 24;
+  static const double r32 = 32;
+  static const double pill = 1000;
+
+  static const double input = r12;
+  static const double card = r16;
+  static const double cardLarge = r24;
+  static const double sheet = r24;
+}
+
+/// Flat UI: no shadows, surfaces separate by colour and hairlines.
+abstract final class AppElevation {
+  static const double none = 0;
+
+  /// Menus and the dragged swipe card only.
+  static const double raised = 3;
+}
+
+/// Component sizes (CDS interactableHeight, iconSize, avatarSize).
+abstract final class AppSize {
+  static const double control = 56;
+  static const double controlCompact = 40;
+  static const double iconS = 16;
+  static const double iconM = 24;
+  static const double iconL = 32;
+  static const double media = 40;
+  static const double mediaL = 48;
+  static const double borderWidth = 1;
+  static const double focusBorderWidth = 2;
+}
+
+/// Durations and curves (CDS motion tokens).
+abstract final class AppMotion {
+  static const fast1 = Duration(milliseconds: 100);
+  static const fast2 = Duration(milliseconds: 133);
+  static const fast3 = Duration(milliseconds: 150);
+  static const moderate1 = Duration(milliseconds: 200);
+  static const moderate2 = Duration(milliseconds: 250);
+  static const moderate3 = Duration(milliseconds: 300);
+  static const slow1 = Duration(milliseconds: 350);
+  static const slow2 = Duration(milliseconds: 400);
+  static const slow3 = Duration(milliseconds: 500);
+  static const slow4 = Duration(milliseconds: 1000);
+
+  static const global = Cubic(0.6, 0, 0.15, 1);
+  static const enterExpressive = Cubic(0.33, 0, 0, 1);
+  static const enterFunctional = Cubic(0, 0, 0.15, 1);
+  static const exitExpressive = Cubic(1, 0, 0.67, 1);
+  static const exitFunctional = Cubic(0.6, 0, 1, 1);
+}
+
+/// Deprecated aliases of the v1 spacing and shape tokens.
 abstract final class BoLuiSpace {
-  static const double xs = 4;
-  static const double s = 8;
-  static const double m = 16;
-  static const double l = 24;
-  static const double xl = 32;
+  /// Deprecated: use [AppSpace.s4].
+  static const double xs = AppSpace.s4;
 
-  static const double cardRadius = 20;
-  static const double chipRadius = 14;
-  static const double sheetRadius = 24;
+  /// Deprecated: use [AppSpace.s8].
+  static const double s = AppSpace.s8;
+
+  /// Deprecated: use [AppSpace.s16].
+  static const double m = AppSpace.s16;
+
+  /// Deprecated: use [AppSpace.s24].
+  static const double l = AppSpace.s24;
+
+  /// Deprecated: use [AppSpace.s32].
+  static const double xl = AppSpace.s32;
+
+  /// Deprecated: use [AppRadius.card].
+  static const double cardRadius = AppRadius.card;
+
+  /// Deprecated: use [AppRadius.input].
+  static const double chipRadius = AppRadius.input;
+
+  /// Deprecated: use [AppRadius.sheet].
+  static const double sheetRadius = AppRadius.sheet;
 }
-
-/// Type scale (ui-direction.md). Amounts use tabular figures.
-abstract final class BoLuiType {
-  static const tabular = [FontFeature.tabularFigures()];
-
-  static const display = TextStyle(
-    fontSize: 34,
-    height: 40 / 34,
-    fontWeight: FontWeight.w800,
-    fontFeatures: tabular,
-  );
-  static const title = TextStyle(
-    fontSize: 20,
-    height: 28 / 20,
-    fontWeight: FontWeight.w700,
-  );
-  static const body = TextStyle(
-    fontSize: 15,
-    height: 22 / 15,
-    fontWeight: FontWeight.w400,
-  );
-  static const label = TextStyle(
-    fontSize: 13,
-    height: 18 / 13,
-    fontWeight: FontWeight.w600,
-  );
-  static const caption = TextStyle(
-    fontSize: 12,
-    height: 16 / 12,
-    fontWeight: FontWeight.w500,
-  );
-}
-
-/// "#E5483B" → Color.
-Color colorFromHex(String hex) =>
-    Color(0xFF000000 | int.parse(hex.replaceFirst('#', ''), radix: 16));
