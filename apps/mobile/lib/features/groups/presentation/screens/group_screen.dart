@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/social.dart';
 import '../../../../core/error/failure.dart';
@@ -9,15 +10,16 @@ import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/online_gate.dart';
 import '../../../../core/widgets/social_errors.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../domain/entities/group.dart';
 import '../providers/groups_providers.dart';
 import '../widgets/group_code_qr.dart';
 import 'groups_tab.dart';
 
-/// Group (spec 10.1): header with the code (copy, share, QR), the
-/// leaderboard, members, and for the owner the requests, rename, new code
-/// and remove (BR-GRP-02..04).
+/// Group (spec 10.1): header with the name, members and code (copy, share,
+/// QR), the leaderboard, members, and for the owner the requests, rename,
+/// new code and remove (BR-GRP-02..04).
 class GroupScreen extends ConsumerWidget {
   const GroupScreen({super.key, required this.groupId, this.leaderboard});
 
@@ -33,9 +35,8 @@ class GroupScreen extends ConsumerWidget {
     final group = ref.watch(groupDetailProvider(groupId));
     final g = group.value;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(g?.name ?? l.socialGroups),
-        actions: [if (g != null && g.isOwner) _OwnerMenu(group: g)],
+      appBar: AppTopBar(
+        action: g != null && g.isOwner ? _OwnerMenu(group: g) : null,
       ),
       body: OnlineGate(
         child: switch (group) {
@@ -43,13 +44,33 @@ class GroupScreen extends ConsumerWidget {
             group: value,
             leaderboard: leaderboard,
           ),
-          AsyncError(:final error) => SocialErrorView(
+          AsyncValue(:final error?) => SocialErrorView(
             message: error is ApiFailure && error.code == ApiErrorCode.notFound
                 ? l.groupNotFound
                 : SocialErrors.text(l, error),
             onRetry: () => ref.invalidate(groupDetailProvider(groupId)),
           ),
-          _ => const Center(child: CircularProgressIndicator()),
+          _ => ListView(
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
+            children: const [
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Skeleton(width: 200, height: 28),
+                    SizedBox(height: AppSpace.s16),
+                    Skeleton(width: 140, height: 32, radius: AppRadius.pill),
+                    SizedBox(height: AppSpace.s32),
+                  ],
+                ),
+              ),
+              SkeletonListCell(),
+              SkeletonListCell(),
+              SkeletonListCell(),
+            ],
+          ),
         },
       ),
     );
@@ -65,7 +86,7 @@ class _GroupBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final g = group;
     final me = ref.watch(currentUserIdProvider);
     return RefreshIndicator(
@@ -75,57 +96,44 @@ class _GroupBody extends ConsumerWidget {
       },
       child: ListView(
         key: const Key('group-body'),
-        padding: const EdgeInsets.only(bottom: BoLuiSpace.xl),
+        padding: const EdgeInsets.only(bottom: AppSpace.s32),
         children: [
-          _CodeHeader(group: g),
+          _Header(group: g),
           if (g.isOwner) _JoinRequests(group: g),
           ?leaderboard?.call(g.id),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BoLuiSpace.m,
-              BoLuiSpace.m,
-              BoLuiSpace.m,
-              BoLuiSpace.xs,
-            ),
-            child: Text(
-              l.groupMembersTitle(g.memberCount, g.maxMembers),
-              style: BoLuiType.label.copyWith(color: c.muted),
-            ),
+          SectionHeader(
+            title: l.groupMembersTitle(g.memberCount, g.maxMembers),
           ),
           for (final m in g.members)
-            ListTile(
+            ListCell(
               key: Key('member-${m.user.id}'),
-              leading: UserAvatar(name: m.user.name),
-              title: Text(
-                m.user.id == me ? l.groupYou(m.user.name) : m.user.name,
-                style: BoLuiType.body,
-              ),
-              subtitle: Text(
-                [
-                  '@${m.user.username}',
-                  if (m.isOwner) l.groupOwnerTag,
-                ].join(' · '),
-                style: BoLuiType.caption.copyWith(color: c.muted),
-              ),
-              trailing: g.isOwner && m.user.id != me
+              media: UserAvatar(name: m.user.name),
+              title: m.user.id == me ? l.groupYou(m.user.name) : m.user.name,
+              description: [
+                '@${m.user.username}',
+                if (m.isOwner) l.groupOwnerTag,
+              ].join(' · '),
+              end: g.isOwner && m.user.id != me
                   ? IconButton(
                       key: Key('member-remove-${m.user.id}'),
                       tooltip: l.groupRemoveMember,
-                      icon: const Icon(Icons.person_remove_outlined),
+                      icon: Icon(
+                        PhosphorIconsRegular.userMinus,
+                        color: c.fgMuted,
+                      ),
                       onPressed: () => _remove(context, ref, m),
                     )
                   : null,
             ),
-          const SizedBox(height: BoLuiSpace.m),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
-            child: OutlinedButton.icon(
-              key: const Key('group-leave'),
-              style: OutlinedButton.styleFrom(foregroundColor: c.danger),
-              onPressed: () => _leave(context, ref),
-              icon: const Icon(Icons.logout),
-              label: Text(l.groupLeave),
+          const SizedBox(height: AppSpace.s16),
+          ListCell.destructive(
+            key: const Key('group-leave'),
+            media: IconCircle.category(
+              PhosphorIconsRegular.signOut,
+              tint: c.fgNegative,
             ),
+            title: l.groupLeave,
+            onTap: () => _leave(context, ref),
           ),
         ],
       ),
@@ -177,75 +185,125 @@ class _GroupBody extends ConsumerWidget {
   }
 }
 
-class _CodeHeader extends ConsumerWidget {
-  const _CodeHeader({required this.group});
+/// Name, member avatars and count, then the code as pills: copy, share, QR.
+class _Header extends ConsumerWidget {
+  const _Header({required this.group});
 
   final GroupDetail group;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final g = group;
-    return Card(
-      margin: const EdgeInsets.all(BoLuiSpace.m),
-      child: Padding(
-        padding: const EdgeInsets.all(BoLuiSpace.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l.groupCodeLabel,
-              style: BoLuiType.caption.copyWith(color: c.muted),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.gutter,
+        AppSpace.s8,
+        AppSpace.gutter,
+        AppSpace.s8,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(g.name, style: AppText.title1.copyWith(color: c.fg)),
+          ),
+          const SizedBox(height: AppSpace.s12),
+          Row(
+            children: [
+              _AvatarStack(names: [for (final m in g.members) m.user.name]),
+              const SizedBox(width: AppSpace.s8),
+              Expanded(
+                child: Text(
+                  l.groupMembersCount(g.memberCount),
+                  style: AppText.label2.copyWith(color: c.fgMuted),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.s24),
+          Text(l.groupCodeLabel, style: AppText.label1.copyWith(color: c.fg)),
+          const SizedBox(height: AppSpace.s8),
+          Wrap(
+            spacing: AppSpace.s8,
+            runSpacing: AppSpace.s8,
+            children: [
+              TopBarPill(
+                key: const Key('group-code-copy'),
+                icon: PhosphorIconsRegular.copy,
+                label: g.code,
+                onTap: () async {
+                  await Clipboard.setData(ClipboardData(text: g.code));
+                  if (!context.mounted) return;
+                  showToast(
+                    context,
+                    l.groupCodeCopied,
+                    icon: PhosphorIconsFill.checkCircle,
+                  );
+                },
+              ),
+              TopBarPill(
+                key: const Key('group-code-share'),
+                icon: PhosphorIconsRegular.shareNetwork,
+                label: l.share,
+                onTap: () => ref.read(textShareProvider)(
+                  l.groupShareText(g.name, g.code),
+                ),
+              ),
+              TopBarPill(
+                key: const Key('group-code-qr'),
+                icon: PhosphorIconsRegular.qrCode,
+                label: l.groupShowQr,
+                onTap: () =>
+                    showGroupCodeQr(context, name: g.name, code: g.code),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.s8),
+          Text(
+            l.groupCodeHint,
+            style: AppText.label2.copyWith(color: c.fgMuted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Up to five overlapping member avatars, each ringed in the screen colour.
+class _AvatarStack extends StatelessWidget {
+  const _AvatarStack({required this.names});
+
+  final List<String> names;
+
+  static const _size = 32.0;
+  static const _step = 22.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final shown = names.take(5).toList();
+    if (shown.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      width: _size + _step * (shown.length - 1),
+      height: _size,
+      child: Stack(
+        children: [
+          for (var i = 0; i < shown.length; i++)
+            Positioned(
+              left: _step * i,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: c.bg,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: c.bg, width: 2),
+                ),
+                child: UserAvatar(name: shown[i], radius: _size / 2 - 2),
+              ),
             ),
-            const SizedBox(height: BoLuiSpace.xs),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    g.code,
-                    key: const Key('group-code'),
-                    style: BoLuiType.title.copyWith(
-                      fontFeatures: BoLuiType.tabular,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  key: const Key('group-code-copy'),
-                  tooltip: l.groupCopyCode,
-                  icon: const Icon(Icons.copy_outlined),
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: g.code));
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(l.groupCodeCopied)));
-                  },
-                ),
-                IconButton(
-                  key: const Key('group-code-share'),
-                  tooltip: l.share,
-                  icon: const Icon(Icons.share_outlined),
-                  onPressed: () => ref.read(textShareProvider)(
-                    l.groupShareText(g.name, g.code),
-                  ),
-                ),
-                IconButton(
-                  key: const Key('group-code-qr'),
-                  tooltip: l.groupShowQr,
-                  icon: const Icon(Icons.qr_code),
-                  onPressed: () =>
-                      showGroupCodeQr(context, name: g.name, code: g.code),
-                ),
-              ],
-            ),
-            Text(
-              l.groupCodeHint,
-              style: BoLuiType.caption.copyWith(color: c.muted),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -261,53 +319,37 @@ class _JoinRequests extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
     final requests = ref.watch(joinRequestsProvider(group.id));
     final list = requests.value ?? const <JoinRequest>[];
     if (list.isEmpty) return const SizedBox.shrink();
     final actions = ref.read(groupsActionsProvider);
-    return Card(
+    return Column(
       key: const Key('join-requests'),
-      margin: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BoLuiSpace.m,
-              BoLuiSpace.m,
-              BoLuiSpace.m,
-              0,
-            ),
-            child: Text(
-              l.groupRequestsTitle(list.length),
-              style: BoLuiType.label.copyWith(color: c.muted),
-            ),
-          ),
-          for (final r in list)
-            ListTile(
-              key: Key('join-request-${r.id}'),
-              leading: UserAvatar(name: r.user.name),
-              title: Text(r.user.name, style: BoLuiType.body),
-              subtitle: Text(
-                '@${r.user.username}',
-                style: BoLuiType.caption.copyWith(color: c.muted),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(title: l.groupRequestsTitle(list.length)),
+        for (final r in list)
+          Column(
+            key: Key('join-request-${r.id}'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListCell(
+                media: UserAvatar(name: r.user.name),
+                title: r.user.name,
+                description: '@${r.user.username}',
               ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextButton(
-                    key: Key('join-decline-${r.id}'),
-                    onPressed: () => runSocialAction(
-                      context,
-                      () => actions.decline(group.id, r.id),
-                      kind: SocialAction.groupApprove,
-                      once: ('join-request', r.id),
-                    ),
-                    child: Text(l.socialDecline),
-                  ),
-                  FilledButton(
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.gutter + AppSize.media + AppSpace.s12,
+                  0,
+                  AppSpace.gutter,
+                  AppSpace.s12,
+                ),
+                child: ButtonPair(
+                  primary: PrimaryButton(
                     key: Key('join-approve-${r.id}'),
+                    label: l.groupApprove,
+                    compact: true,
                     onPressed: () => runSocialAction(
                       context,
                       () => actions.approve(group.id, r.id),
@@ -315,13 +357,23 @@ class _JoinRequests extends ConsumerWidget {
                       once: ('join-request', r.id),
                       success: l.groupApproved(r.user.name),
                     ),
-                    child: Text(l.groupApprove),
                   ),
-                ],
+                  secondary: SecondaryButton(
+                    key: Key('join-decline-${r.id}'),
+                    label: l.socialDecline,
+                    compact: true,
+                    onPressed: () => runSocialAction(
+                      context,
+                      () => actions.decline(group.id, r.id),
+                      kind: SocialAction.groupApprove,
+                      once: ('join-request', r.id),
+                    ),
+                  ),
+                ),
               ),
-            ),
-        ],
-      ),
+            ],
+          ),
+      ],
     );
   }
 }
@@ -339,16 +391,16 @@ class _OwnerMenu extends ConsumerWidget {
     final actions = ref.read(groupsActionsProvider);
     return PopupMenuButton<_OwnerAction>(
       key: const Key('group-owner-menu'),
+      tooltip: l.socialMore,
+      icon: const Icon(PhosphorIconsRegular.dotsThreeVertical),
       onSelected: (a) async {
         switch (a) {
           case _OwnerAction.rename:
-            final name = await showDialog<String>(
-              context: context,
-              builder: (_) => GroupNameDialog(
-                title: l.groupRename,
-                confirm: l.save,
-                initial: group.name,
-              ),
+            final name = await GroupNameScreen.open(
+              context,
+              title: l.groupRename,
+              confirm: l.save,
+              initial: group.name,
             );
             if (name == null || name == group.name || !context.mounted) return;
             await runSocialAction(
