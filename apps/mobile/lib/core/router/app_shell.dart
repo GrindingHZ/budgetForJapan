@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../di/app_state.dart';
 import '../l10n/l10n.dart';
 import '../widgets/ui/ui.dart';
 import 'app_lifecycle.dart';
+import 'push_once.dart';
+import 'routes.dart';
 
 /// The icons-only bottom navigation with the 5 destinations
 /// (ui-direction.md): Home, Activity, Plan, Social, Me.
@@ -18,6 +21,7 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final home = shell.currentIndex == 0;
+    final waiting = ref.watch(waitingCountProvider).value ?? 0;
     return AppLifecycleGate(
       // Back on another tab goes Home first; only Home leaves the app.
       child: PopScope(
@@ -44,6 +48,14 @@ class AppShell extends ConsumerWidget {
             selectedIndex: shell.currentIndex,
             onSelected: (i) =>
                 shell.goBranch(i, initialLocation: i == shell.currentIndex),
+            status: waiting > 0
+                ? AppNavStatus(
+                    key: const Key('nav-status'),
+                    label: l.waitingCount(waiting),
+                    actionLabel: l.homeCheck,
+                    onTap: () => context.pushOnce(Routes.checkPayments),
+                  )
+                : null,
             items: [
               AppNavItem(
                 key: const Key('nav-home'),

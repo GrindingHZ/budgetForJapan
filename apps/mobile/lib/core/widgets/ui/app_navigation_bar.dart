@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../theme/tokens.dart';
 
@@ -21,51 +22,220 @@ class AppNavItem {
   final Key? key;
 }
 
-/// Bottom navigation with icons only: the selected icon is filled, primary,
-/// on a wash circle.
+/// A live status the island grows to show above the tabs, like a Live
+/// Activity in Apple's Dynamic Island.
+@immutable
+class AppNavStatus {
+  const AppNavStatus({
+    required this.label,
+    required this.actionLabel,
+    required this.onTap,
+    this.key,
+  });
+
+  final String label;
+  final String actionLabel;
+  final VoidCallback onTap;
+  final Key? key;
+}
+
+/// Bottom navigation as a floating island: a dark capsule with icon-only
+/// tabs. The selected tab is a filled icon on a green circle. With a
+/// [status], the island morphs taller and shows it above the tabs.
 class AppNavigationBar extends StatelessWidget {
   const AppNavigationBar({
     super.key,
     required this.items,
     required this.selectedIndex,
     required this.onSelected,
+    this.status,
   });
 
   final List<AppNavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final AppNavStatus? status;
+
+  static const _tabsHeight = 60.0;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Material(
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final island = dark ? DarkSpectrum.gray10 : LightSpectrum.gray100;
+    final status = this.status;
+    return ColoredBox(
       color: c.bg,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: c.line)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 64,
-            child: Row(
-              children: [
-                for (var i = 0; i < items.length; i++)
-                  Expanded(
-                    child: _NavButton(
-                      key: items[i].key,
-                      item: items[i],
-                      selected: i == selectedIndex,
-                      onTap: () => onSelected(i),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: AppSpace.s8),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.s16,
+            AppSpace.s4,
+            AppSpace.s16,
+            AppSpace.s4,
+          ),
+          child: Material(
+            color: island,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(_tabsHeight / 2),
+              side: dark ? BorderSide(color: c.line) : BorderSide.none,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: AnimatedSize(
+              duration: AppMotion.slow1,
+              curve: AppMotion.global,
+              alignment: Alignment.bottomCenter,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (status != null) _StatusRow(status: status),
+                  SizedBox(
+                    height: _tabsHeight,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < items.length; i++)
+                          Expanded(
+                            child: _NavButton(
+                              key: items[i].key,
+                              item: items[i],
+                              selected: i == selectedIndex,
+                              onTap: () => onSelected(i),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _StatusRow extends StatelessWidget {
+  const _StatusRow({required this.status});
+
+  final AppNavStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    const fg = Colors.white;
+    return Semantics(
+      button: true,
+      label: status.label,
+      excludeSemantics: true,
+      child: InkWell(
+        key: status.key,
+        onTap: status.onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.gutter,
+            AppSpace.s16,
+            AppSpace.s12,
+            AppSpace.s4,
+          ),
+          child: Row(
+            children: [
+              const _LiveDot(),
+              const SizedBox(width: AppSpace.s12),
+              Expanded(
+                child: Text(
+                  status.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.headline.copyWith(color: fg),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.s12,
+                  vertical: AppSpace.s6,
+                ),
+                decoration: BoxDecoration(
+                  color: c.bgPrimary,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      status.actionLabel,
+                      style: AppText.label1.copyWith(color: fg),
+                    ),
+                    const SizedBox(width: AppSpace.s4),
+                    const Icon(
+                      PhosphorIconsBold.caretRight,
+                      size: AppSize.iconS,
+                      color: fg,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A green dot that pulses three times when the status appears, then holds.
+class _LiveDot extends StatefulWidget {
+  const _LiveDot();
+
+  @override
+  State<_LiveDot> createState() => _LiveDotState();
+}
+
+class _LiveDotState extends State<_LiveDot>
+    with SingleTickerProviderStateMixin {
+  static const _pulses = 3;
+
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: AppMotion.slow4 * _pulses,
+    value: 1,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!MediaQuery.disableAnimationsOf(context) &&
+        _controller.value == 1 &&
+        !_controller.isAnimating) {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, child) {
+      final t = (_controller.value * _pulses) % 1;
+      final dim = _controller.value == 1 ? 0.0 : (t < 0.5 ? t : 1 - t) * 1.1;
+      return Opacity(opacity: 1 - dim, child: child);
+    },
+    child: Container(
+      width: 10,
+      height: 10,
+      decoration: const BoxDecoration(
+        color: LightSpectrum.green30,
+        shape: BoxShape.circle,
+      ),
+    ),
+  );
 }
 
 class _NavButton extends StatelessWidget {
@@ -92,21 +262,23 @@ class _NavButton extends StatelessWidget {
         message: item.label,
         child: InkResponse(
           onTap: onTap,
-          radius: 28,
+          radius: 26,
           child: Center(
             child: AnimatedContainer(
-              duration: AppMotion.moderate1,
+              duration: AppMotion.moderate2,
               curve: AppMotion.global,
               width: 44,
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? c.bgPrimaryWash : Colors.transparent,
+                color: selected ? c.bgPrimary : Colors.transparent,
               ),
               child: Icon(
                 selected ? item.selectedIcon : item.icon,
                 size: AppSize.iconM + 2,
-                color: selected ? c.fgPrimary : c.fgMuted,
+                color: selected
+                    ? Colors.white
+                    : Colors.white.withValues(alpha: 0.62),
               ),
             ),
           ),
