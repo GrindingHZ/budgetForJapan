@@ -27,6 +27,7 @@ class SpendOverview {
     required this.total,
     required this.values,
     required this.days,
+    required this.slots,
     required this.previous,
     required this.ranges,
     required this.hasPayments,
@@ -42,6 +43,10 @@ class SpendOverview {
 
   /// The MYT dates of [values] (UTC DateTimes at 00:00).
   final List<DateTime> days;
+
+  /// Days in the whole window, today's included: the month's length for
+  /// [SpendRange.month], so the chart leaves the days to come empty.
+  final int slots;
 
   /// Spending in the window just before, to the same point; null when there is
   /// no data that far back.
@@ -166,11 +171,6 @@ final spendOverviewProvider = Provider.autoDispose
         days.add(d);
         values.add(running.toDouble());
       }
-      if (values.length == 1) {
-        // One day still draws a line: start it from nothing.
-        days.insert(0, days.first);
-        values.insert(0, 0);
-      }
 
       final prev = previousWindow(shown, today);
       return AsyncData(
@@ -179,6 +179,9 @@ final spendOverviewProvider = Provider.autoDispose
           total: running,
           values: values,
           days: days,
+          slots: shown == SpendRange.month
+              ? DateTime.utc(today.year, today.month + 1, 0).day
+              : days.length,
           previous: prev != null && first != null && first.isBefore(start)
               ? sum(prev.$1, prev.$2)
               : null,

@@ -128,7 +128,14 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
                       LineChart(
                         key: const Key('home-chart'),
                         values: o.values,
+                        stepped: true,
+                        slots: o.slots,
                         onScrub: (i) => setState(() => _scrub = i),
+                      ),
+                      const SizedBox(height: AppSpace.s8),
+                      _Ends(
+                        start: o.days.first,
+                        end: o.days.first.add(Duration(days: o.slots - 1)),
                       ),
                       const SizedBox(height: AppSpace.s16),
                       // Fewer periods keep the spacing of all five.
@@ -163,4 +170,29 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
     SpendRange.year => l.homePeriodYear,
     SpendRange.all => l.homePeriodAll,
   };
+}
+
+/// The first and last day of the chart's window under its baseline.
+class _Ends extends StatelessWidget {
+  const _Ends({required this.start, required this.end});
+
+  final DateTime start;
+  final DateTime end;
+
+  static final _day = DateFormat('d MMM', 'en_US');
+  static final _dayYear = DateFormat('d MMM yyyy', 'en_US');
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppText.legal.copyWith(color: context.colors.fgMuted);
+    final f = start.year == end.year ? _day : _dayYear;
+    return Row(
+      key: const Key('home-chart-ends'),
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(f.format(start), style: style),
+        Text(f.format(end), style: style),
+      ],
+    );
+  }
 }
