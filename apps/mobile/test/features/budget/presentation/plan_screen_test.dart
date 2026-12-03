@@ -68,24 +68,34 @@ void main() {
       await app.pump(tester, const PlanScreen());
       await tester.pumpAndSettle();
       expect(find.text('November 2026 so far'), findsOneWidget);
-      expect(find.byKey(const Key('plan-income')), findsOneWidget);
-      expect(find.text('RM 5,000.00'), findsOneWidget);
-      expect(find.text('RM 2,300.00'), findsOneWidget);
-      expect(find.text('of RM 2,500.00 target'), findsOneWidget);
-      expect(find.text('92%'), findsOneWidget);
-      expect(find.text('Close to limit'), findsOneWidget);
-      expect(find.text('RM 1,700.00'), findsOneWidget);
-      expect(find.text('113%'), findsOneWidget);
-      expect(find.text('Over by RM 200.00'), findsOneWidget);
-      expect(find.text('RM 1,000.00'), findsOneWidget);
-      expect(find.text('On track'), findsOneWidget);
+      Finder inside(String key, String text) =>
+          find.descendant(of: find.byKey(Key(key)), matching: find.text(text));
+      // The hero: what is left of the income, a tap for what was spent.
+      expect(inside('plan-left', 'Left of your income'), findsOneWidget);
+      expect(inside('plan-left', 'RM 1,000.00'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('plan-income'))).data,
+        'RM 5,000.00',
+      );
+      expect(inside('tile-needs', 'RM 2,300.00'), findsOneWidget);
+      expect(inside('tile-needs', 'of RM 2,500.00 target'), findsOneWidget);
+      expect(inside('tile-needs', '92% · RM 200.00 left'), findsOneWidget);
+      expect(inside('tile-needs', 'Close to limit'), findsOneWidget);
+      expect(inside('tile-wants', 'RM 1,700.00'), findsOneWidget);
+      expect(inside('tile-wants', '113%'), findsOneWidget);
+      expect(inside('tile-wants', 'Over by RM 200.00'), findsOneWidget);
+      expect(inside('tile-savings', 'RM 1,000.00'), findsOneWidget);
+      expect(inside('tile-savings', 'On track'), findsOneWidget);
       expect(find.text('of which RM 500.00 moved to savings'), findsOneWidget);
-      expect(find.text('RM 4,000.00'), findsOneWidget);
       // 30 Nov: 4,000 ÷ 30 × 30.
       expect(
         find.text('At this pace: RM 4,000.00 by month end'),
         findsOneWidget,
       );
+      await tester.tap(find.byKey(const Key('plan-hero')));
+      await tester.pumpAndSettle();
+      expect(inside('plan-spent', 'Spent this month'), findsOneWidget);
+      expect(inside('plan-spent', 'RM 4,000.00'), findsOneWidget);
       expect(find.byKey(const Key('plan-uncategorized')), findsNothing);
     },
   );
@@ -143,7 +153,15 @@ void main() {
       expect(find.byKey(const Key('plan-spent')), findsOneWidget);
       expect(find.text('RM 12.00'), findsWidgets);
       expect(find.text('–'), findsNothing);
-      expect(find.byType(LinearProgressIndicator), findsNothing);
+      for (final b in ['needs', 'wants', 'savings']) {
+        expect(
+          find.descendant(
+            of: find.byKey(Key('tile-$b')),
+            matching: find.byType(MeterBar),
+          ),
+          findsNothing,
+        );
+      }
       expect(find.text('On track'), findsNothing);
       expect(find.textContaining('ver by'), findsNothing);
     },
@@ -159,6 +177,8 @@ void main() {
     await tester.tap(find.byKey(const Key('plan-month-prev')));
     await tester.pumpAndSettle();
     expect(find.text('October 2026'), findsOneWidget);
+    // Nothing in October: the illustrated empty state says so.
+    expect(find.byKey(const Key('plan-empty')), findsOneWidget);
     expect(find.text('No income recorded this month.'), findsOneWidget);
     expect(find.byKey(const Key('plan-pace')), findsNothing);
     await tester.tap(find.byKey(const Key('plan-month-next')));
@@ -173,6 +193,7 @@ void main() {
   appTest(
     'TC-BUD-07 targets 50/30/30: Save disabled with the message; 60/20/20 saves',
     (tester, app) async {
+      await seedPayment(app.db, 'k', amount: '9.00', paidAt: _nov(3));
       await app.pump(tester, const PlanScreen());
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('plan-edit-targets')));
@@ -284,27 +305,66 @@ void main() {
     expect(find.byKey(const Key('plan-edit-targets')), findsOneWidget);
   });
 
-  appTest('Categories: the tabs show the categories of each bucket', (
-    tester,
-    app,
-  ) async {
+  appTest('Categories: ranked bars under their bucket, with the change '
+      'against last month by this day', (tester, app) async {
     await workedExample(app);
+    // October to the 30th: Bills 1,000 (Nov +50%); after the 30th: not
+    // counted.
+    await seedPayment(
+      app.db,
+      'oct-rent',
+      amount: '1000.00',
+      categoryId: 'bills',
+      paidAt: Myt.instant(2026, 10, 2, 12).millisecondsSinceEpoch,
+    );
+    await seedPayment(
+      app.db,
+      'oct-late',
+      amount: '900.00',
+      categoryId: 'bills',
+      paidAt: Myt.instant(2026, 10, 31, 12).millisecondsSinceEpoch,
+    );
     await app.pump(tester, const PlanScreen());
     await tester.pumpAndSettle();
-    final cats = find.byKey(const Key('plan-category-tabs'));
     await tester.scrollUntilVisible(
-      find.byKey(const Key('plan-category-groceries')),
+      find.byKey(const Key('plan-category-food')),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.byKey(const Key('plan-category-bills')), findsOneWidget);
-    expect(find.byKey(const Key('plan-category-groceries')), findsOneWidget);
-    expect(find.text('65% of Needs'), findsOneWidget);
-    expect(find.byKey(const Key('plan-category-food')), findsNothing);
-    await tester.tap(find.descendant(of: cats, matching: find.text('Wants')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('plan-category-food')), findsOneWidget);
-    expect(find.byKey(const Key('plan-category-bills')), findsNothing);
+    double top(String key) => tester.getTopLeft(find.byKey(Key(key))).dy;
+    // Needs, largest first, then Wants.
+    expect(
+      top('plan-category-section-needs'),
+      lessThan(top('plan-category-bills')),
+    );
+    expect(
+      top('plan-category-bills'),
+      lessThan(top('plan-category-groceries')),
+    );
+    expect(
+      top('plan-category-groceries'),
+      lessThan(top('plan-category-section-wants')),
+    );
+    expect(
+      top('plan-category-section-wants'),
+      lessThan(top('plan-category-food')),
+    );
+    expect(find.text('Change against October by this day'), findsOneWidget);
+    final change = tester.widget<ChangeLabel>(
+      find.descendant(
+        of: find.byKey(const Key('plan-category-bills')),
+        matching: find.byType(ChangeLabel),
+      ),
+    );
+    expect((change.percent, change.up), (50, true));
+    // Nothing in October to compare Groceries with.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('plan-category-groceries')),
+        matching: find.byType(ChangeLabel),
+      ),
+      findsNothing,
+    );
   });
 
   appTest('Edit targets: a slider sets the number field', (tester, app) async {
@@ -343,7 +403,7 @@ void main() {
     await app.pump(tester, const Scaffold(body: HomePlanCard()));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-plan-no-income')), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byType(MeterBar), findsNothing);
     expect(find.textContaining('ver by'), findsNothing);
     expect(find.text('–'), findsNothing);
   });

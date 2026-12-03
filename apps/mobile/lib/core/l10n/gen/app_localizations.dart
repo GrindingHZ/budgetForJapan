@@ -4671,6 +4671,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View update'**
   String get updateBannerAction;
+
+  /// No description provided for @homeLeftToSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to spend'**
+  String get homeLeftToSpend;
+
+  /// No description provided for @homeOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Over this month\'s limit'**
+  String get homeOverLimit;
+
+  /// No description provided for @homePerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a day for the next {days} days'**
+  String homePerDay(String amount, int days);
+
+  /// No description provided for @homeOfLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'of your {limit} limit'**
+  String homeOfLimit(String limit);
+
+  /// No description provided for @homeOverOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} spent of your {limit} limit'**
+  String homeOverOf(String spent, String limit);
+
+  /// No description provided for @homeBasedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on {month}\'s income'**
+  String homeBasedOn(String month);
+
+  /// No description provided for @homeAddIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income to see what\'s left'**
+  String get homeAddIncome;
+
+  /// No description provided for @homeShowSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Show what you spent'**
+  String get homeShowSpent;
+
+  /// No description provided for @homeShowLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Show what\'s left to spend'**
+  String get homeShowLeft;
+
+  /// No description provided for @homeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit {amount}'**
+  String homeLimit(String amount);
+
+  /// No description provided for @homeVsByDate.
+  ///
+  /// In en, this message translates to:
+  /// **'by {date}'**
+  String homeVsByDate(String date);
+
+  /// No description provided for @planLeftThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Left of your income'**
+  String get planLeftThisMonth;
+
+  /// No description provided for @planLeftIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Left of {month}\'s income'**
+  String planLeftIn(String month);
+
+  /// No description provided for @planSpentIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in {month}'**
+  String planSpentIn(String month);
+
+  /// No description provided for @planOverIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent over your income'**
+  String get planOverIncome;
+
+  /// No description provided for @planOfIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount} income'**
+  String planOfIncome(String amount);
+
+  /// No description provided for @planSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get planSaved;
+
+  /// No description provided for @planLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get planLeft;
+
+  /// No description provided for @planLeftAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String planLeftAmount(String amount);
+
+  /// No description provided for @planEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once payments come in, this shows how your income splits into Needs, Wants and Savings.'**
+  String get planEmptyBody;
+
+  /// No description provided for @planCategoriesVsSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Change against {month} by this day'**
+  String planCategoriesVsSoFar(String month);
+
+  /// No description provided for @planCategoriesVs.
+  ///
+  /// In en, this message translates to:
+  /// **'Change against {month}'**
+  String planCategoriesVs(String month);
+
+  /// No description provided for @planChangeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% more than {month}'**
+  String planChangeMore(int pct, String month);
+
+  /// No description provided for @planChangeLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% less than {month}'**
+  String planChangeLess(int pct, String month);
+
+  /// No description provided for @leaderboardBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} behind {name}'**
+  String leaderboardBehind(String amount, String name);
+
+  /// No description provided for @leaderboardAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} ahead of {name}'**
+  String leaderboardAhead(String amount, String name);
+
+  /// No description provided for @leaderboardTied.
+  ///
+  /// In en, this message translates to:
+  /// **'Level with {name}'**
+  String leaderboardTied(String name);
 }
 
 class _AppLocalizationsDelegate
