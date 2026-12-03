@@ -6,6 +6,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/ui/ui.dart';
 import 'payment_apps_controller.dart';
+import '../../../../core/utils/focus.dart';
 
 /// Payment apps (BR-CAP-01): BoLui reads notifications only from the ticked apps.
 class PaymentAppsScreen extends ConsumerWidget {
@@ -49,6 +50,7 @@ class PaymentAppsScreen extends ConsumerWidget {
               AppSpace.s8,
             ),
             child: TextField(
+              onTapOutside: unfocusOnTapOutside,
               key: const Key('apps-search'),
               style: AppText.body.copyWith(color: c.fg),
               decoration: InputDecoration(

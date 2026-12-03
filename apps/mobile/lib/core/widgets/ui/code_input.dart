@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/tokens.dart';
+import '../../utils/focus.dart';
 
 /// One-time code entry: [length] boxes over a single hidden field, so paste,
 /// SMS autofill, auto-advance and backspace all behave like one text field.
@@ -136,6 +137,7 @@ class _CodeInputState extends State<CodeInput> {
                 child: Opacity(
                   opacity: 0,
                   child: TextField(
+                    onTapOutside: unfocusOnTapOutside,
                     controller: _controller,
                     focusNode: _focus,
                     autofocus: widget.autofocus,

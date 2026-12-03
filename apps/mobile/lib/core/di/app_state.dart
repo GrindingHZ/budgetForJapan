@@ -23,6 +23,21 @@ final categoryMapProvider = Provider<Map<String, Category>>((ref) {
   return {for (final c in list) c.id: c};
 });
 
+/// Home's search pill asks Activity to focus its search field: true until
+/// the field has taken focus.
+class SearchFocusRequest extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void request() => state = true;
+
+  void done() => state = false;
+}
+
+final activitySearchFocusProvider = NotifierProvider<SearchFocusRequest, bool>(
+  SearchFocusRequest.new,
+);
+
 /// The number of waiting cards without the held ones (Home, BR-CHK-07).
 final waitingCountProvider = StreamProvider<int>(
   (ref) => ref.watch(paymentChecksProvider).watchVisibleCount(),

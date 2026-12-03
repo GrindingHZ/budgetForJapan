@@ -21,6 +21,7 @@ import '../../domain/usecases/filter_payments.dart';
 import '../providers/activity_controller.dart';
 import '../widgets/activity_daily_chart.dart';
 import '../widgets/filter_pill.dart';
+import '../../../../core/utils/focus.dart';
 
 /// Activity (spec 10.1): month or all payments, search, category filter,
 /// grouped by day.
@@ -410,10 +411,26 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
   late final _text = TextEditingController(
     text: ref.read(activityControllerProvider).filter.query,
   );
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // Opened from Home's search pill: start typing at once.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(activitySearchFocusProvider)) _takeFocus();
+    });
+  }
+
+  void _takeFocus() {
+    ref.read(activitySearchFocusProvider.notifier).done();
+    _focus.requestFocus();
+  }
 
   @override
   void dispose() {
     _text.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -421,6 +438,9 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final setQuery = ref.read(activityControllerProvider.notifier).setQuery;
+    ref.listen(activitySearchFocusProvider, (_, requested) {
+      if (requested) _takeFocus();
+    });
     ref.listen(activityControllerProvider.select((s) => s.filter.query), (
       _,
       q,
@@ -432,8 +452,10 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
       borderSide: BorderSide.none,
     );
     return TextField(
+      onTapOutside: unfocusOnTapOutside,
       key: const Key('activity-search'),
       controller: _text,
+      focusNode: _focus,
       style: AppText.body.copyWith(color: c.fg),
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(

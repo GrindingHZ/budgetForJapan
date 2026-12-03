@@ -13,6 +13,7 @@ import '../../domain/rules/friend_code_rules.dart';
 import '../providers/friends_providers.dart';
 import '../widgets/person_tile.dart';
 import 'friends_tab.dart';
+import '../../../../core/utils/focus.dart';
 
 /// Add friend (BR-FRD-01): exact username search or a friend code. With
 /// [code] (a scanned QR or the `bolui://friend/<code>` link →
@@ -314,6 +315,7 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
         label(l.friendsUsernameLabel),
         gutter(
           TextField(
+            onTapOutside: unfocusOnTapOutside,
             key: const Key('add-friend-username'),
             controller: _username,
             autocorrect: false,
@@ -385,6 +387,7 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
         label(l.friendsCodeLabel),
         gutter(
           TextField(
+            onTapOutside: unfocusOnTapOutside,
             key: const Key('add-friend-code'),
             controller: _code,
             autocorrect: false,

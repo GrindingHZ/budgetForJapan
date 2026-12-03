@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/tokens.dart';
+import '../../utils/focus.dart';
 
 /// Text field with its label above, 1-px border (2-px primary when focused)
 /// and helper or error text below.
@@ -79,6 +80,7 @@ class AppTextField extends StatelessWidget {
           const SizedBox(height: AppSpace.s8),
         ],
         TextField(
+          onTapOutside: unfocusOnTapOutside,
           controller: controller,
           focusNode: focusNode,
           keyboardType: keyboardType,
