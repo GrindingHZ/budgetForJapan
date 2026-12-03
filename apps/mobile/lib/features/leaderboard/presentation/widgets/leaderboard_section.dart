@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -13,10 +15,11 @@ import '../../domain/entities/leaderboard.dart';
 import '../providers/leaderboard_providers.dart';
 import '../providers/leaderboard_view_model.dart';
 
-/// The group leaderboard (section 8, ui-direction Group): month chips,
-/// category tabs from the response, ranked cells (rank, avatar, name,
-/// total); unranked members greyed at the bottom; my row on the primary
-/// wash.
+/// The group leaderboard (section 8), "Where do I rank, and how far is the
+/// next person?": month chips, category tabs from the response, ranked bars
+/// (rank, avatar, name, total, a bar on one scale); mine green with my gap
+/// to the person above, the others grey; unranked members greyed at the
+/// bottom.
 class LeaderboardSection extends ConsumerStatefulWidget {
   const LeaderboardSection({super.key, required this.groupId});
 
@@ -149,57 +152,129 @@ class _Rows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = LeaderboardViewModel.rows(board);
+    final gap = LeaderboardViewModel.gap(rows);
+    final top = rows
+        .where((r) => r.ranked)
+        .fold<double>(0, (m, r) => math.max(m, r.total.toDouble()));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [for (final r in rows) _RowTile(row: r)],
+      children: [
+        for (final r in rows)
+          _RowTile(row: r, top: top, gap: r.isMe ? gap : null),
+      ],
     );
   }
 }
 
+/// One member as a ranked bar: rank, avatar, name over a bar on the board's
+/// scale, total. Mine is green with my gap to the next person; the others
+/// grey.
 class _RowTile extends StatelessWidget {
-  const _RowTile({required this.row});
+  const _RowTile({required this.row, required this.top, this.gap});
 
   final LeaderboardRow row;
+  final double top;
+  final LeaderboardGap? gap;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.colors;
     final r = row;
-    return ColoredBox(
-      key: Key('lb-row-${r.userId}'),
-      color: r.isMe ? c.bgPrimaryWash : Colors.transparent,
-      child: ListCell(
-        // Greyed: no payments this month (BR-LB-04).
-        enabled: r.ranked,
-        media: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: AppSpace.s24,
-              child: Text(
-                r.rankLabel,
-                key: Key('lb-rank-${r.userId}'),
-                style: AppText.money(
-                  AppText.headline,
-                ).copyWith(color: r.isMe ? c.fgPrimary : c.fg),
-              ),
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final grey = dark ? DarkSpectrum.gray30 : LightSpectrum.gray20;
+    final g = gap;
+    final gapText = g == null
+        ? null
+        : switch (g.kind) {
+            GapKind.behind => l.leaderboardBehind(Money.rm(g.amount), g.name),
+            GapKind.ahead => l.leaderboardAhead(Money.rm(g.amount), g.name),
+            GapKind.level => l.leaderboardTied(g.name),
+          };
+    final nameStyle = (r.isMe ? AppText.headline : AppText.label1).copyWith(
+      color: c.fg,
+    );
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.gutter,
+        vertical: AppSpace.s12,
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: AppSpace.s24,
+            child: Text(
+              r.rankLabel,
+              key: Key('lb-rank-${r.userId}'),
+              style: AppText.money(
+                AppText.headline,
+              ).copyWith(color: r.isMe ? c.fgPrimary : c.fg),
             ),
-            const SizedBox(width: AppSpace.s8),
-            UserAvatar(name: r.name),
-          ],
-        ),
-        title: r.isMe ? l.groupYou(r.name) : r.name,
-        description: r.ranked ? '@${r.username}' : l.leaderboardNoPayments,
-        end: r.ranked
-            ? Text(
-                Money.rm(r.total),
-                key: Key('lb-total-${r.userId}'),
-                style: AppText.money(
-                  AppText.headline,
-                ).copyWith(color: r.isMe ? c.fgPrimary : c.fg),
-              )
-            : null,
+          ),
+          const SizedBox(width: AppSpace.s8),
+          UserAvatar(name: r.name),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        r.isMe ? l.groupYou(r.name) : r.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: nameStyle,
+                      ),
+                    ),
+                    if (r.ranked) ...[
+                      const SizedBox(width: AppSpace.s8),
+                      Text(
+                        Money.rm(r.total),
+                        key: Key('lb-total-${r.userId}'),
+                        style: AppText.money(
+                          nameStyle,
+                        ).copyWith(color: r.isMe ? c.fgPrimary : c.fg),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: AppSpace.s6),
+                if (r.ranked)
+                  MeterBar(
+                    value: r.total.toDouble(),
+                    max: top <= 0 ? 1 : top,
+                    color: r.isMe ? c.bgPrimary : grey,
+                    trackColor: Colors.transparent,
+                    height: AppSpace.s6,
+                  )
+                else
+                  Text(
+                    l.leaderboardNoPayments,
+                    style: AppText.label2.copyWith(color: c.fgMuted),
+                  ),
+                if (gapText != null) ...[
+                  const SizedBox(height: AppSpace.s4),
+                  Text(
+                    gapText,
+                    key: const Key('lb-gap'),
+                    style: AppText.money(
+                      AppText.label2,
+                    ).copyWith(color: c.fgMuted),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    return KeyedSubtree(
+      key: Key('lb-row-${r.userId}'),
+      child: MergeSemantics(
+        // Greyed: no payments this month (BR-LB-04).
+        child: r.ranked ? content : Opacity(opacity: 0.5, child: content),
       ),
     );
   }

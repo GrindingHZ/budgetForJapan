@@ -114,4 +114,66 @@ void main() {
     );
     expect(tabs.map((t) => t.id), ['total', 'food', 'bills']);
   });
+
+  group('my gap', () {
+    test('behind the person ranked just above me', () {
+      final rows = LeaderboardViewModel.rows(
+        board([
+          entry('a', 'Aina', rank: 1, total: '80.00'),
+          entry('b', 'Badrul', rank: 2, total: '118.00'),
+          entry('m', 'Farah', rank: 3, total: '150.00', isMe: true),
+        ]),
+      );
+      final g = LeaderboardViewModel.gap(rows)!;
+      expect(g.kind, GapKind.behind);
+      expect(g.amount, Decimal.parse('32.00'));
+      expect(g.name, 'Badrul');
+    });
+
+    test('first: ahead of the next one; tied: level', () {
+      final first = LeaderboardViewModel.gap(
+        LeaderboardViewModel.rows(
+          board([
+            entry('m', 'Farah', rank: 1, total: '60.00', isMe: true),
+            entry('a', 'Aina', rank: 2, total: '75.50'),
+          ]),
+        ),
+      )!;
+      expect(
+        (first.kind, first.amount, first.name),
+        (GapKind.ahead, Decimal.parse('15.50'), 'Aina'),
+      );
+      final tied = LeaderboardViewModel.gap(
+        LeaderboardViewModel.rows(
+          board([
+            entry('a', 'Aina', rank: 1, total: '60.00'),
+            entry('m', 'Zul', rank: 1, total: '60.00', isMe: true),
+          ]),
+        ),
+      )!;
+      expect((tied.kind, tied.name), (GapKind.level, 'Aina'));
+    });
+
+    test('none when I am unranked or alone', () {
+      expect(
+        LeaderboardViewModel.gap(
+          LeaderboardViewModel.rows(
+            board([
+              entry('a', 'Aina', rank: 1, total: '60.00'),
+              entry('m', 'Farah', isMe: true),
+            ]),
+          ),
+        ),
+        isNull,
+      );
+      expect(
+        LeaderboardViewModel.gap(
+          LeaderboardViewModel.rows(
+            board([entry('m', 'Farah', rank: 1, total: '9.00', isMe: true)]),
+          ),
+        ),
+        isNull,
+      );
+    });
+  });
 }
