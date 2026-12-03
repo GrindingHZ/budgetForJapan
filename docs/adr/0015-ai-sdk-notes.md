@@ -38,7 +38,8 @@ SDK (only `services/api/src/modules/ai/anthropic-*.ts` import it):
 - Errors map to "no answer", most specific first: `RateLimitError`, then
   `APIConnectionTimeoutError` / `APIUserAbortError` (our deadline), then `APIConnectionError`
   (a subclass of `APIError` in the TypeScript SDK), then `APIError`.
-- `custom_id` is `insight:<userId>:<YYYY-MM>` as TR-AI-10 requires. It is batch metadata, not
+- `custom_id` is `insight_<userId>_<YYYYMM>`: TR-AI-10 wrote `insight:<userId>:<YYYY-MM>`, but the
+  Batch API only accepts `^[a-zA-Z0-9_-]{1,64}$` and rejected the colons. It is batch metadata, not
   model input; the TC-INS-08 snapshot covers the request params, which hold only the month
   label and the facts.
 

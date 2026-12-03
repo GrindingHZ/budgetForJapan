@@ -59,13 +59,16 @@ describe('summary.rules', () => {
 
   it('TR-AI-10: custom ids round-trip', () => {
     const id = insightCustomId('0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b', '2026-11');
-    expect(id).toBe('insight:0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b:2026-11');
-    expect(id.length).toBeLessThanOrEqual(64);
+    expect(id).toBe('insight_0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b_202611');
+    // The Batch API rejects any custom_id outside this pattern with a 400.
+    expect(id).toMatch(/^[a-zA-Z0-9_-]{1,64}$/);
     expect(parseInsightCustomId(id)).toEqual({
       userId: '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b',
       month: '2026-11',
     });
-    expect(parseInsightCustomId('insight:x:2026-11')).toBeNull();
+    expect(parseInsightCustomId('insight_x_202611')).toBeNull();
+    expect(parseInsightCustomId('insight_0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b_202613')).toBeNull();
+    expect(parseInsightCustomId('insight:0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b:2026-11')).toBeNull();
   });
 
   it('BR-INS-06: facts changed when any visible part differs, order ignored', () => {
