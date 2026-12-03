@@ -6,6 +6,11 @@ import '../../theme/tokens.dart';
 
 /// Smooth line chart in the primary colour with a dotted area fill.
 /// Drag or long-press to scrub; [onScrub] gets the index, then null.
+///
+/// [stepped] draws a running total honestly: each value is one slot wide and
+/// jumps where it changes, from a zero baseline. [slots] is the length of the
+/// whole window (e.g. the days of the month), so the part still to come stays
+/// empty.
 class LineChart extends StatefulWidget {
   const LineChart({
     super.key,
@@ -13,12 +18,16 @@ class LineChart extends StatefulWidget {
     this.height = 160,
     this.color,
     this.onScrub,
+    this.stepped = false,
+    this.slots,
   });
 
   final List<double> values;
   final double height;
   final Color? color;
   final ValueChanged<int?>? onScrub;
+  final bool stepped;
+  final int? slots;
 
   @override
   State<LineChart> createState() => _LineChartState();
@@ -29,12 +38,16 @@ class _LineChartState extends State<LineChart> {
 
   void _scrubAt(double dx, double width) {
     final n = widget.values.length;
-    if (n < 2 || width <= 0) return;
-    final i = ((dx / width) * (n - 1)).round().clamp(0, n - 1);
+    if (width <= 0 || n < (widget.stepped ? 1 : 2)) return;
+    final i = widget.stepped
+        ? (dx / width * _slots).floor().clamp(0, n - 1)
+        : ((dx / width) * (n - 1)).round().clamp(0, n - 1);
     if (i == _index) return;
     setState(() => _index = i);
     widget.onScrub?.call(i);
   }
+
+  int get _slots => math.max(widget.slots ?? 0, widget.values.length);
 
   void _end() {
     if (_index == null) return;
@@ -58,6 +71,9 @@ class _LineChartState extends State<LineChart> {
             guide: c.lineHeavy,
             background: c.bg,
             index: _index,
+            stepped: widget.stepped,
+            slots: _slots,
+            baseline: widget.stepped ? c.line : null,
           ),
         );
         if (!interactive) return paint;
@@ -121,6 +137,9 @@ class _ChartPainter extends CustomPainter {
     this.strokeWidth = 2,
     this.fill = true,
     this.endDot = true,
+    this.stepped = false,
+    this.slots = 0,
+    this.baseline,
   });
 
   final List<double> values;
@@ -131,6 +150,34 @@ class _ChartPainter extends CustomPainter {
   final double strokeWidth;
   final bool fill;
   final bool endDot;
+  final bool stepped;
+  final int slots;
+  final Color? baseline;
+
+  double get _pad => strokeWidth + (endDot ? 4 : 0);
+
+  double _y(double v, double hi, Size size) {
+    final h = size.height - _pad * 2;
+    return _pad + h - (hi <= 0 ? 0 : v / hi * h);
+  }
+
+  /// The step line: up at the start of each slot, flat across it. Returns the
+  /// path and the end of each value's step.
+  (Path, List<Offset>) _steps(Size size) {
+    final hi = values.reduce(math.max);
+    final w = size.width / slots;
+    final base = _y(0, hi, size);
+    final path = Path()..moveTo(0, base);
+    final ends = <Offset>[];
+    for (var i = 0; i < values.length; i++) {
+      final y = _y(values[i], hi, size);
+      path
+        ..lineTo(i * w, y)
+        ..lineTo((i + 1) * w, y);
+      ends.add(Offset((i + 1) * w, y));
+    }
+    return (path, ends);
+  }
 
   List<Offset> _points(Size size) {
     final lo = values.reduce(math.min);
@@ -191,13 +238,32 @@ class _ChartPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (values.length < 2) return;
-    final pts = _points(size);
-    final line = _smooth(pts);
+    if (values.length < (stepped ? 1 : 2)) return;
+    final List<Offset> pts;
+    final Path line;
+    if (stepped) {
+      (line, pts) = _steps(size);
+    } else {
+      pts = _points(size);
+      line = _smooth(pts);
+    }
+    final base = baseline;
+    if (base != null) {
+      final y = size.height - _pad;
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(size.width, y),
+        Paint()
+          ..color = base
+          ..strokeWidth = 1,
+      );
+    }
     if (fill) {
+      final right = stepped ? pts.last.dx : size.width;
+      final bottom = stepped ? size.height - _pad : size.height;
       final area = Path.from(line)
-        ..lineTo(size.width, size.height)
-        ..lineTo(0, size.height)
+        ..lineTo(right, bottom)
+        ..lineTo(0, bottom)
         ..close();
       final dots = Paint()
         ..shader = LinearGradient(
@@ -251,5 +317,8 @@ class _ChartPainter extends CustomPainter {
       old.color != color ||
       old.index != index ||
       old.guide != guide ||
-      old.background != background;
+      old.background != background ||
+      old.stepped != stepped ||
+      old.slots != slots ||
+      old.baseline != baseline;
 }
