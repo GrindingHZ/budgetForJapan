@@ -37,40 +37,37 @@ final planTargetsProvider = StreamProvider<PlanTargets>(
 );
 
 /// The saved payments of one MYT month, live.
-final planPaymentsProvider = StreamProvider.family<List<Payment>, YearMonth>((
-  ref,
-  month,
-) {
-  final (start, end) = month.rangeMs;
-  return ref.watch(paymentRepositoryProvider).watchInRange(start, end);
-});
+final planPaymentsProvider = StreamProvider.autoDispose
+    .family<List<Payment>, YearMonth>((ref, month) {
+      final (start, end) = month.rangeMs;
+      return ref.watch(paymentRepositoryProvider).watchInRange(start, end);
+    });
 
 /// The plan of one month (spec 6). Recalculated when a payment, a category
 /// (its bucket, BR-CAT-02) or the targets change.
-final planSummaryProvider = Provider.family<AsyncValue<PlanSummary>, YearMonth>(
-  (ref, month) {
-    final payments = ref.watch(planPaymentsProvider(month));
-    final categories = ref.watch(categoriesProvider);
-    final targets = ref.watch(planTargetsProvider);
-    for (final a in [payments, categories, targets]) {
-      if (a.hasError && !a.hasValue) {
-        return AsyncError<PlanSummary>(a.error!, a.stackTrace!);
+final planSummaryProvider = Provider.autoDispose
+    .family<AsyncValue<PlanSummary>, YearMonth>((ref, month) {
+      final payments = ref.watch(planPaymentsProvider(month));
+      final categories = ref.watch(categoriesProvider);
+      final targets = ref.watch(planTargetsProvider);
+      for (final a in [payments, categories, targets]) {
+        if (a.hasError && !a.hasValue) {
+          return AsyncError<PlanSummary>(a.error!, a.stackTrace!);
+        }
       }
-    }
-    if (!payments.hasValue || !categories.hasValue || !targets.hasValue) {
-      return const AsyncLoading<PlanSummary>();
-    }
-    return AsyncData(
-      PlanCalculator.calculate(
-        payments: payments.requireValue,
-        categories: {for (final c in categories.requireValue) c.id: c},
-        targets: targets.requireValue,
-        month: month,
-        now: ref.watch(clockProvider).now(),
-      ),
-    );
-  },
-);
+      if (!payments.hasValue || !categories.hasValue || !targets.hasValue) {
+        return const AsyncLoading<PlanSummary>();
+      }
+      return AsyncData(
+        PlanCalculator.calculate(
+          payments: payments.requireValue,
+          categories: {for (final c in categories.requireValue) c.id: c},
+          targets: targets.requireValue,
+          month: month,
+          now: ref.watch(clockProvider).now(),
+        ),
+      );
+    });
 
 /// Saves the targets through the outbox (TR-SYN-01).
 final savePlanTargetsProvider = Provider<Future<void> Function(PlanTargets)>(
