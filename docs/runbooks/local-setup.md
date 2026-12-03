@@ -29,6 +29,8 @@ curl localhost:3000/health
 
 After editing `.env`, run `docker compose up -d api`. `make down` stops the stack; `make down-v` also deletes its data.
 
+After pulling API changes, run `docker compose restart api` so new migrations run; the code reloads on its own, but migrations only run when the api starts.
+
 ## App on the emulator
 
 ```bash
