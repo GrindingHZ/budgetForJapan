@@ -153,6 +153,28 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
                   deltaPositive: good,
                   deltaIcon: icon,
                   note: note,
+                  // Both figures named, the shown one filled: plainly a switch.
+                  switcher: canSwitch && at == null
+                      ? SegmentedTabs<HomeHero>(
+                          key: const Key('home-hero-switch'),
+                          compact: true,
+                          segments: {
+                            HomeHero.left: allowance.over
+                                ? l.homeOverLimit
+                                : l.homeLeftToSpend,
+                            HomeHero.spent: switch (o.range) {
+                              SpendRange.week => l.homeSpentWeek,
+                              SpendRange.month => l.homeSpentThisMonth,
+                              SpendRange.threeMonths => l.homeSpent3Months,
+                              SpendRange.year => l.homeSpentYear,
+                              SpendRange.all => l.homeSpentAll,
+                            },
+                          },
+                          selected: mode,
+                          onChanged: (m) =>
+                              ref.read(homeHeroProvider.notifier).set(m),
+                        )
+                      : null,
                   switchHint: canSwitch
                       ? (mode == HomeHero.left
                             ? l.homeShowSpent
@@ -307,6 +329,7 @@ class _Hero extends StatelessWidget {
     this.note,
     this.switchHint,
     this.onSwitch,
+    this.switcher,
   });
 
   /// Which figure this is; a change slides the new one in.
@@ -320,6 +343,9 @@ class _Hero extends StatelessWidget {
   final String? switchHint;
   final VoidCallback? onSwitch;
 
+  /// Takes the label's place; stays put while the figure slides.
+  final Widget? switcher;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -328,29 +354,13 @@ class _Hero extends StatelessWidget {
       false => c.fgNegative,
       null => c.fgMuted,
     };
+    final header =
+        switcher ??
+        Text(label, style: AppText.label2.copyWith(color: c.fgMuted));
     final figure = Column(
       key: ValueKey(shows),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                label,
-                style: AppText.label2.copyWith(color: c.fgMuted),
-              ),
-            ),
-            if (onSwitch != null) ...[
-              const SizedBox(width: AppSpace.s4),
-              Icon(
-                PhosphorIconsBold.arrowsDownUp,
-                size: AppSize.iconS - 4,
-                color: c.fgMuted,
-              ),
-            ],
-          ],
-        ),
         Text(amount, style: AppText.amountLarge.copyWith(color: c.fg)),
         if (delta != null)
           Row(
@@ -382,16 +392,25 @@ class _Hero extends StatelessWidget {
       ],
     );
     final body = SlideSwitcher(child: figure);
-    if (onSwitch == null) return body;
-    return Semantics(
-      button: true,
-      hint: switchHint,
-      child: GestureDetector(
-        key: const Key('home-hero'),
-        behavior: HitTestBehavior.opaque,
-        onTap: onSwitch,
-        child: body,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        header,
+        if (switcher != null) const SizedBox(height: AppSpace.s8),
+        if (onSwitch == null)
+          body
+        else
+          Semantics(
+            button: true,
+            hint: switchHint,
+            child: GestureDetector(
+              key: const Key('home-hero'),
+              behavior: HitTestBehavior.opaque,
+              onTap: onSwitch,
+              child: body,
+            ),
+          ),
+      ],
     );
   }
 }

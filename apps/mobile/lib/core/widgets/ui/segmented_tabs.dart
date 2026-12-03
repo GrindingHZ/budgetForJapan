@@ -10,12 +10,16 @@ class SegmentedTabs<T> extends StatefulWidget {
     required this.segments,
     required this.selected,
     required this.onChanged,
+    this.compact = false,
   });
 
   /// Value → label, in display order.
   final Map<T, String> segments;
   final T selected;
   final ValueChanged<T> onChanged;
+
+  /// Smaller pills in label type, for a switch inside a header.
+  final bool compact;
 
   @override
   State<SegmentedTabs<T>> createState() => _SegmentedTabsState<T>();
@@ -88,6 +92,7 @@ class _SegmentedTabsState<T> extends State<SegmentedTabs<T>> {
                     // Before the pill is measured, the segment paints its own.
                     fill: pill == null && value == widget.selected,
                     duration: duration,
+                    compact: widget.compact,
                     onTap: () => widget.onChanged(value),
                   ),
                 ),
@@ -107,6 +112,7 @@ class _Segment extends StatelessWidget {
     required this.fill,
     required this.duration,
     required this.onTap,
+    this.compact = false,
   });
 
   final String label;
@@ -114,6 +120,7 @@ class _Segment extends StatelessWidget {
   final bool fill;
   final Duration duration;
   final VoidCallback onTap;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -131,14 +138,14 @@ class _Segment extends StatelessWidget {
           splashFactory: NoSplash.splashFactory,
           highlightColor: Colors.transparent,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpace.s16,
-              vertical: AppSpace.s8,
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? AppSpace.s12 : AppSpace.s16,
+              vertical: compact ? AppSpace.s6 : AppSpace.s8,
             ),
             child: AnimatedDefaultTextStyle(
               duration: duration,
               curve: Curves.easeOutCubic,
-              style: AppText.headline.copyWith(
+              style: (compact ? AppText.label1 : AppText.headline).copyWith(
                 color: selected ? c.fgInverse : c.fg,
               ),
               child: Text(label),
