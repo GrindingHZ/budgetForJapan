@@ -11,7 +11,7 @@ import '../../domain/rules/plan_calculator.dart';
 
 /// The current MYT month (BR-BUD-01).
 final currentMonthProvider = Provider<YearMonth>(
-  (ref) => YearMonth.ofInstant(ref.watch(clockProvider).now()),
+  (ref) => ref.watch(calendarMonthProvider),
 );
 
 /// The month the Plan screen shows. Next stops at the current month.

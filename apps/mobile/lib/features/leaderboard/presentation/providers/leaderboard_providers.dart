@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/di/social.dart';
 import '../../domain/entities/leaderboard.dart';
@@ -18,6 +19,7 @@ final leaderboardProvider = FutureProvider.autoDispose
     });
 
 /// The months of the picker (current "so far" first).
-final leaderboardMonthsProvider = Provider<List<LeaderboardMonth>>(
-  (ref) => LeaderboardViewModel.months(ref.watch(clockProvider).now()),
-);
+final leaderboardMonthsProvider = Provider<List<LeaderboardMonth>>((ref) {
+  ref.watch(calendarMonthProvider);
+  return LeaderboardViewModel.months(ref.watch(clockProvider).now());
+});

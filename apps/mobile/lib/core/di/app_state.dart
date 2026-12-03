@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/categories/domain/entities/category.dart';
 import '../platform/listener_control.dart';
 import '../utils/app_names.dart';
+import '../utils/periods.dart';
 import 'providers.dart';
 import 'repositories.dart';
 
@@ -56,3 +57,19 @@ final appLabelsProvider = FutureProvider.family<String, String>((
     return appNameOf(packageName);
   }
 });
+
+/// The current MYT month. Screens that show "this month" watch it, so a
+/// resume after a month boundary moves them on ([CalendarMonth.refresh]).
+class CalendarMonth extends Notifier<YearMonth> {
+  @override
+  YearMonth build() => YearMonth.ofInstant(ref.watch(clockProvider).now());
+
+  void refresh() {
+    final now = YearMonth.ofInstant(ref.read(clockProvider).now());
+    if (now != state) state = now;
+  }
+}
+
+final calendarMonthProvider = NotifierProvider<CalendarMonth, YearMonth>(
+  CalendarMonth.new,
+);

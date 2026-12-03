@@ -60,6 +60,7 @@ class _AppLifecycleGateState extends ConsumerState<AppLifecycleGate>
       case AppLifecycleState.resumed:
         ref.read(externalWritesProvider).start();
         ref.invalidate(trackingStatusProvider);
+        ref.read(calendarMonthProvider.notifier).refresh();
         // TR-SUG-03: keys the capture worker queued are asked on resume.
         ref.read(suggestionLookupsProvider).onResume().ignore();
         if (_wasInBackground) {

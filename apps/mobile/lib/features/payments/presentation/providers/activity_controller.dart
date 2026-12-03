@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/di/providers.dart';
+import '../../../../core/di/app_state.dart';
 import '../../../../core/di/repositories.dart';
 import '../../../../core/utils/periods.dart';
 import '../../domain/entities/payment.dart';
@@ -35,7 +35,7 @@ class ActivityState {
 class ActivityController extends Notifier<ActivityState> {
   @override
   ActivityState build() {
-    final current = YearMonth.ofInstant(ref.watch(clockProvider).now());
+    final current = ref.watch(calendarMonthProvider);
     return ActivityState(month: current, currentMonth: current);
   }
 
