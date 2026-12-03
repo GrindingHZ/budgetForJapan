@@ -6,6 +6,7 @@ import '../l10n/l10n.dart';
 import '../theme/tokens.dart';
 import '../utils/money.dart';
 import '../utils/periods.dart';
+import 'ui/ui.dart';
 
 /// Small edit sheets shared by Check payments, Payment and Add payment (BR-CHK-03).
 abstract final class InputSheets {
@@ -16,24 +17,20 @@ abstract final class InputSheets {
     String initial = '',
     String? hint,
     int maxLength = 120,
-  }) => showModalBottomSheet<String>(
+  }) => showAppBottomSheet<String>(
     context: context,
-    isScrollControlled: true,
-    builder: (_) => _TextSheet(
-      title: title,
-      initial: initial,
-      hint: hint,
-      maxLength: maxLength,
-    ),
+    title: title,
+    builder: (_) =>
+        _TextSheet(initial: initial, hint: hint, maxLength: maxLength),
   );
 
   /// An amount sheet. Returns a positive amount, or null when cancelled.
   static Future<Decimal?> amount(
     BuildContext context, {
     required Decimal initial,
-  }) => showModalBottomSheet<Decimal>(
+  }) => showAppBottomSheet<Decimal>(
     context: context,
-    isScrollControlled: true,
+    title: context.l10n.fieldAmount,
     builder: (_) => _AmountSheet(initial: initial),
   );
 
@@ -67,13 +64,11 @@ abstract final class InputSheets {
 
 class _TextSheet extends StatefulWidget {
   const _TextSheet({
-    required this.title,
     required this.initial,
     required this.hint,
     required this.maxLength,
   });
 
-  final String title;
   final String initial;
   final String? hint;
   final int maxLength;
@@ -93,14 +88,14 @@ class _TextSheetState extends State<_TextSheet> {
 
   @override
   Widget build(BuildContext context) => _SheetFrame(
-    title: widget.title,
     onSave: () => Navigator.of(context).pop(_controller.text.trim()),
-    child: TextField(
+    child: AppTextField(
       key: const Key('sheet-text'),
       controller: _controller,
       autofocus: true,
-      maxLength: widget.maxLength,
-      decoration: InputDecoration(hintText: widget.hint),
+      hint: widget.hint,
+      inputFormatters: [LengthLimitingTextInputFormatter(widget.maxLength)],
+      textInputAction: TextInputAction.done,
       onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
     ),
   );
@@ -138,52 +133,44 @@ class _AmountSheetState extends State<_AmountSheet> {
 
   @override
   Widget build(BuildContext context) => _SheetFrame(
-    title: context.l10n.fieldAmount,
     onSave: _save,
-    child: TextField(
+    child: AppTextField(
       key: const Key('sheet-amount'),
       controller: _controller,
       autofocus: true,
+      prefix: const Text('RM'),
+      error: _error,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-      decoration: InputDecoration(prefixText: 'RM ', errorText: _error),
-      style: BoLuiType.title.copyWith(fontFeatures: BoLuiType.tabular),
+      textInputAction: TextInputAction.done,
+      onChanged: (_) {
+        if (_error != null) setState(() => _error = null);
+      },
       onSubmitted: (_) => _save(),
     ),
   );
 }
 
+/// The field, then a full-width Save pill.
 class _SheetFrame extends StatelessWidget {
-  const _SheetFrame({
-    required this.title,
-    required this.child,
-    required this.onSave,
-  });
+  const _SheetFrame({required this.child, required this.onSave});
 
-  final String title;
   final Widget child;
   final VoidCallback onSave;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      BoLuiSpace.m,
-      0,
-      BoLuiSpace.m,
-      MediaQuery.viewInsetsOf(context).bottom + BoLuiSpace.m,
-    ),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(title, style: BoLuiType.title),
-        const SizedBox(height: BoLuiSpace.m),
         child,
-        const SizedBox(height: BoLuiSpace.s),
-        FilledButton(
+        const SizedBox(height: AppSpace.s24),
+        PrimaryButton(
           key: const Key('sheet-save'),
+          label: context.l10n.save,
           onPressed: onSave,
-          child: Text(context.l10n.save),
         ),
       ],
     ),
