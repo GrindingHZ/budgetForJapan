@@ -80,6 +80,7 @@ class CategorySheet extends StatelessWidget {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    sheetAnimationStyle: sheetAnimation,
     builder: (_) => CategorySheet(
       categories: categories,
       mostUsedIds: mostUsedIds,
