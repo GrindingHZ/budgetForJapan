@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/social.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -10,6 +11,7 @@ import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/online_gate.dart';
 import '../../../../core/widgets/qr_scan_screen.dart';
 import '../../../../core/widgets/social_errors.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../domain/entities/group.dart';
 import '../../domain/rules/group_rules.dart';
 import '../providers/groups_providers.dart';
@@ -28,35 +30,9 @@ class _GroupsBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final groups = ref.watch(myGroupsProvider);
     final count = groups.value?.length ?? 0;
-    final actions = Padding(
-      padding: const EdgeInsets.fromLTRB(
-        BoLuiSpace.m,
-        BoLuiSpace.m,
-        BoLuiSpace.m,
-        BoLuiSpace.s,
-      ),
-      child: Wrap(
-        spacing: BoLuiSpace.s,
-        runSpacing: BoLuiSpace.s,
-        children: [
-          FilledButton.icon(
-            key: const Key('groups-create'),
-            onPressed: () => createGroup(context, ref),
-            icon: const Icon(Icons.group_add_outlined),
-            label: Text(l.groupsCreate),
-          ),
-          OutlinedButton.icon(
-            key: const Key('groups-join'),
-            onPressed: () => joinGroup(context, ref),
-            icon: const Icon(Icons.login),
-            label: Text(l.groupsJoin),
-          ),
-        ],
-      ),
-    );
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(myGroupsProvider);
@@ -67,41 +43,78 @@ class _GroupsBody extends ConsumerWidget {
       child: ListView(
         key: const Key('groups-list'),
         physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: AppSpace.s32),
         children: [
-          actions,
-          if (groups.hasValue)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              AppSpace.s16,
+              AppSpace.gutter,
+              AppSpace.s8,
+            ),
+            child: ButtonPair(
+              primary: PrimaryButton(
+                key: const Key('groups-create'),
+                label: l.groupsCreate,
+                onPressed: () => createGroup(context, ref),
+              ),
+              secondary: SecondaryButton(
+                key: const Key('groups-join'),
+                label: l.groupsJoin,
+                onPressed: () => joinGroup(context, ref),
+              ),
+            ),
+          ),
+          if (groups.hasValue && count > 0)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
-              child: Text(
-                l.groupsCount(count, GroupRules.maxGroups),
-                style: BoLuiType.caption.copyWith(color: c.muted),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.gutter,
+                AppSpace.s24,
+                AppSpace.gutter,
+                AppSpace.s8,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l.groupsYours,
+                        style: AppText.title3.copyWith(color: c.fg),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    l.groupsCount(count, GroupRules.maxGroups),
+                    style: AppText.label2.copyWith(color: c.fgMuted),
+                  ),
+                ],
               ),
             ),
           ...switch (groups) {
             AsyncData(:final value) when value.isEmpty => [
-              Padding(
-                padding: const EdgeInsets.all(BoLuiSpace.m),
-                child: Text(
-                  l.groupsEmpty,
-                  key: const Key('groups-empty'),
-                  style: BoLuiType.body.copyWith(color: c.muted),
-                ),
+              EmptyState(
+                key: const Key('groups-empty'),
+                icon: PhosphorIconsRegular.usersThree,
+                title: l.groupsEmptyTitle,
+                body: l.groupsEmpty,
               ),
             ],
             AsyncData(:final value) => [
               for (final g in value) _GroupTile(group: g),
             ],
-            AsyncError(:final error) => [
+            AsyncValue(:final error?) => [
               SocialErrorView(
                 message: SocialErrors.text(l, error),
                 onRetry: () => ref.invalidate(myGroupsProvider),
               ),
             ],
             _ => [
-              const Padding(
-                padding: EdgeInsets.all(BoLuiSpace.l),
-                child: Center(child: CircularProgressIndicator()),
-              ),
+              const SizedBox(height: AppSpace.s24),
+              const SkeletonListCell(),
+              const SkeletonListCell(),
             ],
           },
         ],
@@ -118,26 +131,15 @@ class _GroupTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
-    return Card(
-      margin: const EdgeInsets.symmetric(
-        horizontal: BoLuiSpace.m,
-        vertical: BoLuiSpace.xs,
-      ),
-      child: ListTile(
-        key: Key('group-${group.id}'),
-        onTap: () => context.pushOnce(Routes.group(group.id)),
-        leading: Icon(Icons.groups_outlined, color: c.primary),
-        title: Text(group.name, style: BoLuiType.body),
-        subtitle: Text(
-          [
-            l.groupMembersCount(group.memberCount),
-            if (group.isOwner) l.groupOwnerTag,
-          ].join(' · '),
-          style: BoLuiType.caption.copyWith(color: c.muted),
-        ),
-        trailing: const Icon(Icons.chevron_right),
-      ),
+    return ListCell.navigation(
+      key: Key('group-${group.id}'),
+      onTap: () => context.pushOnce(Routes.group(group.id)),
+      media: const IconCircle(PhosphorIconsRegular.usersThree),
+      title: group.name,
+      description: [
+        l.groupMembersCount(group.memberCount),
+        if (group.isOwner) l.groupOwnerTag,
+      ].join(' · '),
     );
   }
 }
@@ -145,10 +147,11 @@ class _GroupTile extends StatelessWidget {
 /// BR-GRP-01: a name of 1–40 characters. Opens the new group.
 Future<void> createGroup(BuildContext context, WidgetRef ref) async {
   final l = context.l10n;
-  final name = await showDialog<String>(
-    context: context,
-    builder: (_) =>
-        GroupNameDialog(title: l.groupsCreate, confirm: l.socialCreate),
+  final name = await GroupNameScreen.open(
+    context,
+    title: l.groupsCreate,
+    body: l.groupsCreateBody,
+    confirm: l.socialCreate,
   );
   if (name == null || !context.mounted) return;
   final g = await runSocialAction(
@@ -162,10 +165,11 @@ Future<void> createGroup(BuildContext context, WidgetRef ref) async {
 /// BR-GRP-03: ask to join with a code (typed or a scanned QR).
 Future<void> joinGroup(BuildContext context, WidgetRef ref) async {
   final l = context.l10n;
-  final code = await showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    builder: (_) => const _JoinSheet(),
+  final code = await Navigator.of(context).push<String>(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => const JoinGroupScreen(),
+    ),
   );
   if (code == null || !context.mounted) return;
   final r = await runSocialAction(
@@ -174,30 +178,49 @@ Future<void> joinGroup(BuildContext context, WidgetRef ref) async {
     kind: SocialAction.groupJoin,
   );
   if (r != null && context.mounted) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l.groupsJoinSent(r.groupName))));
+    showToast(context, l.groupsJoinSent(r.groupName));
   }
 }
 
-/// A name field with the 1–40 rule and a counter.
-class GroupNameDialog extends StatefulWidget {
-  const GroupNameDialog({
+/// Create or rename (flow screen): the name with the 1–40 rule and a
+/// counter. Pops with the trimmed name.
+class GroupNameScreen extends StatefulWidget {
+  const GroupNameScreen({
     super.key,
     required this.title,
     required this.confirm,
+    this.body,
     this.initial = '',
   });
 
   final String title;
+  final String? body;
   final String confirm;
   final String initial;
 
+  static Future<String?> open(
+    BuildContext context, {
+    required String title,
+    required String confirm,
+    String? body,
+    String initial = '',
+  }) => Navigator.of(context).push<String>(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => GroupNameScreen(
+        title: title,
+        body: body,
+        confirm: confirm,
+        initial: initial,
+      ),
+    ),
+  );
+
   @override
-  State<GroupNameDialog> createState() => _GroupNameDialogState();
+  State<GroupNameScreen> createState() => _GroupNameScreenState();
 }
 
-class _GroupNameDialogState extends State<GroupNameDialog> {
+class _GroupNameScreenState extends State<GroupNameScreen> {
   late final _c = TextEditingController(text: widget.initial);
 
   @override
@@ -209,48 +232,54 @@ class _GroupNameDialogState extends State<GroupNameDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final c = context.colors;
     final issue = GroupRules.nameIssue(_c.text);
-    return AlertDialog(
-      title: Text(widget.title),
-      content: TextField(
-        key: const Key('group-name'),
-        controller: _c,
-        autofocus: true,
-        maxLength: GroupRules.nameMax,
-        maxLengthEnforcement: MaxLengthEnforcement.none,
-        onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          labelText: l.groupNameLabel,
-          errorText: issue == GroupNameIssue.tooLong
-              ? l.groupNameTooLong
-              : null,
-        ),
+    void submit() => Navigator.pop(context, _c.text.trim());
+    return FlowScaffold(
+      title: widget.title,
+      body: widget.body,
+      bottom: PrimaryButton(
+        key: const Key('group-name-ok'),
+        label: widget.confirm,
+        onPressed: issue == null ? submit : null,
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l.cancel),
-        ),
-        TextButton(
-          key: const Key('group-name-ok'),
-          onPressed: issue == null
-              ? () => Navigator.pop(context, _c.text.trim())
-              : null,
-          child: Text(widget.confirm),
+      children: [
+        Text(l.groupNameLabel, style: AppText.label1.copyWith(color: c.fg)),
+        const SizedBox(height: AppSpace.s8),
+        TextField(
+          key: const Key('group-name'),
+          controller: _c,
+          autofocus: true,
+          maxLength: GroupRules.nameMax,
+          maxLengthEnforcement: MaxLengthEnforcement.none,
+          textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.done,
+          onChanged: (_) => setState(() {}),
+          onSubmitted: (_) {
+            if (issue == null) submit();
+          },
+          style: AppText.body.copyWith(color: c.fg),
+          decoration: InputDecoration(
+            errorText: issue == GroupNameIssue.tooLong
+                ? l.groupNameTooLong
+                : null,
+          ),
         ),
       ],
     );
   }
 }
 
-class _JoinSheet extends StatefulWidget {
-  const _JoinSheet();
+/// Join group (flow screen): a typed code or a scanned QR. Pops with the
+/// normalised code.
+class JoinGroupScreen extends StatefulWidget {
+  const JoinGroupScreen({super.key});
 
   @override
-  State<_JoinSheet> createState() => _JoinSheetState();
+  State<JoinGroupScreen> createState() => _JoinGroupScreenState();
 }
 
-class _JoinSheetState extends State<_JoinSheet> {
+class _JoinGroupScreenState extends State<JoinGroupScreen> {
   final _c = TextEditingController();
   String? _error;
 
@@ -284,56 +313,40 @@ class _JoinSheetState extends State<_JoinSheet> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: BoLuiSpace.m,
-        right: BoLuiSpace.m,
-        top: BoLuiSpace.m,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + BoLuiSpace.m,
+    final c = context.colors;
+    return FlowScaffold(
+      title: l.groupsJoin,
+      body: l.groupsJoinHint,
+      bottom: PrimaryButton(
+        key: const Key('join-send'),
+        label: l.groupsAskToJoin,
+        onPressed: () => _submit(_c.text),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l.groupsJoin, style: BoLuiType.title),
-          const SizedBox(height: BoLuiSpace.s),
-          Text(l.groupsJoinHint, style: BoLuiType.body),
-          const SizedBox(height: BoLuiSpace.m),
-          TextField(
-            key: const Key('join-code'),
-            controller: _c,
-            autofocus: true,
-            autocorrect: false,
-            textCapitalization: TextCapitalization.characters,
-            onSubmitted: _submit,
-            decoration: InputDecoration(
-              hintText: 'GRP-7KQ2',
-              errorText: _error,
-            ),
-          ),
-          const SizedBox(height: BoLuiSpace.m),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  key: const Key('join-scan'),
-                  onPressed: _scan,
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: Text(l.groupsScan),
-                ),
-              ),
-              const SizedBox(width: BoLuiSpace.s),
-              Expanded(
-                child: FilledButton(
-                  key: const Key('join-send'),
-                  onPressed: () => _submit(_c.text),
-                  child: Text(l.groupsAskToJoin),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+      children: [
+        Text(l.groupCodeLabel, style: AppText.label1.copyWith(color: c.fg)),
+        const SizedBox(height: AppSpace.s8),
+        TextField(
+          key: const Key('join-code'),
+          controller: _c,
+          autofocus: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          textCapitalization: TextCapitalization.characters,
+          textInputAction: TextInputAction.go,
+          onSubmitted: _submit,
+          style: AppText.money(
+            AppText.body,
+          ).copyWith(color: c.fg, letterSpacing: 1),
+          decoration: InputDecoration(hintText: 'GRP-7KQ2', errorText: _error),
+        ),
+        const SizedBox(height: AppSpace.s24),
+        SecondaryButton(
+          key: const Key('join-scan'),
+          label: l.groupsScanTitle,
+          icon: PhosphorIconsRegular.scan,
+          onPressed: _scan,
+        ),
+      ],
     );
   }
 }

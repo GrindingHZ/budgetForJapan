@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/core/widgets/ui/ui.dart';
 import 'package:bolui/features/groups/domain/entities/group.dart';
 import 'package:bolui/features/groups/presentation/screens/group_screen.dart';
 import 'package:bolui/features/groups/presentation/screens/groups_tab.dart';
@@ -110,11 +111,11 @@ void main() {
       await tester.tap(find.byKey(const Key('groups-create')));
       await tester.pumpAndSettle();
       final ok = find.byKey(const Key('group-name-ok'));
-      expect(tester.widget<TextButton>(ok).onPressed, isNull);
+      expect(tester.widget<PrimaryButton>(ok).onPressed, isNull);
       await tester.enterText(find.byKey(const Key('group-name')), 'x' * 41);
       await tester.pump();
       expect(find.text('At most 40 characters.'), findsOneWidget);
-      expect(tester.widget<TextButton>(ok).onPressed, isNull);
+      expect(tester.widget<PrimaryButton>(ok).onPressed, isNull);
       await tester.enterText(
         find.byKey(const Key('group-name')),
         'Office Lunch',
@@ -419,14 +420,13 @@ void main() {
         extra: s.overrides,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('leaderboard-tab-food')));
+      await tester.tap(find.text('Food'));
       await tester.pumpAndSettle();
       expect(s.leaderboard.queries.last, ('g1', '2026-11', 'food'));
-      await tester.tap(find.byKey(const Key('leaderboard-month')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('October 2026').last);
+      await tester.tap(find.text('Oct'));
       await tester.pumpAndSettle();
       expect(s.leaderboard.queries.last, ('g1', '2026-10', 'food'));
+      expect(find.text('October 2026'), findsOneWidget);
       expect(
         find.text('This month so far. Lowest spending ranks first.'),
         findsNothing,
