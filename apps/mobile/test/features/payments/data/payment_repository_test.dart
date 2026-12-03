@@ -255,14 +255,14 @@ void main() {
       await add('a', '1.00', categoryId: 'food');
       await add('b', '1.00', categoryId: 'food');
       await add('c', '1.00', categoryId: 'groceries');
-      await add('r', '1.00', type: 'received', categoryId: 'salary');
+      await add('r', '1.00', type: 'received', categoryId: 'income');
       expect(await repo.watchMostUsedCategoryIds(PaymentType.spent, 3).first, [
         'food',
         'groceries',
       ]);
       expect(
         await repo.watchMostUsedCategoryIds(PaymentType.received, 3).first,
-        ['salary'],
+        ['income'],
       );
     });
   });

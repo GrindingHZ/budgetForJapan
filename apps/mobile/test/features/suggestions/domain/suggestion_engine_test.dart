@@ -108,7 +108,7 @@ void main() {
     test(
       'BR-MEM-04 n = 0 → memory gives nothing; most used fill the chips',
       () {
-        final s = suggest(mostUsed: ['food', 'transport', 'bills', 'health']);
+        final s = suggest(mostUsed: ['food', 'transport', 'bills', 'shopping']);
         expect(s.pickedCategoryId, isNull);
         expect(chipIds(s), ['food', 'transport', 'bills']);
         expect(s.chips.every((c) => c.source == ChipSource.recent), isTrue);
@@ -190,9 +190,9 @@ void main() {
     test('BR-CAT-01 a row of a category of the other type is skipped', () {
       final s = suggest(
         type: PaymentType.received,
-        memory: rows([('salary', 3), ('food', 1)]),
+        memory: rows([('income', 3), ('food', 1)]),
       );
-      expect(s.pickedCategoryId, 'salary'); // 3 of 4 = 75%
+      expect(s.pickedCategoryId, 'income'); // 3 of 4 = 75%
       expect(chipIds(s), isNot(contains('food')));
     });
 
@@ -345,7 +345,7 @@ void main() {
       'BR-AIG-03 an id that is not a default category of the card type gives no chip',
       () {
         final wrongType = suggest(
-          ai: const AiGuess(canonicalId: 'salary', confidence: 0.9),
+          ai: const AiGuess(canonicalId: 'income', confidence: 0.9),
         );
         expect(chipIds(wrongType), isEmpty);
         final unknown = suggest(

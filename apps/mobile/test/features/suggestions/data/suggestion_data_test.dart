@@ -98,16 +98,16 @@ void main() {
     test(
       'TC-SUG-08 own transfers, deleted and uncategorized payments are not counted',
       () async {
-        await seedPayment(db, 'a', name: 'TNG', categoryId: 'transfer_out');
+        await seedPayment(db, 'a', name: 'TNG', categoryId: 'other');
         await seedPayment(
           db,
           'b',
           name: 'TNG',
-          categoryId: 'transfer_out',
+          categoryId: 'other',
           ownTransfer: true,
         );
         await seedPayment(db, 'c', name: 'TNG', categoryId: null);
-        await seedPayment(db, 'd', name: 'TNG', categoryId: 'transfer_out');
+        await seedPayment(db, 'd', name: 'TNG', categoryId: 'other');
         await (db.update(db.payments)..where((t) => t.id.equals('d'))).write(
           const PaymentsCompanion(deletedAt: Value(5)),
         );

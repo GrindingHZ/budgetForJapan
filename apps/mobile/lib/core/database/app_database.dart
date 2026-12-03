@@ -24,10 +24,11 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  /// Version 1. A schema change adds a step in migrations/migration_steps.dart
-  /// and a test in test/core/database/database_test.dart.
+  /// Version 2 (ADR 0022, data only). A schema change adds a step in
+  /// migrations/migration_steps.dart and a test in
+  /// test/core/database/database_test.dart.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -35,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       await seedDefaults(this);
     },
-    onUpgrade: runMigrations,
+    onUpgrade: (m, from, to) => runMigrations(this, m, from, to),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

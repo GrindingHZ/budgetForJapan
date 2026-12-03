@@ -93,9 +93,7 @@ void main() {
     'BR-CAT-04 duplicate names and a wrong Works like are refused',
     () async {
       await expectLater(
-        repo.add(
-          const NewCategory(name: 'FOOD & DINING', type: PaymentType.spent),
-        ),
+        repo.add(const NewCategory(name: 'FOOD', type: PaymentType.spent)),
         throwsA(isA<ValidationFailure>()),
       );
       await expectLater(
@@ -103,7 +101,7 @@ void main() {
           const NewCategory(
             name: 'X',
             type: PaymentType.spent,
-            worksLike: 'salary',
+            worksLike: 'income',
           ),
         ),
         throwsA(isA<ValidationFailure>()),
@@ -133,7 +131,7 @@ void main() {
       expect((await repo.byId('food'))!.bucket, Bucket.needs);
       expect(((await outboxData('food'))['data'] as Map)['bucket'], 'needs');
       await expectLater(
-        repo.setBucket('salary', Bucket.needs),
+        repo.setBucket('income', Bucket.needs),
         throwsA(isA<ValidationFailure>()),
       );
     },
@@ -191,7 +189,7 @@ void main() {
   test(
     'the repository has no delete: defaults are never deleted (BR-CAT-05)',
     () async {
-      expect((await repo.all()).where((c) => c.isDefault), hasLength(17));
+      expect((await repo.all()).where((c) => c.isDefault), hasLength(9));
     },
   );
 }
