@@ -1,10 +1,16 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/di/app_state.dart';
+import '../../../../core/di/repositories.dart';
 import '../../../../core/di/session.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/utils/periods.dart';
+import '../../../payments/domain/entities/payment.dart';
 import '../../data/datasources/remote/insights_remote.dart';
 import '../../domain/entities/insight.dart';
 import '../../domain/repositories/insights_repository.dart';
+import '../../domain/rules/month_spending.dart';
 
 final insightsRepositoryProvider = Provider<InsightsRepository>(
   (ref) => InsightsRemote(ref.watch(apiDioProvider)),
@@ -126,3 +132,26 @@ final insightProvider = FutureProvider.autoDispose.family<Insight, String>((
   if (ref.mounted) ref.read(insightsListProvider.notifier).showRead(insight);
   return insight;
 });
+
+final _paymentsProvider = StreamProvider.autoDispose<List<Payment>>(
+  (ref) => ref.watch(paymentRepositoryProvider).watchAll(),
+);
+
+/// Spending per MYT month from the payments on this phone, live. Months with
+/// no spending are missing.
+final monthSpendingProvider =
+    Provider.autoDispose<AsyncValue<Map<YearMonth, Decimal>>>((ref) {
+      final payments = ref.watch(_paymentsProvider);
+      final categories = ref.watch(categoriesProvider);
+      if (payments.hasError && !payments.hasValue) {
+        return AsyncError(payments.error!, payments.stackTrace!);
+      }
+      if (!payments.hasValue || !categories.hasValue) {
+        return const AsyncLoading();
+      }
+      return AsyncData(
+        spendingByMonth(payments.requireValue, {
+          for (final c in categories.requireValue) c.id: c,
+        }),
+      );
+    });

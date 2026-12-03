@@ -2434,4 +2434,116 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get numberPadBackspace => 'Delete digit';
+
+  @override
+  String insightsSpentIn(String month) {
+    return 'Spent in $month';
+  }
+
+  @override
+  String insightsLessThan(String amount, String percent, String month) {
+    return '$amount ($percent) less than $month';
+  }
+
+  @override
+  String insightsMoreThan(String amount, String percent, String month) {
+    return '$amount ($percent) more than $month';
+  }
+
+  @override
+  String insightsSameAs(String month) {
+    return 'About the same as $month';
+  }
+
+  @override
+  String insightsPercentLess(String percent, String month) {
+    return '$percent less than $month';
+  }
+
+  @override
+  String insightsPercentMore(String percent, String month) {
+    return '$percent more than $month';
+  }
+
+  @override
+  String insightsInMonth(String amount, String month) {
+    return '$amount in $month';
+  }
+
+  @override
+  String get insightsMonthsTitle => 'Summaries';
+
+  @override
+  String get insightsSpent => 'Spent';
+
+  @override
+  String get insightsFactBuckets => 'Buckets';
+
+  @override
+  String get insightsFactSavingsRate => 'Savings rate';
+
+  @override
+  String get insightsFactCategories => 'Categories';
+
+  @override
+  String get insightsFactTopShops => 'Top shops';
+
+  @override
+  String get insightsFactSmallPayments => 'Small payments';
+
+  @override
+  String get insightsFactBills => 'Bills and subscriptions';
+
+  @override
+  String get insightsFactWeekends => 'Weekends';
+
+  @override
+  String get insightsFactLargest => 'Largest payment';
+
+  @override
+  String get insightsFactNoCategory => 'No category';
+
+  @override
+  String get insightsFactLeaderboard => 'Leaderboard';
+
+  @override
+  String get insightsFactIncome => 'Income';
+
+  @override
+  String get insightsFactOther => 'Fact';
+
+  @override
+  String get stateOfflineTitle => 'You\'re offline';
+
+  @override
+  String get stateErrorTitle => 'Something went wrong';
+
+  @override
+  String get friendsEmptyTitle => 'No friends yet';
+
+  @override
+  String get friendsEmptyBody => 'Add one by username, friend code or QR.';
+
+  @override
+  String get groupNotFoundTitle => 'Group not found';
+
+  @override
+  String get insightsEmptyBody =>
+      'BoLui writes one on the 1st of each month for the month before.';
+
+  @override
+  String get friendsBlockedEmptyTitle => 'No one blocked';
+
+  @override
+  String get friendsCodeInvalidTitle => 'Code not recognised';
+
+  @override
+  String get syncIssuesEmptyTitle => 'No sync issues';
+
+  @override
+  String get syncIssuesEmptyBody =>
+      'Changes the server could not accept show here.';
+
+  @override
+  String get logEmptyBody => 'Notifications from your payment apps show here.';
 }
