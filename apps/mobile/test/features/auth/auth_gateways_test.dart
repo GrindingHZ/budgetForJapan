@@ -49,18 +49,6 @@ class FakeClerk implements ClerkClient {
   }
 
   @override
-  Future<Uri> startGoogle() async => Uri.parse('https://accounts.example/o');
-
-  @override
-  String get oauthRedirectPrefix => 'com.clerk.flutter://callback';
-
-  @override
-  String get oauthUserAgent => 'ua';
-
-  @override
-  Future<void> completeGoogle(Uri redirect) async => user = 'user_google';
-
-  @override
   Future<void> signOut() async {
     signedOut = true;
     user = null;
@@ -146,7 +134,7 @@ void main() {
   group('ClerkAuthGateway', () {
     test('no publishable key: no options and notConfigured', () async {
       final g = ClerkAuthGateway(publishableKey: '', client: FakeClerk());
-      expect(g.options, isEmpty);
+      expect(g.configured, isFalse);
       expect(await g.restore(), isNull);
       await expectLater(
         g.sendEmailCode('a@b.c'),
@@ -164,7 +152,7 @@ void main() {
     test('TR-AUT-01 email code sign-in, fresh tokens, sign out', () async {
       final clerk = FakeClerk();
       final g = ClerkAuthGateway(publishableKey: 'pk_test_x', client: clerk);
-      expect(g.options, {SignInOption.google, SignInOption.emailCode});
+      expect(g.configured, isTrue);
       await g.sendEmailCode(' mei@example.com ');
       expect(clerk.sentTo, 'mei@example.com');
       await expectLater(
@@ -186,17 +174,6 @@ void main() {
       expect(clerk.signedOut, isTrue);
       expect(await g.sessionToken(), isNull);
     });
-
-    test('Google: an OAuth request, then the redirect completes it', () async {
-      final g = ClerkAuthGateway(publishableKey: 'pk', client: FakeClerk());
-      final req = await g.beginGoogleSignIn();
-      expect(req.redirectPrefix, 'com.clerk.flutter://callback');
-      final s = await g.completeGoogleSignIn(
-        Uri.parse('com.clerk.flutter://callback?rotating_token_nonce=x'),
-      );
-      expect(s.subject, 'user_google');
-      expect(s.firstName, 'Mei');
-    });
   });
 
   test('SessionAuthGateway restores only a sign-in it recorded', () async {
@@ -208,7 +185,7 @@ void main() {
       store: store,
     );
     final g = gateway();
-    expect(g.options, {SignInOption.google, SignInOption.emailCode});
+    expect(g.configured, isTrue);
     await g.sendEmailCode('mei@example.com');
     await g.verifyEmailCode('424242');
     expect(await g.sessionToken(), 'jwt-1');

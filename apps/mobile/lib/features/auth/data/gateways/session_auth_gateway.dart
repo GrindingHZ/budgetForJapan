@@ -15,7 +15,7 @@ class SessionAuthGateway implements AuthGateway {
   AuthGateway? _active;
 
   @override
-  Set<SignInOption> get options => _clerk.options;
+  bool get configured => _clerk.configured;
 
   @override
   AuthSession? get current => _active?.current;
@@ -45,13 +45,6 @@ class SessionAuthGateway implements AuthGateway {
   @override
   Future<AuthSession> verifyEmailCode(String code) =>
       _use(_clerk, _clerk.verifyEmailCode(code));
-
-  @override
-  Future<OAuthRequest> beginGoogleSignIn() => _clerk.beginGoogleSignIn();
-
-  @override
-  Future<AuthSession> completeGoogleSignIn(Uri redirect) =>
-      _use(_clerk, _clerk.completeGoogleSignIn(redirect));
 
   @override
   Future<String?> sessionToken({bool forceRefresh = false}) async =>

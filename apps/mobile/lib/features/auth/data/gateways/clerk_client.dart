@@ -21,15 +21,6 @@ abstract interface class ClerkClient {
   /// Check the email code. Throws [ClerkCallError].
   Future<void> attemptEmailCode(String code);
 
-  /// Start Google OAuth; the URL to open.
-  Future<Uri> startGoogle();
-
-  /// The redirect the in-app browser stops at.
-  String get oauthRedirectPrefix;
-  String get oauthUserAgent;
-
-  Future<void> completeGoogle(Uri redirect);
-
   Future<void> signOut();
 }
 
@@ -120,48 +111,17 @@ class SdkClerkClient implements ClerkClient {
     } else {
       await _a.attemptSignIn(strategy: clerk.Strategy.emailCode, code: code);
     }
-    if (!_a.isSignedIn) {
-      throw const ClerkCallError(['form_code_incorrect']);
-    }
-  });
-
-  @override
-  String get oauthRedirectPrefix => clerk.ClerkConstants.oauthRedirect;
-
-  @override
-  String get oauthUserAgent => clerk.ClerkConstants.userAgent;
-
-  @override
-  Future<Uri> startGoogle() => _call(() async {
-    await _a.oauthSignIn(strategy: clerk.Strategy.oauthGoogle, redirect: null);
-    final url = _a
-        .client
-        .signIn
-        ?.firstFactorVerification
-        ?.externalVerificationRedirectUrl;
-    if (url == null) throw const ClerkCallError(['no_redirect_url']);
-    return Uri.parse(url);
-  });
-
-  @override
-  Future<void> completeGoogle(Uri redirect) => _call(() async {
-    await _a.parseDeepLink(redirect);
-    if (!_a.isSignedIn) {
-      // A Google account Clerk has never seen comes back "transferable"
-      // instead of signed in; transferring turns it into a sign-up.
-      // transfer() does nothing when there is nothing to transfer.
-      await _a.refreshClient();
-      if (!_a.isSignedIn) await _a.transfer();
-    }
-    if (!_a.isSignedIn) {
+    if (_a.isSignedIn) return;
+    final signUp = _a.signUp;
+    if (_signingUp && signUp?.status == clerk.Status.missingRequirements) {
+      // The code was right, but the instance asks for more than an email
+      // (for example a username); the detail tells support what.
       throw ClerkCallError([
-        'oauth_not_completed',
-        'sign_in:${_a.signIn?.status.name ?? '-'}',
-        'sign_up:${_a.signUp?.status.name ?? '-'}',
-        for (final f in _a.signUp?.missingFields ?? const [])
-          'missing:${f.name}',
+        'sign_up:${signUp!.status.name}',
+        for (final f in signUp.missingFields) 'missing:${f.name}',
       ]);
     }
+    throw const ClerkCallError(['form_code_incorrect']);
   });
 
   @override

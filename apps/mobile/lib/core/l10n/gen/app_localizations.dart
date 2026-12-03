@@ -3013,14 +3013,8 @@ abstract class AppLocalizations {
   /// No description provided for @signInIntro.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to sync your payments and to use friends, groups and AI suggestions. Capture, Check payments and your plan work without an account.'**
+  /// **'Sign in with your email to sync your payments and use friends, groups and AI suggestions. We\'ll email you a one-time code. Capture, Check payments and your plan work without an account.'**
   String get signInIntro;
-
-  /// No description provided for @signInGoogle.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with Google'**
-  String get signInGoogle;
 
   /// No description provided for @signInEmailLabel.
   ///
@@ -3052,16 +3046,10 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get signInVerify;
 
-  /// No description provided for @signInOr.
-  ///
-  /// In en, this message translates to:
-  /// **'or'**
-  String get signInOr;
-
   /// No description provided for @signInClerkMissing.
   ///
   /// In en, this message translates to:
-  /// **'Google and email sign-in are not set up in this build.'**
+  /// **'Sign-in is not set up in this build.'**
   String get signInClerkMissing;
 
   /// No description provided for @signInErrorCode.
@@ -3075,12 +3063,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign-in didn\'t work. Try again.'**
   String get signInErrorFailed;
-
-  /// No description provided for @signInCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign-in was closed.'**
-  String get signInCancelled;
 
   /// No description provided for @signInExpired.
   ///

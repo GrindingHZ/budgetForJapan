@@ -11,7 +11,7 @@ void main() {
       l,
       const AuthException(
         AuthError.failed,
-        'oauth_not_completed,sign_in:-,sign_up:missing_requirements',
+        'sign_up:missing_requirements,missing:username',
       ),
     );
     expect(text, startsWith(l.signInErrorFailed));

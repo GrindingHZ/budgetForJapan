@@ -16,7 +16,7 @@ abstract final class AccountRules {
     return t.isNotEmpty && t.length <= AppConstants.displayNameMax;
   }
 
-  /// BR-ACC-04 default: the first name from Google, else the email part
+  /// BR-ACC-04 default: the first name on the account, else the email part
   /// before @, cut to 40 characters.
   static String defaultDisplayName({String? firstName, String? email}) {
     final first = firstName?.trim() ?? '';
