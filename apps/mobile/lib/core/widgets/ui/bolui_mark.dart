@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 
-/// The BoLui pocket mark in one colour: the launcher vector's path data
-/// (docs/design/brand/bolui_mark.svg), painted synchronously.
+/// The BoLui mark in one colour: a lowercase "b" whose bowl is an empty coin
+/// (bô lui, "no money"). Same path as docs/design/brand/bolui_mark.svg and
+/// the launcher vector, painted synchronously.
 class BoLuiMark extends StatelessWidget {
   const BoLuiMark({super.key, this.size = 32, this.color});
 
-  /// Width; the mark is 16 × 15.
+  /// Height; the mark is 17 × 19.
   final double size;
 
   /// Defaults to the primary colour.
@@ -22,7 +23,7 @@ class BoLuiMark extends StatelessWidget {
     )?.appTitle,
     image: true,
     child: CustomPaint(
-      size: Size(size, size * 15 / 16),
+      size: Size(size * 17 / 19, size),
       painter: _MarkPainter(color ?? _primary(context)),
     ),
   );
@@ -37,30 +38,26 @@ class _MarkPainter extends CustomPainter {
 
   final Color color;
 
-  // ic_launcher_foreground.xml: M5,4h14a1,1 0,0 1,1 1v6a8,8 0,0 1,-16 0V5
-  // a1,1 0,0 1,1 -1z M8,9l4,4 4,-4 -1.4,-1.4L12,10.2 9.4,7.6z (evenOdd),
-  // shifted by (-4, -4).
+  // bolui_mark.svg, shifted by (-3.5, -2.5): a stem with a round top, and a
+  // ring of radius 7 around a hole of radius 3.
   static final _path = Path()
     ..fillType = PathFillType.evenOdd
-    ..moveTo(1, 0)
-    ..lineTo(15, 0)
-    ..arcToPoint(const Offset(16, 1), radius: const Radius.circular(1))
-    ..lineTo(16, 7)
-    ..arcToPoint(const Offset(0, 7), radius: const Radius.circular(8))
-    ..lineTo(0, 1)
-    ..arcToPoint(const Offset(1, 0), radius: const Radius.circular(1))
+    ..moveTo(0, 2.25)
+    ..arcToPoint(const Offset(4.5, 2.25), radius: const Radius.circular(2.25))
+    ..lineTo(4.5, 7.6699)
+    ..arcToPoint(
+      const Offset(4.5, 16.3301),
+      radius: const Radius.circular(7),
+      largeArc: true,
+    )
+    ..lineTo(4.5, 19)
+    ..lineTo(0, 19)
     ..close()
-    ..moveTo(4, 5)
-    ..lineTo(8, 9)
-    ..lineTo(12, 5)
-    ..lineTo(10.6, 3.6)
-    ..lineTo(8, 6.2)
-    ..lineTo(5.4, 3.6)
-    ..close();
+    ..addOval(Rect.fromCircle(center: const Offset(10, 12), radius: 3));
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 16);
+    canvas.scale(size.height / 19);
     canvas.drawPath(_path, Paint()..color = color);
   }
 
@@ -88,7 +85,7 @@ class BoLuiLogo extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           BoLuiMark(size: height, color: color ?? c.fgPrimary),
-          SizedBox(width: height * 0.3),
+          SizedBox(width: height * 0.25),
           _Wordmark(height: height, color: color ?? c.fg),
         ],
       ),

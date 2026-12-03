@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- BoLui launcher mark: a white pocket with the stitch cut out, inside the 66dp safe zone. -->
+<!-- BoLui launcher mark: a white "b" whose bowl is an empty coin, inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:translateX="30" android:translateY="30" android:scaleX="2" android:scaleY="2">
+    <group android:translateX="27.6" android:translateY="27.6" android:scaleX="2.2" android:scaleY="2.2">
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"
-            android:pathData="M5,4h14a1,1 0,0 1,1 1v6a8,8 0,0 1,-16 0V5a1,1 0,0 1,1 -1zM8,9l4,4 4,-4 -1.4,-1.4L12,10.2 9.4,7.6z" />
+            android:pathData="M3.5,4.75a2.25,2.25 0,0 1,4.5 0V10.17A7,7 0,1 1,8 18.83V21.5H3.5zM10.5,14.5a3,3 0,1 0,6 0a3,3 0,1 0,-6 0z" />
     </group>
 </vector>
