@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bolui/core/router/routes.dart';
 import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/features/capture/data/services/payment_apps.dart';
+import 'package:bolui/features/onboarding/domain/onboarding_rules.dart';
 import 'package:bolui/features/payments/presentation/screens/activity_screen.dart';
 import 'package:bolui/features/payments/presentation/screens/add_payment_screen.dart';
 import 'package:bolui/features/payments/presentation/screens/payment_detail_screen.dart';
@@ -75,6 +78,26 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Jaya Grocer'), findsNothing);
       expect(find.text('ZUS COFFEE'), findsOneWidget);
+    });
+
+    appTest('Plan → Categorise clears the search text left in the box', (
+      tester,
+      app,
+    ) async {
+      await app.prefs.setBool(OnboardingKeys.done, true);
+      await app.prefs.setBool(PaymentApps.chosenKey, true);
+      await seedPayment(app.db, 'a', name: 'Jaya Grocer', categoryId: null);
+      final router = await app.pumpRouter(tester, location: '/activity');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('activity-search')), 'zus');
+      await tester.pumpAndSettle();
+      router.go(Routes.activityUncategorized(2026, 11, 1));
+      await tester.pumpAndSettle();
+      final box = tester.widget<TextField>(
+        find.byKey(const Key('activity-search')),
+      );
+      expect(box.controller!.text, isEmpty);
+      expect(find.text('Jaya Grocer'), findsOneWidget);
     });
   });
 
