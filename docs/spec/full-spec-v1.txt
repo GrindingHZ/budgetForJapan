@@ -1149,7 +1149,7 @@ if (res.stop_reason === 'refusal' || !res.parsed_output) return null;   // → 5
 
 14.2 Insight summary (Claude Opus)
 TR-AI-09  Model claude-opus-5-5 (AI_INSIGHT_MODEL), output_config.effort = "medium", max_tokens = 16000. Schema: { summary: string, factIdsUsed: string[] }. Prompt in Appendix B.2.
-TR-AI-10  The monthly job sends all users’ requests as one Message Batch (client.messages.batches.create; half the price, results within 24 h), custom_id = insight:<userId>:<YYYY-MM>. It polls processing_status every 5 minutes until ended, then reads results by `custom_id`, never by position.
+TR-AI-10  The monthly job sends all users’ requests as one Message Batch (client.messages.batches.create; half the price, results within 24 h), custom_id = insight_<userId>_<YYYYMM> (the Batch API allows only letters, digits, _ and -). It polls processing_status every 5 minutes until ended, then reads results by `custom_id`, never by position.
 TR-AI-11  A failed, refused, expired or invalid batch result gets one direct retry with client.messages.parse on the same model, adding a message listing the validation problems. That retry uses server-side refusal fallbacks (fallbacks: "default", beta server-side-fallback-2026-07-01; batches do not accept this parameter). If the retry fails validation too, the template summary is stored (summary_source = template).
 14.3 Insight validation (no sloppy AI)
 TR-AI-12  validateSummary(summary, factIdsUsed, facts) in insights/validate.rules.ts returns a list of problems; an empty list means pass. The checks:
