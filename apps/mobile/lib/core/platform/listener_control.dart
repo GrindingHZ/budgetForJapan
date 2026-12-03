@@ -67,6 +67,7 @@ class LoggedNotification {
     required this.event,
     required this.disposition,
     required this.detail,
+    this.key,
   });
 
   factory LoggedNotification.fromMap(Map<Object?, Object?> m) =>
@@ -82,6 +83,7 @@ class LoggedNotification {
           m['disposition']! as String,
         ),
         detail: m['detail'] as String?,
+        key: m['key'] as String?,
       );
 
   final String id;
@@ -93,6 +95,9 @@ class LoggedNotification {
   final CaptureEvent event;
   final NotificationDisposition disposition;
   final String? detail;
+
+  /// The Android notification key (null for rows the app wrote itself).
+  final String? key;
 }
 
 /// The connection state of the native listener.

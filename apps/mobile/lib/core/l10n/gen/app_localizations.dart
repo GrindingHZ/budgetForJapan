@@ -1036,6 +1036,12 @@ abstract class AppLocalizations {
   /// **'Info'**
   String get dispInfo;
 
+  /// No description provided for @dispSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as a payment'**
+  String get dispSaved;
+
   /// No description provided for @itIsAPayment.
   ///
   /// In en, this message translates to:

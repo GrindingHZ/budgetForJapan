@@ -6,6 +6,7 @@ import '../../../../core/di/providers.dart';
 import '../../../../core/di/repositories.dart';
 import '../../../../core/platform/capture_host.dart';
 import '../../../../core/platform/listener_control.dart';
+import '../../domain/repositories/pending_payment_repository.dart';
 import '../../domain/usecases/force_capture.dart';
 
 /// Which rows of the log show (Koban LogFilter). Waiting: the text became a card.
@@ -17,15 +18,19 @@ bool _skipped(NotificationDisposition d) =>
     d != NotificationDisposition.pending &&
     d != NotificationDisposition.infoOnly;
 
-/// The rows that [f] lets through (Koban filterLog).
+/// The rows that [f] lets through (Koban filterLog). A card already saved or
+/// dropped ([outcomes] by row id) no longer waits.
 List<LoggedNotification> filterLog(
   List<LoggedNotification> rows,
-  LogFilter f,
-) => switch (f) {
+  LogFilter f, {
+  Map<String, CardOutcome> outcomes = const {},
+}) => switch (f) {
   LogFilter.all => rows,
   LogFilter.waiting => [
     for (final n in rows)
-      if (n.disposition == NotificationDisposition.waiting) n,
+      if (n.disposition == NotificationDisposition.waiting &&
+          !outcomes.containsKey(n.id))
+        n,
   ],
   LogFilter.notPayment => [
     for (final n in rows)
@@ -51,6 +56,7 @@ class NotificationLogState {
     this.rows,
     this.filter = LogFilter.all,
     this.forced = const {},
+    this.outcomes = const {},
   });
 
   /// Newest first. Null until the first read.
@@ -60,16 +66,23 @@ class NotificationLogState {
   /// Rows that got a card on this visit.
   final Set<String> forced;
 
-  List<LoggedNotification> get shown => filterLog(rows ?? const [], filter);
+  /// By row id: what became of a card that waited (saved, "Not a payment").
+  /// The row's disposition still says waiting; this is the newer word.
+  final Map<String, CardOutcome> outcomes;
+
+  List<LoggedNotification> get shown =>
+      filterLog(rows ?? const [], filter, outcomes: outcomes);
 
   NotificationLogState copyWith({
     List<LoggedNotification>? rows,
     LogFilter? filter,
     Set<String>? forced,
+    Map<String, CardOutcome>? outcomes,
   }) => NotificationLogState(
     rows: rows ?? this.rows,
     filter: filter ?? this.filter,
     forced: forced ?? this.forced,
+    outcomes: outcomes ?? this.outcomes,
   );
 }
 
@@ -95,8 +108,9 @@ class NotificationLogController extends Notifier<NotificationLogState> {
     _reading = true;
     try {
       final rows = await _listener.recentNotifications();
+      final outcomes = await _outcomes(rows);
       // The log may have closed during the read.
-      if (ref.mounted) state = state.copyWith(rows: rows);
+      if (ref.mounted) state = state.copyWith(rows: rows, outcomes: outcomes);
     } catch (_) {
       if (ref.mounted && state.rows == null) {
         state = state.copyWith(rows: const []);
@@ -104,6 +118,24 @@ class NotificationLogController extends Notifier<NotificationLogState> {
     } finally {
       _reading = false;
     }
+  }
+
+  /// The native log keeps "waiting" after the card is saved or dropped in
+  /// Check payments: the phone's data tells what became of it.
+  Future<Map<String, CardOutcome>> _outcomes(
+    List<LoggedNotification> rows,
+  ) async {
+    final pending = ref.read(pendingPaymentRepositoryProvider);
+    final out = <String, CardOutcome>{};
+    for (final r in rows) {
+      final key = r.key;
+      if (r.disposition != NotificationDisposition.waiting || key == null) {
+        continue;
+      }
+      final o = await pending.outcomeOf(key, r.postTime);
+      if (o != null) out[r.id] = o;
+    }
+    return out;
   }
 
   void setFilter(LogFilter f) => state = state.copyWith(filter: f);
