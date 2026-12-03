@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../domain/entities/app_notification.dart';
 import '../../domain/repositories/notifications_repository.dart';
+import 'notification_texts.dart';
 
 /// [LocalNotifier] over flutter_local_notifications. Works in the UI isolate
 /// and in the workmanager isolate; [onTap] gets the route of a tapped
@@ -61,11 +62,12 @@ class PluginLocalNotifier implements LocalNotifier {
         AppLocalizations.supportedLocales,
       ),
     );
+    final texts = notificationTexts(n, l);
     try {
       await _plugin.show(
-        id: n.id.hashCode & 0x7fffffff,
-        title: n.title,
-        body: n.body,
+        id: notificationId(n.id),
+        title: texts.title,
+        body: texts.body,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             channelId,

@@ -1858,6 +1858,90 @@ abstract class AppLocalizations {
   /// **'Friends and groups'**
   String get notifChannelSocial;
 
+  /// No description provided for @notifTitleFriendRequestReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'New friend request'**
+  String get notifTitleFriendRequestReceived;
+
+  /// No description provided for @notifTitleFriendRequestAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request accepted'**
+  String get notifTitleFriendRequestAccepted;
+
+  /// No description provided for @notifTitleJoinRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to join your group'**
+  String get notifTitleJoinRequest;
+
+  /// No description provided for @notifTitleJoinApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined a group'**
+  String get notifTitleJoinApproved;
+
+  /// No description provided for @notifTitleNewPost.
+  ///
+  /// In en, this message translates to:
+  /// **'New post'**
+  String get notifTitleNewPost;
+
+  /// No description provided for @notifTitleReaction.
+  ///
+  /// In en, this message translates to:
+  /// **'New reaction'**
+  String get notifTitleReaction;
+
+  /// No description provided for @notifTitleInsightReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly summary ready'**
+  String get notifTitleInsightReady;
+
+  /// No description provided for @notifBodyFriendRequestReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone wants to be friends'**
+  String get notifBodyFriendRequestReceived;
+
+  /// No description provided for @notifBodyFriendRequestAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone accepted your friend request'**
+  String get notifBodyFriendRequestAccepted;
+
+  /// No description provided for @notifBodyJoinRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone asked to join a group you own'**
+  String get notifBodyJoinRequest;
+
+  /// No description provided for @notifBodyJoinApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request to join a group was approved'**
+  String get notifBodyJoinApproved;
+
+  /// No description provided for @notifBodyNewPost.
+  ///
+  /// In en, this message translates to:
+  /// **'A friend shared a payment'**
+  String get notifBodyNewPost;
+
+  /// No description provided for @notifBodyReaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone reacted to your post'**
+  String get notifBodyReaction;
+
+  /// No description provided for @notifBodyInsightReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your summary of last month is ready'**
+  String get notifBodyInsightReady;
+
   /// No description provided for @updateInstalled.
   ///
   /// In en, this message translates to:

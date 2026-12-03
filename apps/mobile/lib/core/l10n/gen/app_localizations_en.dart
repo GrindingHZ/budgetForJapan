@@ -982,6 +982,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifChannelSocial => 'Friends and groups';
 
   @override
+  String get notifTitleFriendRequestReceived => 'New friend request';
+
+  @override
+  String get notifTitleFriendRequestAccepted => 'Friend request accepted';
+
+  @override
+  String get notifTitleJoinRequest => 'Request to join your group';
+
+  @override
+  String get notifTitleJoinApproved => 'You joined a group';
+
+  @override
+  String get notifTitleNewPost => 'New post';
+
+  @override
+  String get notifTitleReaction => 'New reaction';
+
+  @override
+  String get notifTitleInsightReady => 'Monthly summary ready';
+
+  @override
+  String get notifBodyFriendRequestReceived => 'Someone wants to be friends';
+
+  @override
+  String get notifBodyFriendRequestAccepted =>
+      'Someone accepted your friend request';
+
+  @override
+  String get notifBodyJoinRequest => 'Someone asked to join a group you own';
+
+  @override
+  String get notifBodyJoinApproved =>
+      'Your request to join a group was approved';
+
+  @override
+  String get notifBodyNewPost => 'A friend shared a payment';
+
+  @override
+  String get notifBodyReaction => 'Someone reacted to your post';
+
+  @override
+  String get notifBodyInsightReady => 'Your summary of last month is ready';
+
+  @override
   String updateInstalled(String version, String code) {
     return 'Installed: $version ($code)';
   }

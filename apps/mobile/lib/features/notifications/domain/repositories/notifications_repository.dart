@@ -11,6 +11,14 @@ abstract interface class NotificationsRepository {
   Future<void> saveCursor(String userId, String cursor);
 
   Future<void> clearCursor();
+
+  /// Ids already shown in this install (any user), newest last. Sign-out
+  /// clears the cursor, so the next sign-in fetches the last 24 hours again;
+  /// these keep that from showing the same notification twice. A data clear
+  /// wipes them with the cursor, and the 24 hours are shown again.
+  Future<Set<String>> shownIds();
+
+  Future<void> markShown(String id);
 }
 
 /// Shows a notification on the phone.
