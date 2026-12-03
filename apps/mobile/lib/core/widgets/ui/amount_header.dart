@@ -11,6 +11,7 @@ class AmountHeader extends StatelessWidget {
     this.label,
     this.delta,
     this.deltaPositive,
+    this.deltaIcon,
     this.trailing,
   });
 
@@ -22,6 +23,10 @@ class AmountHeader extends StatelessWidget {
 
   /// true = green up arrow, false = red down arrow, null = muted, no arrow.
   final bool? deltaPositive;
+
+  /// Replaces the arrow implied by [deltaPositive] (e.g. spending more is
+  /// red but still goes up).
+  final IconData? deltaIcon;
 
   /// e.g. a [CircleIconButton] to collapse the balance.
   final Widget? trailing;
@@ -48,11 +53,12 @@ class AmountHeader extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (deltaPositive != null) ...[
+                    if (deltaIcon != null || deltaPositive != null) ...[
                       Icon(
-                        deltaPositive!
-                            ? PhosphorIconsBold.arrowUpRight
-                            : PhosphorIconsBold.arrowDownRight,
+                        deltaIcon ??
+                            (deltaPositive!
+                                ? PhosphorIconsBold.arrowUpRight
+                                : PhosphorIconsBold.arrowDownRight),
                         size: AppSize.iconS - 2,
                         color: deltaColor,
                       ),
