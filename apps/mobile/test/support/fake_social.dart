@@ -453,6 +453,9 @@ class SocialFakes {
   final uploader = FakeUploader();
   final pusher = FakePusher();
   final links = MemoryPostLinks();
+
+  /// A real link store instead of [links] (its writes can race).
+  PostLinksRepository? storedLinks;
   final shared = <String>[];
   String? me = 'me';
   bool online = true;
@@ -466,7 +469,7 @@ class SocialFakes {
     postsRepositoryProvider.overrideWithValue(posts),
     photoUploaderProvider.overrideWithValue(uploader),
     paymentPusherProvider.overrideWithValue(pusher),
-    postLinksRepositoryProvider.overrideWithValue(links),
+    postLinksRepositoryProvider.overrideWithValue(storedLinks ?? links),
     textShareProvider.overrideWithValue((t) async => shared.add(t)),
   ];
 }

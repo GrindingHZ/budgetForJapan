@@ -9,6 +9,7 @@ import 'package:bolui/core/theme/app_theme.dart';
 import 'package:bolui/features/feed/presentation/screens/feed_tab.dart';
 import 'package:bolui/features/feed/presentation/screens/post_detail_screen.dart';
 import 'package:bolui/features/feed/presentation/widgets/post_card.dart';
+import 'package:bolui/features/posts/data/datasources/local/post_links_store.dart';
 import 'package:bolui/features/posts/domain/entities/post.dart';
 
 import '../../support/fake_social.dart';
@@ -40,6 +41,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('social-sign-in')), findsOneWidget);
     expect(s.posts.calls, isEmpty);
+  });
+
+  appTest('BR-PST-05 the feed remembers the payment of each of my posts', (
+    tester,
+    app,
+  ) async {
+    final links = s.storedLinks = PrefsPostLinks(app.prefs);
+    s.posts.feedPages[null] = FeedPage([
+      for (var i = 1; i <= 4; i++)
+        post('p$i', isMine: true, paymentId: 'pay-$i'),
+    ], null);
+    await app.pump(tester, feed(), extra: s.overrides);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('post-p1')), findsOneWidget);
+    for (var i = 1; i <= 4; i++) {
+      expect(await links.postIdsOf('pay-$i'), ['p$i']);
+    }
   });
 
   appTest('an empty feed says how to get posts', (tester, app) async {
