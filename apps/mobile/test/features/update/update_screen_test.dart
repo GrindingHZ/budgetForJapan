@@ -39,7 +39,7 @@ void main() {
     expect(find.text('BoLui 0.7.0 is ready to install.'), findsOneWidget);
     expect(find.text('Fixes'), findsOneWidget);
     expect(find.byKey(const Key('update-download')), findsOneWidget);
-    expect(find.text('Installed: 0.1.0 (6)'), findsOneWidget);
+    expect(find.text('Version 0.1.0 (6)'), findsOneWidget);
   });
 
   appTest('nothing newer: up to date', (tester, app) async {

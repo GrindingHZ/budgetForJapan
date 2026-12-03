@@ -36,11 +36,15 @@ void main() {
     expect(find.byKey(const Key('me-sign-in')), findsOneWidget);
     expect(find.text('Insights'), findsOneWidget);
     expect(find.byKey(const Key('me-settings')), findsOneWidget);
+    // One way in: no gear next to the Settings row.
+    expect(find.byKey(const Key('me-settings-action')), findsNothing);
+    expect(find.byKey(const Key('me-stat-payments')), findsOneWidget);
     expect(find.text('Payment apps'), findsNothing);
     for (final t in _technical) {
       expect(find.text(t), findsNothing);
     }
-    await tester.tap(find.byKey(const Key('me-settings-action')));
+    await tester.ensureVisible(find.byKey(const Key('me-settings')));
+    await tester.tap(find.byKey(const Key('me-settings')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('settings-payments')), findsOneWidget);
   });

@@ -67,3 +67,9 @@ final installedVersionProvider = FutureProvider.autoDispose<(String, int)>((
   }
   return (name, code);
 });
+
+/// When the last check ran (ms), 0 = never; re-read whenever the state moves.
+final updateLastCheckProvider = FutureProvider.autoDispose<int>((ref) {
+  ref.watch(updateStateProvider);
+  return UpdateCheckStore(ref.watch(prefsProvider)).lastCheck();
+});

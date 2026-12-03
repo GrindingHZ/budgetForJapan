@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../../core/di/providers.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/utils/date_labels.dart';
 import '../../../../core/widgets/ui/ui.dart';
 import '../../domain/entities/update_state.dart';
 import '../providers/update_providers.dart';
@@ -52,18 +54,37 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
     final state = ref.watch(updateStateProvider);
     final upgrade = ref.watch(upgradeRequiredProvider);
     final installed = ref.watch(installedVersionProvider).value;
+    final lastCheck = ref.watch(updateLastCheckProvider).value;
 
-    Widget checkButton({bool primary = false}) => primary
-        ? PrimaryButton(
-            key: const Key('update-check'),
-            label: l.updateCheckNow,
-            onPressed: () => repo.check(manual: true),
-          )
-        : SecondaryButton(
-            key: const Key('update-check'),
-            label: l.updateCheckNow,
-            onPressed: () => repo.check(manual: true),
-          );
+    Widget checkButton({bool busy = false}) => PrimaryButton(
+      key: const Key('update-check'),
+      label: l.updateCheckNow,
+      loading: busy,
+      onPressed: repo.enabled && !busy ? () => repo.check(manual: true) : null,
+    );
+
+    final (String status, StatusTone tone, Key? statusKey) = switch (state) {
+      _ when !repo.enabled => (
+        l.updateStatusNoSource,
+        StatusTone.neutral,
+        null,
+      ),
+      UpdateIdle() => (l.updateStatusNotChecked, StatusTone.neutral, null),
+      UpdateChecking() => (
+        l.updateChecking,
+        StatusTone.neutral,
+        const Key('update-checking'),
+      ),
+      UpdateUpToDate() => (
+        l.updateStatusUpToDate,
+        StatusTone.positive,
+        const Key('update-up-to-date'),
+      ),
+      UpdateAvailable() ||
+      UpdateDownloading() ||
+      UpdateInstalling() => (l.updateAvailableTitle, StatusTone.primary, null),
+      UpdateFailed() => (l.updateStatusFailed, StatusTone.negative, null),
+    };
     Widget hero(Widget media, String title, {Key? key, String? body}) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -90,35 +111,15 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
             style: AppText.body.copyWith(color: c.fgMuted),
           ),
         ],
-        const <Widget>[],
+        [checkButton()],
       ),
-      UpdateIdle() => (const <Widget>[], [checkButton(primary: true)]),
-      UpdateChecking() => (
-        [
-          hero(
-            const SizedBox.square(
-              dimension: 56,
-              child: Padding(
-                padding: EdgeInsets.all(AppSpace.s12),
-                child: CircularProgressIndicator(strokeWidth: 3),
-              ),
-            ),
-            l.updateChecking,
-            key: const Key('update-checking'),
-          ),
-        ],
-        const <Widget>[],
-      ),
+      UpdateIdle() => (const <Widget>[], [checkButton()]),
+      UpdateChecking() => (const <Widget>[], [checkButton(busy: true)]),
       UpdateUpToDate() => (
         [
-          hero(
-            IconCircle.category(
-              PhosphorIconsRegular.checkCircle,
-              tint: c.fgPositive,
-              size: 56,
-            ),
+          Text(
             l.updateUpToDate,
-            key: const Key('update-up-to-date'),
+            style: AppText.body.copyWith(color: c.fgMuted),
           ),
         ],
         [checkButton()],
@@ -231,19 +232,35 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                 padding: const EdgeInsets.only(bottom: AppSpace.s24),
                 children: [
                   LargeTitle(l.settingsUpdates),
-                  if (installed != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.gutter,
-                      ),
-                      child: Text(
-                        l.updateInstalled(installed.$1, '${installed.$2}'),
-                        key: const Key('update-installed'),
-                        style: AppText.money(
-                          AppText.body,
-                        ).copyWith(color: c.fgMuted),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.gutter,
+                    ),
+                    child: _VersionCard(
+                      version: installed == null
+                          ? null
+                          : l.updateInstalled(installed.$1, '${installed.$2}'),
+                      status: StatusPill(
+                        key: statusKey,
+                        label: status,
+                        tone: tone,
                       ),
                     ),
+                  ),
+                  const SizedBox(height: AppSpace.s8),
+                  ListCell(
+                    key: const Key('update-last-check'),
+                    media: const IconCircle(PhosphorIconsRegular.clock),
+                    title: l.updateLastChecked,
+                    value: lastCheck == null
+                        ? null
+                        : lastCheck == 0
+                        ? l.updateNever
+                        : DateLabels.dayTime(
+                            lastCheck,
+                            now: ref.watch(clockProvider).now(),
+                          ),
+                  ),
                   if (upgrade)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
@@ -280,7 +297,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                         ),
                       ),
                     ),
-                  const SizedBox(height: AppSpace.s32),
+                  const SizedBox(height: AppSpace.s16),
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpace.gutter,
@@ -309,6 +326,56 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The installed app: its mark, name, version and where updates stand.
+class _VersionCard extends StatelessWidget {
+  const _VersionCard({required this.version, required this.status});
+
+  final String? version;
+  final Widget status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    return AppCard(
+      style: AppCardStyle.filled,
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: c.bgPrimary,
+              borderRadius: BorderRadius.circular(AppRadius.r12),
+            ),
+            child: BoLuiMark(size: 28, color: c.fgOnPrimary),
+          ),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.appTitle, style: AppText.headline.copyWith(color: c.fg)),
+                if (version != null)
+                  Text(
+                    version!,
+                    key: const Key('update-installed'),
+                    style: AppText.money(
+                      AppText.label2,
+                    ).copyWith(color: c.fgMuted),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpace.s8),
+          Flexible(child: status),
+        ],
       ),
     );
   }
