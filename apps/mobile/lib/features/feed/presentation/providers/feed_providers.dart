@@ -58,12 +58,16 @@ class FeedController extends AsyncNotifier<FeedState> {
   /// post?" question works for posts made before this install too.
   void _remember(List<Post> posts) {
     final links = ref.read(postLinksRepositoryProvider);
-    for (final p in posts) {
-      final paymentId = p.paymentId;
-      if (p.isMine && paymentId != null) {
-        links.add(paymentId, p.id).ignore();
+    // One at a time: each add reads and rewrites the whole stored map, so
+    // adds run side by side would keep only the last.
+    Future<void> addAll() async {
+      for (final p in posts) {
+        final paymentId = p.paymentId;
+        if (p.isMine && paymentId != null) await links.add(paymentId, p.id);
       }
     }
+
+    addAll().ignore();
   }
 
   /// Pull to refresh. Fresh counts replace the optimistic reactions.
