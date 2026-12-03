@@ -35,8 +35,56 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
   String _note = '';
   int? _paidAt;
   bool _saving = false;
+  bool _discarded = false;
 
   static final _time = DateFormat('HH:mm', 'en_US');
+
+  bool get _dirty =>
+      _amount.isNotEmpty ||
+      _shop.isNotEmpty ||
+      _note.isNotEmpty ||
+      _categoryId != null;
+
+  Future<void> _confirmDiscard() async {
+    final l = context.l10n;
+    final discard = await showAppBottomSheet<bool>(
+      context: context,
+      title: l.addPaymentDiscardTitle,
+      builder: (sheet) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l.addPaymentDiscardBody,
+              style: AppText.body.copyWith(color: sheet.colors.fgMuted),
+            ),
+            const SizedBox(height: AppSpace.s24),
+            SecondaryButton(
+              key: const Key('add-discard-confirm'),
+              label: l.addPaymentDiscard,
+              destructive: true,
+              onPressed: () => Navigator.pop(sheet, true),
+            ),
+            const SizedBox(height: AppSpace.s4),
+            TertiaryButton(
+              key: const Key('add-discard-keep'),
+              label: l.addPaymentKeepEditing,
+              expand: true,
+              onPressed: () => Navigator.pop(sheet, false),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (discard == true && mounted) {
+      setState(() => _discarded = true);
+      // PopScope reads canPop from the next build.
+      await WidgetsBinding.instance.endOfFrame;
+      if (mounted) await Navigator.of(context).maybePop();
+    }
+  }
 
   Future<void> _save() async {
     final amount = AmountInput.toAmount(_amount);
@@ -61,7 +109,8 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
       context.l10n.paymentAdded,
       icon: PhosphorIconsFill.checkCircle,
     );
-    await Navigator.of(context).maybePop();
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) await Navigator.of(context).maybePop();
   }
 
   Future<void> _pickCategory() async {
@@ -132,123 +181,127 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
     final now = ref.watch(clockProvider).now();
     final paidAt = _paidAt ?? now.millisecondsSinceEpoch;
     final amount = AmountInput.toAmount(_amount);
-    return Scaffold(
-      appBar: AppTopBar(
-        action: TopBarPill(
-          key: const Key('add-datetime'),
-          icon: PhosphorIconsRegular.calendarBlank,
-          label: _dateLabel(paidAt, now),
-          dropdown: true,
-          onTap: () => _pickDate(paidAt),
+    return PopScope(
+      canPop: !_dirty || _saving || _discarded,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmDiscard();
+      },
+      child: Scaffold(
+        // The keypad is the input: a sheet's keyboard must not squash the page.
+        resizeToAvoidBottomInset: false,
+        appBar: AppTopBar(
+          action: TopBarPill(
+            key: const Key('add-datetime'),
+            icon: PhosphorIconsRegular.calendarBlank,
+            label: _dateLabel(paidAt, now),
+            dropdown: true,
+            onTap: () => _pickDate(paidAt),
+          ),
         ),
-      ),
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(top: AppSpace.s8),
-                children: [
-                  Center(
-                    child: SegmentedTabs<PaymentType>(
-                      key: const Key('add-type'),
-                      segments: {
-                        PaymentType.spent: l.spent,
-                        PaymentType.received: l.received,
-                      },
-                      selected: _type,
-                      onChanged: (t) => setState(() {
-                        if (_type != t) _categoryId = null;
-                        _type = t;
-                      }),
+        body: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.only(top: AppSpace.s8),
+                  children: [
+                    Center(
+                      child: SegmentedTabs<PaymentType>(
+                        key: const Key('add-type'),
+                        segments: {
+                          PaymentType.spent: l.spent,
+                          PaymentType.received: l.received,
+                        },
+                        selected: _type,
+                        onChanged: (t) => setState(() {
+                          if (_type != t) _categoryId = null;
+                          _type = t;
+                        }),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpace.s24),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.gutter,
-                    ),
-                    child: SizedBox(
-                      height: 88,
-                      child: Center(
-                        child: BigAmount(
-                          key: const Key('add-amount'),
-                          amount: _amount,
-                          currency: 'RM',
-                          showCursor: true,
+                    const SizedBox(height: AppSpace.s24),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.s32,
+                      ),
+                      child: SizedBox(
+                        height: 88,
+                        child: Center(
+                          child: BigAmount(
+                            key: const Key('add-amount'),
+                            amount: _amount,
+                            currency: 'RM',
+                            showCursor: true,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpace.s4),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        _type == PaymentType.received
-                            ? PhosphorIconsRegular.arrowDownLeft
-                            : PhosphorIconsRegular.money,
-                        size: AppSize.iconS,
-                        color: c.fgPrimary,
-                      ),
-                      const SizedBox(width: AppSpace.s6),
-                      Text(
-                        _type == PaymentType.received
-                            ? l.addPaymentCashIn
-                            : l.addPaymentCashOut,
-                        style: AppText.label1.copyWith(color: c.fgPrimary),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpace.s16),
-                  ListCell.navigation(
-                    key: const Key('add-shop'),
-                    media: const IconCircle(PhosphorIconsRegular.storefront),
-                    title: _shop.isEmpty ? l.shopHint : _shop,
-                    description: l.fieldShop,
-                    onTap: _editShop,
-                  ),
-                  ListCell.navigation(
-                    key: const Key('add-category'),
-                    media: CategoryIcon(category: category),
-                    title: category?.name ?? l.uncategorized,
-                    description: l.fieldCategory,
-                    onTap: _pickCategory,
-                  ),
-                  ListCell.navigation(
-                    key: const Key('add-note'),
-                    media: const IconCircle(PhosphorIconsRegular.notePencil),
-                    title: _note.isEmpty ? l.noteHint : _note,
-                    description: l.fieldNote,
-                    onTap: _editNote,
-                  ),
-                ],
+                    const SizedBox(height: AppSpace.s4),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          PhosphorIconsRegular.pencilSimpleLine,
+                          size: AppSize.iconS,
+                          color: c.fgMuted,
+                        ),
+                        const SizedBox(width: AppSpace.s6),
+                        Text(
+                          l.addPaymentByHand,
+                          style: AppText.label2.copyWith(color: c.fgMuted),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpace.s16),
+                    ListCell.navigation(
+                      key: const Key('add-shop'),
+                      media: const IconCircle(PhosphorIconsRegular.storefront),
+                      title: _shop.isEmpty ? l.shopHint : _shop,
+                      description: l.fieldShop,
+                      onTap: _editShop,
+                    ),
+                    ListCell.navigation(
+                      key: const Key('add-category'),
+                      media: CategoryIcon(category: category),
+                      title: category?.name ?? l.uncategorized,
+                      description: l.fieldCategory,
+                      onTap: _pickCategory,
+                    ),
+                    ListCell.navigation(
+                      key: const Key('add-note'),
+                      media: const IconCircle(PhosphorIconsRegular.notePencil),
+                      title: _note.isEmpty ? l.noteHint : _note,
+                      description: l.fieldNote,
+                      onTap: _editNote,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.gutter,
-                AppSpace.s8,
-                AppSpace.gutter,
-                AppSpace.s4,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.gutter,
+                  AppSpace.s8,
+                  AppSpace.gutter,
+                  AppSpace.s4,
+                ),
+                child: PrimaryButton(
+                  key: const Key('add-save'),
+                  label: l.savePayment,
+                  loading: _saving,
+                  onPressed: amount == null || _saving ? null : _save,
+                ),
               ),
-              child: PrimaryButton(
-                key: const Key('add-save'),
-                label: l.savePayment,
-                loading: _saving,
-                onPressed: amount == null || _saving ? null : _save,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
+                child: NumberPad(
+                  keyHeight: 60,
+                  onKey: (k) =>
+                      setState(() => _amount = AmountInput.press(_amount, k)),
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
-              child: NumberPad(
-                keyHeight: 60,
-                onKey: (k) =>
-                    setState(() => _amount = AmountInput.press(_amount, k)),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

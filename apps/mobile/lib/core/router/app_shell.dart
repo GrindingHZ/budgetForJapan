@@ -17,46 +17,66 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final home = shell.currentIndex == 0;
     return AppLifecycleGate(
-      child: Scaffold(
-        body: shell,
-        bottomNavigationBar: AppNavigationBar(
-          key: const Key('nav-bar'),
-          selectedIndex: shell.currentIndex,
-          onSelected: (i) =>
-              shell.goBranch(i, initialLocation: i == shell.currentIndex),
-          items: [
-            AppNavItem(
-              key: const Key('nav-home'),
-              icon: PhosphorIconsRegular.house,
-              selectedIcon: PhosphorIconsFill.house,
-              label: l.navHome,
-            ),
-            AppNavItem(
-              key: const Key('nav-activity'),
-              icon: PhosphorIconsRegular.receipt,
-              selectedIcon: PhosphorIconsFill.receipt,
-              label: l.navActivity,
-            ),
-            AppNavItem(
-              key: const Key('nav-plan'),
-              icon: PhosphorIconsRegular.chartPieSlice,
-              selectedIcon: PhosphorIconsFill.chartPieSlice,
-              label: l.navPlan,
-            ),
-            AppNavItem(
-              key: const Key('nav-social'),
-              icon: PhosphorIconsRegular.usersThree,
-              selectedIcon: PhosphorIconsFill.usersThree,
-              label: l.navSocial,
-            ),
-            AppNavItem(
-              key: const Key('nav-me'),
-              icon: PhosphorIconsRegular.userCircle,
-              selectedIcon: PhosphorIconsFill.userCircle,
-              label: l.navMe,
-            ),
-          ],
+      // Back on another tab goes Home first; only Home leaves the app.
+      child: PopScope(
+        canPop: home,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && !home) shell.goBranch(0);
+        },
+        child: Scaffold(
+          // A tab's own navigator reports "nothing to pop" after the shell
+          // did; off Home the shell still handles Back, so say so (Android
+          // otherwise closes the app without asking Flutter).
+          body: NotificationListener<NavigationNotification>(
+            onNotification: (n) {
+              if (home || n.canHandlePop) return false;
+              const NavigationNotification(
+                canHandlePop: true,
+              ).dispatch(context);
+              return true;
+            },
+            child: shell,
+          ),
+          bottomNavigationBar: AppNavigationBar(
+            key: const Key('nav-bar'),
+            selectedIndex: shell.currentIndex,
+            onSelected: (i) =>
+                shell.goBranch(i, initialLocation: i == shell.currentIndex),
+            items: [
+              AppNavItem(
+                key: const Key('nav-home'),
+                icon: PhosphorIconsRegular.house,
+                selectedIcon: PhosphorIconsFill.house,
+                label: l.navHome,
+              ),
+              AppNavItem(
+                key: const Key('nav-activity'),
+                icon: PhosphorIconsRegular.receipt,
+                selectedIcon: PhosphorIconsFill.receipt,
+                label: l.navActivity,
+              ),
+              AppNavItem(
+                key: const Key('nav-plan'),
+                icon: PhosphorIconsRegular.chartPieSlice,
+                selectedIcon: PhosphorIconsFill.chartPieSlice,
+                label: l.navPlan,
+              ),
+              AppNavItem(
+                key: const Key('nav-social'),
+                icon: PhosphorIconsRegular.usersThree,
+                selectedIcon: PhosphorIconsFill.usersThree,
+                label: l.navSocial,
+              ),
+              AppNavItem(
+                key: const Key('nav-me'),
+                icon: PhosphorIconsRegular.userCircle,
+                selectedIcon: PhosphorIconsFill.userCircle,
+                label: l.navMe,
+              ),
+            ],
+          ),
         ),
       ),
     );

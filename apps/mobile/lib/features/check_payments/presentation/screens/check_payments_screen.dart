@@ -70,6 +70,13 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
       SnackBar(
         persist: false,
         key: const Key('undo-snack'),
+        // Over the swipe hint, never over Not a payment / Save.
+        margin: const EdgeInsets.fromLTRB(
+          AppSpace.gutter,
+          0,
+          AppSpace.gutter,
+          AppSize.control + AppSpace.s16 + AppSpace.s12 + AppSpace.s4,
+        ),
         content: Row(
           children: [
             Icon(
@@ -237,6 +244,8 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
     final canClose = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
 
     return Scaffold(
+      // Text is typed in sheets, which lift themselves over the keyboard.
+      resizeToAvoidBottomInset: false,
       appBar: AppTopBar(
         nav: canClose ? TopBarNav.close : TopBarNav.none,
         title: l.checkPaymentsTitle,
@@ -437,7 +446,8 @@ class _Progress extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.pill),
               child: TweenAnimationBuilder<double>(
-                tween: Tween(end: total == 0 ? 0 : index / total),
+                // Fills with the cards done, so it is full only when all are.
+                tween: Tween(end: total == 0 ? 0 : (index - 1) / total),
                 duration: AppMotion.moderate3,
                 curve: AppMotion.global,
                 builder: (context, v, _) => LinearProgressIndicator(

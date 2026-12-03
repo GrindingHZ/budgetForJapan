@@ -26,6 +26,8 @@ class MyAccountsScreen extends ConsumerWidget {
     final c = context.colors;
     final async = ref.watch(myAccountsProvider);
     return Scaffold(
+      // Text is typed in sheets, which lift themselves over the keyboard.
+      resizeToAvoidBottomInset: false,
       appBar: const AppTopBar(),
       body: SafeArea(
         top: false,

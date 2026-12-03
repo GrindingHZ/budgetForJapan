@@ -48,7 +48,8 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: totals, matching: find.text('+ RM 0.00')),
+        // Nothing received: neutral, no plus sign.
+        find.descendant(of: totals, matching: find.text('RM 0.00')),
         findsOneWidget,
       );
       final zus = tester.getTopLeft(find.text('ZUS COFFEE')).dy;
@@ -283,5 +284,46 @@ void main() {
         expect(p.dedupKey, 'manual:${p.id}');
       },
     );
+
+    appTest('Back with a typed amount asks before discarding it', (
+      tester,
+      app,
+    ) async {
+      Future<void> settle() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+      }
+
+      await app.prefs.setBool(OnboardingKeys.done, true);
+      await app.prefs.setBool(PaymentApps.chosenKey, true);
+      final router = await app.pumpRouter(tester);
+      await tester.pumpAndSettle();
+      // Nothing typed: Back just closes.
+      router.push(Routes.addPayment);
+      await settle();
+      await tester.binding.handlePopRoute();
+      await settle();
+      expect(find.byKey(const Key('add-save')), findsNothing);
+
+      router.push(Routes.addPayment);
+      await settle();
+      await tester.tap(find.byKey(const Key('numpad-5')));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await settle();
+      expect(find.text('Discard this payment?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('add-discard-keep')));
+      await settle();
+      expect(find.byKey(const Key('add-save')), findsOneWidget);
+      expect(find.text('5'), findsWidgets);
+
+      await tester.tap(find.byTooltip('Back'));
+      await settle();
+      await tester.tap(find.byKey(const Key('add-discard-confirm')));
+      await settle();
+      expect(find.byKey(const Key('add-save')), findsNothing);
+      expect(await app.db.select(app.db.payments).get(), isEmpty);
+    });
   });
 }
