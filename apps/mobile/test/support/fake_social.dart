@@ -432,6 +432,9 @@ class MemoryPostLinks implements PostLinksRepository {
   Future<void> removePayment(String paymentId) async => map.remove(paymentId);
 
   @override
+  Future<void> clear() async => map.clear();
+
+  @override
   Future<void> removePost(String postId) async {
     for (final l in map.values) {
       l.remove(postId);

@@ -2,9 +2,11 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bolui/core/database/app_database.dart';
 import 'package:bolui/core/utils/clock.dart';
+import 'package:bolui/features/sync/data/datasources/local/sync_local_store.dart';
 import 'package:bolui/features/sync/domain/usecases/sync_engine.dart';
 
 import '../../support/fake_sync_server.dart';
+import '../../support/seed.dart';
 import '../../support/sync_phone.dart';
 
 void main() {
@@ -394,6 +396,51 @@ void main() {
       expect(await a.db.select(a.db.categories).get(), isNotEmpty);
     },
   );
+
+  test('Remove also drops the waiting cards, dropped log, cached suggestions '
+      'and post links of the previous account (BR-ACC-07)', () async {
+    var linksCleared = false;
+    final local = DriftLocalAccountData(
+      a.db,
+      clock: a.clock,
+      ids: a.ids,
+      alsoRemove: [() async => linksCleared = true],
+    );
+    await seedCard(a.db, 'w1');
+    expect(await local.hasData(), isTrue);
+    await a.db
+        .into(a.db.droppedNotifications)
+        .insert(
+          DroppedNotificationsCompanion.insert(dedupKey: 'd1', droppedAt: 1),
+        );
+    await a.db
+        .into(a.db.suggestionCache)
+        .insert(
+          SuggestionCacheCompanion.insert(
+            counterpartyKey: 'zus',
+            type: 'spent',
+            fetchedAt: 1,
+          ),
+        );
+    await a.db
+        .into(a.db.suggestionLookupQueue)
+        .insert(
+          SuggestionLookupQueueCompanion.insert(
+            counterpartyKey: 'zus',
+            type: 'spent',
+            enqueuedAt: 1,
+          ),
+        );
+
+    await local.removeAll();
+
+    expect(await a.db.select(a.db.pendingPayments).get(), isEmpty);
+    expect(await a.db.select(a.db.droppedNotifications).get(), isEmpty);
+    expect(await a.db.select(a.db.suggestionCache).get(), isEmpty);
+    expect(await a.db.select(a.db.suggestionLookupQueue).get(), isEmpty);
+    expect(linksCleared, isTrue);
+    expect(await local.hasData(), isFalse);
+  });
 
   test('a run asked for during a run makes one more run after it', () async {
     await a.savePayment('p1');

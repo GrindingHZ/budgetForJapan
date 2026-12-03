@@ -59,6 +59,9 @@ abstract interface class PostLinksRepository {
   Future<void> removePost(String postId);
 
   Future<void> removePayment(String paymentId);
+
+  /// Forgets every link (BR-ACC-07 "Remove").
+  Future<void> clear();
 }
 
 /// Pushes the outbox now (sync engine). True when the push ran without error.

@@ -53,11 +53,14 @@ abstract interface class SyncStore {
 
 /// The local data an account change touches (BR-ACC-06/07).
 abstract interface class LocalAccountData {
-  /// Payments, custom categories, settings or outbox rows on the phone.
+  /// Payments, waiting payments, custom categories, settings or outbox rows
+  /// on the phone.
   Future<bool> hasData();
 
-  /// "Remove": deletes the synced data and starts from the defaults.
-  /// Waiting payments and the notification log stay (they are never synced).
+  /// "Remove": deletes everything of the previous account (payments, waiting
+  /// payments, dropped notifications, categories, settings, outbox, cached
+  /// suggestions, post links) and starts from the defaults. Device settings
+  /// (payment apps, permissions, developer options) stay.
   Future<void> removeAll();
 
   /// "Keep and merge" into another account: every local record is queued
