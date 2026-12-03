@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, In } from 'typeorm';
 import { sqlIsoMicros } from '../../common/pagination/cursor';
 import { returningCount } from '../../database/raw-result';
 import { PostAudience } from './entities/post-audience.entity';
@@ -25,13 +25,15 @@ export interface PostRow {
   cursor_ts: string;
   author_username: string | null;
   author_display_name: string;
+  author_avatar_key: string | null;
 }
 
 const POST_COLUMNS = `p.id, p.author_id, p.payment_id, p.amount::text AS amount, p.currency, p.type,
   p.counterparty_name, p.category_name, p.category_canonical_id, p.color_hex,
   to_char(p.paid_on, 'YYYY-MM-DD') AS paid_on, p.caption, p.photo_key, p.created_at,
   ${sqlIsoMicros('p.created_at')} AS cursor_ts,
-  u.username AS author_username, u.display_name AS author_display_name`;
+  u.username AS author_username, u.display_name AS author_display_name,
+  u.avatar_key AS author_avatar_key`;
 
 /** BR-FRD-04: the viewer ($1) and the author blocked each other in neither direction. */
 const NOT_BLOCKED = `NOT EXISTS (SELECT 1 FROM blocks b
@@ -80,6 +82,12 @@ export class PostsRepository {
     return this.m().find(PostAudience, { where: { postId } });
   }
 
+  /** The audiences of several posts in one query (a page of my posts). */
+  listAudiencesOf(postIds: string[]): Promise<PostAudience[]> {
+    if (postIds.length === 0) return Promise.resolve([]);
+    return this.m().find(PostAudience, { where: { postId: In(postIds) } });
+  }
+
   /** Soft delete (BR-PST-05): gone for everyone; the photo key is cleared with the photo. */
   async softDelete(postId: string, now: Date): Promise<void> {
     await this.m().update(Post, { id: postId }, { deletedAt: now, photoKey: null });
@@ -120,6 +128,26 @@ export class PostsRepository {
         ORDER BY p.created_at DESC, p.id DESC
         LIMIT $4`,
       [viewerId, cursor?.t ?? null, cursor?.i ?? null, limit],
+    );
+  }
+
+  /**
+   * GET /v1/me/posts: the author's own live posts, newest first, paged like the feed by
+   * (created_at desc, id desc). Only the author's rows are read, so no audience join is needed.
+   */
+  myPostsPage(
+    authorId: string,
+    cursor: { t: string; i: string } | null,
+    limit: number,
+  ): Promise<PostRow[]> {
+    return this.m().query(
+      `SELECT ${POST_COLUMNS}
+         FROM posts p JOIN users u ON u.id = p.author_id
+        WHERE p.author_id = $1 AND p.deleted_at IS NULL
+          AND ($2::timestamptz IS NULL OR (p.created_at, p.id) < ($2::timestamptz, $3::uuid))
+        ORDER BY p.created_at DESC, p.id DESC
+        LIMIT $4`,
+      [authorId, cursor?.t ?? null, cursor?.i ?? null, limit],
     );
   }
 
@@ -208,13 +236,14 @@ export class PostsRepository {
       user_id: string;
       username: string | null;
       display_name: string;
+      avatar_key: string | null;
       kind: ReactionKind;
       updated_at: Date;
       cursor_ts: string;
     }[]
   > {
     return this.m().query(
-      `SELECT r.user_id, u.username, u.display_name, r.kind, r.updated_at,
+      `SELECT r.user_id, u.username, u.display_name, u.avatar_key, r.kind, r.updated_at,
               ${sqlIsoMicros('r.updated_at')} AS cursor_ts
          FROM reactions r JOIN users u ON u.id = r.user_id
         WHERE r.post_id = $2 AND u.status = 'active' AND ${REACTOR_NOT_BLOCKED}

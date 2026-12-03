@@ -1,3 +1,5 @@
+import { MediaService } from '../../media/media.service';
+import { InMemoryObjectStorage } from '../../media/object-storage';
 import { NotificationsService } from '../../notifications/notifications.service';
 import { User } from '../../users/entities/user.entity';
 import { Group } from '../entities/group.entity';
@@ -161,7 +163,12 @@ describe('GroupsService', () => {
       memberIds: jest.fn().mockResolvedValue(['o', 'k']),
     } as unknown as jest.Mocked<GroupsRepository>;
     notifications = { notify: jest.fn() } as unknown as jest.Mocked<NotificationsService>;
-    svc = new GroupsService(repo, notifications, { now: () => NOW });
+    svc = new GroupsService(
+      repo,
+      notifications,
+      { now: () => NOW },
+      new MediaService(new InMemoryObjectStorage()),
+    );
   });
 
   it('creates a group with the creator as owner and member (BR-GRP-01/02)', async () => {
@@ -335,6 +342,7 @@ describe('GroupsService', () => {
         user_id: 'k',
         username: null,
         display_name: 'Kev',
+        avatar_key: null,
       },
     ]);
     const page = await svc.listJoinRequests('o', 'g1', undefined);

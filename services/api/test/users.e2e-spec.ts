@@ -75,7 +75,7 @@ describe('Users and account deletion', () => {
       .get(`/v1/users/search?username=${target.toUpperCase()}`)
       .expect(200);
     expect(found.body).toEqual({
-      items: [{ id: tgt.body.id, username: target, displayName: target }],
+      items: [{ id: tgt.body.id, username: target, displayName: target, avatarUrl: null }],
       nextCursor: null,
     });
     const partial = await api(app, searcher)
@@ -173,6 +173,8 @@ describe('Users and account deletion', () => {
     const storage = app.get<ObjectStorage, InMemoryObjectStorage>(ObjectStorage);
     storage.objects.add(`posts/${owner.id}/a.jpg`);
     storage.objects.add(`posts/${member.id}/b.jpg`);
+    storage.objects.add(`avatars/${owner.id}/c.jpg`);
+    storage.objects.add(`avatars/${member.id}/d.jpg`);
 
     const res = await api(app, owner.username).delete('/v1/me').expect(202);
     expect(res.body.status).toBe('deleting');
@@ -205,7 +207,9 @@ describe('Users and account deletion', () => {
     expect(await ds.query(`SELECT 1 FROM groups WHERE id = $1`, [g2.id])).toHaveLength(0);
     const crowd = await app.get(CrowdDirectoryService).lookup([{ key, type: 'spent' }]);
     expect(crowd.get(`spent:${key}`)?.voters).toBe(0);
-    expect([...storage.objects]).toEqual([`posts/${member.id}/b.jpg`]);
+    expect([...storage.objects].sort()).toEqual(
+      [`avatars/${member.id}/d.jpg`, `posts/${member.id}/b.jpg`].sort(),
+    );
     // A dev user has no Clerk account to delete.
     expect(app.get<ClerkGateway, FakeClerkGateway>(ClerkGateway).deleted).not.toContain(
       `dev_${owner.username}`,

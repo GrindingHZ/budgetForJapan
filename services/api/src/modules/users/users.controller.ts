@@ -1,11 +1,12 @@
-import { Body, Controller, Delete, Get, HttpCode, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Patch, Put, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiAcceptedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser } from '../../common/auth/auth.decorators';
+import { CurrentUser, RequiresProfile } from '../../common/auth/auth.decorators';
 import { ApiAuthed, ApiErrors } from '../../common/dto/api-docs.decorators';
 import {
   AccountDeletionDto,
   FriendCodeDto,
   MeDto,
+  SetAvatarDto,
   UpdateMeDto,
   UsernameAvailabilityDto,
   UsernameAvailableQueryDto,
@@ -32,8 +33,37 @@ export class UsersController {
   @Get('me')
   @ApiOperation({ operationId: 'getMe', summary: 'Profile, consent and username state' })
   @ApiOkResponse({ type: MeDto })
-  getMe(@CurrentUser() user: User): MeDto {
+  getMe(@CurrentUser() user: User): Promise<MeDto> {
     return this.users.toMe(user);
+  }
+
+  @Put('me/avatar')
+  @RequiresProfile()
+  @ApiOperation({
+    operationId: 'setAvatar',
+    summary:
+      'Use an uploaded photo (POST /v1/media/avatar) as the profile photo; the old one is deleted',
+  })
+  @ApiOkResponse({ type: MeDto })
+  @ApiErrors(
+    { status: 400, codes: 'VALIDATION_FAILED (not your upload, not uploaded, not JPEG/PNG)' },
+    { status: 403, codes: 'CONSENT_REQUIRED, USERNAME_REQUIRED' },
+    { status: 413, codes: 'PAYLOAD_TOO_LARGE (over 5 MB)' },
+  )
+  setAvatar(@CurrentUser() user: User, @Body() dto: SetAvatarDto): Promise<MeDto> {
+    return this.users.setAvatar(user, dto.photoKey);
+  }
+
+  @Delete('me/avatar')
+  @RequiresProfile()
+  @ApiOperation({
+    operationId: 'removeAvatar',
+    summary: 'Remove the profile photo (back to initials); the photo is deleted. Idempotent',
+  })
+  @ApiOkResponse({ type: MeDto })
+  @ApiErrors({ status: 403, codes: 'CONSENT_REQUIRED, USERNAME_REQUIRED' })
+  removeAvatar(@CurrentUser() user: User): Promise<MeDto> {
+    return this.users.removeAvatar(user);
   }
 
   @Patch('me')

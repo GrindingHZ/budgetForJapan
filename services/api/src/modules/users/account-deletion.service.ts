@@ -21,7 +21,8 @@ export interface DeletionReport {
  * cascade reaches them) and deletes the user row; every other table cascades from users:
  * posts (+ audiences and others' reactions on them), the user's reactions, friendships, friend
  * requests both ways, blocks both ways, group memberships, join requests, removed notices,
- * notification inbox, settings and insights. Post photos live under posts/{userId}/ in S3.
+ * notification inbox, settings and insights. Post photos live under posts/{userId}/ in S3,
+ * profile photos under avatars/{userId}/.
  */
 @Injectable()
 export class AccountDeletionService {
@@ -51,7 +52,9 @@ export class AccountDeletionService {
   }
 
   async deleteAccount(user: User): Promise<DeletionReport> {
-    const objectsDeleted = await this.storage.deletePrefix(`posts/${user.id}/`);
+    const objectsDeleted =
+      (await this.storage.deletePrefix(`posts/${user.id}/`)) +
+      (await this.storage.deletePrefix(`avatars/${user.id}/`));
     if (!user.clerkUserId.startsWith('dev_')) await this.clerk.deleteUser(user.clerkUserId);
     const { votesRemoved, handOver } = await this.repo.transaction(async (m) => {
       const handOver = await this.groups.handOverOwnedGroups(user.id, m);

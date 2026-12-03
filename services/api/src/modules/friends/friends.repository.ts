@@ -12,6 +12,7 @@ export interface PersonRow {
   user_id: string;
   username: string | null;
   display_name: string;
+  avatar_key: string | null;
 }
 
 export interface RequestRow extends PersonRow {
@@ -192,7 +193,7 @@ export class FriendsRepository {
     const other = direction === 'in' ? 'from_user_id' : 'to_user_id';
     return this.m().query(
       `SELECT r.id, r.status, r.created_at, ${sqlIsoMicros('r.created_at')} AS cursor_ts,
-              u.id AS user_id, u.username, u.display_name
+              u.id AS user_id, u.username, u.display_name, u.avatar_key
          FROM friend_requests r JOIN users u ON u.id = r.${other}
         WHERE r.${mine} = $1 AND r.status = 'pending' AND r.created_at > $2
           AND u.status = 'active'
@@ -210,7 +211,7 @@ export class FriendsRepository {
     limit: number,
   ): Promise<FriendRow[]> {
     return this.m().query(
-      `SELECT u.id AS user_id, u.username, u.display_name, f.created_at AS since
+      `SELECT u.id AS user_id, u.username, u.display_name, u.avatar_key, f.created_at AS since
          FROM friendships f
          JOIN users u ON u.id = CASE WHEN f.user_a_id = $1 THEN f.user_b_id ELSE f.user_a_id END
         WHERE (f.user_a_id = $1 OR f.user_b_id = $1) AND u.status = 'active'
@@ -227,7 +228,7 @@ export class FriendsRepository {
     limit: number,
   ): Promise<BlockRow[]> {
     return this.m().query(
-      `SELECT u.id AS user_id, u.username, u.display_name, b.created_at AS blocked_at,
+      `SELECT u.id AS user_id, u.username, u.display_name, u.avatar_key, b.created_at AS blocked_at,
               ${sqlIsoMicros('b.created_at')} AS cursor_ts
          FROM blocks b JOIN users u ON u.id = b.blocked_id
         WHERE b.blocker_id = $1

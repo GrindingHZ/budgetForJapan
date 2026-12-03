@@ -1,3 +1,5 @@
+import { MediaService } from '../../media/media.service';
+import { InMemoryObjectStorage } from '../../media/object-storage';
 import { GroupsService } from '../../groups/groups.service';
 import { LeaderboardRepository } from '../leaderboard.repository';
 import { LeaderboardService } from '../leaderboard.service';
@@ -11,9 +13,30 @@ describe('LeaderboardService (section 8, spec 13.7)', () => {
   beforeEach(() => {
     repo = {
       monthlyTotals: jest.fn().mockResolvedValue([
-        { id: 'a', username: 'amy', display_name: 'Amy', ranked: true, total: '100.00' },
-        { id: 'b', username: null, display_name: 'Bob', ranked: true, total: '50.5' },
-        { id: 'c', username: 'cy', display_name: 'Cy', ranked: false, total: '0' },
+        {
+          id: 'a',
+          username: 'amy',
+          display_name: 'Amy',
+          avatar_key: null,
+          ranked: true,
+          total: '100.00',
+        },
+        {
+          id: 'b',
+          username: null,
+          display_name: 'Bob',
+          avatar_key: null,
+          ranked: true,
+          total: '50.5',
+        },
+        {
+          id: 'c',
+          username: 'cy',
+          display_name: 'Cy',
+          avatar_key: null,
+          ranked: false,
+          total: '0',
+        },
       ]),
     } as unknown as jest.Mocked<LeaderboardRepository>;
     groups = {
@@ -23,7 +46,12 @@ describe('LeaderboardService (section 8, spec 13.7)', () => {
         { id: 'g2', name: 'Two' },
       ]),
     } as unknown as jest.Mocked<GroupsService>;
-    svc = new LeaderboardService(repo, groups, { now: () => NOW });
+    svc = new LeaderboardService(
+      repo,
+      groups,
+      { now: () => NOW },
+      new MediaService(new InMemoryObjectStorage()),
+    );
   });
 
   it('defaults to the current MYT month and Total; uses MYT bounds', async () => {
@@ -67,11 +95,32 @@ describe('LeaderboardService (section 8, spec 13.7)', () => {
   it('ranksForUser: Total-tab rank in every group (insights F10)', async () => {
     repo.monthlyTotals
       .mockResolvedValueOnce([
-        { id: 'a', username: 'amy', display_name: 'Amy', ranked: true, total: '10.00' },
-        { id: 'b', username: 'bob', display_name: 'Bob', ranked: true, total: '5.00' },
+        {
+          id: 'a',
+          username: 'amy',
+          display_name: 'Amy',
+          avatar_key: null,
+          ranked: true,
+          total: '10.00',
+        },
+        {
+          id: 'b',
+          username: 'bob',
+          display_name: 'Bob',
+          avatar_key: null,
+          ranked: true,
+          total: '5.00',
+        },
       ])
       .mockResolvedValueOnce([
-        { id: 'a', username: 'amy', display_name: 'Amy', ranked: false, total: '0' },
+        {
+          id: 'a',
+          username: 'amy',
+          display_name: 'Amy',
+          avatar_key: null,
+          ranked: false,
+          total: '0',
+        },
       ]);
     expect(await svc.ranksForUser('a', '2026-10')).toEqual([
       { groupId: 'g1', groupName: 'Crew', rank: 2, memberCount: 2 },

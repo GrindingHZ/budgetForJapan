@@ -20,6 +20,7 @@ export interface MemberRow {
   user_id: string;
   username: string | null;
   display_name: string;
+  avatar_key: string | null;
   joined_at: Date;
 }
 
@@ -33,6 +34,7 @@ export interface JoinRequestRow {
   user_id: string;
   username: string | null;
   display_name: string;
+  avatar_key: string | null;
 }
 
 @Injectable()
@@ -152,7 +154,7 @@ export class GroupsRepository {
   /** Members with their public profile (users being deleted are left out). */
   listMembersWithProfile(groupId: string): Promise<MemberRow[]> {
     return this.m().query(
-      `SELECT u.id AS user_id, u.username, u.display_name, gm.joined_at
+      `SELECT u.id AS user_id, u.username, u.display_name, u.avatar_key, gm.joined_at
          FROM group_members gm JOIN users u ON u.id = gm.user_id
         WHERE gm.group_id = $1 AND u.status = 'active'
         ORDER BY gm.joined_at ASC, u.id ASC`,
@@ -163,7 +165,8 @@ export class GroupsRepository {
   /** Public profile of one user (join request rows of non-members). */
   async findProfile(userId: string): Promise<MemberRow | null> {
     const rows: MemberRow[] = await this.m().query(
-      `SELECT id AS user_id, username, display_name, created_at AS joined_at FROM users WHERE id = $1`,
+      `SELECT id AS user_id, username, display_name, avatar_key, created_at AS joined_at
+         FROM users WHERE id = $1`,
       [userId],
     );
     return rows[0] ?? null;
@@ -204,7 +207,7 @@ export class GroupsRepository {
     return this.m().query(
       `SELECT r.id, r.group_id, r.status, r.created_at, r.expires_at,
               ${sqlIsoMicros('r.created_at')} AS cursor_ts,
-              u.id AS user_id, u.username, u.display_name
+              u.id AS user_id, u.username, u.display_name, u.avatar_key
          FROM join_requests r JOIN users u ON u.id = r.user_id
         WHERE r.group_id = $1 AND r.status = 'pending' AND r.expires_at > $2
           AND u.status = 'active'

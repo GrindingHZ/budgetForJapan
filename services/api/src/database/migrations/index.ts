@@ -4,6 +4,7 @@ import { RowLevelSecurity1764633600000 } from './1764633600000-RowLevelSecurity'
 import { NotificationInbox1764720000000 } from './1764720000000-NotificationInbox';
 import { FewerCategories1764806400000 } from './1764806400000-FewerCategories';
 import { DropAiCategoryCache1764892800000 } from './1764892800000-DropAiCategoryCache';
+import { UserAvatars1764979200000 } from './1764979200000-UserAvatars';
 
 /** Ordered list of migrations (explicit, so dist and ts-node behave the same). */
 export const MIGRATIONS = [
@@ -13,4 +14,5 @@ export const MIGRATIONS = [
   NotificationInbox1764720000000,
   FewerCategories1764806400000,
   DropAiCategoryCache1764892800000,
+  UserAvatars1764979200000,
 ];

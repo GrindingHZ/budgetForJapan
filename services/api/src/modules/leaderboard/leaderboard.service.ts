@@ -3,6 +3,7 @@ import { AppError } from '../../common/errors/app-error';
 import { Clock } from '../../common/time/clock';
 import { isValidMonth, mytMonthOf, mytMonthRange } from '../../common/time/time.rules';
 import { GroupsService } from '../groups/groups.service';
+import { MediaService } from '../media/media.service';
 import { LeaderboardDto } from './dto/leaderboard.dto';
 import { LeaderboardRepository } from './leaderboard.repository';
 import {
@@ -29,6 +30,7 @@ export class LeaderboardService {
     private readonly repo: LeaderboardRepository,
     private readonly groups: GroupsService,
     private readonly clock: Clock,
+    private readonly media: MediaService,
   ) {}
 
   /** GET /v1/groups/{id}/leaderboard?month&tab: members only, 404 otherwise (TC-LB-08). */
@@ -51,13 +53,20 @@ export class LeaderboardService {
       isCurrentMonth: m === current,
       tab,
       tabs: leaderboardTabs(),
-      entries: entries.map((e) => ({
-        user: { id: e.userId, username: e.username ?? '', displayName: e.displayName },
-        rank: e.rank,
-        ranked: e.ranked,
-        total: e.total,
-        isMe: e.userId === userId,
-      })),
+      entries: await Promise.all(
+        entries.map(async (e) => ({
+          user: {
+            id: e.userId,
+            username: e.username ?? '',
+            displayName: e.displayName,
+            avatarUrl: await this.media.avatarUrl(e.avatarKey),
+          },
+          rank: e.rank,
+          ranked: e.ranked,
+          total: e.total,
+          isMe: e.userId === userId,
+        })),
+      ),
     };
   }
 
@@ -87,6 +96,7 @@ export class LeaderboardService {
         userId: r.id,
         username: r.username,
         displayName: r.display_name,
+        avatarKey: r.avatar_key,
         ranked: r.ranked,
         total: r.total,
       })),

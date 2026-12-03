@@ -16,6 +16,7 @@ export interface CleanupReport {
   pushThrottlesPurged: number;
   notificationsPurged: number;
   orphanPhotosDeleted: number;
+  orphanAvatarsDeleted: number;
 }
 
 /** cleanup-daily, 03:00 MYT (spec 13.10). */
@@ -43,6 +44,11 @@ export class CleanupService {
       orphanPhotosDeleted: await this.media.deleteOrphanPhotos(
         new Date(now.getTime() - ORPHAN_PHOTO_HOURS * 3_600_000),
         (keys) => this.repo.referencedPhotoKeys(keys),
+      ),
+      // An avatar upload never saved with PUT /v1/me/avatar, or one whose delete failed.
+      orphanAvatarsDeleted: await this.media.deleteOrphanAvatars(
+        new Date(now.getTime() - ORPHAN_PHOTO_HOURS * 3_600_000),
+        (keys) => this.repo.referencedAvatarKeys(keys),
       ),
     };
   }
