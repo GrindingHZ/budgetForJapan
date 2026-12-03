@@ -6,6 +6,7 @@ import '../utils/app_names.dart';
 import '../utils/periods.dart';
 import 'providers.dart';
 import 'repositories.dart';
+import 'session.dart' show appResumesProvider;
 
 export 'session.dart' show sessionUserIdProvider;
 
@@ -37,8 +38,15 @@ class TrackingStatus {
   bool get isTracking => accessGranted && connected;
 }
 
-/// Read again with `ref.invalidate(trackingStatusProvider)` (app resume).
+/// Read again on every app resume (back from the notification-access
+/// settings, also while onboarding shows instead of the shell) and with
+/// `ref.invalidate(trackingStatusProvider)`.
 final trackingStatusProvider = FutureProvider<TrackingStatus>((ref) async {
+  final resumes = ref.watch(appResumesProvider);
+  if (resumes != null) {
+    final sub = resumes().listen((_) => ref.invalidateSelf());
+    ref.onDispose(sub.cancel);
+  }
   final ListenerControl listener = ref.watch(listenerControlProvider);
   final granted = await listener.isAccessGranted();
   final connected = granted && await listener.isConnected();
