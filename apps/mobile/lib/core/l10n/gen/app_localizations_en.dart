@@ -2773,4 +2773,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errPhotoUpload =>
       'The photo couldn\'t be uploaded. Try again, or remove it and post without a photo.';
+
+  @override
+  String monthToNow(String start) {
+    return '$start – Now';
+  }
 }

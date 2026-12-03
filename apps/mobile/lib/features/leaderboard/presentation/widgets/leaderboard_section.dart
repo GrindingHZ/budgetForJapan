@@ -6,8 +6,9 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/di/providers.dart';
+import '../../../../core/utils/date_labels.dart';
 import '../../../../core/utils/money.dart';
-import '../../../../core/utils/periods.dart';
 import '../../../../core/widgets/social_errors.dart';
 import '../../../../core/widgets/ui/ui.dart';
 import '../../../../core/widgets/user_avatar.dart';
@@ -52,7 +53,12 @@ class _LeaderboardSectionState extends ConsumerState<LeaderboardSection> {
     final board = ref.watch(leaderboardProvider(query));
     final value = board.value;
     if (value != null) _tabs = LeaderboardViewModel.tabs(value);
-    final monthLabel = MonthNav.label(picked.month);
+    final monthLabel = picked.isCurrent
+        ? l.monthToNow(DateLabels.monthStart(picked.month))
+        : DateLabels.monthName(
+            picked.month,
+            now: ref.watch(clockProvider).now(),
+          );
 
     return Column(
       key: const Key('leaderboard'),
@@ -93,10 +99,7 @@ class _LeaderboardSectionState extends ConsumerState<LeaderboardSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                picked.isCurrent ? l.leaderboardSoFar(monthLabel) : monthLabel,
-                style: AppText.label1.copyWith(color: c.fg),
-              ),
+              Text(monthLabel, style: AppText.label1.copyWith(color: c.fg)),
               if (value?.isCurrentMonth ?? false)
                 Text(
                   l.leaderboardSoFarHint,

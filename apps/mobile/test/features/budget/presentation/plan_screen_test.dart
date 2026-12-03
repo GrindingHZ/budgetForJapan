@@ -67,7 +67,7 @@ void main() {
       await workedExample(app);
       await app.pump(tester, const PlanScreen());
       await tester.pumpAndSettle();
-      expect(find.text('November 2026 so far'), findsOneWidget);
+      expect(find.text('1 Nov – Now'), findsOneWidget);
       Finder inside(String key, String text) =>
           find.descendant(of: find.byKey(Key(key)), matching: find.text(text));
       // The hero: what is left of the income, a tap for what was spent.
@@ -167,28 +167,28 @@ void main() {
     },
   );
 
-  appTest('the month switcher shows past months without "so far" and no pace', (
-    tester,
-    app,
-  ) async {
-    await workedExample(app);
-    await app.pump(tester, const PlanScreen());
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('plan-month-prev')));
-    await tester.pumpAndSettle();
-    expect(find.text('October 2026'), findsOneWidget);
-    // Nothing in October: the illustrated empty state says so.
-    expect(find.byKey(const Key('plan-empty')), findsOneWidget);
-    expect(find.text('No income recorded this month.'), findsOneWidget);
-    expect(find.byKey(const Key('plan-pace')), findsNothing);
-    await tester.tap(find.byKey(const Key('plan-month-next')));
-    await tester.pumpAndSettle();
-    expect(find.text('November 2026 so far'), findsOneWidget);
-    final next = tester.widget<CircleIconButton>(
-      find.byKey(const Key('plan-month-next')),
-    );
-    expect(next.onPressed, isNull);
-  });
+  appTest(
+    'the month switcher shows past months by name and the current one up to now, with no pace for past months',
+    (tester, app) async {
+      await workedExample(app);
+      await app.pump(tester, const PlanScreen());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('plan-month-prev')));
+      await tester.pumpAndSettle();
+      expect(find.text('October'), findsOneWidget);
+      // Nothing in October: the illustrated empty state says so.
+      expect(find.byKey(const Key('plan-empty')), findsOneWidget);
+      expect(find.text('No income recorded this month.'), findsOneWidget);
+      expect(find.byKey(const Key('plan-pace')), findsNothing);
+      await tester.tap(find.byKey(const Key('plan-month-next')));
+      await tester.pumpAndSettle();
+      expect(find.text('1 Nov – Now'), findsOneWidget);
+      final next = tester.widget<CircleIconButton>(
+        find.byKey(const Key('plan-month-next')),
+      );
+      expect(next.onPressed, isNull);
+    },
+  );
 
   appTest(
     'TC-BUD-07 targets 50/30/30: Save disabled with the message; 60/20/20 saves',
