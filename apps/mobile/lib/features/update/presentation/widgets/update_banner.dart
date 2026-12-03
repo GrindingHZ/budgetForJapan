@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
@@ -52,37 +51,15 @@ class _UpdateBannerState extends ConsumerState<UpdateBanner> {
       _ => null,
     };
     if (update == null) return const SizedBox.shrink();
-    final c = context.colors;
+    final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.s16),
-      child: Material(
-        color: c.bgAlternate,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: InkWell(
-          key: const Key('home-update-banner'),
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          onTap: () => context.pushOnce(Routes.updates),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpace.s16),
-            child: Row(
-              children: [
-                const IconCircle.primary(PhosphorIconsRegular.downloadSimple),
-                const SizedBox(width: AppSpace.s12),
-                Expanded(
-                  child: Text(
-                    context.l10n.updateBanner(update.versionName),
-                    style: AppText.headline.copyWith(color: c.fg),
-                  ),
-                ),
-                Icon(
-                  PhosphorIconsRegular.caretRight,
-                  size: AppSize.iconS + 4,
-                  color: c.fgMuted,
-                ),
-              ],
-            ),
-          ),
-        ),
+      child: PromoCard(
+        key: const Key('home-update-banner'),
+        title: l.updateBanner(update.versionName),
+        actionLabel: l.updateBannerAction,
+        illustration: BoLuiIllustration.update,
+        onAction: () => context.pushOnce(Routes.updates),
       ),
     );
   }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
@@ -37,7 +36,29 @@ import '../../../../core/widgets/page_parts.dart';
   ),
 };
 
-/// Settings → Notifications: one switch per event (BR-PSH-01).
+/// The events under each section title, in the order people think of them.
+List<(String, List<NotificationEvent>)> _sections(AppLocalizations l) => [
+  (
+    l.socialFriends,
+    [
+      NotificationEvent.friendRequestReceived,
+      NotificationEvent.friendRequestAccepted,
+    ],
+  ),
+  (
+    l.socialGroups,
+    [NotificationEvent.joinRequest, NotificationEvent.joinApproved],
+  ),
+  (
+    l.notifPostsSection,
+    [NotificationEvent.newPost, NotificationEvent.reaction],
+  ),
+  (l.insights, [NotificationEvent.insightReady]),
+];
+
+/// Settings → Notifications (BR-PSH-01), as Coinbase's: each event a row
+/// with its muted hint and an inline switch, grouped under bold titles. The
+/// phone's own tracking alert is listed too, always on.
 class NotificationSettingsScreen extends ConsumerWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -61,30 +82,39 @@ class NotificationSettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpace.s40),
         children: [
-          LargeTitle(
-            l.settingsNotifications,
-            body: settings.value == null ? null : l.notifIntro,
-          ),
+          LargeTitle(l.settingsNotifications),
           ...switch (settings) {
             AsyncData(value: final s?) => [
-              const SizedBox(height: AppSpace.s16),
-              for (final e in NotificationEvent.values)
-                ListCell.toggle(
-                  key: Key('notif-${e.wireName}'),
-                  title: notificationEventTexts(l, e).$1,
-                  description: notificationEventTexts(l, e).$2,
-                  value: s.isOn(e),
-                  onChanged: (on) => toggle(e, on),
+              for (final (title, events) in _sections(l)) ...[
+                SectionHeader(title: title),
+                for (final e in events)
+                  ListCell.toggle(
+                    key: Key('notif-${e.wireName}'),
+                    title: notificationEventTexts(l, e).$1,
+                    description: notificationEventTexts(l, e).$2,
+                    value: s.isOn(e),
+                    onChanged: (on) => toggle(e, on),
+                  ),
+              ],
+              SectionHeader(title: l.tsTrackingSection),
+              ListCell(
+                key: const Key('notif-tracking'),
+                title: l.notifTrackingStopped,
+                description: l.notifTrackingStoppedHint,
+                end: Text(
+                  l.notifAlwaysOn,
+                  style: AppText.label2.copyWith(color: c.fgMuted),
                 ),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpace.gutter,
-                  AppSpace.s16,
+                  AppSpace.s24,
                   AppSpace.gutter,
                   0,
                 ),
                 child: Text(
-                  l.notifTrackingNote,
+                  l.notifIntro,
                   style: AppText.legal.copyWith(color: c.fgMuted),
                 ),
               ),
@@ -92,7 +122,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
             AsyncData() => [
               EmptyState(
                 key: const Key('notif-signed-out'),
-                icon: PhosphorIconsRegular.bellSlash,
+                illustration: BoLuiIllustration.pushOptIn,
                 title: l.notifSignedOut,
                 actionLabel: l.accountSignIn,
                 onAction: () => context.pushOnce(Routes.signIn),
@@ -101,7 +131,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
             AsyncError() => [
               EmptyState(
                 key: const Key('notif-error'),
-                icon: PhosphorIconsRegular.warningCircle,
+                illustration: BoLuiIllustration.error,
                 title: l.notifLoadFailed,
                 actionLabel: l.updateTryAgain,
                 onAction: () => ref.invalidate(notificationSettingsProvider),
