@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:bolui/core/error/failure.dart';
 import 'package:bolui/core/router/routes.dart';
 import 'package:bolui/features/capture/data/services/payment_apps.dart';
-import 'package:bolui/features/feed/presentation/screens/my_posts_screen.dart';
+import 'package:bolui/features/feed/presentation/screens/archive_screen.dart';
 import 'package:bolui/features/feed/presentation/screens/post_detail_screen.dart';
 import 'package:bolui/features/feed/presentation/widgets/my_post_row.dart';
 import 'package:bolui/features/onboarding/domain/onboarding_rules.dart';
@@ -29,6 +29,7 @@ void main() {
     String? caption = 'Flat white',
     Map<ReactionKind, int> counts = const {},
     String shop = 'ZUS COFFEE',
+    DateTime? createdAt,
   }) => post(
     id,
     isMine: true,
@@ -38,17 +39,18 @@ void main() {
     caption: caption,
     counts: counts,
     counterpartyName: shop,
+    createdAt: createdAt,
   );
 
   String text(WidgetTester tester, String key) =>
       tester.widget<Text>(find.byKey(Key(key))).data!;
 
-  appTest('BR-ACC-01 signed out: My posts asks to sign in', (
+  appTest('BR-ACC-01 signed out: the archive asks to sign in', (
     tester,
     app,
   ) async {
     s.online = false;
-    await app.pump(tester, const MyPostsScreen(), extra: s.overrides);
+    await app.pump(tester, const ArchiveScreen(), extra: s.overrides);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('social-sign-in')), findsOneWidget);
     expect(s.posts.calls, isEmpty);
@@ -59,7 +61,7 @@ void main() {
     app,
   ) async {
     s.groups.groups['g1'] = groupDetail('g1', name: 'Housemates PJ');
-    s.posts.myPages[null] = FeedPage([
+    s.posts.archivePages[null] = FeedPage([
       mine(
         'p1',
         caption: '\n  Kopi with Aiman\nsecond line',
@@ -72,10 +74,10 @@ void main() {
         audience: const PostAudience(friends: false, groupIds: ['g1']),
       ),
     ], null);
-    await app.pump(tester, const MyPostsScreen(), extra: s.overrides);
+    await app.pump(tester, const ArchiveScreen(), extra: s.overrides);
     await tester.pumpAndSettle();
 
-    expect(find.text('My posts'), findsOneWidget);
+    expect(find.text('Archive'), findsOneWidget);
     expect(find.byType(MyPostRow), findsNWidgets(2));
     expect(text(tester, 'my-post-amount-p1'), 'RM 12.50');
     expect(text(tester, 'my-post-caption-p1'), 'Kopi with Aiman');
@@ -103,38 +105,73 @@ void main() {
     expect(find.textContaining('·'), findsNothing);
   });
 
-  appTest('an empty list says how to share a payment', (tester, app) async {
-    await app.pump(tester, const MyPostsScreen(), extra: s.overrides);
+  appTest('grouped by the month it was shared, with the date and time', (
+    tester,
+    app,
+  ) async {
+    s.posts.archivePages[null] = FeedPage([
+      // 30 Nov 08:30 MYT, 2 Nov 12:00 MYT, then a year before.
+      mine('a', createdAt: DateTime.utc(2026, 11, 30, 0, 30)),
+      mine('b', createdAt: DateTime.utc(2026, 11, 2, 4)),
+      mine('c', createdAt: DateTime.utc(2025, 10, 31, 20)),
+    ], null);
+    await app.pump(tester, const ArchiveScreen(), extra: s.overrides);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('my-posts-empty')), findsOneWidget);
-    expect(find.text('Nothing shared yet'), findsOneWidget);
+    final november = tester.getTopLeft(find.text('November')).dy;
+    final october = tester.getTopLeft(find.text('November 2025')).dy;
+    // 31 Oct 20:00 UTC is 1 Nov 04:00 in Malaysia.
+    expect(find.text('October 2025'), findsNothing);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('my-post-a'))).dy,
+      greaterThan(november),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('my-post-b'))).dy,
+      lessThan(october),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('my-post-c'))).dy,
+      greaterThan(october),
+    );
+    expect(text(tester, 'my-post-date-a'), '30 Nov, 08:30');
+    expect(text(tester, 'my-post-date-c'), '1 Nov 2025, 04:00');
+  });
+
+  appTest('an empty archive says posts move here after 24 hours', (
+    tester,
+    app,
+  ) async {
+    await app.pump(tester, const ArchiveScreen(), extra: s.overrides);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('archive-empty')), findsOneWidget);
+    expect(find.text('Nothing in your archive'), findsOneWidget);
   });
 
   appTest('offline: the feed’s offline picture and Try again', (
     tester,
     app,
   ) async {
-    s.posts.fail['myPosts'] = const NetworkFailure('offline');
-    await app.pump(tester, const MyPostsScreen(), extra: s.overrides);
+    s.posts.fail['archivedPosts'] = const NetworkFailure('offline');
+    await app.pump(tester, const ArchiveScreen(), extra: s.overrides);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('my-posts-error')), findsOneWidget);
+    expect(find.byKey(const Key('archive-error')), findsOneWidget);
     expect(
       find.text('No connection. Try again when you are online.'),
       findsOne,
     );
     s.posts.fail.clear();
-    s.posts.myPages[null] = FeedPage([mine('p1')], null);
+    s.posts.archivePages[null] = FeedPage([mine('p1')], null);
     await tester.tap(find.byKey(const Key('social-retry')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('my-post-p1')), findsOneWidget);
   });
 
   appTest('pages with the cursor like the feed', (tester, app) async {
-    s.posts.myPages[null] = FeedPage([
+    s.posts.archivePages[null] = FeedPage([
       for (var i = 1; i <= 3; i++) mine('p$i'),
     ], 'c1');
-    s.posts.myPages['c1'] = FeedPage([mine('p4', shop: 'Tealive')], null);
-    await app.pump(tester, const MyPostsScreen(), extra: s.overrides);
+    s.posts.archivePages['c1'] = FeedPage([mine('p4', shop: 'Tealive')], null);
+    await app.pump(tester, const ArchiveScreen(), extra: s.overrides);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const Key('my-post-p4')),
@@ -143,15 +180,15 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Tealive'), findsOneWidget);
-    expect(s.posts.calls.where((c) => c == 'myPosts'), hasLength(2));
+    expect(s.posts.calls.where((c) => c == 'archivedPosts'), hasLength(2));
   });
 
   appTest('options → Delete post → confirm sheet → gone from the list', (
     tester,
     app,
   ) async {
-    s.posts.myPages[null] = FeedPage([mine('p1'), mine('p2')], null);
-    await app.pump(tester, const MyPostsScreen(), extra: s.overrides);
+    s.posts.archivePages[null] = FeedPage([mine('p1'), mine('p2')], null);
+    await app.pump(tester, const ArchiveScreen(), extra: s.overrides);
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('my-post-more-p1')));
@@ -177,8 +214,8 @@ void main() {
   });
 
   appTest('swipe left to delete, behind the same confirm', (tester, app) async {
-    s.posts.myPages[null] = FeedPage([mine('p1'), mine('p2')], null);
-    await app.pump(tester, const MyPostsScreen(), extra: s.overrides);
+    s.posts.archivePages[null] = FeedPage([mine('p1'), mine('p2')], null);
+    await app.pump(tester, const ArchiveScreen(), extra: s.overrides);
     await tester.pumpAndSettle();
     await tester.drag(
       find.byKey(const Key('my-post-p2')),
@@ -193,9 +230,9 @@ void main() {
   });
 
   appTest('a failed delete keeps the row and says why', (tester, app) async {
-    s.posts.myPages[null] = FeedPage([mine('p1')], null);
+    s.posts.archivePages[null] = FeedPage([mine('p1')], null);
     s.posts.fail['delete'] = const NetworkFailure('offline');
-    await app.pump(tester, const MyPostsScreen(), extra: s.overrides);
+    await app.pump(tester, const ArchiveScreen(), extra: s.overrides);
     await tester.pumpAndSettle();
     await tester.drag(
       find.byKey(const Key('my-post-p1')),
@@ -211,19 +248,19 @@ void main() {
     );
   });
 
-  appTest('Me → My posts → a post → delete there: the list updates', (
+  appTest('Me → Archive → a post → delete there: the list updates', (
     tester,
     app,
   ) async {
     await existingUser(app);
-    s.posts.myPages[null] = FeedPage([mine('p1'), mine('p2')], null);
+    s.posts.archivePages[null] = FeedPage([mine('p1'), mine('p2')], null);
     s.posts.posts['p1'] = mine('p1');
     await pumpAppRouter(tester, app, location: Routes.me, extra: s.overrides);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('me-my-posts')));
-    await tester.tap(find.byKey(const Key('me-my-posts')));
+    await tester.ensureVisible(find.byKey(const Key('me-archive')));
+    await tester.tap(find.byKey(const Key('me-archive')));
     await tester.pumpAndSettle();
-    expect(find.byType(MyPostsScreen), findsOneWidget);
+    expect(find.byType(ArchiveScreen), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('my-post-p1')));
     await tester.pumpAndSettle();
@@ -233,7 +270,7 @@ void main() {
     await tester.tap(find.byKey(const Key('social-confirm-ok')));
     await tester.pumpAndSettle();
 
-    expect(find.byType(MyPostsScreen), findsOneWidget);
+    expect(find.byType(ArchiveScreen), findsOneWidget);
     expect(s.posts.deleted, ['p1']);
     expect(find.byKey(const Key('my-post-p1')), findsNothing);
     expect(find.byKey(const Key('my-post-p2')), findsOneWidget);

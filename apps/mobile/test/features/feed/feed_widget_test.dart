@@ -160,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(chipText(tester, 'reaction-p1-same'), 'Same');
     expect(chipSelected(tester, 'reaction-p1-same'), isFalse);
-    expect(s.posts.calls.where((c) => c != 'feed'), [
+    expect(s.posts.calls.where((c) => c != 'feed' && c != 'livePosts'), [
       'react',
       'removeReaction',
     ]);

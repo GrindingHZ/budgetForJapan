@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../../core/di/providers.dart';
 import '../../../../core/di/social.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/utils/date_labels.dart';
+import '../../../../core/utils/periods.dart';
 import '../../../../core/widgets/online_gate.dart';
 import '../../../../core/widgets/social_errors.dart';
 import '../../../../core/widgets/ui/ui.dart';
@@ -16,17 +19,54 @@ import '../providers/feed_providers.dart';
 import '../providers/my_posts_providers.dart';
 import '../widgets/my_post_row.dart';
 
-/// My posts (Me → Social): everything I have shared, newest first, with who
-/// saw it and how they reacted. Tap opens the post; swipe left or the row's
-/// options delete it after a confirm sheet.
-class MyPostsScreen extends StatelessWidget {
-  const MyPostsScreen({super.key});
+/// Archive (Me → Social): my posts after their 24 hours, newest first and
+/// grouped by month, with who saw them and their final reactions. Only I see
+/// them now. Tap opens the post; swipe left or the row's options delete it
+/// after a confirm sheet.
+class ArchiveScreen extends StatelessWidget {
+  const ArchiveScreen({super.key});
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppTopBar(title: context.l10n.myPostsTitle),
+    appBar: AppTopBar(title: context.l10n.archiveTitle),
     body: const OnlineGate(child: _Body()),
   );
+}
+
+/// The list as month headers and posts, in order.
+sealed class _Item {}
+
+class _Month extends _Item {
+  _Month(this.label);
+  final String label;
+}
+
+class _PostItem extends _Item {
+  _PostItem(this.post, {required this.last});
+  final Post post;
+
+  /// The last post of its month: no divider under it.
+  final bool last;
+}
+
+List<_Item> _byMonth(List<Post> posts, DateTime now) {
+  final out = <_Item>[];
+  YearMonth? current;
+  for (final (i, p) in posts.indexed) {
+    final m = YearMonth.ofInstant(p.createdAt);
+    if (m != current) {
+      current = m;
+      out.add(_Month(DateLabels.monthName(m, now: now)));
+    }
+    final next = i + 1 < posts.length ? posts[i + 1] : null;
+    out.add(
+      _PostItem(
+        p,
+        last: next == null || YearMonth.ofInstant(next.createdAt) != m,
+      ),
+    );
+  }
+  return out;
 }
 
 class _Body extends ConsumerWidget {
@@ -36,8 +76,9 @@ class _Body extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final c = context.colors;
-    final posts = ref.watch(myPostsControllerProvider);
-    final ctrl = ref.read(myPostsControllerProvider.notifier);
+    final posts = ref.watch(archiveControllerProvider);
+    final ctrl = ref.read(archiveControllerProvider.notifier);
+    final now = ref.watch(clockProvider).now();
     final groupNames = <String, String>{
       for (final g
           in ref.watch(myGroupsProvider).value ?? const <GroupSummary>[])
@@ -57,14 +98,14 @@ class _Body extends ConsumerWidget {
     if (s == null) {
       return switch (posts) {
         AsyncValue(:final error?) => SocialErrorView(
-          key: const Key('my-posts-error'),
-          title: l.myPostsLoadFailed,
+          key: const Key('archive-error'),
+          title: l.archiveLoadFailed,
           message: SocialErrors.text(l, error),
           error: error,
-          onRetry: () => ref.invalidate(myPostsControllerProvider),
+          onRetry: () => ref.invalidate(archiveControllerProvider),
         ),
         _ => ListView(
-          key: const Key('my-posts-loading'),
+          key: const Key('archive-loading'),
           physics: const NeverScrollableScrollPhysics(),
           children: const [
             MyPostSkeleton(),
@@ -81,38 +122,32 @@ class _Body extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             EmptyState(
-              key: const Key('my-posts-empty'),
-              illustration: BoLuiIllustration.share,
-              title: l.myPostsEmptyTitle,
-              body: l.myPostsEmptyBody,
+              key: const Key('archive-empty'),
+              illustration: BoLuiIllustration.history,
+              title: l.archiveEmptyTitle,
+              body: l.archiveEmptyBody,
             ),
           ],
         ),
       );
     }
+    final items = _byMonth(s.posts, now);
     final extra = s.hasMore || s.moreError != null ? 1 : 0;
     return RefreshIndicator(
       onRefresh: refresh,
-      child: ListView.separated(
-        key: const Key('my-posts-list'),
+      child: ListView.builder(
+        key: const Key('archive-list'),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: AppSpace.s32),
-        itemCount: s.posts.length + extra,
-        separatorBuilder: (_, _) => Divider(
-          height: 1,
-          thickness: 1,
-          indent: AppSpace.gutter + AppSize.media + AppSpace.s12,
-          endIndent: AppSpace.gutter,
-          color: c.line,
-        ),
+        itemCount: items.length + extra,
         itemBuilder: (context, i) {
-          if (i >= s.posts.length) {
+          if (i >= items.length) {
             if (s.moreError != null) {
               return Padding(
                 padding: const EdgeInsets.all(AppSpace.s16),
                 child: Center(
                   child: SecondaryButton(
-                    key: const Key('my-posts-more-retry'),
+                    key: const Key('archive-more-retry'),
                     label: l.socialRetry,
                     compact: true,
                     expand: false,
@@ -126,19 +161,38 @@ class _Body extends ConsumerWidget {
             });
             return const MyPostSkeleton();
           }
-          final p = s.posts[i];
-          return Dismissible(
-            key: ValueKey('my-post-swipe-${p.id}'),
-            direction: DismissDirection.endToStart,
-            background: const _DeleteBackground(),
-            confirmDismiss: (_) => _delete(context, ref, p),
-            child: MyPostRow(
-              post: p,
-              audience: audienceLabel(l, p.audience, groupNames),
-              onTap: () => context.pushOnce(Routes.post(p.id)),
-              onMore: () => _options(context, ref, p),
+          return switch (items[i]) {
+            _Month(:final label) => SectionHeader(title: label),
+            _PostItem(post: final p, :final last) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Dismissible(
+                  key: ValueKey('my-post-swipe-${p.id}'),
+                  direction: DismissDirection.endToStart,
+                  background: const _DeleteBackground(),
+                  confirmDismiss: (_) => _delete(context, ref, p),
+                  child: MyPostRow(
+                    post: p,
+                    audience: audienceLabel(l, p.audience, groupNames),
+                    date: DateLabels.dayTime(
+                      p.createdAt.millisecondsSinceEpoch,
+                      now: now,
+                    ),
+                    onTap: () => context.pushOnce(Routes.post(p.id)),
+                    onMore: () => _options(context, ref, p),
+                  ),
+                ),
+                if (!last)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: AppSpace.gutter + AppSize.media + AppSpace.s12,
+                    endIndent: AppSpace.gutter,
+                    color: c.line,
+                  ),
+              ],
             ),
-          );
+          };
         },
       ),
     );

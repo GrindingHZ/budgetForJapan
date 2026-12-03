@@ -155,6 +155,18 @@ void main() {
     expect(find.text('Spent'), findsOneWidget);
     expect(find.text('30 Nov 2026'), findsOneWidget);
     expect(find.textContaining('You have SPENT'), findsNothing);
+    // Posts last a day, and the sheet says so.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('share-visible-for')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.text(
+        'Friends and groups see it for 24 hours. Then it moves to your archive.',
+      ),
+      findsOneWidget,
+    );
   });
 
   appTest('a payment posted before says Already shared, with its post', (

@@ -27,6 +27,7 @@ abstract final class PostsDto {
     'reactions',
     'myReaction',
     'createdAt',
+    'visibleUntil',
   ];
   static const createSchema = 'CreatePostDto';
   static const audienceSchema = 'PostAudienceDto';
@@ -78,6 +79,7 @@ abstract final class PostsDto {
         mine: ReactionKind.fromWire(j['myReaction']),
       ),
       createdAt: SocialJson.time(j['createdAt']),
+      visibleUntil: SocialJson.timeOrNull(j['visibleUntil']),
     );
   }
 

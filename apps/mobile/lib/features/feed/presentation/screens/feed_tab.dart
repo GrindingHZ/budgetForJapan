@@ -9,10 +9,13 @@ import '../../../../core/widgets/online_gate.dart';
 import '../../../../core/widgets/social_errors.dart';
 import '../../../../core/widgets/ui/ui.dart';
 import '../providers/feed_providers.dart';
+import '../providers/my_posts_providers.dart';
 import '../widgets/post_card.dart';
+import '../widgets/your_posts_strip.dart';
 
-/// Feed (spec 10.1, BR-PST-06/07): friends' and groups' posts, newest first,
-/// pull to refresh and cursor paging.
+/// Feed (spec 10.1, BR-PST-06/07): posts of the last 24 hours from friends
+/// and groups, newest first, pull to refresh and cursor paging. My own live
+/// posts lead as a "Your posts" strip with the time they have left.
 class FeedTab extends StatelessWidget {
   const FeedTab({super.key});
 
@@ -30,7 +33,10 @@ class _FeedBody extends ConsumerWidget {
     final feed = ref.watch(feedControllerProvider);
     final ctrl = ref.read(feedControllerProvider.notifier);
 
+    final strip = ref.watch(livePostsProvider).value?.isNotEmpty ?? false;
+
     Future<void> refresh() async {
+      ref.invalidate(livePostsProvider);
       try {
         await ctrl.refresh();
       } catch (e) {
@@ -64,6 +70,7 @@ class _FeedBody extends ConsumerWidget {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
+            if (strip) const YourPostsStrip(),
             EmptyState(
               key: const Key('feed-empty'),
               illustration: BoLuiIllustration.photo,
@@ -75,21 +82,26 @@ class _FeedBody extends ConsumerWidget {
       );
     }
     final extra = s.hasMore || s.moreError != null ? 1 : 0;
+    final lead = strip ? 1 : 0;
     return RefreshIndicator(
       onRefresh: refresh,
       child: ListView.separated(
         key: const Key('feed-list'),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: AppSpace.s32),
-        itemCount: s.posts.length + extra,
-        separatorBuilder: (_, _) => Divider(
-          height: 1,
-          thickness: 1,
-          indent: AppSpace.gutter,
-          endIndent: AppSpace.gutter,
-          color: c.line,
-        ),
-        itemBuilder: (context, i) {
+        itemCount: lead + s.posts.length + extra,
+        separatorBuilder: (_, i) => i < lead
+            ? const SizedBox.shrink()
+            : Divider(
+                height: 1,
+                thickness: 1,
+                indent: AppSpace.gutter,
+                endIndent: AppSpace.gutter,
+                color: c.line,
+              ),
+        itemBuilder: (context, index) {
+          if (index < lead) return const YourPostsStrip();
+          final i = index - lead;
           if (i >= s.posts.length) {
             if (s.moreError != null) {
               return Padding(

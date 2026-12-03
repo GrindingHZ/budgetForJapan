@@ -457,15 +457,26 @@ void main() {
           ],
           'nextCursor': null,
         });
-        final page = await repo.myPosts(cursor: 'c1', limit: 10);
+        final page = await repo.myPosts(
+          MyPostsState.archived,
+          cursor: 'c1',
+          limit: 10,
+        );
         expect('${spy.last.method} ${spy.last.path}', 'GET /v1/me/posts');
-        expect(spy.last.query, {'limit': '10', 'cursor': 'c1'});
+        expect(spy.last.query, {
+          'state': 'archived',
+          'limit': '10',
+          'cursor': 'c1',
+        });
         final p = page.items.single;
         expect(page.nextCursor, isNull);
         expect(p.isMine, isTrue);
         expect(p.audience?.friends, isTrue);
         expect(p.audience?.groupIds, ['g1']);
         expect(p.author.avatarUrl, 'https://storage.test/avatars/me/a.jpg?sig');
+        expect(p.visibleUntil, DateTime.utc(2026, 11, 30, 9, 57, 20));
+        await repo.myPosts(MyPostsState.live);
+        expect(spy.last.query, {'state': 'live', 'limit': '20'});
         // Everywhere else a user without a photo has none.
         spy.respond = (_) => ApiAnswer.ok({
           'items': [postJson('p2')],

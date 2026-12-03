@@ -18,7 +18,7 @@ import '../widgets/settings_tiles.dart';
 import '../../../../core/widgets/page_parts.dart';
 
 /// Me (ui-direction.md): the profile hub. Who is signed in and a few numbers,
-/// then what people come here for, by weight: Insights, my posts, Settings,
+/// then what people come here for, by weight: Insights, my post archive, Settings,
 /// then the rest. Friends and groups open from the numbers and the Social
 /// tab. The avatar opens the profile photo sheet.
 class MeScreen extends ConsumerWidget {
@@ -61,11 +61,11 @@ class MeScreen extends ConsumerWidget {
           if (ref.watch(onlineFeaturesEnabledProvider)) ...[
             SectionHeader(title: l.meSocialSection),
             SettingsLink(
-              key: const Key('me-my-posts'),
-              icon: PhosphorIconsRegular.images,
-              title: l.myPostsTitle,
-              description: l.myPostsRowBody,
-              route: Routes.myPosts,
+              key: const Key('me-archive'),
+              icon: PhosphorIconsRegular.archive,
+              title: l.archiveTitle,
+              description: l.archiveRowBody,
+              route: Routes.archive,
             ),
           ],
           SectionHeader(title: l.meAppSection),

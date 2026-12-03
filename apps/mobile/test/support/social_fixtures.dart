@@ -51,6 +51,7 @@ Map<String, Object?> postJson(
   },
   'myReaction': myReaction,
   'createdAt': '2026-11-29T09:57:20.000Z',
+  'visibleUntil': '2026-11-30T09:57:20.000Z',
 };
 
 UserSummary user(String id, {String? name, String? avatarUrl}) => UserSummary(
@@ -72,6 +73,7 @@ Post post(
   String? caption = 'Flat white',
   PostAudience? audience,
   String counterpartyName = 'ZUS COFFEE',
+  DateTime? createdAt,
 }) => Post(
   id: id,
   author: author ?? user('meiling', name: 'Mei Ling'),
@@ -89,5 +91,5 @@ Post post(
   photoUrl: photoUrl,
   audience: audience,
   reactions: ReactionState(counts: ReactionCounts(counts), mine: mine),
-  createdAt: DateTime.utc(2026, 11, 29, 9, 57),
+  createdAt: createdAt ?? DateTime.utc(2026, 11, 29, 9, 57),
 );

@@ -198,6 +198,13 @@ class _ShareBody extends ConsumerWidget {
                   ),
                 ),
                 SectionHeader(title: l.shareAudience),
+                gutter(
+                  Text(
+                    l.shareVisibleFor,
+                    key: const Key('share-visible-for'),
+                    style: AppText.label2.copyWith(color: c.fgMuted),
+                  ),
+                ),
                 ListCell.toggle(
                   key: const Key('share-friends'),
                   media: const IconCircle(PhosphorIconsRegular.users),

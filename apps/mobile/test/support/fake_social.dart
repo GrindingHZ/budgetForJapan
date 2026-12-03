@@ -354,12 +354,21 @@ class FakePostsRepository with _Failing implements PostsRepository {
     return run('feed', () => feedPages[cursor] ?? const FeedPage([], null));
   }
 
-  /// My posts pages by cursor (GET /v1/me/posts).
-  final myPages = <String?, FeedPage>{};
+  /// Live (under 24 hours) and archived pages by cursor (GET /v1/me/posts).
+  final livePages = <String?, FeedPage>{};
+  final archivePages = <String?, FeedPage>{};
 
   @override
-  Future<FeedPage> myPosts({String? cursor, int limit = 20}) =>
-      run('myPosts', () => myPages[cursor] ?? const FeedPage([], null));
+  Future<FeedPage> myPosts(
+    MyPostsState state, {
+    String? cursor,
+    int limit = 20,
+  }) => run(
+    state == MyPostsState.live ? 'livePosts' : 'archivedPosts',
+    () =>
+        (state == MyPostsState.live ? livePages : archivePages)[cursor] ??
+        const FeedPage([], null),
+  );
 
   @override
   Future<Post> post(String id) => run('post', () {

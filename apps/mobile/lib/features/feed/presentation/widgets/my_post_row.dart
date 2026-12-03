@@ -10,14 +10,15 @@ import '../../../payments/domain/entities/payment_type.dart';
 import '../../../posts/domain/entities/post.dart';
 import 'post_card.dart';
 
-/// One of my posts as a compact row: the payment (category, shop, amount),
-/// the caption's first line, who it went to and the reactions it got. Tap
-/// opens the post; [onMore] opens its options.
+/// One of my archived posts as a compact row: the payment (category, shop,
+/// amount), when it was shared, the caption's first line, who it went to
+/// and the reactions it got. Tap opens the post; [onMore] opens its options.
 class MyPostRow extends StatelessWidget {
   const MyPostRow({
     super.key,
     required this.post,
     required this.audience,
+    required this.date,
     required this.onTap,
     required this.onMore,
   });
@@ -26,6 +27,9 @@ class MyPostRow extends StatelessWidget {
 
   /// "Friends, Housemates PJ" (built by the screen from my groups).
   final String audience;
+
+  /// When it was shared, e.g. "29 Nov, 17:57".
+  final String date;
   final VoidCallback onTap;
   final VoidCallback onMore;
 
@@ -108,7 +112,8 @@ class MyPostRow extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpace.s8),
                         Text(
-                          PostCard.paidOnLabel(p.paidOn),
+                          date,
+                          key: Key('my-post-date-${p.id}'),
                           style: AppText.money(
                             AppText.label2,
                           ).copyWith(color: c.fgMuted),
