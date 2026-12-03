@@ -23,33 +23,33 @@ Pick the **Singapore** region on both.
 2. **New** → **Project** → `BoLui`, environment `Production`.
 3. In the project: **New** → **Web Service** → the repository, then:
 
-   | Field | Value |
-   | --- | --- |
-   | Name | `bolui-api` |
-   | Language | Node |
-   | Branch | `main` |
-   | Region | Singapore |
-   | Root Directory | `services/api` |
-   | Build Command | `npm ci --include=dev && npm run build` |
-   | Start Command | `npm run start:prod` |
-   | Instance Type | Starter |
-   | Health Check Path | `/health` |
-   | Auto-Deploy | On Commit |
+   | Field             | Value                                   |
+   | ----------------- | --------------------------------------- |
+   | Name              | `bolui-api`                             |
+   | Language          | Node                                    |
+   | Branch            | `main`                                  |
+   | Region            | Singapore                               |
+   | Root Directory    | `services/api`                          |
+   | Build Command     | `npm ci --include=dev && npm run build` |
+   | Start Command     | `npm run start:prod`                    |
+   | Instance Type     | Starter                                 |
+   | Health Check Path | `/health`                               |
+   | Auto-Deploy       | On Commit                               |
 
    The Free instance sleeps after 15 minutes idle, which makes the first request slow and stops the scheduled jobs.
 
 4. Environment variables:
 
-   | Key | Value |
-   | --- | --- |
-   | `NODE_ENV` | `production` |
-   | `NODE_VERSION` | `22` |
-   | `CROWD_HASH_SECRET` | **Generate**, or `openssl rand -hex 32` |
-   | `DATABASE_URL` | From step 1 |
-   | `S3_ENDPOINT`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | From step 2 |
-   | `S3_BUCKET` | `post-photos` |
-   | `CLERK_SECRET_KEY` | Clerk secret key (`sk_test_…` until Clerk production is set up) |
-   | `ANTHROPIC_API_KEY` | Anthropic key (empty uses the built-in fake) |
+   | Key                                                                       | Value                                                                                                                                   |
+   | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+   | `NODE_ENV`                                                                | `production`                                                                                                                            |
+   | `NODE_VERSION`                                                            | `22`                                                                                                                                    |
+   | `CROWD_HASH_SECRET`                                                       | **Generate**, or `openssl rand -hex 32`                                                                                                 |
+   | `DATABASE_URL`                                                            | From step 1                                                                                                                             |
+   | `S3_ENDPOINT`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | From step 2                                                                                                                             |
+   | `S3_BUCKET`                                                               | The bucket name from step 2, exactly (production uses `post_photos`). A mismatch makes every photo upload fail with 404 `NoSuchBucket`. |
+   | `CLERK_SECRET_KEY`                                                        | Clerk secret key (`sk_test_…` until Clerk production is set up)                                                                         |
+   | `ANTHROPIC_API_KEY`                                                       | Anthropic key (empty uses the built-in fake)                                                                                            |
 
 5. **Deploy Web Service**, then check `https://<service>.onrender.com/health` returns `{"status":"ok","db":"ok"}`.
 
