@@ -99,6 +99,38 @@ void main() {
     expect(repo.state.value, const UpdateUpToDate());
   });
 
+  test('an automatic check still running when the user checks by hand does '
+      'not overwrite "Up to date"', () async {
+    final first = Completer<void>();
+    var n = 0;
+    http.answer = (_) async {
+      if (n++ == 0) await first.future;
+      return FakeAnswer.text(manifest(versionCode: 6));
+    };
+    make();
+    final auto = repo.check(manual: false);
+    await pumpEventQueue();
+    final manual = repo.check(manual: true);
+    await pumpEventQueue();
+    first.complete();
+    await Future.wait([auto, manual]);
+    expect(repo.state.value, const UpdateUpToDate());
+  });
+
+  test('automatic checks while one runs read the manifest once', () async {
+    final first = Completer<void>();
+    http.answer = (_) async {
+      await first.future;
+      return FakeAnswer.text(manifest(versionCode: 6));
+    };
+    make();
+    final checks = [repo.check(manual: false), repo.check(manual: false)];
+    await pumpEventQueue();
+    first.complete();
+    await Future.wait(checks);
+    expect(http.requests, hasLength(1));
+  });
+
   test('TR-UPD-01 an automatic check the same day sends nothing', () async {
     make(prefs: {UpdateCheckStore.key: t - 1000});
     await repo.check(manual: false);
