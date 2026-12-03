@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/insights/presentation/providers/insights_providers.dart';
 import '../../features/onboarding/domain/onboarding_rules.dart';
 import '../di/ai_reading.dart';
 import '../di/app_state.dart';
@@ -70,6 +71,8 @@ class _AppLifecycleGateState extends ConsumerState<AppLifecycleGate>
       case AppLifecycleState.resumed:
         ref.read(externalWritesProvider).start();
         ref.invalidate(trackingStatusProvider);
+        // A summary may have been written while away (BR-INS-01).
+        ref.invalidate(insightsListProvider);
         ref.read(calendarMonthProvider.notifier).refresh();
         // TR-SUG-03: keys the capture worker queued are asked on resume.
         ref.read(suggestionLookupsProvider).onResume().ignore();
