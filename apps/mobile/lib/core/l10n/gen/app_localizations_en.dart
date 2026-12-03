@@ -91,6 +91,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unknownShop => 'Unknown shop';
 
   @override
+  String get homeSpentThisMonth => 'Spent this month';
+
+  @override
+  String get homeSpentWeek => 'Spent in the last 7 days';
+
+  @override
+  String get homeSpent3Months => 'Spent in the last 3 months';
+
+  @override
+  String get homeSpentYear => 'Spent in the last 12 months';
+
+  @override
+  String get homeSpentAll => 'Spent since your first payment';
+
+  @override
+  String homeSpentBy(String date) {
+    return 'Spent by $date';
+  }
+
+  @override
+  String homeDeltaMore(String amount, String period) {
+    return '$amount more than $period';
+  }
+
+  @override
+  String homeDeltaLess(String amount, String period) {
+    return '$amount less than $period';
+  }
+
+  @override
+  String homeDeltaSame(String period) {
+    return 'Same as $period';
+  }
+
+  @override
+  String get homeVsLastMonth => 'this time last month';
+
+  @override
+  String get homeVsWeekBefore => 'the 7 days before';
+
+  @override
+  String get homeVs3MonthsBefore => 'the 3 months before';
+
+  @override
+  String get homeVsYearBefore => 'the 12 months before';
+
+  @override
+  String get homePeriodWeek => '1W';
+
+  @override
+  String get homePeriodMonth => '1M';
+
+  @override
+  String get homePeriod3Months => '3M';
+
+  @override
+  String get homePeriodYear => '1Y';
+
+  @override
+  String get homePeriodAll => 'All';
+
+  @override
+  String get homeHideChart => 'Hide chart';
+
+  @override
+  String get homeShowChart => 'Show chart';
+
+  @override
+  String get homeWaitingBody => 'Swipe to save or skip each one';
+
+  @override
+  String get homeCheck => 'Check';
+
+  @override
+  String get homeEmptyTitle => 'Your spending shows up here';
+
+  @override
+  String homeInsightTitle(String month) {
+    return 'Your $month summary is ready';
+  }
+
+  @override
+  String get homeInsightBody => 'See where your money went and what changed.';
+
+  @override
+  String get homeInsightAction => 'Read summary';
+
+  @override
   String get checkPaymentsTitle => 'Check payments';
 
   @override
@@ -740,6 +828,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsSourceTemplate => 'From the facts';
+
+  @override
+  String get insightsIntro => 'A summary of each month, written on the 1st.';
+
+  @override
+  String get insightsSignedOutTitle => 'Monthly summaries';
+
+  @override
+  String get insightsEmptyTitle => 'No summaries yet';
+
+  @override
+  String get insightsErrorTitle => 'Something went wrong';
+
+  @override
+  String get insightsRecurringTitle => 'Recurring bills';
+
+  @override
+  String get insightsGroupsTitle => 'Your groups';
 
   @override
   String get notifIntro =>
@@ -1752,6 +1858,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextMonth => 'Next month';
+
+  @override
+  String get planAddIncome => 'Add your income to see your 50/30/20 plan.';
+
+  @override
+  String get planBucketsTitle => 'Buckets';
+
+  @override
+  String get planCategoriesTitle => 'Categories';
+
+  @override
+  String planNoCategorySpend(String bucket) {
+    return 'Nothing in $bucket this month.';
+  }
+
+  @override
+  String planPaymentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '1 payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planShareOfBucket(int pct, String bucket) {
+    return '$pct% of $bucket';
+  }
 
   @override
   String get signInTitle => 'Sign in';

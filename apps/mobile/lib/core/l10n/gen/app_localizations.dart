@@ -232,6 +232,162 @@ abstract class AppLocalizations {
   /// **'Unknown shop'**
   String get unknownShop;
 
+  /// No description provided for @homeSpentThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent this month'**
+  String get homeSpentThisMonth;
+
+  /// No description provided for @homeSpentWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in the last 7 days'**
+  String get homeSpentWeek;
+
+  /// No description provided for @homeSpent3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in the last 3 months'**
+  String get homeSpent3Months;
+
+  /// No description provided for @homeSpentYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in the last 12 months'**
+  String get homeSpentYear;
+
+  /// No description provided for @homeSpentAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent since your first payment'**
+  String get homeSpentAll;
+
+  /// No description provided for @homeSpentBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent by {date}'**
+  String homeSpentBy(String date);
+
+  /// No description provided for @homeDeltaMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than {period}'**
+  String homeDeltaMore(String amount, String period);
+
+  /// No description provided for @homeDeltaLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less than {period}'**
+  String homeDeltaLess(String amount, String period);
+
+  /// No description provided for @homeDeltaSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as {period}'**
+  String homeDeltaSame(String period);
+
+  /// No description provided for @homeVsLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'this time last month'**
+  String get homeVsLastMonth;
+
+  /// No description provided for @homeVsWeekBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'the 7 days before'**
+  String get homeVsWeekBefore;
+
+  /// No description provided for @homeVs3MonthsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'the 3 months before'**
+  String get homeVs3MonthsBefore;
+
+  /// No description provided for @homeVsYearBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'the 12 months before'**
+  String get homeVsYearBefore;
+
+  /// No description provided for @homePeriodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'1W'**
+  String get homePeriodWeek;
+
+  /// No description provided for @homePeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'1M'**
+  String get homePeriodMonth;
+
+  /// No description provided for @homePeriod3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'3M'**
+  String get homePeriod3Months;
+
+  /// No description provided for @homePeriodYear.
+  ///
+  /// In en, this message translates to:
+  /// **'1Y'**
+  String get homePeriodYear;
+
+  /// No description provided for @homePeriodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get homePeriodAll;
+
+  /// No description provided for @homeHideChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide chart'**
+  String get homeHideChart;
+
+  /// No description provided for @homeShowChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Show chart'**
+  String get homeShowChart;
+
+  /// No description provided for @homeWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to save or skip each one'**
+  String get homeWaitingBody;
+
+  /// No description provided for @homeCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get homeCheck;
+
+  /// No description provided for @homeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your spending shows up here'**
+  String get homeEmptyTitle;
+
+  /// No description provided for @homeInsightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {month} summary is ready'**
+  String homeInsightTitle(String month);
+
+  /// No description provided for @homeInsightBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See where your money went and what changed.'**
+  String get homeInsightBody;
+
+  /// No description provided for @homeInsightAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Read summary'**
+  String get homeInsightAction;
+
   /// No description provided for @checkPaymentsTitle.
   ///
   /// In en, this message translates to:
@@ -1413,6 +1569,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From the facts'**
   String get insightsSourceTemplate;
+
+  /// No description provided for @insightsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A summary of each month, written on the 1st.'**
+  String get insightsIntro;
+
+  /// No description provided for @insightsSignedOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly summaries'**
+  String get insightsSignedOutTitle;
+
+  /// No description provided for @insightsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No summaries yet'**
+  String get insightsEmptyTitle;
+
+  /// No description provided for @insightsErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get insightsErrorTitle;
+
+  /// No description provided for @insightsRecurringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring bills'**
+  String get insightsRecurringTitle;
+
+  /// No description provided for @insightsGroupsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your groups'**
+  String get insightsGroupsTitle;
 
   /// No description provided for @notifIntro.
   ///
@@ -3081,6 +3273,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next month'**
   String get nextMonth;
+
+  /// No description provided for @planAddIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your income to see your 50/30/20 plan.'**
+  String get planAddIncome;
+
+  /// No description provided for @planBucketsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buckets'**
+  String get planBucketsTitle;
+
+  /// No description provided for @planCategoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get planCategoriesTitle;
+
+  /// No description provided for @planNoCategorySpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in {bucket} this month.'**
+  String planNoCategorySpend(String bucket);
+
+  /// No description provided for @planPaymentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment} other{{count} payments}}'**
+  String planPaymentCount(int count);
+
+  /// No description provided for @planShareOfBucket.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% of {bucket}'**
+  String planShareOfBucket(int pct, String bucket);
 
   /// No description provided for @signInTitle.
   ///

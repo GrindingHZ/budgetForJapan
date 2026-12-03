@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/providers.dart';
 import '../../../../core/di/session.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
-import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/date_labels.dart';
+import '../../../../core/theme/tokens.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../domain/entities/insight.dart';
 import '../providers/insights_providers.dart';
 
@@ -18,85 +20,102 @@ class InsightsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final online = ref.watch(onlineFeaturesEnabledProvider);
     final list = ref.watch(insightsListProvider);
     final now = ref.watch(clockProvider).now();
 
-    Widget message(String text, {Key? key, Widget? action}) => ListView(
-      padding: const EdgeInsets.all(BoLuiSpace.l),
-      children: [
-        Icon(Icons.insights_outlined, size: 40, color: c.muted),
-        const SizedBox(height: BoLuiSpace.m),
-        Text(
-          text,
-          key: key,
-          textAlign: TextAlign.center,
-          style: BoLuiType.body.copyWith(color: c.muted),
-        ),
-        if (action != null) ...[
-          const SizedBox(height: BoLuiSpace.m),
-          Center(child: action),
-        ],
-      ],
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.gutter,
+        AppSpace.s8,
+        AppSpace.gutter,
+        AppSpace.s8,
+      ),
+      child: FlowHeader(title: l.insights, body: l.insightsIntro),
+    );
+
+    Widget scroll(List<Widget> children) => ListView(
+      padding: const EdgeInsets.only(bottom: AppSpace.s32),
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [header, ...children],
     );
 
     final Widget body;
     if (!online) {
-      body = message(
-        l.insightsSignedOut,
-        key: const Key('insights-signed-out'),
-        action: FilledButton(
-          onPressed: () => context.pushOnce(Routes.signIn),
-          child: Text(l.accountSignIn),
+      body = scroll([
+        EmptyState(
+          key: const Key('insights-signed-out'),
+          icon: PhosphorIconsRegular.sparkle,
+          title: l.insightsSignedOutTitle,
+          body: l.insightsSignedOut,
+          actionLabel: l.accountSignIn,
+          onAction: () => context.pushOnce(Routes.signIn),
         ),
-      );
+      ]);
     } else {
       body = RefreshIndicator(
         onRefresh: () => ref.read(insightsListProvider.notifier).refresh(),
         child: list.when(
           skipLoadingOnRefresh: false,
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) =>
-              message(l.insightsLoadFailed, key: const Key('insights-error')),
+          loading: () =>
+              scroll([for (var i = 0; i < 4; i++) const _LoadingCell()]),
+          error: (_, _) => scroll([
+            EmptyState(
+              key: const Key('insights-error'),
+              icon: PhosphorIconsRegular.cloudSlash,
+              title: l.insightsErrorTitle,
+              body: l.insightsLoadFailed,
+            ),
+          ]),
           data: (s) => s.items.isEmpty
-              ? message(l.insightsEmpty, key: const Key('insights-empty'))
-              : ListView(
-                  padding: const EdgeInsets.all(BoLuiSpace.m),
-                  children: [
-                    for (final m in s.items) ...[
-                      _MonthCard(month: m, now: now),
-                      const SizedBox(height: BoLuiSpace.s),
-                    ],
-                    if (s.hasMore)
-                      Center(
+              ? scroll([
+                  EmptyState(
+                    key: const Key('insights-empty'),
+                    icon: PhosphorIconsRegular.calendarBlank,
+                    title: l.insightsEmptyTitle,
+                    body: l.insightsEmpty,
+                  ),
+                ])
+              : scroll([
+                  for (final m in s.items) _MonthCell(month: m, now: now),
+                  if (s.hasMore)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.s8),
+                      child: Center(
                         child: s.loadingMore
                             ? const Padding(
-                                padding: EdgeInsets.all(BoLuiSpace.s),
-                                child: CircularProgressIndicator(),
+                                padding: EdgeInsets.all(AppSpace.s12),
+                                child: SizedBox.square(
+                                  dimension: AppSize.iconM,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                  ),
+                                ),
                               )
-                            : TextButton(
+                            : TertiaryButton(
                                 key: const Key('insights-more'),
+                                label: l.insightsLoadMore,
                                 onPressed: () => ref
                                     .read(insightsListProvider.notifier)
                                     .loadMore(),
-                                child: Text(l.insightsLoadMore),
                               ),
                       ),
-                  ],
-                ),
+                    ),
+                ]),
         ),
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(l.insights)),
+      backgroundColor: c.bg,
+      appBar: const AppTopBar(),
       body: body,
     );
   }
 }
 
-class _MonthCard extends StatelessWidget {
-  const _MonthCard({required this.month, required this.now});
+class _MonthCell extends StatelessWidget {
+  const _MonthCell({required this.month, required this.now});
 
   final InsightMonth month;
   final DateTime now;
@@ -104,27 +123,61 @@ class _MonthCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
     final ai = month.summarySource == SummarySource.ai;
-    return Card(
-      child: ListTile(
-        key: Key('insight-month-${month.month}'),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: BoLuiSpace.m,
-          vertical: BoLuiSpace.xs,
-        ),
-        leading: Icon(
-          ai ? Icons.auto_awesome_outlined : Icons.list_alt_outlined,
-          color: c.primary,
-        ),
-        title: Text(month.monthLabel, style: BoLuiType.title),
-        subtitle: Text(
+    return ListCell.navigation(
+      key: Key('insight-month-${month.month}'),
+      media: IconCircle.primary(
+        ai ? PhosphorIconsRegular.sparkle : PhosphorIconsRegular.listBullets,
+      ),
+      title: month.monthLabel,
+      description:
           '${ai ? l.insightsSourceAi : l.insightsSourceTemplate} · '
           '${l.insightsWrittenAt(DateLabels.dayTime(month.writtenAt.millisecondsSinceEpoch, now: now))}',
-          style: BoLuiType.caption.copyWith(color: c.muted),
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.pushOnce(Routes.insightMonth(month.month)),
+      onTap: () => context.pushOnce(Routes.insightMonth(month.month)),
+    );
+  }
+}
+
+/// A static placeholder row while the months load (no endless animation).
+class _LoadingCell extends StatelessWidget {
+  const _LoadingCell();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    Widget block(double w, double h) => Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        color: c.bgAlternate,
+        borderRadius: BorderRadius.circular(AppRadius.r4),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.gutter,
+        vertical: AppSpace.s12,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: AppSize.media,
+            height: AppSize.media,
+            decoration: BoxDecoration(
+              color: c.bgAlternate,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: AppSpace.s12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              block(120, 14),
+              const SizedBox(height: AppSpace.s8),
+              block(180, 12),
+            ],
+          ),
+        ],
       ),
     );
   }
