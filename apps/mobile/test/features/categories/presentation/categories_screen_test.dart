@@ -19,7 +19,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const Key('tab-received')));
+      await tester.ensureVisible(find.byKey(const Key('income-refund')));
       await tester.pumpAndSettle();
       expect(find.text('Income'), findsOneWidget);
       final refund = tester.widget<Switch>(
@@ -76,7 +76,12 @@ void main() {
       );
 
       await tester.enterText(find.byKey(const Key('category-name')), 'Mamak');
-      await tester.tap(find.byKey(const Key('bucket-needs')));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('category-bucket')),
+          matching: find.text('Needs'),
+        ),
+      );
       await tester.pump();
       await tester.tap(find.byKey(const Key('category-works-like')));
       await tester.pumpAndSettle();

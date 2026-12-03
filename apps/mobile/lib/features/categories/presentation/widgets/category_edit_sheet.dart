@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/config/constants.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/bucket_widgets.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../../payments/domain/entities/payment_type.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/rules/category_rules.dart';
@@ -62,16 +65,18 @@ class CategoryEditSheet extends StatefulWidget {
     Category? category,
     PaymentType initialType = PaymentType.spent,
     required List<Category> categories,
-  }) => showModalBottomSheet<CategoryEdit>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => CategoryEditSheet(
-      category: category,
-      initialType: initialType,
-      categories: categories,
-    ),
-  );
+  }) {
+    final l = context.l10n;
+    return showAppBottomSheet<CategoryEdit>(
+      context: context,
+      title: category == null ? l.addCategory : l.editCategory,
+      builder: (_) => CategoryEditSheet(
+        category: category,
+        initialType: initialType,
+        categories: categories,
+      ),
+    );
+  }
 
   @override
   State<CategoryEditSheet> createState() => _CategoryEditSheetState();
@@ -137,98 +142,113 @@ class _CategoryEditSheetState extends State<CategoryEditSheet> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final editing = _editing;
     final error = _touched ? _error : null;
     final linkable = editing == null || CategoryRules.canLinkWorksLike(editing);
     final options = CategoryRules.worksLikeOptions(_type, widget.categories);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        BoLuiSpace.m,
-        0,
-        BoLuiSpace.m,
-        MediaQuery.viewInsetsOf(context).bottom + BoLuiSpace.m,
+    Widget pad(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+      child: child,
+    );
+    Widget label(String text) => pad(
+      Padding(
+        padding: const EdgeInsets.only(bottom: AppSpace.s8),
+        child: Text(text, style: AppText.label1.copyWith(color: c.fg)),
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              editing == null ? l.addCategory : l.editCategory,
-              style: BoLuiType.title,
-            ),
-            const SizedBox(height: BoLuiSpace.m),
-            TextField(
+    );
+    Widget caption(String text) => pad(
+      Padding(
+        padding: const EdgeInsets.only(top: AppSpace.s8),
+        child: Text(text, style: AppText.legal.copyWith(color: c.fgMuted)),
+      ),
+    );
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          pad(
+            AppTextField(
               key: const Key('category-name'),
+              label: l.fieldName,
               controller: _name,
               autofocus: editing == null,
-              maxLength: AppConstants.categoryNameMax,
-              decoration: InputDecoration(
-                labelText: l.fieldName,
-                errorText: error == null
-                    ? null
-                    : categoryNameErrorText(l, error),
-              ),
+              textInputAction: TextInputAction.done,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(AppConstants.categoryNameMax),
+              ],
+              error: error == null ? null : categoryNameErrorText(l, error),
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _save(),
             ),
-            if (editing == null) ...[
-              const SizedBox(height: BoLuiSpace.s),
-              SegmentedButton<PaymentType>(
-                key: const Key('category-type'),
-                segments: [
-                  ButtonSegment(value: PaymentType.spent, label: Text(l.spent)),
-                  ButtonSegment(
-                    value: PaymentType.received,
-                    label: Text(l.received),
-                  ),
-                ],
-                selected: {_type},
-                onSelectionChanged: (s) => setState(() {
-                  _type = s.first;
-                  _worksLike = null; // BR-CAT-01: a link is for one type.
-                }),
+          ),
+          if (editing == null) ...[
+            const SizedBox(height: AppSpace.s24),
+            label(l.fieldType),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.gutter - AppSpace.s4,
               ),
-            ],
-            const SizedBox(height: BoLuiSpace.m),
-            if (_type == PaymentType.spent) ...[
-              Text(l.fieldBucket, style: BoLuiType.label),
-              const SizedBox(height: BoLuiSpace.xs),
-              SegmentedButton<Bucket>(
-                key: const Key('category-bucket'),
-                showSelectedIcon: false,
-                segments: [
-                  for (final b in Bucket.values)
-                    ButtonSegment(
-                      value: b,
-                      label: Text(b.label(l), key: Key('bucket-${b.name}')),
-                    ),
-                ],
-                selected: {_bucket},
-                onSelectionChanged: (s) => setState(() => _bucket = s.first),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SegmentedTabs<PaymentType>(
+                  key: const Key('category-type'),
+                  segments: {
+                    PaymentType.spent: l.spent,
+                    PaymentType.received: l.received,
+                  },
+                  selected: _type,
+                  onChanged: (t) => setState(() {
+                    _type = t;
+                    _worksLike = null; // BR-CAT-01: a link is for one type.
+                  }),
+                ),
               ),
-              const SizedBox(height: BoLuiSpace.xs),
-              Text(
-                l.bucketAllMonths,
-                style: BoLuiType.caption.copyWith(color: c.muted),
+            ),
+          ],
+          const SizedBox(height: AppSpace.s24),
+          if (_type == PaymentType.spent) ...[
+            label(l.fieldBucket),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.gutter - AppSpace.s4,
               ),
-            ] else
-              SwitchListTile(
-                key: const Key('category-income'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(l.countsAsIncome),
-                subtitle: Text(l.countsAsIncomeHint, style: BoLuiType.caption),
-                value: _income,
-                onChanged: (v) => setState(() => _income = v),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SegmentedTabs<Bucket>(
+                  key: const Key('category-bucket'),
+                  segments: {for (final b in Bucket.values) b: b.label(l)},
+                  selected: _bucket,
+                  onChanged: (b) => setState(() => _bucket = b),
+                ),
               ),
-            if (linkable) ...[
-              const SizedBox(height: BoLuiSpace.m),
+            ),
+            caption(l.bucketAllMonths),
+          ] else
+            ListCell.toggle(
+              key: const Key('category-income'),
+              media: const IconCircle(PhosphorIconsRegular.wallet),
+              title: l.countsAsIncome,
+              description: l.countsAsIncomeHint,
+              value: _income,
+              onChanged: (v) => setState(() => _income = v),
+            ),
+          if (linkable) ...[
+            const SizedBox(height: AppSpace.s24),
+            label(l.worksLike),
+            pad(
               DropdownButtonFormField<String?>(
                 key: const Key('category-works-like'),
                 isExpanded: true,
                 initialValue: _worksLike,
-                decoration: InputDecoration(labelText: l.worksLike),
+                icon: Icon(
+                  PhosphorIconsRegular.caretDown,
+                  size: AppSize.iconS + 2,
+                  color: c.fgMuted,
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.input),
+                style: AppText.body.copyWith(color: c.fg),
                 items: [
                   DropdownMenuItem<String?>(
                     value: null,
@@ -245,35 +265,32 @@ class _CategoryEditSheetState extends State<CategoryEditSheet> {
                 ],
                 onChanged: (v) => setState(() => _worksLike = v),
               ),
-              const SizedBox(height: BoLuiSpace.xs),
-              Text(
-                l.worksLikeHint,
-                style: BoLuiType.caption.copyWith(color: c.muted),
-              ),
-            ] else ...[
-              const SizedBox(height: BoLuiSpace.m),
-              Text(
-                l.defaultCategoryNote,
-                style: BoLuiType.caption.copyWith(color: c.muted),
-              ),
-            ],
-            const SizedBox(height: BoLuiSpace.l),
-            FilledButton(
-              key: const Key('category-save'),
-              onPressed: _save,
-              child: Text(l.save),
             ),
-            if (editing != null && CategoryRules.canArchive(editing)) ...[
-              const SizedBox(height: BoLuiSpace.s),
-              OutlinedButton(
-                key: const Key('category-archive'),
-                style: OutlinedButton.styleFrom(foregroundColor: c.danger),
-                onPressed: _archive,
-                child: Text(l.archive),
-              ),
-            ],
+            caption(l.worksLikeHint),
+          ] else ...[
+            const SizedBox(height: AppSpace.s16),
+            caption(l.defaultCategoryNote),
           ],
-        ),
+          const SizedBox(height: AppSpace.s32),
+          pad(
+            PrimaryButton(
+              key: const Key('category-save'),
+              label: l.save,
+              onPressed: _save,
+            ),
+          ),
+          if (editing != null && CategoryRules.canArchive(editing)) ...[
+            const SizedBox(height: AppSpace.s12),
+            pad(
+              SecondaryButton(
+                key: const Key('category-archive'),
+                label: l.archive,
+                destructive: true,
+                onPressed: _archive,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
