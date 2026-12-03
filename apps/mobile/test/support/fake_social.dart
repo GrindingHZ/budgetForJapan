@@ -23,8 +23,13 @@ mixin _Failing {
   final calls = <String>[];
   final fail = <String, Failure>{};
 
+  /// A call that waits until its completer completes.
+  final gates = <String, Completer<void>>{};
+
   Future<T> run<T>(String name, T Function() body) async {
     calls.add(name);
+    final gate = gates[name];
+    if (gate != null) await gate.future;
     final f = fail[name];
     if (f != null) throw f;
     return body();

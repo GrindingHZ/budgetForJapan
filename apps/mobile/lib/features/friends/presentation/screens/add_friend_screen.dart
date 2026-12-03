@@ -159,6 +159,7 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
   final _username = TextEditingController();
   final _code = TextEditingController();
   bool _searching = false;
+  bool _sendingCode = false;
   bool _searched = false;
   UserSummary? _found;
   final _sent = <String, FriendRequest>{};
@@ -202,6 +203,7 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
       context,
       () => ref.read(friendsActionsProvider).sendToUsername(user.username),
       kind: SocialAction.friendRequest,
+      once: ('friend-add', user.id),
     );
     if (r != null && mounted) {
       setState(() => _sent[user.id] = r);
@@ -218,6 +220,8 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
       setState(() => _codeMessage = l.friendsCodeInvalid);
       return;
     }
+    if (_sendingCode) return;
+    _sendingCode = true;
     FocusScope.of(context).unfocus();
     try {
       final r = await ref.read(friendsActionsProvider).sendToCode(code);
@@ -232,6 +236,8 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
           ),
         );
       }
+    } finally {
+      _sendingCode = false;
     }
   }
 
