@@ -16,6 +16,7 @@ import '../../../../core/utils/money.dart';
 import '../../../../core/utils/periods.dart';
 import '../../../../core/widgets/bucket_widgets.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/widgets/ui/slide_switcher.dart';
 import '../../../../core/widgets/ui/ui.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/plan_targets.dart';
@@ -330,7 +331,7 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
                     key: const Key('plan-hero'),
                     behavior: HitTestBehavior.opaque,
                     onTap: () => setState(() => _showSpent = !_showSpent),
-                    child: hero,
+                    child: SlideSwitcher(child: hero),
                   ),
                 )
               : hero,

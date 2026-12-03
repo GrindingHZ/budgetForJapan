@@ -9,6 +9,7 @@ import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/widgets/ui/slide_switcher.dart';
 import '../../../../core/widgets/ui/ui.dart';
 import '../providers/home_providers.dart';
 
@@ -145,6 +146,7 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
               Expanded(
                 child: _Hero(
                   key: const Key('home-spent'),
+                  shows: mode.name,
                   label: label,
                   amount: amount,
                   delta: delta,
@@ -222,14 +224,24 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
                   ),
                   child: Column(
                     children: [
-                      LineChart(
+                      AnimatedSwitcher(
                         key: const Key('home-chart'),
-                        values: o.values,
-                        stepped: true,
-                        slots: o.slots,
-                        compare: compare,
-                        reference: limit?.toDouble(),
-                        onScrub: (i) => setState(() => _scrub = i),
+                        duration:
+                            MediaQuery.maybeDisableAnimationsOf(context) ??
+                                false
+                            ? Duration.zero
+                            : AppMotion.moderate2,
+                        switchInCurve: AppMotion.global,
+                        switchOutCurve: AppMotion.global,
+                        child: LineChart(
+                          key: ValueKey(o.range),
+                          values: o.values,
+                          stepped: true,
+                          slots: o.slots,
+                          compare: compare,
+                          reference: limit?.toDouble(),
+                          onScrub: (i) => setState(() => _scrub = i),
+                        ),
                       ),
                       const SizedBox(height: AppSpace.s8),
                       _Ends(
@@ -286,6 +298,7 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
 class _Hero extends StatelessWidget {
   const _Hero({
     super.key,
+    required this.shows,
     required this.label,
     required this.amount,
     this.delta,
@@ -296,6 +309,8 @@ class _Hero extends StatelessWidget {
     this.onSwitch,
   });
 
+  /// Which figure this is; a change slides the new one in.
+  final String shows;
   final String label;
   final String amount;
   final String? delta;
@@ -313,7 +328,8 @@ class _Hero extends StatelessWidget {
       false => c.fgNegative,
       null => c.fgMuted,
     };
-    final body = Column(
+    final figure = Column(
+      key: ValueKey(shows),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
@@ -365,6 +381,7 @@ class _Hero extends StatelessWidget {
           ),
       ],
     );
+    final body = SlideSwitcher(child: figure);
     if (onSwitch == null) return body;
     return Semantics(
       button: true,
