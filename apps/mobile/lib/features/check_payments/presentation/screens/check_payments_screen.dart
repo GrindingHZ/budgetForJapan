@@ -263,33 +263,47 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
         child: cards == null
             ? const Center(child: CircularProgressIndicator())
             : cards.isEmpty
-            ? Column(
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: SingleChildScrollView(
-                        child: EmptyState(
-                          icon: PhosphorIconsRegular.checks,
-                          title: l.allCaughtUp,
-                          body: l.allCaughtUpBody,
+            ? Center(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.s32,
+                      vertical: AppSpace.s40,
+                    ),
+                    child: Column(
+                      key: const Key('check-done'),
+                      children: [
+                        const Illustration(
+                          BoLuiIllustration.allCaughtUp,
+                          size: 200,
                         ),
-                      ),
+                        const SizedBox(height: AppSpace.s24),
+                        Text(
+                          l.allCaughtUp,
+                          textAlign: TextAlign.center,
+                          style: AppText.title2.copyWith(
+                            color: context.colors.fg,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpace.s8),
+                        Text(
+                          l.allCaughtUpBody,
+                          textAlign: TextAlign.center,
+                          style: AppText.body.copyWith(
+                            color: context.colors.fgMuted,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpace.s24),
+                        SecondaryButton(
+                          key: const Key('back-home'),
+                          label: l.backHome,
+                          expand: false,
+                          onPressed: () => context.go(Routes.home),
+                        ),
+                      ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpace.gutter,
-                      AppSpace.s12,
-                      AppSpace.gutter,
-                      AppSpace.s16,
-                    ),
-                    child: PrimaryButton(
-                      key: const Key('back-home'),
-                      label: l.backHome,
-                      onPressed: () => context.go(Routes.home),
-                    ),
-                  ),
-                ],
+                ),
               )
             : Column(
                 children: [

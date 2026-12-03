@@ -6,6 +6,7 @@ import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/category_widgets.dart';
+import '../../../../core/widgets/hero_amount.dart';
 import '../../../../core/widgets/ui/ui.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../payments/domain/entities/payment_type.dart';
@@ -98,7 +99,7 @@ class CheckCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s8),
+        padding: const EdgeInsets.only(top: AppSpace.s12, bottom: AppSpace.s8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -107,14 +108,18 @@ class CheckCard extends StatelessWidget {
               padding: gutter,
               child: Row(
                 children: [
-                  const IconCircle(PhosphorIconsRegular.bellSimple),
-                  const SizedBox(width: AppSpace.s12),
+                  Icon(
+                    PhosphorIconsRegular.bellSimple,
+                    size: AppSize.iconS,
+                    color: c.fgMuted,
+                  ),
+                  const SizedBox(width: AppSpace.s6),
                   Expanded(
                     child: Text(
                       l.fromApp(card.appName),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.headline.copyWith(color: c.fg),
+                      style: AppText.label1.copyWith(color: c.fgMuted),
                     ),
                   ),
                   const SizedBox(width: AppSpace.s8),
@@ -131,7 +136,7 @@ class CheckCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpace.s24),
+            const SizedBox(height: AppSpace.s12),
             Padding(
               padding: gutter,
               child: Align(
@@ -139,12 +144,7 @@ class CheckCard extends StatelessWidget {
                 child: _Editable(
                   key: const Key('card-amount'),
                   onTap: actions.onAmount,
-                  child: Text(
-                    Money.signed(p.amount, received: received),
-                    style: AppText.money(
-                      AppText.display3,
-                    ).copyWith(color: received ? c.fgPositive : c.fg),
-                  ),
+                  child: HeroAmount(amount: p.amount, received: received),
                 ),
               ),
             ),
@@ -167,7 +167,7 @@ class CheckCard extends StatelessWidget {
               ),
             ),
             if (hints.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.s12),
+              const SizedBox(height: AppSpace.s8),
               Padding(
                 padding: gutter,
                 child: Wrap(
@@ -178,24 +178,33 @@ class CheckCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: AppSpace.s16),
+            Divider(height: 1, thickness: 1, color: c.line),
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.gutter - AppSpace.s4,
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.gutter,
+                AppSpace.s12,
+                AppSpace.gutter - AppSpace.s4,
+                AppSpace.s4,
               ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: SegmentedTabs<PaymentType?>(
-                  key: const Key('card-type'),
-                  segments: {
-                    PaymentType.spent: l.spent,
-                    PaymentType.received: l.received,
-                  },
-                  selected: p.directionUnclear ? null : p.type,
-                  onChanged: (t) => actions.onType(t!),
-                ),
+              child: Row(
+                children: [
+                  Text(
+                    l.fieldType,
+                    style: AppText.body.copyWith(color: c.fgMuted),
+                  ),
+                  const Spacer(),
+                  SegmentedTabs<PaymentType?>(
+                    key: const Key('card-type'),
+                    segments: {
+                      PaymentType.spent: l.spent,
+                      PaymentType.received: l.received,
+                    },
+                    selected: p.directionUnclear ? null : p.type,
+                    onChanged: (t) => actions.onType(t!),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: AppSpace.s8),
             _CategoryRow(
               card: card,
               categories: categories,
@@ -280,9 +289,8 @@ class _CategoryRow extends StatelessWidget {
     final caption = switch (source) {
       PickedSource.card => l.youPicked,
       PickedSource.memory => l.youUsuallyPick,
-      PickedSource.ai => l.aiSuggests,
       PickedSource.crowd => l.mostPeoplePick,
-      PickedSource.none => null,
+      PickedSource.ai || PickedSource.none => null,
     };
     final chips = [
       for (final chip in card.suggestion.chips)
@@ -293,11 +301,19 @@ class _CategoryRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        ListCell.navigation(
+        ListCell(
           key: const Key('picked-category'),
           media: CategoryIcon(category: picked),
           title: picked?.name ?? l.uncategorized,
           description: caption,
+          end: source == PickedSource.ai
+              ? StatusPill(
+                  label: l.aiSuggests,
+                  tone: StatusTone.primary,
+                  icon: PhosphorIconsFill.sparkle,
+                )
+              : null,
+          chevron: true,
           onTap: onMore,
         ),
         if (chips.isNotEmpty)
