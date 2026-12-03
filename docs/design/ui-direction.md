@@ -57,7 +57,11 @@ Elevation 0 with a 1-px `outlineVariant` border; only the swipe card has a soft 
 ## Navigation
 
 Bottom `NavigationBar` with 5 destinations: **Home**, **Activity**, **Plan**, **Social** (Feed / Friends / Groups
-as top tabs), **Me** (Insights, Settings). Check payments opens full-screen over the shell.
+as top tabs), **Me** (profile, Insights, Settings). Check payments opens full-screen over the shell.
+Settings is grouped: Payments (payment apps, my accounts, categories; a "Tracking stopped – Fix" row only when
+capture is broken), Account and privacy (account, notifications, privacy notice), About (about, licences).
+Sync status, the notification log, Troubleshooting and Check for updates live in Developer options, shown after
+tapping the version in About 7 times.
 Non-prod builds show a thin banner at the top: `DEV · 10.0.2.2:3000` (TR-NET-11).
 
 ## Key screens

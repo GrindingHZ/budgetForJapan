@@ -615,6 +615,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAbout => 'About';
 
   @override
+  String get settingsPaymentsSection => 'Payments';
+
+  @override
+  String get settingsAccountSection => 'Account and privacy';
+
+  @override
+  String get settingsAboutApp => 'About BoLui';
+
+  @override
+  String get settingsLicences => 'Licences';
+
+  @override
+  String get settingsOpen => 'Open settings';
+
+  @override
+  String get meSignedOut => 'Not signed in';
+
+  @override
+  String get aboutVersion => 'Version';
+
+  @override
+  String get developerOptionsTitle => 'Developer options';
+
+  @override
+  String get developerOptionsOn => 'Developer options on';
+
+  @override
+  String get developerOptionsAlreadyOn => 'Developer options are already on';
+
+  @override
+  String get developerOptionsUse => 'Use developer options';
+
+  @override
   String get insightsEmpty =>
       'No monthly summaries yet. BoLui writes one on the 1st of each month for the month before.';
 
@@ -860,8 +893,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyOpenAccount => 'Open Account';
 
   @override
-  String aboutBody(String host, String version) {
-    return 'API $host · version $version';
+  String aboutApi(String host) {
+    return 'API $host';
   }
 
   @override

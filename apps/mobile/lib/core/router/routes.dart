@@ -41,6 +41,8 @@ abstract final class Routes {
   static String insightMonth(String month) => '$insights/$month';
 
   // Settings.
+  static const settings = '/settings';
+  static const developerOptions = '/settings/developer';
   static const paymentApps = '/settings/payment-apps';
   static const notificationLog = '/settings/notification-log';
   static const troubleshooting = '/settings/troubleshooting';

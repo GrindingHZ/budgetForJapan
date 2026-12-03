@@ -29,9 +29,11 @@ import '../../features/payments/presentation/screens/add_payment_screen.dart';
 import '../../features/payments/presentation/screens/payment_detail_screen.dart';
 import '../../features/posts/presentation/screens/share_sheet_screen.dart';
 import '../../features/settings/presentation/screens/about_screen.dart';
+import '../../features/settings/presentation/screens/developer_options_screen.dart';
 import '../../features/settings/presentation/screens/me_screen.dart';
 import '../../features/settings/presentation/screens/my_accounts_screen.dart';
 import '../../features/settings/presentation/screens/privacy_screen.dart';
+import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/settings/presentation/screens/troubleshooting_screen.dart';
 import '../../features/social/presentation/social_screen.dart';
 import '../../features/sync/presentation/screens/sync_screens.dart';
@@ -126,7 +128,12 @@ final List<RouteBase> _fullScreen = [
     path: Routes.troubleshooting,
     builder: (_, _) => const TroubleshootingScreen(),
   ),
+  GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
   GoRoute(path: Routes.about, builder: (_, _) => const AboutScreen()),
+  GoRoute(
+    path: Routes.developerOptions,
+    builder: (_, _) => const DeveloperOptionsScreen(),
+  ),
   ..._settingsPlaceholders,
 ];
 

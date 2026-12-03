@@ -47,7 +47,7 @@ If new payments stop appearing:
 1. Open **Settings → Apps → BoLui → Force stop**.
 2. Open BoLui again. The listener reconnects on start.
 3. If that does not help, turn notification access **off and on again** for BoLui.
-4. Check **Settings → Notification log** in BoLui to see what it received.
+4. Check the **Notification log** in BoLui to see what it received. It is in Developer options: **Me → Settings → About BoLui**, tap **Version** 7 times, then **Settings → Developer options**.
 
 Do **not** force stop BoLui during normal use. While it is stopped, it captures nothing.
 
@@ -57,4 +57,4 @@ BoLui checks for updates once a day and shows **Update available**. Tap it, and 
 
 ## 6. Reporting a bug
 
-Use the "Bug report" issue template. Include the steps, what you expected, what happened, the app version (Settings → About) and whether it was the dev or the released app. **Do not paste real notification text with balances or account numbers.** Describe it instead, or mask the numbers.
+Use the "Bug report" issue template. Include the steps, what you expected, what happened, the app version (Me → Settings → About BoLui) and whether it was the dev or the released app. **Do not paste real notification text with balances or account numbers.** Describe it instead, or mask the numbers.

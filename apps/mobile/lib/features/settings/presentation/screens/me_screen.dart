@@ -1,79 +1,72 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/di/session.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
+import '../widgets/settings_tiles.dart';
 
-/// Me (ui-direction.md): Insights and Settings (spec 10.1 Settings list).
-class MeScreen extends StatelessWidget {
+/// Me (ui-direction.md): who is signed in, Insights and Settings.
+class MeScreen extends ConsumerWidget {
   const MeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    Widget item(IconData icon, String title, String route, {Key? key}) =>
-        ListTile(
-          key: key,
-          leading: Icon(icon),
-          title: Text(title),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.push(route),
-        );
+    final profile = ref.watch(signedInProfileProvider);
+    final me = profile.value;
     return Scaffold(
-      appBar: AppBar(title: Text(l.meTitle)),
+      appBar: AppBar(
+        title: Text(l.meTitle),
+        actions: [
+          IconButton(
+            key: const Key('me-settings-action'),
+            tooltip: l.settingsOpen,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push(Routes.settings),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: BoLuiSpace.s),
         children: [
-          item(Icons.insights_outlined, l.insights, Routes.insights),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BoLuiSpace.m,
-              BoLuiSpace.m,
-              BoLuiSpace.m,
-              BoLuiSpace.xs,
+          if (!profile.isLoading)
+            ListTile(
+              key: const Key('me-profile'),
+              leading: CircleAvatar(
+                child: me == null
+                    ? const Icon(Icons.person_outline)
+                    : Text(
+                        me.displayName.isEmpty
+                            ? '?'
+                            : me.displayName.characters.first.toUpperCase(),
+                      ),
+              ),
+              title: Text(me?.displayName ?? l.meSignedOut),
+              subtitle: me?.username == null ? null : Text('@${me!.username}'),
+              trailing: me == null
+                  ? TextButton(
+                      key: const Key('me-sign-in'),
+                      onPressed: () => context.push(Routes.signIn),
+                      child: Text(l.accountSignIn),
+                    )
+                  : const Icon(Icons.chevron_right),
+              onTap: () => context.push(Routes.account),
             ),
-            child: Text(l.settingsTitle, style: BoLuiType.title),
+          const Divider(),
+          SettingsLink(
+            icon: Icons.insights_outlined,
+            title: l.insights,
+            route: Routes.insights,
           ),
-          item(Icons.person_outline, l.settingsAccount, Routes.account),
-          item(
-            Icons.apps,
-            l.paymentAppsTitle,
-            Routes.paymentApps,
-            key: const Key('me-payment-apps'),
+          SettingsLink(
+            key: const Key('me-settings'),
+            icon: Icons.settings_outlined,
+            title: l.settingsTitle,
+            route: Routes.settings,
           ),
-          item(
-            Icons.account_balance_wallet_outlined,
-            l.settingsMyAccounts,
-            Routes.myAccounts,
-          ),
-          item(
-            Icons.category_outlined,
-            l.settingsCategories,
-            Routes.categories,
-          ),
-          item(
-            Icons.notifications_outlined,
-            l.settingsNotifications,
-            Routes.notifications,
-          ),
-          item(Icons.sync, l.settingsSync, Routes.sync),
-          item(
-            Icons.list_alt,
-            l.notificationLogTitle,
-            Routes.notificationLog,
-            key: const Key('me-notification-log'),
-          ),
-          item(
-            Icons.build_outlined,
-            l.troubleshootingTitle,
-            Routes.troubleshooting,
-            key: const Key('me-troubleshooting'),
-          ),
-          item(Icons.system_update_outlined, l.settingsUpdates, Routes.updates),
-          item(Icons.privacy_tip_outlined, l.settingsPrivacy, Routes.privacy),
-          item(Icons.info_outline, l.settingsAbout, Routes.about),
         ],
       ),
     );

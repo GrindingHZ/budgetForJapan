@@ -7,6 +7,7 @@ import '../../features/auth/data/gateways/clerk_auth_gateway.dart';
 import '../../features/auth/data/gateways/session_auth_gateway.dart';
 import '../../features/auth/data/repositories/account_repository_impl.dart';
 import '../../features/auth/data/repositories/prefs_session_store.dart';
+import '../../features/auth/domain/entities/me.dart';
 import '../../features/auth/domain/repositories/account_repository.dart';
 import '../../features/auth/domain/repositories/auth_gateway.dart';
 import '../../features/auth/domain/repositories/session_repositories.dart';
@@ -87,6 +88,14 @@ class GatewayCredentials implements ApiCredentials {
 final onlineFeaturesEnabledProvider = Provider<bool>(
   (ref) => ref.watch(sessionControllerProvider).isOnline,
 );
+
+/// The Me tab header: loading while the session restores, then the signed-in
+/// profile (null when not signed in).
+final signedInProfileProvider = Provider<AsyncValue<Me?>>((ref) {
+  final s = ref.watch(sessionControllerProvider);
+  if (s.stage == SessionStage.loading) return const AsyncLoading();
+  return AsyncData(s.isOnline ? s.me : null);
+});
 
 // ------------------------------------------------------------------ sync
 
