@@ -14,6 +14,7 @@ import { AppConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { JobSchedulerModule } from './jobs/job-scheduler';
 import { AuthModule } from './modules/auth/auth.module';
+import { CaptureModule } from './modules/capture/capture.module';
 import { ClerkModule } from './modules/auth/clerk/clerk.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { FriendsModule } from './modules/friends/friends.module';
@@ -67,6 +68,7 @@ export class AppModule {
         CategoriesModule,
         PaymentsModule,
         SuggestionsModule,
+        CaptureModule,
         GroupsModule,
         NotificationsModule,
         FriendsModule,

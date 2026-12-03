@@ -3,20 +3,20 @@ import { Test } from '@nestjs/testing';
 import { AppConfig } from '../../../config/app-config';
 import { AppConfigModule } from '../../../config/config.module';
 import { AiModule } from '../ai.module';
-import { CATEGORY_GUESSER, INSIGHT_WRITER, InsightWriterInput } from '../ai.types';
+import { CAPTURE_EXTRACTOR, ExtractInput, INSIGHT_WRITER, InsightWriterInput } from '../ai.types';
 import { classifyAiError } from '../anthropic-call';
 import {
-  AnthropicCategoryGuesser,
-  buildGuessParams,
-  GUESS_TIMEOUT_MS,
-} from '../anthropic-category-guesser';
+  AnthropicCaptureExtractor,
+  buildExtractParams,
+  EXTRACT_TIMEOUT_MS,
+  extractSchema,
+} from '../anthropic-capture-extractor';
 import {
   AnthropicInsightWriter,
   buildInsightDirectParams,
   MAX_POLL_ERRORS,
   readBatchResult,
 } from '../anthropic-insight-writer';
-import { FakeCategoryGuesser, fakeGuess } from '../fake-category-guesser';
 import { FakeInsightWriter } from '../fake-insight-writer';
 
 function message(o: Record<string, unknown> = {}) {
@@ -63,53 +63,96 @@ describe('classifyAiError (TR-AI-04: most specific first)', () => {
   });
 });
 
-describe('AnthropicCategoryGuesser (TR-AI-02..08)', () => {
-  const keys = ['jaya grocer', 'zus coffee'];
+const NOTES: ExtractInput[] = [
+  {
+    id: 'p1',
+    app: 'my.com.tngdigital.ewallet',
+    title: "Touch 'n Go eWallet",
+    text: 'RM 0.10 received from TANING MARIO for [ME]',
+    postedAt: '2026-12-03T04:12:00.000Z',
+  },
+  { id: 'p2', app: 'Google Wallet', title: null, text: 'RM 9.90 with Visa', postedAt: null },
+];
 
-  it('BR-AIG-02: the request holds only the cleaned keys and the type (snapshot)', () => {
-    const params = buildGuessParams('claude-haiku-5-5', 'spent', keys);
-    const body = JSON.parse(JSON.stringify(params));
-    expect(body.messages).toEqual([
-      { role: 'user', content: '{"type":"spent","shops":["jaya grocer","zus coffee"]}' },
-    ]);
+const reading = (o: Record<string, unknown> = {}) => ({
+  id: 'p1',
+  isPayment: true,
+  type: 'received',
+  amountSen: 10,
+  currency: 'MYR',
+  counterparty: 'TANING MARIO',
+  counterpartyKind: 'person',
+  categoryId: 'income',
+  confidence: 0.9,
+  ...o,
+});
+
+describe('AnthropicCaptureExtractor (TR-AI-02..05, TR-AI-14)', () => {
+  it('BR-AIX-02: the request holds only the masked notifications (snapshot)', () => {
+    const body = JSON.parse(JSON.stringify(buildExtractParams('claude-haiku-5-5', NOTES)));
+    expect(JSON.parse(body.messages[0].content)).toEqual({ notifications: NOTES });
+    expect(body.messages).toHaveLength(1);
     expect(body).not.toHaveProperty('temperature');
     expect(body).not.toHaveProperty('top_p');
     expect(body).not.toHaveProperty('top_k');
+    expect(body).not.toHaveProperty('thinking');
     expect(body).toMatchSnapshot();
-    expect(
-      JSON.parse(JSON.stringify(buildGuessParams('m', 'received', ['acme']))).output_config.format
-        .schema.properties.results.items.properties.categoryId.enum,
-    ).toEqual(['income', 'refund']);
   });
 
-  it('returns the parsed results with an 8 s deadline', async () => {
+  it('BR-AIX-03: enums for type, kind and a categoryId per type', () => {
+    const schema = JSON.parse(JSON.stringify(buildExtractParams('m', []))).output_config.format
+      .schema;
+    const variants = schema.properties.results.items.anyOf;
+    const byType = (t: unknown) =>
+      variants.find((v: { properties: { type: unknown } }) =>
+        JSON.stringify(v.properties.type).includes(JSON.stringify(t)),
+      );
+    expect(byType('spent').properties.categoryId.anyOf[0].enum).toEqual([
+      'food',
+      'groceries',
+      'transport',
+      'bills',
+      'shopping',
+      'savings',
+      'other',
+    ]);
+    expect(byType('received').properties.categoryId.anyOf[0].enum).toEqual(['income', 'refund']);
+    expect(byType('null').properties.categoryId).toEqual({ type: 'null' });
+    const parse = (r: unknown) => extractSchema().safeParse({ results: [r] }).success;
+    expect(parse(reading())).toBe(true);
+    expect(parse(reading({ categoryId: 'food' }))).toBe(false);
+    expect(parse(reading({ type: null, categoryId: 'income' }))).toBe(false);
+    expect(parse(reading({ counterpartyKind: 'shop' }))).toBe(false);
+  });
+
+  it('returns the parsed results with a 25 s deadline', async () => {
     const c = mockClient();
-    const results = [{ key: 'jaya grocer', categoryId: 'groceries', confidence: 0.9 }];
+    const results = [reading()];
     c.messages.parse.mockResolvedValue(message({ parsed_output: { results } }));
-    const g = new AnthropicCategoryGuesser(asClient(c), 'claude-haiku-5-5');
-    await expect(g.guess('spent', keys)).resolves.toEqual({ model: 'claude-test', results });
+    const x = new AnthropicCaptureExtractor(asClient(c), 'claude-haiku-5-5');
+    await expect(x.extract(NOTES)).resolves.toEqual({ model: 'claude-test', results });
     const [params, options] = c.messages.parse.mock.calls[0];
-    expect(params).toMatchObject({ model: 'claude-haiku-5-5', max_tokens: 2048 });
+    expect(params).toMatchObject({ model: 'claude-haiku-5-5', max_tokens: 4096 });
     expect(params.output_config.effort).toBe('low');
-    expect(options.timeout).toBe(GUESS_TIMEOUT_MS);
+    expect(options.timeout).toBe(EXTRACT_TIMEOUT_MS);
     expect(options.signal).toBeInstanceOf(AbortSignal);
-    await expect(g.guess('spent', [])).resolves.toEqual({ model: 'claude-haiku-5-5', results: [] });
+    await expect(x.extract([])).resolves.toEqual({ model: 'claude-haiku-5-5', results: [] });
     expect(c.messages.parse).toHaveBeenCalledTimes(1);
   });
 
   it('TR-AI-03/04: refusal, unparsed output and errors are "no answer"', async () => {
     const c = mockClient();
-    const g = new AnthropicCategoryGuesser(asClient(c), 'm');
+    const x = new AnthropicCaptureExtractor(asClient(c), 'm');
     c.messages.parse.mockResolvedValueOnce(
       message({ stop_reason: 'refusal', parsed_output: { results: [] } }),
     );
-    await expect(g.guess('spent', keys)).resolves.toBeNull();
+    await expect(x.extract(NOTES)).resolves.toBeNull();
     c.messages.parse.mockResolvedValueOnce(message({ parsed_output: null }));
-    await expect(g.guess('spent', keys)).resolves.toBeNull();
+    await expect(x.extract(NOTES)).resolves.toBeNull();
     c.messages.parse.mockRejectedValueOnce(new Anthropic.RateLimitError(429, {}, 'x', headers));
-    await expect(g.guess('spent', keys)).resolves.toBeNull();
+    await expect(x.extract(NOTES)).resolves.toBeNull();
     c.messages.parse.mockRejectedValueOnce(new Anthropic.APIConnectionTimeoutError());
-    await expect(g.guess('spent', keys)).resolves.toBeNull();
+    await expect(x.extract(NOTES)).resolves.toBeNull();
   });
 });
 
@@ -241,33 +284,6 @@ describe('AnthropicInsightWriter (TR-AI-09..11)', () => {
 });
 
 describe('Fake providers', () => {
-  it('FakeCategoryGuesser: deterministic table', async () => {
-    expect(fakeGuess('spent', 'kedai runcit ah seng')).toEqual({
-      key: 'kedai runcit ah seng',
-      categoryId: 'groceries',
-      confidence: 0.62,
-    });
-    expect(fakeGuess('spent', 'kopi saigon')).toMatchObject({ categoryId: 'food' });
-    expect(fakeGuess('spent', 'manna dossirak')).toMatchObject({ categoryId: 'food' });
-    expect(fakeGuess('spent', 'seoul korean restaurant')).toMatchObject({ categoryId: 'food' });
-    expect(fakeGuess('spent', '99 speedmart')).toMatchObject({ categoryId: 'groceries' });
-    expect(fakeGuess('spent', 'klinik kesihatan')).toMatchObject({ categoryId: 'bills' });
-    expect(fakeGuess('spent', 'petronas bangsar')).toMatchObject({ categoryId: 'transport' });
-    expect(fakeGuess('spent', 'acme holdings')).toEqual({
-      key: 'acme holdings',
-      categoryId: 'other',
-      confidence: 0.3,
-    });
-    expect(fakeGuess('received', 'shopee refund')).toMatchObject({ categoryId: 'refund' });
-    expect(fakeGuess('received', 'kedai runcit ah seng')).toMatchObject({
-      categoryId: 'income',
-    });
-    await expect(new FakeCategoryGuesser().guess('spent', ['shell'])).resolves.toEqual({
-      model: 'fake',
-      results: [{ key: 'shell', categoryId: 'transport', confidence: 0.9 }],
-    });
-  });
-
   it('FakeInsightWriter: links the top two facts by their display strings', async () => {
     const w = new FakeInsightWriter();
     const draft = await w.write(INPUT);
@@ -292,10 +308,10 @@ describe('AiModule provider choice (TR-AI-01)', () => {
     const mod = await Test.createTestingModule({
       imports: [AppConfigModule.forRoot(config), AiModule],
     }).compile();
-    return { guesser: mod.get(CATEGORY_GUESSER), writer: mod.get(INSIGHT_WRITER) };
+    return { extractor: mod.get(CAPTURE_EXTRACTOR), writer: mod.get(INSIGHT_WRITER) };
   }
 
-  it('fake without ANTHROPIC_API_KEY, Anthropic when it is set', async () => {
+  it('no extractor and a fake writer without ANTHROPIC_API_KEY, Anthropic when it is set', async () => {
     const fakes: Record<string, string>[] = [
       {},
       { ANTHROPIC_API_KEY: '  ' },
@@ -303,11 +319,11 @@ describe('AiModule provider choice (TR-AI-01)', () => {
     ];
     for (const env of fakes) {
       const fake = await resolve(env);
-      expect(fake.guesser).toBeInstanceOf(FakeCategoryGuesser);
+      expect(fake.extractor).toBeNull();
       expect(fake.writer).toBeInstanceOf(FakeInsightWriter);
     }
     const real = await resolve({ ANTHROPIC_API_KEY: 'sk-test' });
-    expect(real.guesser).toBeInstanceOf(AnthropicCategoryGuesser);
+    expect(real.extractor).toBeInstanceOf(AnthropicCaptureExtractor);
     expect(real.writer).toBeInstanceOf(AnthropicInsightWriter);
   });
 });

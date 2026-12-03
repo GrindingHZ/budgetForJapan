@@ -4,7 +4,7 @@ import type {
   InsightWriter,
   InsightWriterInput,
 } from './ai.types';
-import { FAKE_MODEL } from './fake-category-guesser';
+export const FAKE_MODEL = 'fake';
 
 /**
  * Deterministic writer for local runs and tests (no ANTHROPIC_API_KEY). It links the two facts

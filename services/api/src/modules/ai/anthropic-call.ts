@@ -22,12 +22,12 @@ export function classifyAiError(err: unknown): AiOutcome {
 
 export interface AiCallLog {
   model: string;
-  purpose: 'category_guess' | 'insight_direct' | 'insight_batch';
+  purpose: 'capture_extract' | 'insight_direct' | 'insight_batch';
   inputTokens: number;
   outputTokens: number;
   durationMs: number;
   outcome: AiOutcome;
-  /** Number of keys or requests in the call. */
+  /** Number of notifications or requests in the call. */
   items: number;
   /** HTTP status of an API error, when there is one. */
   status?: number;

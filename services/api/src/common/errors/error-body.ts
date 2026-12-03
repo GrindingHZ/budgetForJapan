@@ -48,6 +48,7 @@ const DEFAULT_MESSAGES: Partial<Record<ErrorCode, string>> = {
   RATE_LIMITED: 'Too many requests. Try again in a minute.',
   INTERNAL: 'Something went wrong.',
   UPSTREAM_UNAVAILABLE: 'A service is unavailable. Try again later.',
+  AI_UNAVAILABLE: 'The AI reader is unavailable. Try again later.',
 };
 
 export function defaultMessage(code: ErrorCode): string {

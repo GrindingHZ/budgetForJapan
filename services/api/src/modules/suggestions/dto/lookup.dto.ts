@@ -77,19 +77,6 @@ export class CrowdLookupDto {
   chips!: CrowdChipDto[];
 }
 
-export class AiGuessDto {
-  @ApiProperty({ example: 'groceries' })
-  canonicalId!: string;
-
-  @ApiProperty({
-    minimum: 0.5,
-    maximum: 1,
-    example: 0.62,
-    description: 'Always a "Suggested" chip, never picked (BR-AIG-03/04).',
-  })
-  confidence!: number;
-}
-
 export class LookupResultDto {
   @ApiProperty({ example: 'jaya grocer' })
   key!: string;
@@ -103,14 +90,6 @@ export class LookupResultDto {
     description: 'null when nobody voted for this key and type yet.',
   })
   crowd!: CrowdLookupDto | null;
-
-  @ApiProperty({
-    type: () => AiGuessDto,
-    nullable: true,
-    description:
-      'Only when the crowd picked nothing (BR-AIG-01); null below 0.5, on AI failure or no answer.',
-  })
-  ai!: AiGuessDto | null;
 }
 
 export class LookupResponseDto {

@@ -32,7 +32,7 @@ describe('env schema', () => {
         forcePathStyle: false,
         credentials: undefined,
       },
-      ai: { provider: 'fake', guessModel: 'claude-haiku-5-5', insightModel: 'claude-opus-5-5' },
+      ai: { provider: 'fake', extractModel: 'claude-haiku-5-5', insightModel: 'claude-opus-5-5' },
     });
     expect(c.crowdHashSecret.length).toBeGreaterThanOrEqual(8);
   });
