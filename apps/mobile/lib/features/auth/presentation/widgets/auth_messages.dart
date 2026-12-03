@@ -9,6 +9,10 @@ String authErrorText(AppLocalizations l, Object e) => switch (e) {
   AuthException(error: AuthError.codeInvalid) => l.signInErrorCode,
   AuthException(error: AuthError.network) => l.errorNetwork,
   AuthException(error: AuthError.cancelled) => l.signInCancelled,
+  // The Clerk detail tells support why a sign-in failed.
+  AuthException(error: AuthError.failed, :final detail)
+      when detail.isNotEmpty =>
+    '${l.signInErrorFailed} ($detail)',
   AuthException() => l.signInErrorFailed,
   ApiFailure(code: 'USERNAME_TAKEN') => l.usernameTaken,
   ApiFailure(code: 'USERNAME_CHANGE_TOO_SOON') => l.errorUsernameTooSoon,
