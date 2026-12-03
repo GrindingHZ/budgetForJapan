@@ -16,7 +16,8 @@ enum BucketStatus {
   /// Needs/Wants from 80% to under 100%.
   closeToLimit,
 
-  /// Needs/Wants at 100% or more ("over by RM X").
+  /// Needs/Wants at 100% or more ("over by RM X"); Savings when Spending is
+  /// above Income (BR-BUD-06, TC-BUD-06: "over by" −leftover).
   over,
 
   /// Savings below the target ("short by RM X").
@@ -32,7 +33,12 @@ class BucketLine {
     this.usedPercent,
     this.status,
     this.difference,
+    this.moreThanIncome = false,
   });
+
+  /// Above this a used percentage tells nothing (a small income early in the
+  /// month makes it thousands of percent): show [moreThanIncome] words.
+  static const maxShownPercent = 999;
 
   /// Needs or Wants spent; for Savings the leftover (Income − Spending).
   final Decimal actual;
@@ -47,8 +53,15 @@ class BucketLine {
   /// Null when Income is 0 (BR-BUD-09).
   final BucketStatus? status;
 
-  /// "over by" (Needs/Wants over) or "short by" (Savings short). Else null.
+  /// "over by" (over) or "short by" (Savings short). Else null.
   final Decimal? difference;
+
+  /// Needs or Wants alone took more than the month's whole Income. Never
+  /// for Savings.
+  final bool moreThanIncome;
+
+  /// [usedPercent] is too large to show as a number (see [maxShownPercent]).
+  bool get percentOffScale => (usedPercent ?? 0) > maxShownPercent;
 }
 
 /// The 50/30/20 view of one month (spec 6).
@@ -105,6 +118,9 @@ class PlanSummary {
 
   /// BR-BUD-09.
   bool get hasIncome => income > Decimal.zero;
+
+  /// Spending is above Income: the leftover is negative ("Over by RM X").
+  bool get spendingOverIncome => leftover < Decimal.zero;
 }
 
 /// The 50/30/20 calculator (BR-BUD-01…12). Pure; money is exact Decimal.
@@ -218,10 +234,14 @@ abstract final class PlanCalculator {
       usedPercent: usedPercent(actual, target),
       status: status,
       difference: status == BucketStatus.over ? actual - target : null,
+      moreThanIncome: actual > income,
     );
   }
 
-  /// BR-BUD-08 for Savings: leftover ≥ target = on track, else short by the difference.
+  /// BR-BUD-08 for Savings: leftover ≥ target = on track, else short by the
+  /// difference. A negative leftover is "over by" what was spent above Income
+  /// (BR-BUD-06), the same amount the leftover line shows, not short by the
+  /// target plus that.
   static BucketLine _savingsLine(
     Decimal leftover,
     int pct,
@@ -230,14 +250,18 @@ abstract final class PlanCalculator {
   ) {
     if (!hasIncome) return BucketLine(actual: leftover, targetPct: pct);
     final target = targetAmount(pct, income);
-    final onTrack = leftover >= target;
+    final (status, difference) = leftover < Decimal.zero
+        ? (BucketStatus.over, -leftover)
+        : leftover >= target
+        ? (BucketStatus.onTrack, null)
+        : (BucketStatus.short, target - leftover);
     return BucketLine(
       actual: leftover,
       targetPct: pct,
       targetAmount: target,
       usedPercent: usedPercent(leftover, target),
-      status: onTrack ? BucketStatus.onTrack : BucketStatus.short,
-      difference: onTrack ? null : target - leftover,
+      status: status,
+      difference: difference,
     );
   }
 
