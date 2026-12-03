@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Pandan (docs/design/ui-direction.md). Dev overrides it so the two flavors differ (TR-NET-02). -->
-    <color name="ic_launcher_background">#0E7C66</color>
+    <!-- Primary green (docs/design/ui-direction.md). Dev overrides it so the two flavors differ (TR-NET-02). -->
+    <color name="ic_launcher_background">#098551</color>
+    <!-- Splash: primary green in every flavor. -->
+    <color name="launch_background">#098551</color>
 </resources>

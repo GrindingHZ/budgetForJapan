@@ -11,9 +11,11 @@ import 'core/di/session.dart';
 import 'core/l10n/l10n.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/font_licenses.dart';
 import 'core/router/push_once.dart';
 import 'core/router/routes.dart';
 import 'core/widgets/env_banner.dart';
+import 'core/widgets/ui/bolui_mark.dart';
 import 'core/widgets/server_notice_banner.dart';
 import 'features/auth/presentation/providers/session_controller.dart';
 import 'features/notifications/presentation/widgets/notification_tap_listener.dart';
@@ -27,6 +29,9 @@ Future<void> captureMain() => capture.captureMain();
 /// UI entry point.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
+  // The first frame matches the native splash while the database opens.
+  runApp(const BoLuiLaunchScreen());
   final db = await openAppDatabase();
   final container = ProviderContainer(
     overrides: [databaseProvider.overrideWithValue(db)],
@@ -54,6 +59,7 @@ class BoLuiApp extends ConsumerWidget {
     debugShowCheckedModeBanner: false,
     theme: AppTheme.light(),
     darkTheme: AppTheme.dark(),
+    themeMode: ThemeMode.system,
     localizationsDelegates: const [
       AppLocalizations.delegate,
       GlobalMaterialLocalizations.delegate,

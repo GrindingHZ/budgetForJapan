@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Splash before the first Flutter frame: the launcher mark on the flavor's icon colour. -->
+<!-- Splash before the first Flutter frame: the white mark on primary green, wordmark at the bottom. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/ic_launcher_background" />
+    <item android:drawable="@color/launch_background" />
     <item
-        android:width="160dp"
-        android:height="160dp"
+        android:width="240dp"
+        android:height="240dp"
         android:gravity="center"
         android:drawable="@drawable/ic_launcher_foreground" />
+    <item
+        android:width="72dp"
+        android:height="22dp"
+        android:bottom="56dp"
+        android:gravity="bottom|center_horizontal"
+        android:drawable="@drawable/launch_wordmark" />
 </layer-list>
