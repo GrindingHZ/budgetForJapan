@@ -1816,6 +1816,11 @@
               "received"
             ],
             "type": "string"
+          },
+          "visibleUntil": {
+            "description": "createdAt + 24 h: until then others see the post; after it only the author (archive).",
+            "format": "date-time",
+            "type": "string"
           }
         },
         "required": [
@@ -1836,7 +1841,8 @@
           "audience",
           "reactions",
           "myReaction",
-          "createdAt"
+          "createdAt",
+          "visibleUntil"
         ],
         "type": "object"
       },
@@ -3068,7 +3074,7 @@
             "clerk": []
           }
         ],
-        "summary": "Visible posts, newest first, each once (BR-PST-06/07, TR-FED-01)",
+        "summary": "Visible posts of the last 24 hours, newest first, each once (BR-PST-06/07, TR-FED-01)",
         "tags": [
           "posts"
         ]
@@ -6479,6 +6485,20 @@
               "minimum": 1,
               "type": "number"
             }
+          },
+          {
+            "description": "live = under 24 hours (others still see them); archived = older.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "archived"
+              ],
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -6548,7 +6568,7 @@
             "clerk": []
           }
         ],
-        "summary": "Your own posts, newest first, with their audience; paged like the feed",
+        "summary": "Your own posts, newest first, with their audience: live (under 24 h) or archived; paged like the feed",
         "tags": [
           "posts"
         ]
@@ -7147,7 +7167,7 @@
             "clerk": []
           }
         ],
-        "summary": "One post (404 when not visible, TR-FED-03)",
+        "summary": "One post (404 when not visible; after 24 hours only the author sees it, TR-FED-03)",
         "tags": [
           "posts"
         ]
