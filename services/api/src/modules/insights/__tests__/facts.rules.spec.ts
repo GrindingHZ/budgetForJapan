@@ -206,6 +206,15 @@ describe('facts.rules F01–F11 at and around thresholds (TC-INS-01)', () => {
     expect(f03.names).toEqual(['November 2026', 'Food', 'Groceries', 'Transport']);
   });
 
+  it('F03: Savings-bucket categories are not a spending change', () => {
+    const list = facts([
+      pay('100.00', OCT, { categoryId: 'savings' }),
+      pay('100.00', SEP, { categoryId: 'savings' }),
+      pay('900.00', NOV, { categoryId: 'savings' }),
+    ]);
+    expect(get(list, 'F03')).toBeUndefined();
+  });
+
   it('F04 / TC-INS-02: top 3 businesses by Spent; persons are left out', () => {
     const p = (amount: string, key: string, cls: FactPayment['counterpartyClass'] = 'business') =>
       pay(amount, NOV, {
@@ -230,6 +239,26 @@ describe('facts.rules F01–F11 at and around thresholds (TC-INS-01)', () => {
     expect(f04.display).toEqual(['RM 220.00', '2', 'RM 60.00', '1', 'RM 50.00']);
     expect(JSON.stringify(list)).not.toContain('ALI BIN ABU');
     expect(get(facts([p('5.00', 'x', 'person')]), 'F04')).toBeUndefined();
+  });
+
+  it('F04 / F05 / F06: money moved to savings is not shop spending', () => {
+    const asnb = (amount: string, at: string) =>
+      pay(amount, at, {
+        counterpartyKey: 'asnb',
+        counterpartyName: 'ASNB',
+        categoryId: 'savings',
+      });
+    const list = facts([
+      asnb('500.00', NOV),
+      asnb('500.00', OCT),
+      asnb('500.00', SEP),
+      ...Array.from({ length: 8 }, () => asnb('10.00', NOV)),
+      pay('20.00', NOV, { counterpartyKey: 'zus', counterpartyName: 'ZUS' }),
+    ]);
+    expect(get(list, 'F04')!.text).toBe('Top shops by spending: ZUS RM 20.00 (1 payment)');
+    expect(get(list, 'F05')).toBeUndefined();
+    expect(get(list, 'F06')).toBeUndefined();
+    expect(JSON.stringify(list)).not.toContain('ASNB');
   });
 
   it('F05: ≥ 8 Spent payments each under RM 30 (8 shown, 7 not, one at RM 30 not)', () => {

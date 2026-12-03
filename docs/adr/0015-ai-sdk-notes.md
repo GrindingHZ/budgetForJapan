@@ -50,7 +50,8 @@ Insight facts (spec 9.1), where the text allowed more than one reading:
   with no history (average RM 0), since a percentage change does not exist.
 - F05 and F06 name only business counterparties (BR-INS-02: no person names in facts). F06
   compares monthly totals per key: each of the 2 months before is within ±5% of this month.
-- F07 and F08 use Spending (BR-BUD-06), so Savings-bucket payments are left out. F09 counts
+- F03–F08 use Spending (BR-BUD-06), so Savings-bucket payments (an ASNB transfer) are left
+  out; F01 reports them as "moved to savings". Own transfers are not counted at all. F09 counts
   uncategorized Spent and Received payments.
 - Fact texts contain no number that is not in `display` (for example "the average of recent
   months", not "3-month average"), so a summary copying a fact text still validates.
