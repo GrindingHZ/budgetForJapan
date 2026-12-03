@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/tokens.dart';
 
-/// A filter choice in a horizontal row: grey pill, primary wash when
-/// selected (the PeriodChips look).
+/// A filter choice in a horizontal row: grey pill, solid inverse when
+/// selected (Coinbase's All / Price alerts chips).
 class FilterPill extends StatelessWidget {
   const FilterPill({
     super.key,
@@ -27,7 +27,7 @@ class FilterPill extends StatelessWidget {
         selected: selected,
         button: true,
         child: Material(
-          color: selected ? c.bgPrimaryWash : c.bgSecondary,
+          color: selected ? c.bgInverse : c.bgSecondary,
           shape: const StadiumBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -44,7 +44,7 @@ class FilterPill extends StatelessWidget {
                   Text(
                     label,
                     style: AppText.label1.copyWith(
-                      color: selected ? c.fgPrimary : c.fg,
+                      color: selected ? c.fgInverse : c.fg,
                     ),
                   ),
                 ],

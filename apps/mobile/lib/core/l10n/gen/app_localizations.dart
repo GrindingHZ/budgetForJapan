@@ -4503,6 +4503,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications from your payment apps show here.'**
   String get logEmptyBody;
+
+  /// No description provided for @activityAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get activityAllTime;
+
+  /// No description provided for @activityEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments show up here after you check them.'**
+  String get activityEmptyBody;
+
+  /// No description provided for @activityNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another shop, note or category.'**
+  String get activityNoResultsBody;
+
+  /// No description provided for @activityClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get activityClearFilters;
+
+  /// No description provided for @paymentContextToThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{ordinal} payment to {name} this month'**
+  String paymentContextToThisMonth(String ordinal, String name);
+
+  /// No description provided for @paymentContextFromThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{ordinal} payment from {name} this month'**
+  String paymentContextFromThisMonth(String ordinal, String name);
+
+  /// No description provided for @paymentContextToInMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{ordinal} payment to {name} in {month}'**
+  String paymentContextToInMonth(String ordinal, String name, String month);
+
+  /// No description provided for @paymentContextFromInMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{ordinal} payment from {name} in {month}'**
+  String paymentContextFromInMonth(String ordinal, String name, String month);
+
+  /// No description provided for @paymentContextTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in total'**
+  String paymentContextTotal(String amount);
+
+  /// No description provided for @paymentContextCountTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payments, {amount} in total'**
+  String paymentContextCountTotal(int count, String amount);
+
+  /// No description provided for @addPaymentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get addPaymentDate;
+
+  /// No description provided for @addPaymentNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a name'**
+  String get addPaymentNamePlaceholder;
 }
 
 class _AppLocalizationsDelegate

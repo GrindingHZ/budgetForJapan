@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/app_state.dart';
@@ -68,6 +69,9 @@ class ActivityController extends Notifier<ActivityState> {
         ),
       );
 
+  /// Empty search, every category.
+  void clearFilter() => state = state.copyWith(filter: const PaymentFilter());
+
   /// Plan → Categorise (BR-BUD-03, BR-BUD-10): the payments of [month] with no
   /// category. A month after the current one shows the current one.
   void showUncategorized(YearMonth month) {
@@ -104,3 +108,17 @@ final activityShownProvider = Provider<AsyncValue<List<Payment>>>((ref) {
       .watch(activityPaymentsProvider)
       .whenData((list) => filterPayments(list, filter));
 });
+
+/// Spent per day of [month] (index 0 is day 1), own transfers and received
+/// left out (BR-OWN-03). For the Activity daily chart.
+List<Decimal> dailySpent(List<Payment> payments, YearMonth month) {
+  final days = List<Decimal>.filled(month.days, Decimal.zero);
+  for (final p in payments) {
+    if (p.ownTransfer || p.type.isReceived || !month.containsMs(p.paidAt)) {
+      continue;
+    }
+    final d = Myt.wallOfMs(p.paidAt).day - 1;
+    days[d] += p.amount;
+  }
+  return days;
+}

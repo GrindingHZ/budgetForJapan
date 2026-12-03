@@ -2546,4 +2546,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logEmptyBody => 'Notifications from your payment apps show here.';
+
+  @override
+  String get activityAllTime => 'All time';
+
+  @override
+  String get activityEmptyBody => 'Payments show up here after you check them.';
+
+  @override
+  String get activityNoResultsBody => 'Try another shop, note or category.';
+
+  @override
+  String get activityClearFilters => 'Clear filters';
+
+  @override
+  String paymentContextToThisMonth(String ordinal, String name) {
+    return '$ordinal payment to $name this month';
+  }
+
+  @override
+  String paymentContextFromThisMonth(String ordinal, String name) {
+    return '$ordinal payment from $name this month';
+  }
+
+  @override
+  String paymentContextToInMonth(String ordinal, String name, String month) {
+    return '$ordinal payment to $name in $month';
+  }
+
+  @override
+  String paymentContextFromInMonth(String ordinal, String name, String month) {
+    return '$ordinal payment from $name in $month';
+  }
+
+  @override
+  String paymentContextTotal(String amount) {
+    return '$amount in total';
+  }
+
+  @override
+  String paymentContextCountTotal(int count, String amount) {
+    return '$count payments, $amount in total';
+  }
+
+  @override
+  String get addPaymentDate => 'Date';
+
+  @override
+  String get addPaymentNamePlaceholder => 'Add a name';
 }
