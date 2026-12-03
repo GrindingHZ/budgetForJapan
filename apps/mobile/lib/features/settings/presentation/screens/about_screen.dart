@@ -9,15 +9,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../core/widgets/ui/ui.dart';
+import '../providers/app_version_provider.dart';
 import '../providers/developer_options_provider.dart';
-
-final _versionProvider = FutureProvider.autoDispose<String>((ref) async {
-  try {
-    return await ref.watch(deviceControlProvider).versionName();
-  } catch (_) {
-    return '—';
-  }
-});
 
 /// Settings → About (TR-NET-11): the API host and app version in all builds.
 /// Tapping the version 7 times turns on Developer options.
@@ -51,7 +44,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.colors;
-    final version = ref.watch(_versionProvider).value ?? '…';
+    final version = ref.watch(appVersionProvider).value ?? '…';
     final lastSync = switch (ref.watch(lastSuccessfulSyncProvider)) {
       null => l.syncNever,
       final t => DateLabels.dayTime(
@@ -85,14 +78,12 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           ),
           ListCell(
             key: const Key('about-version'),
-            media: const IconCircle(PhosphorIconsRegular.info),
             title: l.aboutVersion,
             value: version,
             onTap: _tapVersion,
           ),
           ListCell(
             key: const Key('about-api'),
-            media: const IconCircle(PhosphorIconsRegular.globeSimple),
             title: l.aboutServer,
             description: Env.apiHost.isEmpty ? '—' : Env.apiHost,
             value: Env.envName,
@@ -100,13 +91,11 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           // TR-NET-11: the last successful sync, in all builds.
           ListCell(
             key: const Key('about-last-sync'),
-            media: const IconCircle(PhosphorIconsRegular.cloudCheck),
             title: l.syncLastSuccess,
             value: lastSync,
           ),
           ListCell.navigation(
             key: const Key('about-licences'),
-            media: const IconCircle(PhosphorIconsRegular.fileText),
             title: l.settingsLicences,
             onTap: () =>
                 showLicensePage(context: context, applicationName: l.appTitle),

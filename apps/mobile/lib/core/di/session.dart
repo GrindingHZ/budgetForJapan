@@ -122,6 +122,11 @@ final signedInProfileProvider = Provider<AsyncValue<Me?>>((ref) {
   return AsyncData(s.isOnline ? s.me : null);
 });
 
+/// Signs out (BR-ACC-07) from screens outside features/auth (Me, Settings).
+final signOutProvider = Provider<Future<void> Function()>(
+  (ref) => ref.read(sessionControllerProvider.notifier).signOut,
+);
+
 // ------------------------------------------------------------------ sync
 
 final syncStoreProvider = Provider<SyncStore>(

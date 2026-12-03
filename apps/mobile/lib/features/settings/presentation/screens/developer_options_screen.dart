@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
@@ -29,7 +28,6 @@ class DeveloperOptionsScreen extends ConsumerWidget {
           const SizedBox(height: AppSpace.s8),
           ListCell.toggle(
             key: const Key('dev-options-switch'),
-            media: const IconCircle(PhosphorIconsRegular.code),
             title: l.developerOptionsUse,
             value: on,
             onChanged: (v) async {
@@ -40,31 +38,26 @@ class DeveloperOptionsScreen extends ConsumerWidget {
           SettingsHeader(l.developerToolsSection),
           SettingsLink(
             key: const Key('dev-sync'),
-            icon: PhosphorIconsRegular.arrowsClockwise,
             title: l.settingsSync,
             route: Routes.sync,
           ),
           SettingsLink(
             key: const Key('dev-notification-log'),
-            icon: PhosphorIconsRegular.listBullets,
             title: l.notificationLogTitle,
             route: Routes.notificationLog,
           ),
           SettingsLink(
             key: const Key('dev-troubleshooting'),
-            icon: PhosphorIconsRegular.wrench,
             title: l.troubleshootingTitle,
             route: Routes.troubleshooting,
           ),
           SettingsLink(
             key: const Key('dev-updates'),
-            icon: PhosphorIconsRegular.downloadSimple,
             title: l.settingsUpdates,
             route: Routes.updates,
           ),
           SettingsLink(
             key: const Key('dev-design-system'),
-            icon: PhosphorIconsRegular.palette,
             title: l.developerDesignSystem,
             route: Routes.designSystem,
           ),

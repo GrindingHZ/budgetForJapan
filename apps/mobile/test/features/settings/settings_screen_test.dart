@@ -7,6 +7,7 @@ import 'package:bolui/features/onboarding/domain/onboarding_rules.dart';
 import 'package:bolui/features/settings/presentation/providers/developer_options_provider.dart';
 import 'package:bolui/features/settings/presentation/screens/developer_options_screen.dart';
 import 'package:bolui/features/settings/presentation/screens/me_screen.dart';
+import 'package:bolui/features/settings/presentation/screens/settings_screen.dart';
 
 import '../../support/fake_auth.dart';
 import '../../support/harness.dart';
@@ -145,5 +146,52 @@ void main() {
     expect(find.byType(DeveloperOptionsScreen), findsNothing);
     expect(find.byKey(const Key('settings-developer-options')), findsNothing);
     expect(await app.prefs.getBool(DeveloperOptionsKeys.on), isFalse);
+  });
+
+  appTest('Settings ends with Sign out, the version and the user id', (
+    tester,
+    app,
+  ) async {
+    var signOuts = 0;
+    await app.pump(
+      tester,
+      const SettingsScreen(),
+      extra: [
+        signedInProfileProvider.overrideWithValue(
+          AsyncData(testMe(username: 'meiling', needsConsent: false)),
+        ),
+        signOutProvider.overrideWithValue(() async => signOuts++),
+      ],
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('settings-footer')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('User ID user-1'), findsOneWidget);
+    expect(find.textContaining('BoLui '), findsOneWidget);
+    await tester.tap(find.byKey(const Key('settings-sign-out')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out of BoLui?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('account-sign-out-confirm')));
+    await tester.pumpAndSettle();
+    expect(signOuts, 1);
+  });
+
+  appTest('signed out, Settings shows no Sign out or user id', (
+    tester,
+    app,
+  ) async {
+    await existingUser(app);
+    await app.pumpRouter(tester, location: '/settings');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('settings-footer')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('settings-sign-out')), findsNothing);
+    expect(find.textContaining('User ID'), findsNothing);
   });
 }

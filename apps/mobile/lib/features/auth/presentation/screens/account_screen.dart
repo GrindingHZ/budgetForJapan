@@ -40,7 +40,7 @@ class AccountScreen extends ConsumerWidget {
       ),
       _ => AuthPage(
         topBar: const AppTopBar(),
-        media: const IconCircle.primary(PhosphorIconsRegular.user, size: 56),
+        media: const Illustration(BoLuiIllustration.secure, size: 120),
         title: l.settingsAccount,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,7 +148,6 @@ class _SignedIn extends ConsumerWidget {
         SectionHeader(title: l.accountProfileSection),
         ListCell.navigation(
           key: const Key('account-display-name'),
-          media: const IconCircle(PhosphorIconsRegular.identificationCard),
           title: l.accountDisplayName,
           description: me.displayName,
           onTap: () async {
@@ -172,7 +171,6 @@ class _SignedIn extends ConsumerWidget {
         ),
         ListCell(
           key: const Key('account-username'),
-          media: const IconCircle(PhosphorIconsRegular.at),
           title: l.accountUsername,
           description: canChange || next == null
               ? '@${me.username ?? ''}'
@@ -203,35 +201,20 @@ class _SignedIn extends ConsumerWidget {
                 },
         ),
         if (me.email != null)
-          ListCell(
-            media: const IconCircle(PhosphorIconsRegular.envelopeSimple),
-            title: l.accountEmail,
-            description: me.email,
-          ),
+          ListCell(title: l.accountEmail, description: me.email),
         const SizedBox(height: AppSpace.s24),
         // Signing out keeps the phone's data: a plain row, not a red one.
         ListCell(
           key: const Key('account-sign-out'),
-          media: const IconCircle(PhosphorIconsRegular.signOut),
           title: l.accountSignOut,
           description: l.accountSignOutBody,
           onTap: () async {
-            final ok = await showAppBottomSheet<bool>(
-              context: context,
-              title: l.accountSignOutTitle,
-              builder: (sheet) => _ConfirmSheet(
-                body: l.accountSignOutBody,
-                confirmKey: const Key('account-sign-out-confirm'),
-                confirmLabel: l.accountSignOut,
-              ),
-            );
-            if (ok != true || !context.mounted) return;
+            if (!await confirmSignOut(context) || !context.mounted) return;
             await _guard(context, c.signOut);
           },
         ),
         ListCell.destructive(
           key: const Key('account-delete'),
-          media: const IconCircle(PhosphorIconsRegular.trash),
           title: l.accountDelete,
           onTap: () async {
             final typed = await showAppBottomSheet<String>(
@@ -250,43 +233,6 @@ class _SignedIn extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// A sheet body: muted text and one action, with Cancel under it.
-class _ConfirmSheet extends StatelessWidget {
-  const _ConfirmSheet({
-    required this.body,
-    required this.confirmKey,
-    required this.confirmLabel,
-  });
-
-  final String body;
-  final Key confirmKey;
-  final String confirmLabel;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(body, style: AppText.body.copyWith(color: context.colors.fgMuted)),
-        const SizedBox(height: AppSpace.s24),
-        PrimaryButton(
-          key: confirmKey,
-          label: confirmLabel,
-          onPressed: () => Navigator.pop(context, true),
-        ),
-        const SizedBox(height: AppSpace.s4),
-        TertiaryButton(
-          label: context.l10n.cancel,
-          expand: true,
-          onPressed: () => Navigator.pop(context),
-        ),
-      ],
-    ),
-  );
 }
 
 /// One text field and Save, for the display name and the username.

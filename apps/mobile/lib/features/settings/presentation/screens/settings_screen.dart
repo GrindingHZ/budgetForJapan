@@ -4,16 +4,20 @@ import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/app_state.dart';
+import '../../../../core/di/session.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/ui/ui.dart';
+import '../providers/app_version_provider.dart';
 import '../providers/developer_options_provider.dart';
 import '../widgets/settings_tiles.dart';
 import '../../../../core/widgets/page_parts.dart';
 
-/// Settings (spec 10.1 Settings list), grouped. The technical screens live in
-/// Developer options, shown once it is turned on in About.
+/// Settings (spec 10.1 Settings list), as Coinbase's: plain rows under bold
+/// section titles, Sign out near the end, the version (and user id) muted at
+/// the bottom. The technical screens live in Developer options, shown once it
+/// is turned on in About.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -23,6 +27,8 @@ class SettingsScreen extends ConsumerWidget {
     final c = context.colors;
     final tracking = ref.watch(trackingStatusProvider).value;
     final developer = ref.watch(developerOptionsProvider).value ?? false;
+    final me = ref.watch(signedInProfileProvider).value;
+    final version = ref.watch(appVersionProvider).value;
     return Scaffold(
       appBar: const AppTopBar(),
       body: ListView(
@@ -47,48 +53,28 @@ class SettingsScreen extends ConsumerWidget {
             ),
           SettingsLink(
             key: const Key('settings-payment-apps'),
-            icon: PhosphorIconsRegular.squaresFour,
             title: l.paymentAppsTitle,
             route: Routes.paymentApps,
           ),
-          SettingsLink(
-            icon: PhosphorIconsRegular.wallet,
-            title: l.settingsMyAccounts,
-            route: Routes.myAccounts,
-          ),
-          SettingsLink(
-            icon: PhosphorIconsRegular.tag,
-            title: l.settingsCategories,
-            route: Routes.categories,
-          ),
+          SettingsLink(title: l.settingsMyAccounts, route: Routes.myAccounts),
+          SettingsLink(title: l.settingsCategories, route: Routes.categories),
           SettingsHeader(
             l.settingsAccountSection,
             key: const Key('settings-account'),
           ),
+          SettingsLink(title: l.settingsAccount, route: Routes.account),
           SettingsLink(
-            icon: PhosphorIconsRegular.user,
-            title: l.settingsAccount,
-            route: Routes.account,
-          ),
-          SettingsLink(
-            icon: PhosphorIconsRegular.bell,
             title: l.settingsNotifications,
             route: Routes.notifications,
           ),
-          SettingsLink(
-            icon: PhosphorIconsRegular.shieldCheck,
-            title: l.settingsPrivacy,
-            route: Routes.privacy,
-          ),
+          SettingsLink(title: l.settingsPrivacy, route: Routes.privacy),
           SettingsHeader(l.settingsAbout, key: const Key('settings-about')),
           SettingsLink(
             key: const Key('settings-about-app'),
-            icon: PhosphorIconsRegular.info,
             title: l.settingsAboutApp,
             route: Routes.about,
           ),
           ListCell.navigation(
-            media: const IconCircle(PhosphorIconsRegular.fileText),
             title: l.settingsLicences,
             onTap: () =>
                 showLicensePage(context: context, applicationName: l.appTitle),
@@ -96,10 +82,45 @@ class SettingsScreen extends ConsumerWidget {
           if (developer)
             SettingsLink(
               key: const Key('settings-developer-options'),
-              icon: PhosphorIconsRegular.code,
               title: l.developerOptionsTitle,
               route: Routes.developerOptions,
             ),
+          if (me != null) ...[
+            const SizedBox(height: AppSpace.s16),
+            // Signing out keeps the phone's data: a plain row, not a red one.
+            ListCell(
+              key: const Key('settings-sign-out'),
+              title: l.accountSignOut,
+              onTap: () async {
+                if (!await confirmSignOut(context)) return;
+                await ref.read(signOutProvider)();
+              },
+            ),
+          ],
+          Padding(
+            key: const Key('settings-footer'),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              AppSpace.s24,
+              AppSpace.gutter,
+              0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (version != null)
+                  Text(
+                    l.settingsFooterVersion(version),
+                    style: AppText.legal.copyWith(color: c.fgMuted),
+                  ),
+                if (me != null)
+                  SelectableText(
+                    l.settingsFooterUserId(me.id),
+                    style: AppText.legal.copyWith(color: c.fgMuted),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

@@ -4587,6 +4587,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{day}: {amount}'**
   String activityChartDay(String day, String amount);
+
+  /// No description provided for @meInsightsCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See how each month compared and where your money went.'**
+  String get meInsightsCardBody;
+
+  /// No description provided for @meInsightsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View insights'**
+  String get meInsightsAction;
+
+  /// No description provided for @settingsFooterVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'BoLui {version}'**
+  String settingsFooterVersion(String version);
+
+  /// No description provided for @settingsFooterUserId.
+  ///
+  /// In en, this message translates to:
+  /// **'User ID {id}'**
+  String settingsFooterUserId(String id);
+
+  /// No description provided for @notifPostsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts'**
+  String get notifPostsSection;
+
+  /// No description provided for @notifTrackingStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment tracking stopped'**
+  String get notifTrackingStopped;
+
+  /// No description provided for @notifTrackingStoppedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From this phone when BoLui stops reading notifications'**
+  String get notifTrackingStoppedHint;
+
+  /// No description provided for @notifAlwaysOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Always on'**
+  String get notifAlwaysOn;
+
+  /// No description provided for @signInUseDifferentEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different email'**
+  String get signInUseDifferentEmail;
+
+  /// No description provided for @consentStaysWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments waiting to be checked'**
+  String get consentStaysWaiting;
+
+  /// No description provided for @consentStaysLog.
+  ///
+  /// In en, this message translates to:
+  /// **'The notification log'**
+  String get consentStaysLog;
+
+  /// No description provided for @consentStaysDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropped notifications'**
+  String get consentStaysDropped;
+
+  /// No description provided for @consentAiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the text of each new payment notification is sent to BoLui\'s server and Anthropic for AI reading, with your own names hidden as [ME]. It is not stored there.'**
+  String get consentAiNote;
+
+  /// No description provided for @updateBannerAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View update'**
+  String get updateBannerAction;
 }
 
 class _AppLocalizationsDelegate
