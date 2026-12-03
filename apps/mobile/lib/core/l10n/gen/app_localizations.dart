@@ -4311,6 +4311,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete digit'**
   String get numberPadBackspace;
+
+  /// No description provided for @insightsSpentIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in {month}'**
+  String insightsSpentIn(String month);
+
+  /// No description provided for @insightsLessThan.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} ({percent}) less than {month}'**
+  String insightsLessThan(String amount, String percent, String month);
+
+  /// No description provided for @insightsMoreThan.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} ({percent}) more than {month}'**
+  String insightsMoreThan(String amount, String percent, String month);
+
+  /// No description provided for @insightsSameAs.
+  ///
+  /// In en, this message translates to:
+  /// **'About the same as {month}'**
+  String insightsSameAs(String month);
+
+  /// No description provided for @insightsPercentLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} less than {month}'**
+  String insightsPercentLess(String percent, String month);
+
+  /// No description provided for @insightsPercentMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} more than {month}'**
+  String insightsPercentMore(String percent, String month);
+
+  /// No description provided for @insightsInMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in {month}'**
+  String insightsInMonth(String amount, String month);
+
+  /// No description provided for @insightsMonthsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summaries'**
+  String get insightsMonthsTitle;
+
+  /// No description provided for @insightsSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get insightsSpent;
+
+  /// No description provided for @insightsFactBuckets.
+  ///
+  /// In en, this message translates to:
+  /// **'Buckets'**
+  String get insightsFactBuckets;
+
+  /// No description provided for @insightsFactSavingsRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings rate'**
+  String get insightsFactSavingsRate;
+
+  /// No description provided for @insightsFactCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get insightsFactCategories;
+
+  /// No description provided for @insightsFactTopShops.
+  ///
+  /// In en, this message translates to:
+  /// **'Top shops'**
+  String get insightsFactTopShops;
+
+  /// No description provided for @insightsFactSmallPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Small payments'**
+  String get insightsFactSmallPayments;
+
+  /// No description provided for @insightsFactBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills and subscriptions'**
+  String get insightsFactBills;
+
+  /// No description provided for @insightsFactWeekends.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekends'**
+  String get insightsFactWeekends;
+
+  /// No description provided for @insightsFactLargest.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest payment'**
+  String get insightsFactLargest;
+
+  /// No description provided for @insightsFactNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get insightsFactNoCategory;
+
+  /// No description provided for @insightsFactLeaderboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get insightsFactLeaderboard;
+
+  /// No description provided for @insightsFactIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get insightsFactIncome;
+
+  /// No description provided for @insightsFactOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Fact'**
+  String get insightsFactOther;
+
+  /// No description provided for @stateOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get stateOfflineTitle;
+
+  /// No description provided for @stateErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get stateErrorTitle;
+
+  /// No description provided for @friendsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet'**
+  String get friendsEmptyTitle;
+
+  /// No description provided for @friendsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one by username, friend code or QR.'**
+  String get friendsEmptyBody;
+
+  /// No description provided for @groupNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group not found'**
+  String get groupNotFoundTitle;
+
+  /// No description provided for @insightsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'BoLui writes one on the 1st of each month for the month before.'**
+  String get insightsEmptyBody;
+
+  /// No description provided for @friendsBlockedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No one blocked'**
+  String get friendsBlockedEmptyTitle;
+
+  /// No description provided for @friendsCodeInvalidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code not recognised'**
+  String get friendsCodeInvalidTitle;
+
+  /// No description provided for @syncIssuesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No sync issues'**
+  String get syncIssuesEmptyTitle;
+
+  /// No description provided for @syncIssuesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes the server could not accept show here.'**
+  String get syncIssuesEmptyBody;
+
+  /// No description provided for @logEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications from your payment apps show here.'**
+  String get logEmptyBody;
 }
 
 class _AppLocalizationsDelegate

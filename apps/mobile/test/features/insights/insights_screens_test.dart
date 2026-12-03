@@ -8,7 +8,26 @@ import 'package:bolui/features/insights/presentation/screens/insight_month_scree
 import 'package:bolui/features/insights/presentation/screens/insights_screen.dart';
 
 import '../../support/harness.dart';
+import '../../support/seed.dart';
 import 'insights_fakes.dart';
+
+/// Noon MYT on the day.
+int _at(int y, int m, int d) => DateTime.utc(y, m, d, 4).millisecondsSinceEpoch;
+
+/// Spending in August, September and October 2026 (testNow is 30 Nov).
+Future<void> _seedSpending(TestApp app) async {
+  await seedPayment(app.db, 'aug', amount: '500.00', paidAt: _at(2026, 8, 3));
+  await seedPayment(app.db, 'sep', amount: '400.00', paidAt: _at(2026, 9, 3));
+  await seedPayment(app.db, 'oct', amount: '300.00', paidAt: _at(2026, 10, 3));
+  // Moved to savings: not spending.
+  await seedPayment(
+    app.db,
+    'sav',
+    amount: '900.00',
+    categoryId: 'savings',
+    paidAt: _at(2026, 10, 4),
+  );
+}
 
 void main() {
   late FakeInsightsRepository repo;
@@ -146,6 +165,100 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(repo.monthCalls, ['2026-10', '2026-10']);
+    });
+  });
+
+  group('how the month compares', () {
+    appTest(
+      'the list: six months of spending, the last finished month first; each month with its change',
+      (tester, app) async {
+        final semantics = tester.ensureSemantics();
+        await _seedSpending(app);
+        repo.pages = [
+          InsightPage([
+            monthItem('2026-10', 'October 2026'),
+            monthItem('2026-09', 'September 2026'),
+            monthItem('2026-08', 'August 2026'),
+          ], null),
+        ];
+        await app.pump(tester, const InsightsScreen(), extra: overrides());
+        await tester.pumpAndSettle();
+        expect(find.text('Spent in October'), findsOneWidget);
+        expect(
+          find.text('RM 100.00 (25%) less than September'),
+          findsOneWidget,
+        );
+        for (final m in ['Jun', 'Jul']) {
+          expect(find.bySemanticsLabel('$m: RM 0.00'), findsOneWidget);
+        }
+        expect(find.bySemanticsLabel('Oct: RM 300.00'), findsOneWidget);
+        // Rows: October 25% less, September 20% less, August with nothing
+        // before it to compare with.
+        expect(
+          find.bySemanticsLabel(RegExp('25% less than September')),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(RegExp('20% less than August')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('insight-month-2026-08')),
+            matching: find.text('RM 500.00'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel(RegExp('than July')), findsNothing);
+
+        // Picking August shows its total.
+        await tester.tap(find.bySemanticsLabel('Aug: RM 500.00'));
+        await tester.pumpAndSettle();
+        expect(find.text('Spent in August'), findsOneWidget);
+        semantics.dispose();
+      },
+    );
+
+    appTest('the month: spending against the month before, facts as stats', (
+      tester,
+      app,
+    ) async {
+      await _seedSpending(app);
+      repo.months['2026-10'] = insight(
+        facts: const [
+          factF01,
+          InsightFact(
+            id: 'F03',
+            priority: 2,
+            text:
+                'Food & Dining is up from the average of recent months: RM 812.40 against RM 590.10 (38% more)',
+            display: ['RM 812.40', 'RM 590.10', '38%'],
+          ),
+        ],
+      );
+      await app.pump(
+        tester,
+        const InsightMonthScreen(month: '2026-10'),
+        extra: overrides(),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('insight-spent')), findsOneWidget);
+      expect(find.text('RM 300.00'), findsOneWidget);
+      expect(find.text('RM 100.00 (25%) less than September'), findsOneWidget);
+      // F03: label, value and the change as an arrow percentage.
+      final f03 = find.byKey(const Key('insight-fact-F03'));
+      expect(
+        find.descendant(of: f03, matching: find.text('Categories')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: f03, matching: find.text('RM 812.40')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: f03, matching: find.text('38%')),
+        findsOneWidget,
+      );
     });
   });
 
