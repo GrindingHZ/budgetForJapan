@@ -4851,6 +4851,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From friends'**
   String get homeFeedTitle;
+
+  /// No description provided for @monthPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a month'**
+  String get monthPickerTitle;
+
+  /// No description provided for @monthPickerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick another month'**
+  String get monthPickerHint;
 }
 
 class _AppLocalizationsDelegate

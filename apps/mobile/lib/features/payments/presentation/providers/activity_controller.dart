@@ -49,6 +49,11 @@ class ActivityController extends Notifier<ActivityState> {
     if (next != null) state = state.copyWith(month: next);
   }
 
+  /// A month from the picker; never past the current one.
+  void selectMonth(YearMonth m) => state = state.copyWith(
+    month: m.compareTo(state.currentMonth) > 0 ? state.currentMonth : m,
+  );
+
   void setAllTime(bool value) => state = state.copyWith(allTime: value);
 
   void setQuery(String q) => state = state.copyWith(

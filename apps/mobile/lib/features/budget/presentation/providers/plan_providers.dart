@@ -31,6 +31,12 @@ class PlanMonthController extends Notifier<YearMonth> {
     final n = MonthNav.next(state, ref.read(currentMonthProvider));
     if (n != null) state = n;
   }
+
+  /// A month from the picker; never past the current one.
+  void select(YearMonth m) {
+    final current = ref.read(currentMonthProvider);
+    state = m.compareTo(current) > 0 ? current : m;
+  }
 }
 
 final planMonthProvider = NotifierProvider<PlanMonthController, YearMonth>(

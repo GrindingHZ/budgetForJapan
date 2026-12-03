@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
@@ -16,6 +17,7 @@ import '../../../../core/utils/date_labels.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/periods.dart';
 import '../../../../core/widgets/bucket_widgets.dart';
+import '../../../../core/widgets/month_picker.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/ui/slide_switcher.dart';
 import '../../../../core/widgets/ui/ui.dart';
@@ -42,6 +44,8 @@ class PlanScreen extends ConsumerWidget {
     final month = ref.watch(planMonthProvider);
     final current = ref.watch(currentMonthProvider);
     final summary = ref.watch(planSummaryProvider(month));
+    // Kept warm so the month picker opens with every month at once.
+    ref.watch(monthsWithPaymentsProvider);
     final controller = ref.read(planMonthProvider.notifier);
     final canNext = MonthNav.next(month, current) != null;
     final label = month == current
@@ -100,11 +104,22 @@ class PlanScreen extends ConsumerWidget {
                     onPressed: controller.previous,
                   ),
                   Expanded(
-                    child: Text(
-                      label,
-                      key: const Key('plan-month'),
-                      textAlign: TextAlign.center,
-                      style: AppText.headline.copyWith(color: c.fg),
+                    child: Center(
+                      child: MonthPickerButton(
+                        key: const Key('plan-month'),
+                        label: label,
+                        onTap: () async {
+                          final months =
+                              ref.read(monthsWithPaymentsProvider).value ??
+                              [current];
+                          final m = await pickMonth(
+                            context,
+                            months: months,
+                            selected: month,
+                          );
+                          if (m != null) controller.select(m);
+                        },
+                      ),
                     ),
                   ),
                   CircleIconButton(
