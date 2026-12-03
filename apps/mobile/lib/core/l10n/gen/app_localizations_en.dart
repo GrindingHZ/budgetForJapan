@@ -2604,4 +2604,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String activityChartDay(String day, String amount) {
     return '$day: $amount';
   }
+
+  @override
+  String get meInsightsCardBody =>
+      'See how each month compared and where your money went.';
+
+  @override
+  String get meInsightsAction => 'View insights';
+
+  @override
+  String settingsFooterVersion(String version) {
+    return 'BoLui $version';
+  }
+
+  @override
+  String settingsFooterUserId(String id) {
+    return 'User ID $id';
+  }
+
+  @override
+  String get notifPostsSection => 'Posts';
+
+  @override
+  String get notifTrackingStopped => 'Payment tracking stopped';
+
+  @override
+  String get notifTrackingStoppedHint =>
+      'From this phone when BoLui stops reading notifications';
+
+  @override
+  String get notifAlwaysOn => 'Always on';
+
+  @override
+  String get signInUseDifferentEmail => 'Use a different email';
+
+  @override
+  String get consentStaysWaiting => 'Payments waiting to be checked';
+
+  @override
+  String get consentStaysLog => 'The notification log';
+
+  @override
+  String get consentStaysDropped => 'Dropped notifications';
+
+  @override
+  String get consentAiNote =>
+      'Only the text of each new payment notification is sent to BoLui\'s server and Anthropic for AI reading, with your own names hidden as [ME]. It is not stored there.';
+
+  @override
+  String get updateBannerAction => 'View update';
 }

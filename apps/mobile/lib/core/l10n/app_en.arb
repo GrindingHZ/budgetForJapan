@@ -868,5 +868,21 @@
   "activityChartPeak": "Most on {day}: {amount}",
   "@activityChartPeak": {"placeholders": {"day": {"type": "String"}, "amount": {"type": "String"}}},
   "activityChartDay": "{day}: {amount}",
-  "@activityChartDay": {"placeholders": {"day": {"type": "String"}, "amount": {"type": "String"}}}
+  "@activityChartDay": {"placeholders": {"day": {"type": "String"}, "amount": {"type": "String"}}},
+  "meInsightsCardBody": "See how each month compared and where your money went.",
+  "meInsightsAction": "View insights",
+  "settingsFooterVersion": "BoLui {version}",
+  "@settingsFooterVersion": {"placeholders": {"version": {"type": "String"}}},
+  "settingsFooterUserId": "User ID {id}",
+  "@settingsFooterUserId": {"placeholders": {"id": {"type": "String"}}},
+  "notifPostsSection": "Posts",
+  "notifTrackingStopped": "Payment tracking stopped",
+  "notifTrackingStoppedHint": "From this phone when BoLui stops reading notifications",
+  "notifAlwaysOn": "Always on",
+  "signInUseDifferentEmail": "Use a different email",
+  "consentStaysWaiting": "Payments waiting to be checked",
+  "consentStaysLog": "The notification log",
+  "consentStaysDropped": "Dropped notifications",
+  "consentAiNote": "Only the text of each new payment notification is sent to BoLui's server and Anthropic for AI reading, with your own names hidden as [ME]. It is not stored there.",
+  "updateBannerAction": "View update"
 }

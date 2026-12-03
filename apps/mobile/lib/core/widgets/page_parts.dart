@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/tokens.dart';
 import 'ui/ui.dart';
 
@@ -138,4 +139,40 @@ class ProfileAvatar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Sign out of BoLui?" (BR-ACC-07). Calm and neutral: signing out keeps the
+/// phone's data, so the action is a grey pill, not a red or green one.
+Future<bool> confirmSignOut(BuildContext context) async {
+  final l = context.l10n;
+  final ok = await showAppBottomSheet<bool>(
+    context: context,
+    title: l.accountSignOutTitle,
+    builder: (sheet) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.accountSignOutBody,
+            style: AppText.body.copyWith(color: sheet.colors.fgMuted),
+          ),
+          const SizedBox(height: AppSpace.s24),
+          SecondaryButton(
+            key: const Key('account-sign-out-confirm'),
+            label: l.accountSignOut,
+            onPressed: () => Navigator.pop(sheet, true),
+          ),
+          const SizedBox(height: AppSpace.s4),
+          TertiaryButton(
+            label: l.cancel,
+            expand: true,
+            onPressed: () => Navigator.pop(sheet),
+          ),
+        ],
+      ),
+    ),
+  );
+  return ok == true;
 }
