@@ -12,6 +12,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/utils/clock.dart';
+import '../../../../core/utils/date_labels.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/periods.dart';
 import '../../../../core/widgets/bucket_widgets.dart';
@@ -43,7 +44,9 @@ class PlanScreen extends ConsumerWidget {
     final summary = ref.watch(planSummaryProvider(month));
     final controller = ref.read(planMonthProvider.notifier);
     final canNext = MonthNav.next(month, current) != null;
-    final label = MonthNav.label(month);
+    final label = month == current
+        ? l.monthToNow(DateLabels.monthStart(month))
+        : DateLabels.monthName(month, now: ref.watch(clockProvider).now());
 
     return Scaffold(
       // Text is typed in sheets, which lift themselves over the keyboard.
@@ -98,7 +101,7 @@ class PlanScreen extends ConsumerWidget {
                   ),
                   Expanded(
                     child: Text(
-                      month == current ? l.planMonthSoFar(label) : label,
+                      label,
                       key: const Key('plan-month'),
                       textAlign: TextAlign.center,
                       style: AppText.headline.copyWith(color: c.fg),

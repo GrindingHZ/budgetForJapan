@@ -4839,6 +4839,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The photo couldn\'t be uploaded. Try again, or remove it and post without a photo.'**
   String get errPhotoUpload;
+
+  /// No description provided for @monthToNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – Now'**
+  String monthToNow(String start);
 }
 
 class _AppLocalizationsDelegate

@@ -388,7 +388,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(s.leaderboard.queries.single, ('g1', '2026-11', 'total'));
-      expect(find.text('November 2026 (so far)'), findsOneWidget);
+      expect(find.text('1 Nov – Now'), findsOneWidget);
       expect(find.text('Farah (you)'), findsOneWidget);
       expect(find.text('No payments yet this month'), findsOneWidget);
       final order = [
@@ -426,7 +426,7 @@ void main() {
       await tester.tap(find.text('Oct'));
       await tester.pumpAndSettle();
       expect(s.leaderboard.queries.last, ('g1', '2026-10', 'food'));
-      expect(find.text('October 2026'), findsOneWidget);
+      expect(find.text('October'), findsOneWidget);
       expect(
         find.text('This month so far. Lowest spending ranks first.'),
         findsNothing,

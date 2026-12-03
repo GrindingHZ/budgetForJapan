@@ -929,5 +929,7 @@
   "@leaderboardAhead": {"placeholders": {"amount": {"type": "String"}, "name": {"type": "String"}}},
   "leaderboardTied": "Level with {name}",
   "@leaderboardTied": {"placeholders": {"name": {"type": "String"}}},
-  "errPhotoUpload": "The photo couldn't be uploaded. Try again, or remove it and post without a photo."
+  "errPhotoUpload": "The photo couldn't be uploaded. Try again, or remove it and post without a photo.",
+  "monthToNow": "{start} – Now",
+  "@monthToNow": {"placeholders": {"start": {"type": "String"}}}
 }
