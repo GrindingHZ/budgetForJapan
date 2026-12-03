@@ -43,6 +43,13 @@ const NOTES = [
     text: 'Get 20% cashback this weekend! Pay with TNG eWallet at participating stores.',
     postedAt: null,
   },
+  {
+    id: 'e',
+    app: 'com.maybank2u.life',
+    title: 'MAE',
+    text: 'You have received RM45.00 from LIM JIA WEI.',
+    postedAt: null,
+  },
 ];
 
 run('Anthropic contract (real API, manual)', () => {
@@ -71,6 +78,13 @@ run('Anthropic contract (real API, manual)', () => {
     expect(byId.get('b')).toMatchObject({ type: 'spent', amountSen: 990, categoryId: 'food' });
     expect(byId.get('c')?.counterpartyKind).toBe('own_account');
     expect(byId.get('d')?.isPayment).toBe(false);
+    expect(byId.get('e')).toMatchObject({
+      type: 'received',
+      amountSen: 4500,
+      counterparty: 'LIM JIA WEI',
+      counterpartyKind: 'person',
+      categoryId: null,
+    });
   });
 
   it('insight summary (Opus): structured answer that usually passes validation', async () => {
