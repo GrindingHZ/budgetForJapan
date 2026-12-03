@@ -7,6 +7,8 @@ import '../utils/periods.dart';
 import 'providers.dart';
 import 'repositories.dart';
 
+export 'session.dart' show sessionUserIdProvider;
+
 /// Shared read state that several screens show.
 
 /// Every category that is not deleted, in display order.

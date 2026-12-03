@@ -42,6 +42,7 @@ import '../../features/update/presentation/screens/update_screen.dart';
 import 'app_shell.dart';
 import 'deep_links.dart';
 import 'routes.dart';
+import 'session_scoped.dart';
 
 /// Registration pattern for other agents:
 /// - a tab screen: replace the placeholder builder of its branch below
@@ -176,11 +177,13 @@ GoRouter buildRouter({String initialLocation = Routes.home}) => GoRouter(
           routes: [
             GoRoute(
               path: Routes.social,
-              builder: (_, s) => SocialScreen(
-                tab: s.uri.queryParameters['tab'],
-                feed: const FeedTab(),
-                friends: const FriendsTab(),
-                groups: const GroupsTab(),
+              builder: (_, s) => SessionScoped(
+                child: SocialScreen(
+                  tab: s.uri.queryParameters['tab'],
+                  feed: const FeedTab(),
+                  friends: const FriendsTab(),
+                  groups: const GroupsTab(),
+                ),
               ),
             ),
           ],
