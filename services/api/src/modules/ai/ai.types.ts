@@ -5,7 +5,7 @@ import type { CategoryType } from '../categories/categories.rules';
  * other module depends on these interfaces through the injection tokens below.
  */
 
-export const CATEGORY_GUESSER = Symbol('CATEGORY_GUESSER');
+export const CAPTURE_EXTRACTOR = Symbol('CAPTURE_EXTRACTOR');
 export const INSIGHT_WRITER = Symbol('INSIGHT_WRITER');
 /** The one SDK client, or null without ANTHROPIC_API_KEY. */
 export const ANTHROPIC_CLIENT = Symbol('ANTHROPIC_CLIENT');
@@ -13,24 +13,39 @@ export const ANTHROPIC_CLIENT = Symbol('ANTHROPIC_CLIENT');
 export const AI_BATCH_POLL_MS = Symbol('AI_BATCH_POLL_MS');
 export const DEFAULT_BATCH_POLL_MS = 5 * 60 * 1000;
 
-/** One raw guess as the model returned it. Callers validate it (TR-AI-08). */
-export interface RawCategoryGuess {
-  key: string;
-  categoryId: string;
+export const COUNTERPARTY_KINDS = ['business', 'person', 'own_account', 'unknown'] as const;
+export type CounterpartyKind = (typeof COUNTERPARTY_KINDS)[number];
+
+/** One notification as sent to the AI (BR-AIX-02: the phone already masked the holder's names). */
+export interface ExtractInput {
+  id: string;
+  app: string;
+  title: string | null;
+  text: string;
+  postedAt: string | null;
+}
+
+/** One reading as the model returned it. Callers validate it (BR-AIX-03). */
+export interface RawExtraction {
+  id: string;
+  isPayment: boolean;
+  type: CategoryType | null;
+  amountSen: number | null;
+  currency: string | null;
+  counterparty: string | null;
+  counterpartyKind: CounterpartyKind;
+  categoryId: string | null;
   confidence: number;
 }
 
-export interface CategoryGuessAnswer {
+export interface ExtractAnswer {
   model: string;
-  results: RawCategoryGuess[];
+  results: RawExtraction[];
 }
 
-export interface CategoryGuesser {
-  /**
-   * One request for up to 50 business keys of one type (TR-AI-07). Only the cleaned keys and
-   * the type are sent (BR-AIG-02). null = no answer (error, timeout, refusal); never throws.
-   */
-  guess(type: CategoryType, keys: string[]): Promise<CategoryGuessAnswer | null>;
+export interface CaptureExtractor {
+  /** One request for up to 20 notifications (TR-AI-14). null = no answer; never throws. */
+  extract(items: ExtractInput[]): Promise<ExtractAnswer | null>;
 }
 
 /** A fact as sent to the AI (TR-AI-13): display holds the exact strings it may use. */

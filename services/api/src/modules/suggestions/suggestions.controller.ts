@@ -17,9 +17,7 @@ export class SuggestionsController {
   @HttpCode(200)
   @ApiOperation({
     operationId: 'lookupSuggestions',
-    summary:
-      'Crowd directory and AI guess for up to 50 business keys (BR-CRD-02, BR-AIG-01..05). ' +
-      'AI failures give ai: null, never an error.',
+    summary: 'Crowd directory answers for up to 50 business keys (BR-CRD-02)',
   })
   @ApiOkResponse({ type: LookupResponseDto })
   async lookup(@Body() dto: LookupRequestDto): Promise<LookupResponseDto> {

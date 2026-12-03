@@ -13,7 +13,6 @@ import { Payment } from '../modules/payments/entities/payment.entity';
 import { PostAudience } from '../modules/posts/entities/post-audience.entity';
 import { Post } from '../modules/posts/entities/post.entity';
 import { Reaction } from '../modules/posts/entities/reaction.entity';
-import { AiCategoryCache } from '../modules/suggestions/entities/ai-category-cache.entity';
 import { CrowdDirectoryEntry } from '../modules/suggestions/entities/crowd-directory-entry.entity';
 import { CrowdVote } from '../modules/suggestions/entities/crowd-vote.entity';
 import { CounterpartyOverride } from '../modules/sync/entities/counterparty-override.entity';
@@ -35,7 +34,6 @@ export const ENTITIES = [
   SyncWatermark,
   CrowdVote,
   CrowdDirectoryEntry,
-  AiCategoryCache,
   FriendRequest,
   Friendship,
   Block,

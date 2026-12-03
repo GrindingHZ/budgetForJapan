@@ -4,21 +4,23 @@ import { AppConfig } from '../../config/app-config';
 import {
   AI_BATCH_POLL_MS,
   ANTHROPIC_CLIENT,
-  CATEGORY_GUESSER,
-  CategoryGuesser,
+  CAPTURE_EXTRACTOR,
+  CaptureExtractor,
   DEFAULT_BATCH_POLL_MS,
   INSIGHT_WRITER,
   InsightWriter,
 } from './ai.types';
-import { AnthropicCategoryGuesser } from './anthropic-category-guesser';
+import { AnthropicCaptureExtractor } from './anthropic-capture-extractor';
 import { AnthropicInsightWriter } from './anthropic-insight-writer';
-import { FakeCategoryGuesser } from './fake-category-guesser';
 import { FakeInsightWriter } from './fake-insight-writer';
 
 /** SDK retries for 408/409/429/5xx and connection errors (TR-AI-04). */
 export const AI_MAX_RETRIES = 2;
 
-/** Anthropic when ANTHROPIC_API_KEY is set, else the deterministic fakes. One shared SDK client. */
+/**
+ * Anthropic when ANTHROPIC_API_KEY is set; without it the insight writer is a deterministic
+ * fake and there is no capture extractor. One shared SDK client.
+ */
 @Module({
   providers: [
     {
@@ -31,16 +33,17 @@ export const AI_MAX_RETRIES = 2;
     },
     { provide: AI_BATCH_POLL_MS, useValue: DEFAULT_BATCH_POLL_MS },
     {
-      provide: CATEGORY_GUESSER,
+      provide: CAPTURE_EXTRACTOR,
       inject: [AppConfig, ANTHROPIC_CLIENT],
-      useFactory: (config: AppConfig, client: Anthropic | null): CategoryGuesser => {
+      useFactory: (config: AppConfig, client: Anthropic | null): CaptureExtractor | null => {
         const logger = new Logger(AiModule.name);
         if (client) {
-          logger.log(`Category guesser: Anthropic ${config.ai.guessModel}`);
-          return new AnthropicCategoryGuesser(client, config.ai.guessModel);
+          logger.log(`Capture extractor: Anthropic ${config.ai.extractModel}`);
+          return new AnthropicCaptureExtractor(client, config.ai.extractModel);
         }
-        logger.warn('Category guesser: fake word table (ANTHROPIC_API_KEY is not set)');
-        return new FakeCategoryGuesser();
+        // BR-AIX-04: no fake reader; the endpoint answers 503 and the phone keeps its own reading.
+        logger.warn('Capture extractor: off (ANTHROPIC_API_KEY is not set)');
+        return null;
       },
     },
     {
@@ -52,6 +55,6 @@ export const AI_MAX_RETRIES = 2;
           : new FakeInsightWriter(),
     },
   ],
-  exports: [CATEGORY_GUESSER, INSIGHT_WRITER],
+  exports: [CAPTURE_EXTRACTOR, INSIGHT_WRITER],
 })
 export class AiModule {}

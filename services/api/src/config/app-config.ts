@@ -1,6 +1,6 @@
 import { Env, validateEnv } from './env.schema';
 
-export const AI_GUESS_MODEL = 'claude-haiku-5-5';
+export const AI_EXTRACT_MODEL = 'claude-haiku-5-5';
 export const AI_INSIGHT_MODEL = 'claude-opus-5-5';
 
 export interface AppConfigOptions {
@@ -37,7 +37,7 @@ export class AppConfig {
   readonly ai: {
     provider: 'anthropic' | 'fake';
     apiKey?: string;
-    guessModel: string;
+    extractModel: string;
     insightModel: string;
   };
   readonly crowdHashSecret: string;
@@ -77,7 +77,7 @@ export class AppConfig {
     this.ai = {
       provider: env.ANTHROPIC_API_KEY ? 'anthropic' : 'fake',
       apiKey: env.ANTHROPIC_API_KEY,
-      guessModel: AI_GUESS_MODEL,
+      extractModel: AI_EXTRACT_MODEL,
       insightModel: AI_INSIGHT_MODEL,
     };
     this.crowdHashSecret = env.CROWD_HASH_SECRET;

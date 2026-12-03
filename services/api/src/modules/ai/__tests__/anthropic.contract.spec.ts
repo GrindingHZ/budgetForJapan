@@ -1,9 +1,9 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { AI_GUESS_MODEL, AI_INSIGHT_MODEL } from '../../../config/app-config';
+import { AI_EXTRACT_MODEL, AI_INSIGHT_MODEL } from '../../../config/app-config';
+import { validateExtractions } from '../../capture/capture.rules';
 import { validateSummary } from '../../insights/validate.rules';
-import { validateGuesses } from '../../suggestions/suggestions.rules';
 import { AI_MAX_RETRIES } from '../ai.module';
-import { AnthropicCategoryGuesser } from '../anthropic-category-guesser';
+import { AnthropicCaptureExtractor } from '../anthropic-capture-extractor';
 import { AnthropicInsightWriter } from '../anthropic-insight-writer';
 
 /**
@@ -14,40 +14,35 @@ import { AnthropicInsightWriter } from '../anthropic-insight-writer';
 const enabled = Boolean(process.env.ANTHROPIC_API_KEY) && process.env.RUN_AI_CONTRACT === '1';
 const run = enabled ? describe : describe.skip;
 
-const SHOPS = [
-  'jaya grocer',
-  'lotus s',
-  '99 speedmart',
-  'mydin',
-  'zus coffee',
-  'tealive',
-  'starbucks',
-  'mcdonald s',
-  'kfc',
-  'nasi kandar pelita',
-  'grabfood',
-  'foodpanda',
-  'petronas',
-  'shell',
-  'rapidkl',
-  'tnb',
-  'air selangor',
-  'unifi',
-  'maxis',
-  'celcomdigi',
-  'netflix',
-  'spotify',
-  'gsc',
-  'tgv cinemas',
-  'shopee',
-  'lazada',
-  'uniqlo',
-  'watsons',
-  'guardian',
-  'klinik mediviron',
-  'asnb',
-  'kedai runcit ah seng',
-  'acme holdings',
+const NOTES = [
+  {
+    id: 'a',
+    app: 'my.com.tngdigital.ewallet',
+    title: "Touch 'n Go eWallet",
+    text: 'RM 0.10 received from TANING MARIO for [ME]',
+    postedAt: null,
+  },
+  {
+    id: 'b',
+    app: 'com.google.android.apps.walletnfcrel',
+    title: 'ZUS Coffee',
+    text: 'RM 9.90 with Visa •••• 1234',
+    postedAt: null,
+  },
+  {
+    id: 'c',
+    app: 'com.maybank2u.life',
+    title: 'MAE',
+    text: 'You have successfully transferred RM 100.00 to [ME] (Maybank Savings ****5678).',
+    postedAt: null,
+  },
+  {
+    id: 'd',
+    app: 'my.com.tngdigital.ewallet',
+    title: "Touch 'n Go eWallet",
+    text: 'Get 20% cashback this weekend! Pay with TNG eWallet at participating stores.',
+    postedAt: null,
+  },
 ];
 
 run('Anthropic contract (real API, manual)', () => {
@@ -57,15 +52,25 @@ run('Anthropic contract (real API, manual)', () => {
     client = new Anthropic({ maxRetries: AI_MAX_RETRIES });
   });
 
-  it('category guess (Haiku): ≤ 50 shops, valid ids and confidences', async () => {
-    const guesser = new AnthropicCategoryGuesser(client, AI_GUESS_MODEL);
-    const answer = await guesser.guess('spent', SHOPS);
+  it('capture extract (Haiku): one call reads the whole payment of each notification', async () => {
+    const extractor = new AnthropicCaptureExtractor(client, AI_EXTRACT_MODEL);
+    const answer = await extractor.extract(NOTES);
     expect(answer).not.toBeNull();
-    const valid = validateGuesses('spent', SHOPS, answer!.results);
-    expect(valid.length).toBeGreaterThan(SHOPS.length / 2);
-    const byKey = new Map(valid.map((v) => [v.key, v.canonicalId]));
-    expect(byKey.get('jaya grocer')).toBe('groceries');
-    expect(byKey.get('petronas')).toBe('transport');
+    const byId = new Map(
+      validateExtractions(
+        NOTES.map((n) => n.id),
+        answer!.results,
+      ).map((r) => [r.id, r]),
+    );
+    expect(byId.get('a')).toMatchObject({
+      type: 'received',
+      amountSen: 10,
+      counterparty: 'TANING MARIO',
+      counterpartyKind: 'person',
+    });
+    expect(byId.get('b')).toMatchObject({ type: 'spent', amountSen: 990, categoryId: 'food' });
+    expect(byId.get('c')?.counterpartyKind).toBe('own_account');
+    expect(byId.get('d')?.isPayment).toBe(false);
   });
 
   it('insight summary (Opus): structured answer that usually passes validation', async () => {
