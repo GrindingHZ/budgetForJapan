@@ -126,6 +126,43 @@ void main() {
     expect(await repo.cursor('user-2'), isNull);
   });
 
+  test(
+    'sign out and in again refetches 24 hours but shows nothing twice',
+    () async {
+      server.count = 3;
+      await poller().run();
+      await repo.clearCursor(); // sign-out (SyncCoordinator.onLeave)
+      server.count = 4;
+      expect(await poller().run(), 1);
+      expect(server.afters.last, isNull);
+      expect(notifier.shown.map((s) => s.notification.id), [
+        'n1',
+        'n2',
+        'n3',
+        'n4',
+      ]);
+    },
+  );
+
+  test('a data clear forgets the cursor and shows the last 24 hours', () async {
+    server.count = 2;
+    await poller().run();
+    await prefs.clear(); // Android "Clear data"
+    expect(await repo.cursor('user-1'), isNull);
+    expect(await poller().run(), 2);
+    expect(server.afters.last, isNull);
+  });
+
+  test('the shown ids keep only the newest', () async {
+    for (var i = 0; i < NotificationsRepositoryImpl.maxShown + 2; i++) {
+      await repo.markShown('n$i');
+    }
+    final ids = await repo.shownIds();
+    expect(ids, hasLength(NotificationsRepositoryImpl.maxShown));
+    expect(ids, isNot(contains('n0')));
+    expect(ids, contains('n${NotificationsRepositoryImpl.maxShown + 1}'));
+  });
+
   test('runs at the same time share one fetch', () async {
     server.count = 2;
     final p = poller();

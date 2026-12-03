@@ -9,6 +9,10 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
 
   static const cursorKey = 'notifications_cursor';
   static const userKey = 'notifications_cursor_user';
+  static const shownKey = 'notifications_shown';
+
+  /// More than a day of notifications; the oldest ids are forgotten first.
+  static const maxShown = 500;
 
   final NotificationsRemote _remote;
   final SharedPreferencesAsync _prefs;
@@ -33,5 +37,18 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   Future<void> clearCursor() async {
     await _prefs.remove(userKey);
     await _prefs.remove(cursorKey);
+  }
+
+  @override
+  Future<Set<String>> shownIds() async =>
+      (await _prefs.getStringList(shownKey) ?? const <String>[]).toSet();
+
+  @override
+  Future<void> markShown(String id) async {
+    final ids = [...?await _prefs.getStringList(shownKey)]
+      ..remove(id)
+      ..add(id);
+    final from = ids.length > maxShown ? ids.length - maxShown : 0;
+    await _prefs.setStringList(shownKey, ids.sublist(from));
   }
 }

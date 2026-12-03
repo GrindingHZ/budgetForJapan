@@ -33,10 +33,13 @@ class NotificationPoller {
       final user = await _userId();
       if (user == null) return 0;
       var cursor = await _repository.cursor(user);
+      final seen = await _repository.shownIds();
       for (var i = 0; i < maxPages; i++) {
         final page = await _repository.fetch(after: cursor, limit: pageSize);
         for (final n in page.items) {
+          if (!seen.add(n.id)) continue;
           await _notifier.show(n, location: notificationLocation(n));
+          await _repository.markShown(n.id);
           shown++;
         }
         // Null only for an empty page: keep the saved one, or the next run
