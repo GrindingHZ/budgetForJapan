@@ -4575,6 +4575,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a name'**
   String get addPaymentNamePlaceholder;
+
+  /// No description provided for @activityChartPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Most on {day}: {amount}'**
+  String activityChartPeak(String day, String amount);
+
+  /// No description provided for @activityChartDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: {amount}'**
+  String activityChartDay(String day, String amount);
 }
 
 class _AppLocalizationsDelegate

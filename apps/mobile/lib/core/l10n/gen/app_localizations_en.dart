@@ -2594,4 +2594,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPaymentNamePlaceholder => 'Add a name';
+
+  @override
+  String activityChartPeak(String day, String amount) {
+    return 'Most on $day: $amount';
+  }
+
+  @override
+  String activityChartDay(String day, String amount) {
+    return '$day: $amount';
+  }
 }
