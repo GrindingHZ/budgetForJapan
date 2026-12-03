@@ -129,12 +129,14 @@ void main() {
     ) async {
       await app.pump(tester, const PaymentAppsScreen());
       await tester.pumpAndSettle();
-      final mae = tester.widget<CheckboxListTile>(
-        find.byKey(const Key('app-com.maybank2u.life')),
+      Switch toggle(String pkg) => tester.widget<Switch>(
+        find.descendant(
+          of: find.byKey(Key('app-$pkg')),
+          matching: find.byType(Switch),
+        ),
       );
-      final chat = tester.widget<CheckboxListTile>(
-        find.byKey(const Key('app-com.example.chat')),
-      );
+      final mae = toggle('com.maybank2u.life');
+      final chat = toggle('com.example.chat');
       expect((mae.value, chat.value), (true, false));
       await tester.tap(find.byKey(const Key('app-com.example.chat')));
       await tester.pumpAndSettle();
