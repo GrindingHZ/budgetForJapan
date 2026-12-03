@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../error/failure.dart';
 import '../l10n/l10n.dart';
 import '../network/api_error.dart';
+import '../theme/tokens.dart';
 import '../utils/periods.dart';
 
 /// Where a social error happened; the same code can mean different things
@@ -109,20 +111,34 @@ Future<T?> runSocialAction<T>(
   if (once != null && !_running.add(once)) return null;
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l = context.l10n;
+  final c = context.colors;
+  // Toast look (core/widgets/ui/toast.dart), shown through the messenger
+  // taken before the await: the row that started the action may be gone.
+  void toast(String text, {bool error = false}) => messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            if (error) ...[
+              Icon(
+                PhosphorIconsFill.warningCircle,
+                size: AppSize.iconM - 4,
+                color: c.fgNegative,
+              ),
+              const SizedBox(width: AppSpace.s12),
+            ],
+            Expanded(child: Text(text)),
+          ],
+        ),
+      ),
+    );
   try {
     final v = await action();
-    if (success != null) {
-      messenger
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(success)));
-    }
+    if (success != null) toast(success);
     return v;
   } catch (e) {
-    messenger
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(SocialErrors.text(l, e, action: kind))),
-      );
+    toast(SocialErrors.text(l, e, action: kind), error: true);
     return null;
   } finally {
     if (once != null) _running.remove(once);
@@ -152,9 +168,7 @@ Future<bool> confirmSocial(
         TextButton(
           key: const Key('social-confirm-ok'),
           style: danger
-              ? TextButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.error,
-                )
+              ? TextButton.styleFrom(foregroundColor: context.colors.fgNegative)
               : null,
           onPressed: () => Navigator.pop(context, true),
           child: Text(confirm),

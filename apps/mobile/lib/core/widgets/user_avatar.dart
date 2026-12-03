@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
 
-/// A round avatar with the person's initials (no photos of people in v1).
+/// A round avatar with the person's initials (no photos of people in v1),
+/// tinted by name so a list of people is easy to scan.
 class UserAvatar extends StatelessWidget {
-  const UserAvatar({super.key, required this.name, this.radius = 18});
+  const UserAvatar({super.key, required this.name, this.radius = 20});
 
   final String name;
   final double radius;
@@ -23,13 +24,30 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BoLuiColors.of(context);
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: c.primary.withValues(alpha: 0.14),
-      child: Text(
-        initials(name),
-        style: BoLuiType.label.copyWith(color: c.primary),
+    final c = context.colors;
+    final tints = [c.fgPrimary, c.needs, c.wants, c.savings];
+    final seed = name.trim().codeUnits.fold(0, (a, b) => a + b);
+    final tint = tints[seed % tints.length];
+    final size = radius * 2;
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: tint.withValues(alpha: 0.14),
+          shape: BoxShape.circle,
+        ),
+        child: Text(
+          initials(name),
+          maxLines: 1,
+          textScaler: TextScaler.noScaling,
+          style: AppText.label1.copyWith(
+            color: tint,
+            fontSize: (size * 0.36).clamp(11, 28),
+            height: 1,
+          ),
+        ),
       ),
     );
   }

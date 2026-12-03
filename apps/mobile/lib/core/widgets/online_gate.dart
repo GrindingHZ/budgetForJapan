@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../di/session.dart';
 import '../l10n/l10n.dart';
 import '../router/push_once.dart';
 import '../router/routes.dart';
 import '../theme/tokens.dart';
+import 'ui/ui.dart';
 
 /// BR-ACC-01: friends, groups and posts need an account with consent. Shows
 /// [child] when online features run, else a sign-in prompt.
@@ -27,67 +29,95 @@ class SignInPrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
-    return Center(
+    return _CenteredState(
       key: const Key('social-sign-in'),
-      child: Padding(
-        padding: const EdgeInsets.all(BoLuiSpace.l),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.people_outline, size: 40, color: c.muted),
-            const SizedBox(height: BoLuiSpace.m),
-            Text(l.socialSignInTitle, style: BoLuiType.title),
-            const SizedBox(height: BoLuiSpace.s),
-            Text(
-              l.socialSignInBody,
-              textAlign: TextAlign.center,
-              style: BoLuiType.body.copyWith(color: c.muted),
-            ),
-            const SizedBox(height: BoLuiSpace.m),
-            FilledButton(
-              key: const Key('social-sign-in-button'),
-              onPressed: () => context.pushOnce(Routes.signIn),
-              child: Text(l.socialSignInButton),
-            ),
-          ],
-        ),
+      icon: PhosphorIconsRegular.usersThree,
+      title: l.socialSignInTitle,
+      body: l.socialSignInBody,
+      action: PrimaryButton(
+        key: const Key('social-sign-in-button'),
+        label: l.socialSignInButton,
+        expand: false,
+        onPressed: () => context.pushOnce(Routes.signIn),
       ),
     );
   }
 }
 
-/// A loading / error / empty frame for social lists.
+/// The error frame of a social list: what went wrong and Try again. With a
+/// [title], [message] is the muted body under it.
 class SocialErrorView extends StatelessWidget {
   const SocialErrorView({
     super.key,
+    this.title,
     required this.message,
     required this.onRetry,
   });
 
+  final String? title;
   final String message;
   final VoidCallback onRetry;
 
   @override
+  Widget build(BuildContext context) => _CenteredState(
+    icon: PhosphorIconsRegular.warningCircle,
+    title: title ?? message,
+    body: title == null ? null : message,
+    action: SecondaryButton(
+      key: const Key('social-retry'),
+      label: context.l10n.socialRetry,
+      expand: false,
+      compact: true,
+      onPressed: onRetry,
+    ),
+  );
+}
+
+/// [EmptyState] anatomy with a caller-keyed action button.
+class _CenteredState extends StatelessWidget {
+  const _CenteredState({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.body,
+    required this.action,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? body;
+  final Widget action;
+
+  @override
   Widget build(BuildContext context) {
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(BoLuiSpace.l),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.s32,
+          vertical: AppSpace.s40,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            IconCircle.primary(icon, size: 64),
+            const SizedBox(height: AppSpace.s16),
             Text(
-              message,
+              title,
               textAlign: TextAlign.center,
-              style: BoLuiType.body.copyWith(color: c.muted),
+              style: (body == null ? AppText.headline : AppText.title3)
+                  .copyWith(color: c.fg),
             ),
-            const SizedBox(height: BoLuiSpace.s),
-            OutlinedButton(
-              key: const Key('social-retry'),
-              onPressed: onRetry,
-              child: Text(context.l10n.socialRetry),
-            ),
+            if (body != null) ...[
+              const SizedBox(height: AppSpace.s8),
+              Text(
+                body!,
+                textAlign: TextAlign.center,
+                style: AppText.body.copyWith(color: c.fgMuted),
+              ),
+            ],
+            const SizedBox(height: AppSpace.s24),
+            action,
           ],
         ),
       ),

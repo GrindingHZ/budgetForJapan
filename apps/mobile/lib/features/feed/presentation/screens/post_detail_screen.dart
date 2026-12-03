@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -7,6 +8,7 @@ import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/online_gate.dart';
 import '../../../../core/widgets/social_errors.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../posts/domain/entities/post.dart';
 import '../providers/feed_providers.dart';
@@ -25,17 +27,19 @@ class PostDetailScreen extends ConsumerWidget {
     final post = ref.watch(postDetailProvider(postId));
     final p = post.value;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.postTitle),
-        actions: [
-          if (p != null && p.isMine)
-            IconButton(
-              key: const Key('post-delete'),
-              tooltip: l.delete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => _delete(context, ref, p),
-            ),
-        ],
+      appBar: AppTopBar(
+        title: l.postTitle,
+        action: p != null && p.isMine
+            ? IconButton(
+                key: const Key('post-delete'),
+                tooltip: l.delete,
+                icon: Icon(
+                  PhosphorIconsRegular.trash,
+                  color: context.colors.fgNegative,
+                ),
+                onPressed: () => _delete(context, ref, p),
+              )
+            : null,
       ),
       body: OnlineGate(
         child: switch (post) {
@@ -46,7 +50,7 @@ class PostDetailScreen extends ConsumerWidget {
               ref.invalidate(reactorsProvider(postId));
             },
             child: ListView(
-              padding: const EdgeInsets.only(bottom: BoLuiSpace.xl),
+              padding: const EdgeInsets.only(bottom: AppSpace.s32),
               children: [
                 PostCard(
                   post: value,
@@ -57,13 +61,16 @@ class PostDetailScreen extends ConsumerWidget {
               ],
             ),
           ),
-          AsyncError(:final error) => SocialErrorView(
+          AsyncValue(:final error?) => SocialErrorView(
             message: error is ApiFailure && error.code == ApiErrorCode.notFound
                 ? l.errPostGone
                 : SocialErrors.text(l, error),
             onRetry: () => ref.invalidate(postDetailProvider(postId)),
           ),
-          _ => const Center(child: CircularProgressIndicator()),
+          _ => ListView(
+            physics: const NeverScrollableScrollPhysics(),
+            children: const [PostSkeleton()],
+          ),
         },
       ),
     );
@@ -103,67 +110,48 @@ class _Reactors extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final reactors = ref.watch(reactorsProvider(postId));
-    return Card(
-      key: const Key('post-reactors'),
-      margin: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BoLuiSpace.m,
-              BoLuiSpace.m,
-              BoLuiSpace.m,
-              BoLuiSpace.xs,
-            ),
-            child: Text(
-              l.postWhoReacted,
-              style: BoLuiType.label.copyWith(color: c.muted),
-            ),
-          ),
-          ...switch (reactors) {
-            AsyncData(:final value) when value.isEmpty => [
-              Padding(
-                padding: const EdgeInsets.all(BoLuiSpace.m),
-                child: Text(
-                  l.postNoReactions,
-                  style: BoLuiType.body.copyWith(color: c.muted),
-                ),
-              ),
-            ],
-            AsyncData(:final value) => [
-              for (final r in value)
-                ListTile(
-                  key: Key('reactor-${r.user.id}'),
-                  leading: UserAvatar(name: r.user.name),
-                  title: Text(r.user.name, style: BoLuiType.body),
-                  subtitle: Text(
-                    '@${r.user.username}',
-                    style: BoLuiType.caption.copyWith(color: c.muted),
-                  ),
-                  trailing: Text(
-                    ReactionBar.label(l, r.kind),
-                    style: BoLuiType.label.copyWith(color: c.primary),
-                  ),
-                ),
-            ],
-            AsyncError(:final error) => [
-              Padding(
-                padding: const EdgeInsets.all(BoLuiSpace.m),
-                child: Text(SocialErrors.text(l, error)),
-              ),
-            ],
-            _ => [
-              const Padding(
-                padding: EdgeInsets.all(BoLuiSpace.m),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            ],
-          },
-        ],
+    Widget note(String text) => Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.gutter,
+        vertical: AppSpace.s8,
       ),
+      child: Text(text, style: AppText.body.copyWith(color: c.fgMuted)),
+    );
+    return Column(
+      key: const Key('post-reactors'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Divider(
+          height: 1,
+          thickness: 1,
+          indent: AppSpace.gutter,
+          endIndent: AppSpace.gutter,
+          color: c.line,
+        ),
+        SectionHeader(title: l.postWhoReacted),
+        ...switch (reactors) {
+          AsyncData(:final value) when value.isEmpty => [
+            note(l.postNoReactions),
+          ],
+          AsyncData(:final value) => [
+            for (final r in value)
+              ListCell(
+                key: Key('reactor-${r.user.id}'),
+                media: UserAvatar(name: r.user.name),
+                title: r.user.name,
+                description: '@${r.user.username}',
+                end: StatusPill(
+                  label: ReactionBar.label(l, r.kind),
+                  tone: StatusTone.primary,
+                ),
+              ),
+          ],
+          AsyncValue(:final error?) => [note(SocialErrors.text(l, error))],
+          _ => [const SkeletonListCell(), const SkeletonListCell()],
+        },
+      ],
     );
   }
 }

@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/core/l10n/l10n.dart';
+import 'package:bolui/core/theme/app_theme.dart';
 import 'package:bolui/features/feed/presentation/screens/feed_tab.dart';
 import 'package:bolui/features/feed/presentation/screens/post_detail_screen.dart';
+import 'package:bolui/features/feed/presentation/widgets/post_card.dart';
 import 'package:bolui/features/posts/domain/entities/post.dart';
 
 import '../../support/fake_social.dart';
@@ -13,13 +19,11 @@ import '../../support/social_harness.dart';
 ReactionState rs(Map<ReactionKind, int> c, [ReactionKind? mine]) =>
     ReactionState(counts: ReactionCounts(c), mine: mine);
 
-String chipText(WidgetTester tester, String key) {
-  final chip = tester.widget<ChoiceChip>(find.byKey(Key(key)));
-  return (chip.label as Text).data!;
-}
+String chipText(WidgetTester tester, String key) =>
+    tester.widget<ReactionPill>(find.byKey(Key(key))).text;
 
 bool chipSelected(WidgetTester tester, String key) =>
-    tester.widget<ChoiceChip>(find.byKey(Key(key))).selected;
+    tester.widget<ReactionPill>(find.byKey(Key(key))).selected;
 
 void main() {
   late SocialFakes s;
@@ -42,6 +46,51 @@ void main() {
     await app.pump(tester, feed(), extra: s.overrides);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('feed-empty')), findsOneWidget);
+  });
+
+  appTest('skeleton posts show only while the first page loads', (
+    tester,
+    app,
+  ) async {
+    final gate = s.posts.feedGates[null] = Completer<void>();
+    s.posts.feedPages[null] = FeedPage([post('p1')], null);
+    await app.pump(tester, feed(), extra: s.overrides);
+    await tester.pump();
+    expect(find.byKey(const Key('feed-loading')), findsOneWidget);
+    gate.complete();
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byKey(const Key('feed-loading')), findsNothing);
+    expect(find.byKey(const Key('post-p1')), findsOneWidget);
+  });
+
+  testWidgets('an unreachable API shows the error with Retry while Riverpod '
+      'retries on its own (no endless skeleton)', (tester) async {
+    final app = TestApp();
+    s.posts.fail['feed'] = const NetworkFailure('offline');
+    // The app's own retry policy (the harness turns it off).
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [...app.overrides, ...s.overrides],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: feed(),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byKey(const Key('feed-error')), findsOneWidget);
+    expect(find.text("Couldn't load posts"), findsOneWidget);
+    expect(find.byKey(const Key('feed-loading')), findsNothing);
+    s.posts.fail.clear();
+    s.posts.feedPages[null] = FeedPage([post('p1')], null);
+    await tester.tap(find.byKey(const Key('social-retry')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('post-p1')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 7));
+    await app.close();
   });
 
   appTest('TC-PST-01 a post card: amount, shop, category, date, caption; '

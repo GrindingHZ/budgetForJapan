@@ -1064,6 +1064,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharePaymentTitle => 'Share payment';
 
   @override
+  String get shareSheetBody =>
+      'Friends see the amount, shop, category and date. Never the bank message.';
+
+  @override
   String get socialSignInTitle => 'Friends, groups and posts';
 
   @override
@@ -1084,6 +1088,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get socialCreate => 'Create';
+
+  @override
+  String get socialMore => 'More options';
 
   @override
   String get errOffline => 'No connection. Try again when you are online.';
@@ -1189,10 +1196,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendsAdd => 'Add friend';
 
   @override
+  String get friendsAddDesc => 'By username or friend code';
+
+  @override
+  String get friendsAddBody =>
+      'Search for their exact username, or type the friend code under their QR.';
+
+  @override
+  String get friendsUsernameLabel => 'Username';
+
+  @override
   String get friendsAddShort => 'Add';
 
   @override
   String get friendsMyQr => 'My QR';
+
+  @override
+  String get friendsMyQrDesc => 'Let friends add you';
 
   @override
   String get friendsMyQrHint =>
@@ -1200,6 +1220,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendsScan => 'Scan QR';
+
+  @override
+  String get friendsScanDesc => 'Add someone next to you';
 
   @override
   String get friendsScanTitle => 'Scan a friend\'s QR';
@@ -1212,7 +1235,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendsCodeInvalid => 'This is not a BoLui friend code.';
 
   @override
-  String get friendsBlockedTitle => 'Blocked';
+  String get friendsBlockedTitle => 'Blocked people';
 
   @override
   String get friendsBlockedEmpty => 'You have not blocked anyone.';
@@ -1322,7 +1345,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendsByCode => 'By friend code';
 
   @override
-  String get friendsCodeHint => 'Friend code';
+  String get friendsCodeHint => 'e.g. K7Q2MZ9D';
 
   @override
   String get friendsSendShort => 'Send';
@@ -1342,6 +1365,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupsCreate => 'Create group';
+
+  @override
+  String get groupsCreateBody =>
+      'Pick a name your friends will recognise. You can rename it later.';
 
   @override
   String get groupsJoin => 'Join group';
@@ -1376,8 +1403,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get groupsYours => 'Your groups';
+
+  @override
   String get groupsEmpty =>
-      'You are in no group yet. Create one, or ask to join with a code.';
+      'Create one, or ask to join with a code from a friend.';
+
+  @override
+  String get groupsEmptyTitle => 'No groups yet';
 
   @override
   String get groupNameLabel => 'Group name';
@@ -1527,7 +1560,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedEmpty =>
-      'No posts yet. Share a payment from its screen, or add friends and join groups to see theirs.';
+      'Share a payment from its screen, or add friends and join groups to see theirs.';
+
+  @override
+  String get feedEmptyTitle => 'No posts yet';
+
+  @override
+  String get feedLoadFailed => 'Couldn\'t load posts';
 
   @override
   String get postTitle => 'Post';
@@ -1583,6 +1622,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareCaption => 'Caption (optional)';
+
+  @override
+  String get shareCaptionHint => 'Say something about it';
 
   @override
   String shareCaptionTooLong(int max) {
