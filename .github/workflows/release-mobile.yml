@@ -43,6 +43,16 @@ jobs:
         with:
           ref: ${{ env.TAG }}
 
+      # The hosted runner ships toolchains this build never uses; the APK build
+      # (with the NDK and CMake it installs) otherwise runs out of disk.
+      - name: Free disk space
+        working-directory: .
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo docker image prune --all --force > /dev/null || true
+          df -h /
+
       - name: Read version from pubspec.yaml
         id: ver
         run: |
