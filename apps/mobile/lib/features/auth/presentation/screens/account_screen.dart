@@ -120,7 +120,7 @@ class _SignedIn extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              ProfileAvatar(name: me.displayName),
+              ProfileAvatar(name: me.displayName, photoUrl: me.avatarUrl),
               const SizedBox(width: AppSpace.s16),
               Expanded(
                 child: Column(

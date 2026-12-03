@@ -14,6 +14,10 @@ abstract interface class PostsRepository {
 
   Future<FeedPage> feed({String? cursor, int limit = 20});
 
+  /// My own posts, newest first, each with its audience (same paging as the
+  /// feed).
+  Future<FeedPage> myPosts({String? cursor, int limit = 20});
+
   /// 404 NOT_FOUND when the viewer may not see it (TR-FED-03).
   Future<Post> post(String id);
 
@@ -46,6 +50,10 @@ abstract interface class PhotoProcessor {
   /// [path] is the picked file. Throws a ValidationFailure when it cannot be
   /// made small enough or is not an image.
   Future<PreparedPhoto> prepare(String path);
+
+  /// A profile photo: the centre square of [path], at most
+  /// `ShareRules.avatarEdge` px, JPEG, at most 5 MB. Throws like [prepare].
+  Future<PreparedPhoto> prepareAvatar(String path);
 }
 
 /// The posts made from each payment on this phone, for BR-PST-05 ("Also

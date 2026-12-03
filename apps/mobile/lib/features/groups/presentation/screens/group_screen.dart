@@ -12,6 +12,7 @@ import '../../../../core/widgets/online_gate.dart';
 import '../../../../core/widgets/social_errors.dart';
 import '../../../../core/widgets/ui/ui.dart';
 import '../../../../core/widgets/user_avatar.dart';
+import '../../../friends/domain/entities/user_summary.dart';
 import '../../domain/entities/group.dart';
 import '../providers/groups_providers.dart';
 import '../widgets/group_code_qr.dart';
@@ -113,7 +114,7 @@ class _GroupBody extends ConsumerWidget {
           for (final m in g.members)
             ListCell(
               key: Key('member-${m.user.id}'),
-              media: UserAvatar(name: m.user.name),
+              media: UserAvatar(name: m.user.name, photoUrl: m.user.avatarUrl),
               title: m.user.id == me ? l.groupYou(m.user.name) : m.user.name,
               description: [
                 '@${m.user.username}',
@@ -219,7 +220,7 @@ class _Header extends ConsumerWidget {
           const SizedBox(height: AppSpace.s12),
           Row(
             children: [
-              _AvatarStack(names: [for (final m in g.members) m.user.name]),
+              _AvatarStack(users: [for (final m in g.members) m.user]),
               const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
@@ -280,9 +281,9 @@ class _Header extends ConsumerWidget {
 
 /// Up to five overlapping member avatars, each ringed in the screen colour.
 class _AvatarStack extends StatelessWidget {
-  const _AvatarStack({required this.names});
+  const _AvatarStack({required this.users});
 
-  final List<String> names;
+  final List<UserSummary> users;
 
   static const _size = 32.0;
   static const _step = 22.0;
@@ -290,7 +291,7 @@ class _AvatarStack extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final shown = names.take(5).toList();
+    final shown = users.take(5).toList();
     if (shown.isEmpty) return const SizedBox.shrink();
     return SizedBox(
       width: _size + _step * (shown.length - 1),
@@ -306,7 +307,11 @@ class _AvatarStack extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: c.bg, width: 2),
                 ),
-                child: UserAvatar(name: shown[i], radius: _size / 2 - 2),
+                child: UserAvatar(
+                  name: shown[i].name,
+                  photoUrl: shown[i].avatarUrl,
+                  radius: _size / 2 - 2,
+                ),
               ),
             ),
         ],
@@ -340,7 +345,10 @@ class _JoinRequests extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ListCell(
-                media: UserAvatar(name: r.user.name),
+                media: UserAvatar(
+                  name: r.user.name,
+                  photoUrl: r.user.avatarUrl,
+                ),
                 title: r.user.name,
                 description: '@${r.user.username}',
               ),

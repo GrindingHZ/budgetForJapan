@@ -3,7 +3,12 @@ import '../../features/friends/domain/entities/user_summary.dart';
 /// Shared JSON readers of the social DTOs (schema UserSummaryDto, list pages).
 abstract final class SocialJson {
   static const userSummarySchema = 'UserSummaryDto';
-  static const userSummaryFields = ['id', 'username', 'displayName'];
+  static const userSummaryFields = [
+    'id',
+    'username',
+    'displayName',
+    'avatarUrl',
+  ];
 
   static UserSummary user(Object? json) {
     final m = (json! as Map).cast<String, Object?>();
@@ -11,6 +16,7 @@ abstract final class SocialJson {
       id: m['id']! as String,
       username: (m['username'] as String?) ?? '',
       displayName: (m['displayName'] as String?) ?? '',
+      avatarUrl: m['avatarUrl'] as String?,
     );
   }
 

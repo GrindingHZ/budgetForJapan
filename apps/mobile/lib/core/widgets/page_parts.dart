@@ -4,6 +4,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../l10n/l10n.dart';
 import '../theme/tokens.dart';
 import 'ui/ui.dart';
+import 'user_avatar.dart';
 
 /// The big bold title at the top of a list page, under the top bar.
 class LargeTitle extends StatelessWidget {
@@ -101,42 +102,50 @@ class GuideTile extends StatelessWidget {
   }
 }
 
-/// The user's initial on the primary wash; a person icon when signed out.
+/// The user's photo, or their initial on the primary wash; a person icon
+/// when signed out.
 class ProfileAvatar extends StatelessWidget {
-  const ProfileAvatar({super.key, required this.name, this.size = 64});
+  const ProfileAvatar({
+    super.key,
+    required this.name,
+    this.size = 64,
+    this.photoUrl,
+  });
 
   /// Null when signed out.
   final String? name;
   final double size;
 
+  /// The profile photo link; the initial shows while it loads or fails.
+  final String? photoUrl;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final n = name?.trim() ?? '';
-    return ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: name == null ? c.bgAlternate : c.bgPrimaryWash,
-          shape: BoxShape.circle,
-        ),
-        child: name == null
-            ? Icon(
-                PhosphorIconsRegular.user,
-                size: size * 0.45,
-                color: c.fgMuted,
-              )
-            : Text(
-                n.isEmpty ? '?' : n.characters.first.toUpperCase(),
-                style: AppText.title2.copyWith(
-                  color: c.fgPrimary,
-                  fontSize: size * 0.42,
-                  height: 1,
-                ),
-              ),
+    final initial = Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: name == null ? c.bgAlternate : c.bgPrimaryWash,
+        shape: BoxShape.circle,
       ),
+      child: name == null
+          ? Icon(PhosphorIconsRegular.user, size: size * 0.45, color: c.fgMuted)
+          : Text(
+              n.isEmpty ? '?' : n.characters.first.toUpperCase(),
+              style: AppText.title2.copyWith(
+                color: c.fgPrimary,
+                fontSize: size * 0.42,
+                height: 1,
+              ),
+            ),
+    );
+    return ExcludeSemantics(
+      child: name == null
+          ? initial
+          : AvatarPhoto(url: photoUrl, size: size, fallback: initial),
     );
   }
 }

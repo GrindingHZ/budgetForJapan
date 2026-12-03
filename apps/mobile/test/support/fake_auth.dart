@@ -4,6 +4,7 @@ import 'package:bolui/features/auth/domain/entities/me.dart';
 import 'package:bolui/features/auth/domain/repositories/account_repository.dart';
 import 'package:bolui/features/auth/domain/repositories/auth_gateway.dart';
 import 'package:bolui/features/auth/domain/repositories/session_repositories.dart';
+import 'package:bolui/features/posts/domain/entities/post.dart';
 
 Me testMe({
   String id = 'user-1',
@@ -125,9 +126,57 @@ class FakeAccountRepository implements AccountRepository {
       ? UsernameAvailability.taken
       : UsernameAvailability.available;
 
+  /// Profile photo calls, in order: `ticket`, `set:<key>`, `remove`.
+  final avatarCalls = <String>[];
+  Failure? avatarFails;
+
+  @override
+  Future<PhotoUploadTicket> requestAvatarUpload({
+    required String contentType,
+    required int sizeBytes,
+  }) async {
+    avatarCalls.add('ticket');
+    final f = avatarFails;
+    if (f != null) throw f;
+    return PhotoUploadTicket(
+      key: 'avatars/${current.id}/a${avatarCalls.length}.jpg',
+      url: 'https://storage.test/upload/avatar.jpg',
+      headers: {'Content-Type': contentType},
+      expiresAt: DateTime.utc(2026, 11, 30, 5),
+    );
+  }
+
+  @override
+  Future<Me> setAvatar(String photoKey) async {
+    avatarCalls.add('set:$photoKey');
+    return current = withAvatar(current, 'https://storage.test/$photoKey');
+  }
+
+  @override
+  Future<Me> removeAvatar() async {
+    avatarCalls.add('remove');
+    return current = withAvatar(current, null);
+  }
+
   @override
   Future<void> deleteAccount() async => deletes++;
 }
+
+/// [me] with another profile photo link.
+Me withAvatar(Me me, String? url) => Me(
+  id: me.id,
+  username: me.username,
+  displayName: me.displayName,
+  email: me.email,
+  usernameChangeAllowedAt: me.usernameChangeAllowedAt,
+  consentVersion: me.consentVersion,
+  currentConsentVersion: me.currentConsentVersion,
+  needsUsername: me.needsUsername,
+  needsConsent: me.needsConsent,
+  friendCode: me.friendCode,
+  deleting: me.deleting,
+  avatarUrl: url,
+);
 
 class RecordingHooks implements SessionHooks {
   final events = <String>[];

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../features/auth/domain/usecases/change_profile_photo.dart';
 import '../../features/auth/presentation/providers/session_controller.dart';
 import '../../features/friends/data/datasources/remote/friends_remote.dart';
 import '../../features/friends/data/repositories/friends_repository_impl.dart';
@@ -103,6 +104,14 @@ final sharePaymentProvider = Provider<SharePayment>(
     uploader: ref.watch(photoUploaderProvider),
     pusher: ref.watch(paymentPusherProvider),
     links: ref.watch(postLinksRepositoryProvider),
+  ),
+);
+
+/// Profile photo upload and save (same pre-signed flow as post photos).
+final changeProfilePhotoProvider = Provider<ChangeProfilePhoto>(
+  (ref) => ChangeProfilePhoto(
+    account: ref.watch(accountRepositoryProvider),
+    uploader: ref.watch(photoUploaderProvider),
   ),
 );
 

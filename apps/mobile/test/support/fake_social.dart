@@ -354,6 +354,13 @@ class FakePostsRepository with _Failing implements PostsRepository {
     return run('feed', () => feedPages[cursor] ?? const FeedPage([], null));
   }
 
+  /// My posts pages by cursor (GET /v1/me/posts).
+  final myPages = <String?, FeedPage>{};
+
+  @override
+  Future<FeedPage> myPosts({String? cursor, int limit = 20}) =>
+      run('myPosts', () => myPages[cursor] ?? const FeedPage([], null));
+
   @override
   Future<Post> post(String id) => run('post', () {
     final p = posts[id];

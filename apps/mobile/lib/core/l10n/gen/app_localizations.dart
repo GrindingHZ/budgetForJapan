@@ -4863,6 +4863,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick another month'**
   String get monthPickerHint;
+
+  /// No description provided for @meSocialSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get meSocialSection;
+
+  /// No description provided for @myPostsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My posts'**
+  String get myPostsTitle;
+
+  /// No description provided for @myPostsRowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments you\'ve shared'**
+  String get myPostsRowBody;
+
+  /// No description provided for @myPostsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing shared yet'**
+  String get myPostsEmptyTitle;
+
+  /// No description provided for @myPostsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a payment and tap Share to post it to your friends or a group.'**
+  String get myPostsEmptyBody;
+
+  /// No description provided for @myPostsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your posts'**
+  String get myPostsLoadFailed;
+
+  /// No description provided for @myPostsGroupsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 group you left} other{{count} groups you left}}'**
+  String myPostsGroupsLeft(int count);
+
+  /// No description provided for @myPostsSharedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with {audience}'**
+  String myPostsSharedWith(String audience);
+
+  /// No description provided for @myPostsNoReactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No reactions yet'**
+  String get myPostsNoReactions;
+
+  /// No description provided for @myPostsOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Post options'**
+  String get myPostsOptions;
+
+  /// No description provided for @myPostsView.
+  ///
+  /// In en, this message translates to:
+  /// **'View post'**
+  String get myPostsView;
+
+  /// No description provided for @myPostsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete post'**
+  String get myPostsDelete;
+
+  /// No description provided for @profilePhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get profilePhotoTitle;
+
+  /// No description provided for @profilePhotoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends and group members see it next to your name.'**
+  String get profilePhotoBody;
+
+  /// No description provided for @profilePhotoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile photo'**
+  String get profilePhotoChange;
+
+  /// No description provided for @profilePhotoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get profilePhotoChoose;
+
+  /// No description provided for @profilePhotoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get profilePhotoTake;
+
+  /// No description provided for @profilePhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get profilePhotoRemove;
+
+  /// No description provided for @profilePhotoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated'**
+  String get profilePhotoSaved;
+
+  /// No description provided for @profilePhotoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo removed'**
+  String get profilePhotoRemoved;
+
+  /// No description provided for @profilePhotoUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading your photo'**
+  String get profilePhotoUploading;
+
+  /// No description provided for @profilePhotoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo couldn\'t be uploaded. Try again.'**
+  String get profilePhotoUploadFailed;
 }
 
 class _AppLocalizationsDelegate

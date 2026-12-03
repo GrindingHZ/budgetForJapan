@@ -43,6 +43,7 @@ class MyQrScreen extends ConsumerWidget {
                       child: _QrCard(
                         name: me?.displayName,
                         username: me?.username,
+                        photoUrl: me?.avatarUrl,
                         link: value.link,
                         code: value.code,
                       ),
@@ -94,12 +95,14 @@ class _QrCard extends StatelessWidget {
   const _QrCard({
     required this.name,
     required this.username,
+    this.photoUrl,
     required this.link,
     required this.code,
   });
 
   final String? name;
   final String? username;
+  final String? photoUrl;
   final String link;
   final String code;
 
@@ -126,7 +129,7 @@ class _QrCard extends StatelessWidget {
           if (name != null) ...[
             Theme(
               data: Theme.of(context).copyWith(extensions: [ink]),
-              child: UserAvatar(name: name!, radius: 28),
+              child: UserAvatar(name: name!, photoUrl: photoUrl, radius: 28),
             ),
             const SizedBox(height: AppSpace.s12),
             Text(

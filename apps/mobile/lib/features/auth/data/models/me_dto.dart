@@ -1,3 +1,4 @@
+import '../../../posts/domain/entities/post.dart';
 import '../../domain/entities/me.dart';
 
 /// Wire models of the users routes. Field names are those of the contract
@@ -27,6 +28,7 @@ class MeDto {
     needsConsent: (json['needsConsent'] as bool?) ?? false,
     friendCode: (json['friendCode'] as String?) ?? '',
     deleting: json['status'] == 'deleting',
+    avatarUrl: json['avatarUrl'] as String?,
   );
 
   /// The fields the app reads.
@@ -42,7 +44,35 @@ class MeDto {
     'needsConsent',
     'friendCode',
     'status',
+    'avatarUrl',
   ];
+
+  /// PUT /v1/me/avatar body (schema SetAvatarDto).
+  static const setAvatarSchema = 'SetAvatarDto';
+  static Map<String, Object?> setAvatar(String photoKey) => {
+    'photoKey': photoKey,
+  };
+
+  /// POST /v1/media/avatar body and answer (the post photo upload schemas).
+  static const avatarUploadRequestSchema = 'CreatePostPhotoUploadDto';
+  static const avatarUploadSchema = 'PostPhotoUploadDto';
+  static const avatarUploadFields = ['key', 'url', 'headers', 'expiresAt'];
+
+  static Map<String, Object?> avatarUploadRequest(
+    String contentType,
+    int size,
+  ) => {'contentType': contentType, 'sizeBytes': size};
+
+  static PhotoUploadTicket avatarTicket(Map<String, Object?> j) =>
+      PhotoUploadTicket(
+        key: j['key']! as String,
+        url: j['url']! as String,
+        headers: {
+          for (final e in ((j['headers'] as Map?) ?? const {}).entries)
+            '${e.key}': '${e.value}',
+        },
+        expiresAt: _time(j['expiresAt']) ?? DateTime.utc(1970),
+      );
 
   /// For the offline cache of the last profile.
   static Map<String, Object?> fromEntity(Me me) => {
@@ -57,6 +87,7 @@ class MeDto {
     'needsConsent': me.needsConsent,
     'friendCode': me.friendCode,
     'status': me.deleting ? 'deleting' : 'active',
+    'avatarUrl': me.avatarUrl,
   };
 }
 

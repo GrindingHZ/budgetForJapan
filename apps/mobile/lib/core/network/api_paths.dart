@@ -39,6 +39,11 @@ abstract final class ApiEndpoints {
     '/v1/users/username-available',
   );
 
+  // Profile photo: a pre-signed upload, then save or remove it.
+  static const avatarUpload = ApiEndpoint('POST', '/v1/media/avatar');
+  static const setAvatar = ApiEndpoint('PUT', '/v1/me/avatar');
+  static const removeAvatar = ApiEndpoint('DELETE', '/v1/me/avatar');
+
   // Sync (12.6, 13.6).
   static const syncPush = ApiEndpoint('POST', '/v1/sync/push');
   static const syncPull = ApiEndpoint('GET', '/v1/sync/pull');
@@ -73,6 +78,9 @@ abstract final class ApiEndpoints {
     updateMe,
     deleteMe,
     usernameAvailable,
+    avatarUpload,
+    setAvatar,
+    removeAvatar,
     syncPush,
     syncPull,
     suggestionsLookup,

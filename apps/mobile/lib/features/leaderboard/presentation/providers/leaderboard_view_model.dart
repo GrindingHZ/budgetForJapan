@@ -13,11 +13,15 @@ class LeaderboardRow {
     required this.total,
     required this.ranked,
     required this.isMe,
+    this.avatarUrl,
   });
 
   final String userId;
   final String name;
   final String username;
+
+  /// The member's profile photo link, null for initials.
+  final String? avatarUrl;
 
   /// "1", "1", "3" for ranked rows (BR-LB-03); empty for unranked ones.
   final String rankLabel;
@@ -95,6 +99,7 @@ abstract final class LeaderboardViewModel {
     userId: e.user.id,
     name: e.user.name,
     username: e.user.username,
+    avatarUrl: e.user.avatarUrl,
     rankLabel: rank,
     total: e.total,
     ranked: rank.isNotEmpty,

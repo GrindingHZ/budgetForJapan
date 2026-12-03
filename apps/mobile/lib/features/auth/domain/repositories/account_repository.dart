@@ -1,3 +1,4 @@
+import '../../../posts/domain/entities/post.dart';
 import '../entities/me.dart';
 
 /// The BoLui account on the server (GET/PATCH/DELETE /v1/me, username check).
@@ -14,6 +15,19 @@ abstract interface class AccountRepository {
 
   /// GET /v1/users/username-available (BR-ACC-03).
   Future<UsernameAvailability> usernameAvailable(String username);
+
+  /// A pre-signed upload for a profile photo (413 PAYLOAD_TOO_LARGE over
+  /// 5 MB).
+  Future<PhotoUploadTicket> requestAvatarUpload({
+    required String contentType,
+    required int sizeBytes,
+  });
+
+  /// Uses the uploaded [photoKey] as my profile photo; the old one is deleted.
+  Future<Me> setAvatar(String photoKey);
+
+  /// Back to initials; the photo is deleted.
+  Future<Me> removeAvatar();
 
   /// DELETE /v1/me (BR-ACC-08). The server deletes within 24 hours.
   Future<void> deleteAccount();

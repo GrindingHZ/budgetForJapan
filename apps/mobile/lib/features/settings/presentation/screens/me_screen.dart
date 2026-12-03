@@ -4,17 +4,23 @@ import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/session.dart';
+import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/widgets/social_errors.dart';
 import '../../../../core/widgets/ui/ui.dart';
+import '../../../posts/domain/rules/share_rules.dart';
+import '../../../posts/domain/usecases/share_payment.dart';
 import '../providers/me_providers.dart';
+import '../providers/profile_photo_controller.dart';
 import '../widgets/settings_tiles.dart';
 import '../../../../core/widgets/page_parts.dart';
 
 /// Me (ui-direction.md): the profile hub. Who is signed in and a few numbers,
-/// then what people come here for, by weight: Insights, Settings, then the
-/// rest. Friends and groups open from the numbers and the Social tab.
+/// then what people come here for, by weight: Insights, my posts, Settings,
+/// then the rest. Friends and groups open from the numbers and the Social
+/// tab. The avatar opens the profile photo sheet.
 class MeScreen extends ConsumerWidget {
   const MeScreen({super.key});
 
@@ -33,7 +39,11 @@ class MeScreen extends ConsumerWidget {
           if (profile.isLoading)
             const SkeletonListCell()
           else
-            _ProfileHeader(name: me?.displayName, username: me?.username),
+            _ProfileHeader(
+              name: me?.displayName,
+              username: me?.username,
+              photoUrl: me?.avatarUrl,
+            ),
           const _Stats(),
           const SizedBox(height: AppSpace.s16),
           Padding(
@@ -47,7 +57,18 @@ class MeScreen extends ConsumerWidget {
               onAction: () => context.push(Routes.insights),
             ),
           ),
-          const SizedBox(height: AppSpace.s16),
+          const SizedBox(height: AppSpace.s8),
+          if (ref.watch(onlineFeaturesEnabledProvider)) ...[
+            SectionHeader(title: l.meSocialSection),
+            SettingsLink(
+              key: const Key('me-my-posts'),
+              icon: PhosphorIconsRegular.images,
+              title: l.myPostsTitle,
+              description: l.myPostsRowBody,
+              route: Routes.myPosts,
+            ),
+          ],
+          SectionHeader(title: l.meAppSection),
           SettingsLink(
             key: const Key('me-settings'),
             icon: PhosphorIconsRegular.gear,
@@ -84,12 +105,18 @@ class MeScreen extends ConsumerWidget {
   }
 }
 
-/// Avatar, display name and @username; opens Account. Signed out: Sign in.
+/// Avatar, display name and @username; opens Account. The avatar opens the
+/// profile photo sheet. Signed out: Sign in.
 class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.name, required this.username});
+  const _ProfileHeader({
+    required this.name,
+    required this.username,
+    required this.photoUrl,
+  });
 
   final String? name;
   final String? username;
+  final String? photoUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +125,10 @@ class _ProfileHeader extends StatelessWidget {
     final signedIn = name != null;
     final row = Row(
       children: [
-        ProfileAvatar(name: name),
+        if (signedIn)
+          _EditableAvatar(name: name!, photoUrl: photoUrl)
+        else
+          const ProfileAvatar(name: null),
         const SizedBox(width: AppSpace.s16),
         Expanded(
           child: Column(
@@ -266,4 +296,177 @@ class _StatDivider extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: AppSpace.s16),
     child: VerticalDivider(width: 1, thickness: 1, color: context.colors.line),
   );
+}
+
+/// The header avatar with a camera badge: opens Choose photo, Take photo and
+/// Remove photo. While a photo uploads it shows a spinner and ignores taps.
+class _EditableAvatar extends ConsumerWidget {
+  const _EditableAvatar({required this.name, required this.photoUrl});
+
+  final String name;
+  final String? photoUrl;
+
+  static const _size = 64.0;
+  static const _badge = 24.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final c = context.colors;
+    final busy = ref.watch(profilePhotoControllerProvider);
+    return Semantics(
+      button: true,
+      label: busy ? l.profilePhotoUploading : l.profilePhotoChange,
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const Key('me-avatar'),
+        behavior: HitTestBehavior.opaque,
+        // While busy the tap is swallowed, not passed to the row (Account).
+        onTap: busy ? () {} : () => _openSheet(context, ref),
+        child: SizedBox.square(
+          dimension: _size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              ProfileAvatar(name: name, photoUrl: photoUrl, size: _size),
+              if (busy)
+                Positioned.fill(
+                  child: DecoratedBox(
+                    key: const Key('me-avatar-busy'),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.4),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Padding(
+                      padding: EdgeInsets.all(AppSpace.s16),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              Positioned(
+                right: -2,
+                bottom: -2,
+                child: Container(
+                  width: _badge + 4,
+                  height: _badge + 4,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: c.bg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Container(
+                    width: _badge,
+                    height: _badge,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: c.bgPrimary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      PhosphorIconsFill.camera,
+                      size: 13,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openSheet(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
+    final hasPhoto = photoUrl != null;
+    final choice = await showProfilePhotoSheet(context, hasPhoto: hasPhoto);
+    if (choice == null || !context.mounted) return;
+    final ctrl = ref.read(profilePhotoControllerProvider.notifier);
+    try {
+      final done = switch (choice) {
+        ProfilePhotoChoice.choose => await ctrl.change(camera: false),
+        ProfilePhotoChoice.take => await ctrl.change(camera: true),
+        ProfilePhotoChoice.remove => await ctrl.remove(),
+      };
+      if (!done || !context.mounted) return;
+      showToast(
+        context,
+        choice == ProfilePhotoChoice.remove
+            ? l.profilePhotoRemoved
+            : l.profilePhotoSaved,
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      showToast(context, profilePhotoError(l, e), error: true);
+    }
+  }
+}
+
+enum ProfilePhotoChoice { choose, take, remove }
+
+/// Profile photo: Choose photo, Take photo, and Remove photo when one is set.
+Future<ProfilePhotoChoice?> showProfilePhotoSheet(
+  BuildContext context, {
+  required bool hasPhoto,
+}) {
+  final l = context.l10n;
+  return showAppBottomSheet<ProfilePhotoChoice>(
+    context: context,
+    title: l.profilePhotoTitle,
+    builder: (sheet) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.gutter,
+            0,
+            AppSpace.gutter,
+            AppSpace.s8,
+          ),
+          child: Text(
+            l.profilePhotoBody,
+            style: AppText.body.copyWith(color: sheet.colors.fgMuted),
+          ),
+        ),
+        ListCell(
+          key: const Key('profile-photo-choose'),
+          media: const IconCircle(PhosphorIconsRegular.image),
+          title: l.profilePhotoChoose,
+          onTap: () => Navigator.pop(sheet, ProfilePhotoChoice.choose),
+        ),
+        ListCell(
+          key: const Key('profile-photo-take'),
+          media: const IconCircle(PhosphorIconsRegular.camera),
+          title: l.profilePhotoTake,
+          onTap: () => Navigator.pop(sheet, ProfilePhotoChoice.take),
+        ),
+        if (hasPhoto)
+          ListCell.destructive(
+            key: const Key('profile-photo-remove'),
+            media: const IconCircle(PhosphorIconsRegular.trash),
+            title: l.profilePhotoRemove,
+            onTap: () => Navigator.pop(sheet, ProfilePhotoChoice.remove),
+          ),
+        const SizedBox(height: AppSpace.s8),
+      ],
+    ),
+  );
+}
+
+/// The text of a profile photo failure, in the social errors' words.
+String profilePhotoError(AppLocalizations l, Object e) {
+  if (e is ValidationFailure) {
+    return e.message == ShareIssue.photoTooLarge.name
+        ? l.errPhotoTooLarge
+        : l.sharePhotoFailed;
+  }
+  if (e is NetworkFailure && e.code == SharePayment.photoUploadFailed) {
+    return l.profilePhotoUploadFailed;
+  }
+  return SocialErrors.text(l, e);
 }

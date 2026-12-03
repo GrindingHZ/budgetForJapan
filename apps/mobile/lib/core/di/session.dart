@@ -12,6 +12,7 @@ import '../../features/auth/domain/repositories/account_repository.dart';
 import '../../features/auth/domain/repositories/auth_gateway.dart';
 import '../../features/auth/domain/repositories/session_repositories.dart';
 import '../../features/auth/presentation/providers/session_controller.dart';
+import '../../features/posts/domain/entities/post.dart';
 import '../../features/sync/data/datasources/local/sync_local_store.dart';
 import '../../features/sync/data/datasources/remote/sync_remote.dart';
 import '../../background_main.dart';
@@ -121,6 +122,16 @@ final signedInProfileProvider = Provider<AsyncValue<Me?>>((ref) {
   if (s.stage == SessionStage.loading) return const AsyncLoading();
   return AsyncData(s.isOnline ? s.me : null);
 });
+
+/// Uploads a prepared square photo and makes it my profile photo (Me).
+final saveProfilePhotoProvider = Provider<Future<void> Function(PreparedPhoto)>(
+  (ref) => ref.read(sessionControllerProvider.notifier).changeProfilePhoto,
+);
+
+/// Removes my profile photo (Me).
+final removeProfilePhotoProvider = Provider<Future<void> Function()>(
+  (ref) => ref.read(sessionControllerProvider.notifier).removeProfilePhoto,
+);
 
 /// Signs out (BR-ACC-07) from screens outside features/auth (Me, Settings).
 final signOutProvider = Provider<Future<void> Function()>(

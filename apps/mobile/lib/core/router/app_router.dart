@@ -10,6 +10,7 @@ import '../../features/capture/presentation/payment_apps/payment_apps_screen.dar
 import '../../features/categories/presentation/screens/categories_screen.dart';
 import '../../features/check_payments/presentation/screens/check_payments_screen.dart';
 import '../../features/feed/presentation/screens/feed_tab.dart';
+import '../../features/feed/presentation/screens/my_posts_screen.dart';
 import '../../features/feed/presentation/screens/post_detail_screen.dart';
 import '../../features/friends/presentation/screens/add_friend_screen.dart';
 import '../../features/friends/presentation/screens/blocks_screen.dart';
@@ -122,6 +123,7 @@ final List<RouteBase> _fullScreen = [
   ),
   GoRoute(path: Routes.friendsQr, builder: (_, _) => const MyQrScreen()),
   GoRoute(path: Routes.friendsBlocks, builder: (_, _) => const BlocksScreen()),
+  GoRoute(path: Routes.myPosts, builder: (_, _) => const MyPostsScreen()),
   GoRoute(
     path: '/posts/:id',
     builder: (_, s) => PostDetailScreen(postId: s.pathParameters['id']!),

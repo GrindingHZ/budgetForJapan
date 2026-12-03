@@ -12,6 +12,7 @@ class Me {
     required this.needsConsent,
     required this.friendCode,
     required this.deleting,
+    this.avatarUrl,
   });
 
   final String id;
@@ -29,6 +30,9 @@ class Me {
 
   /// The account is being deleted (BR-ACC-08).
   final bool deleting;
+
+  /// The profile photo, a link valid for 60 minutes; null shows initials.
+  final String? avatarUrl;
 
   Me copyWith({
     String? username,
@@ -50,6 +54,7 @@ class Me {
     needsConsent: needsConsent ?? this.needsConsent,
     friendCode: friendCode,
     deleting: deleting,
+    avatarUrl: avatarUrl,
   );
 }
 

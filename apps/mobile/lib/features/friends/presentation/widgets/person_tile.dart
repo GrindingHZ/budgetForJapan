@@ -21,7 +21,7 @@ class PersonTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListCell(
-    media: UserAvatar(name: user.name),
+    media: UserAvatar(name: user.name, photoUrl: user.avatarUrl),
     title: user.name,
     description: subtitle ?? '@${user.username}',
     end: trailing,
