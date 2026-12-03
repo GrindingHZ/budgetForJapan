@@ -79,7 +79,7 @@ void main() {
       );
       expect(inside('tile-needs', 'RM 2,300.00'), findsOneWidget);
       expect(inside('tile-needs', 'of RM 2,500.00 target'), findsOneWidget);
-      expect(inside('tile-needs', '92% · RM 200.00 left'), findsOneWidget);
+      expect(inside('tile-needs', 'RM 200.00 left'), findsOneWidget);
       expect(inside('tile-needs', 'Close to limit'), findsOneWidget);
       expect(inside('tile-wants', 'RM 1,700.00'), findsOneWidget);
       expect(inside('tile-wants', '113%'), findsOneWidget);
@@ -264,7 +264,8 @@ void main() {
         find.text('Categorise 1 payment to see your full income'),
         findsOneWidget,
       );
-      expect(find.text('1 uncategorised payment · RM 45.00'), findsOneWidget);
+      expect(find.text('1 uncategorised payment'), findsOneWidget);
+      expect(find.text('RM 45.00'), findsWidgets);
       await tester.tap(
         find.descendant(
           of: find.byKey(const Key('plan-uncategorized')),
@@ -288,9 +289,14 @@ void main() {
       expect(find.byKey(const Key('home-bar-needs')), findsOneWidget);
       expect(find.byKey(const Key('home-bar-wants')), findsOneWidget);
       expect(find.byKey(const Key('home-bar-savings')), findsOneWidget);
-      expect(find.text('92% · close to limit'), findsOneWidget);
-      expect(find.text('113% · over by RM 200.00'), findsOneWidget);
-      expect(find.text('100% · on track'), findsOneWidget);
+      // The status in its colour, the share of the target beside it.
+      expect(find.text('Close to limit'), findsOneWidget);
+      expect(find.text('92%'), findsOneWidget);
+      expect(find.text('Over by RM 200.00'), findsOneWidget);
+      expect(find.text('113%'), findsOneWidget);
+      expect(find.text('On track'), findsOneWidget);
+      expect(find.text('100%'), findsOneWidget);
+      expect(find.textContaining('·'), findsNothing);
     },
   );
 
@@ -448,8 +454,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("Based on October's income"), findsOneWidget);
     // Targets of RM 5,000: Needs 2,500, Wants 1,500.
-    expect(find.text('60% · on track'), findsOneWidget);
-    expect(find.text('113% · over by RM 200.00'), findsOneWidget);
+    expect(find.text('On track'), findsWidgets);
+    expect(find.text('60%'), findsOneWidget);
+    expect(find.text('Over by RM 200.00'), findsOneWidget);
+    expect(find.text('113%'), findsOneWidget);
     expect(find.textContaining('More than your income'), findsNothing);
   });
 }
