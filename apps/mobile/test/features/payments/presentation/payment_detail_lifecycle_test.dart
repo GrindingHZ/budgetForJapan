@@ -30,7 +30,11 @@ void main() {
     await tester.tap(find.byKey(const Key('plan-month-next')));
     await tester.pumpAndSettle();
     expect(c.exists(planSummaryProvider(previous)), isFalse);
-    expect(c.exists(planPaymentsProvider(previous)), isFalse);
+    expect(c.exists(planCategorySpendProvider(previous)), isFalse);
+    expect(c.exists(planPaymentsProvider(previous.plusMonths(-1))), isFalse);
+    // October's payments stay watched: November's categories compare with
+    // them.
+    expect(c.exists(planPaymentsProvider(previous)), isTrue);
 
     router.push('/payments/p1');
     await tester.pumpAndSettle();

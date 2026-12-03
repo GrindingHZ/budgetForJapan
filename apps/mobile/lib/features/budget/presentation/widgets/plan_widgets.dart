@@ -50,11 +50,31 @@ String percentText(AppLocalizations l, BucketLine line) {
   return l.planUsedPct(p < 0 ? 0 : p);
 }
 
-/// The bar fill: used ÷ target, 0…1.
-double barValue(BucketLine line) {
-  final p = line.usedPercent;
-  if (p == null) return 0;
-  return (p.clamp(0, 100)) / 100;
+/// A bucket's meter: the actual against its target. Over the target the
+/// whole stretches to the actual and a tick marks where the target was.
+typedef BucketMeter = ({double value, double max, double? target});
+
+/// Null without a target (Income 0, BR-BUD-09).
+BucketMeter? meterOf(BucketLine line) {
+  final target = line.targetAmount?.toDouble();
+  if (target == null) return null;
+  final value = line.actual.toDouble().clamp(0.0, double.infinity);
+  if (target <= 0) {
+    return (value: value, max: value <= 0 ? 1 : value, target: null);
+  }
+  return value > target
+      ? (value: value, max: value, target: target)
+      : (value: value, max: target, target: null);
+}
+
+/// "RM 80.00 left" under a Needs or Wants target; null when over it, for
+/// Savings, or without a target.
+String? leftWords(AppLocalizations l, BucketLine line, {bool savings = false}) {
+  final target = line.targetAmount;
+  if (savings || target == null || line.status == BucketStatus.over) {
+    return null;
+  }
+  return l.planLeftAmount(Money.rm(target - line.actual));
 }
 
 /// The amount of a Savings (leftover) line: Spending above Income shows as
@@ -78,26 +98,7 @@ IconData categoryIcon(Category? c) =>
       _ => PhosphorIconsRegular.tag,
     };
 
-/// A slim rounded progress bar.
-class SlimBar extends StatelessWidget {
-  const SlimBar({super.key, required this.value, required this.color});
-
-  final double value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(AppRadius.pill),
-    child: LinearProgressIndicator(
-      value: value.clamp(0, 1),
-      minHeight: AppSpace.s6,
-      color: color,
-      backgroundColor: context.colors.bgAlternate,
-    ),
-  );
-}
-
-/// A list cell with a progress bar under the title: media, title and value on
+/// A list cell with a meter under the title: media, title and value on
 /// the first line, the bar, then a caption line and an optional pill.
 class ProgressCell extends StatelessWidget {
   const ProgressCell({
@@ -105,7 +106,7 @@ class ProgressCell extends StatelessWidget {
     required this.media,
     required this.title,
     required this.value,
-    this.progress,
+    this.meter,
     required this.color,
     this.valueKey,
     this.subtitle,
@@ -116,6 +117,7 @@ class ProgressCell extends StatelessWidget {
     this.pill,
     this.footnote,
     this.onTap,
+    this.chevron = false,
   });
 
   final Widget media;
@@ -128,7 +130,7 @@ class ProgressCell extends StatelessWidget {
   final String? valueDetail;
 
   /// Null hides the bar (no target yet).
-  final double? progress;
+  final BucketMeter? meter;
   final Color color;
 
   /// Caption under the bar ("92%", "Target 50%").
@@ -140,6 +142,9 @@ class ProgressCell extends StatelessWidget {
   final Widget? pill;
   final Widget? footnote;
   final VoidCallback? onTap;
+
+  /// Ends the row with a caret: it opens something.
+  final bool chevron;
 
   @override
   Widget build(BuildContext context) {
@@ -200,9 +205,15 @@ class ProgressCell extends StatelessWidget {
                         ),
                     ],
                   ),
-                if (progress != null) ...[
+                if (meter case final m?) ...[
                   const SizedBox(height: AppSpace.s8),
-                  SlimBar(value: progress!, color: color),
+                  MeterBar(
+                    value: m.value,
+                    max: m.max,
+                    target: m.target,
+                    color: color,
+                    height: AppSpace.s6,
+                  ),
                 ],
                 if (detail != null || pill != null) ...[
                   const SizedBox(height: AppSpace.s8),
@@ -234,6 +245,17 @@ class ProgressCell extends StatelessWidget {
               ],
             ),
           ),
+          if (chevron) ...[
+            const SizedBox(width: AppSpace.s8),
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.s2),
+              child: Icon(
+                PhosphorIconsRegular.caretRight,
+                size: AppSize.iconS,
+                color: c.fgMuted,
+              ),
+            ),
+          ],
         ],
       ),
     );

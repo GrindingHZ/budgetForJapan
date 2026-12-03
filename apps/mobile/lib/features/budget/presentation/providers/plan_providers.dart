@@ -90,6 +90,39 @@ class CategorySpend {
   final int count;
 }
 
+/// What each Spent category with a bucket took, by category id, over the
+/// same payments as the plan (BR-BUD-02). With [toDay] only up to that day of
+/// the month (MYT).
+Map<String, (Decimal, int)> categorySums(
+  List<Payment> payments,
+  Map<String, Category> byId, {
+  int? toDay,
+}) {
+  final sums = <String, (Decimal, int)>{};
+  for (final p in payments) {
+    if (p.isDeleted || p.ownTransfer || p.type != PaymentType.spent) continue;
+    if (toDay != null && Myt.wallOfMs(p.paidAt).day > toDay) continue;
+    final c = byId[p.categoryId];
+    if (c == null || c.type != PaymentType.spent || c.bucket == null) continue;
+    final (sum, n) = sums[c.id] ?? (Decimal.zero, 0);
+    sums[c.id] = (sum + p.amount, n + 1);
+  }
+  return sums;
+}
+
+/// A change in whole percent and its direction; null when there is nothing
+/// to compare with.
+({int percent, bool up})? changeOf(Decimal now, Decimal before) {
+  if (before <= Decimal.zero) return null;
+  final diff = now - before;
+  final pct = ((diff.abs() * Decimal.fromInt(100)) / before)
+      .toDecimal(scaleOnInfinitePrecision: 6)
+      .round()
+      .toBigInt()
+      .toInt();
+  return (percent: pct, up: diff > Decimal.zero);
+}
+
 /// Plan → Categories: the Spent categories of each bucket in [month], largest
 /// first. Same payments as the plan (BR-BUD-02); uncategorized ones have their
 /// own line.
@@ -99,20 +132,11 @@ final planCategorySpendProvider = Provider.autoDispose
       final categories = ref.watch(categoriesProvider).value;
       if (payments == null || categories == null) return null;
       final byId = {for (final c in categories) c.id: c};
-      final sums = <String, (Decimal, int)>{};
-      for (final p in payments) {
-        if (p.isDeleted || p.ownTransfer || p.type != PaymentType.spent) {
-          continue;
-        }
-        final c = byId[p.categoryId];
-        if (c == null || c.type != PaymentType.spent || c.bucket == null) {
-          continue;
-        }
-        final (sum, n) = sums[c.id] ?? (Decimal.zero, 0);
-        sums[c.id] = (sum + p.amount, n + 1);
-      }
       final result = {for (final b in Bucket.values) b: <CategorySpend>[]};
-      for (final MapEntry(key: id, value: (sum, n)) in sums.entries) {
+      for (final MapEntry(key: id, value: (sum, n)) in categorySums(
+        payments,
+        byId,
+      ).entries) {
         final c = byId[id]!;
         result[c.bucket!]!.add(CategorySpend(c, sum, n));
       }
@@ -120,4 +144,24 @@ final planCategorySpendProvider = Provider.autoDispose
         list.sort((a, b) => b.amount.compareTo(a.amount));
       }
       return result;
+    });
+
+/// Plan → Categories: what each category took the month before [month], by
+/// category id. For the current month only up to today's day of the month,
+/// so a month so far meets a fair match.
+final planCategoryBeforeProvider = Provider.autoDispose
+    .family<Map<String, Decimal>?, YearMonth>((ref, month) {
+      final payments = ref.watch(planPaymentsProvider(month.plusMonths(-1)));
+      final categories = ref.watch(categoriesProvider).value;
+      if (!payments.hasValue || categories == null) return null;
+      final current = month == ref.watch(currentMonthProvider);
+      final today = Myt.wall(ref.watch(clockProvider).now()).day;
+      return {
+        for (final MapEntry(key: id, value: (sum, _)) in categorySums(
+          payments.requireValue,
+          {for (final c in categories) c.id: c},
+          toDay: current ? today : null,
+        ).entries)
+          id: sum,
+      };
     });

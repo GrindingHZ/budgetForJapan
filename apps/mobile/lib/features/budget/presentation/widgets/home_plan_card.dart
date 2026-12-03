@@ -13,8 +13,9 @@ import '../../domain/rules/plan_calculator.dart';
 import '../providers/plan_providers.dart';
 import 'plan_widgets.dart';
 
-/// Home: this month's 50/30/20 (ui-direction.md): a section with one cell per
-/// bucket, its amount, a slim bar and the status words. Tap opens Plan.
+/// Home: this month's 50/30/20 as a meter list (Coinbase's Crypto / Cash
+/// rows): each bucket's amount, a meter against its target and the status
+/// words. Tap opens Plan.
 class HomePlanCard extends ConsumerWidget {
   const HomePlanCard({super.key});
 
@@ -35,11 +36,12 @@ class HomePlanCard extends ConsumerWidget {
         media: IconCircle.category(b.icon, tint: b.color(c)),
         title: b.label(l),
         value: amount,
-        progress: planned ? barValue(line) : null,
+        meter: planned ? meterOf(line) : null,
         color: line.status == BucketStatus.over ? c.fgNegative : b.color(c),
         detail: planned ? [percentText(l, line), ?words].join(' · ') : null,
         detailColor: statusColor(c, line.status),
         onTap: open,
+        chevron: true,
       );
     }
 

@@ -2653,4 +2653,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateBannerAction => 'View update';
+
+  @override
+  String get homeLeftToSpend => 'Left to spend';
+
+  @override
+  String get homeOverLimit => 'Over this month\'s limit';
+
+  @override
+  String homePerDay(String amount, int days) {
+    return '$amount a day for the next $days days';
+  }
+
+  @override
+  String homeOfLimit(String limit) {
+    return 'of your $limit limit';
+  }
+
+  @override
+  String homeOverOf(String spent, String limit) {
+    return '$spent spent of your $limit limit';
+  }
+
+  @override
+  String homeBasedOn(String month) {
+    return 'Based on $month\'s income';
+  }
+
+  @override
+  String get homeAddIncome => 'Add income to see what\'s left';
+
+  @override
+  String get homeShowSpent => 'Show what you spent';
+
+  @override
+  String get homeShowLeft => 'Show what\'s left to spend';
+
+  @override
+  String homeLimit(String amount) {
+    return 'Limit $amount';
+  }
+
+  @override
+  String homeVsByDate(String date) {
+    return 'by $date';
+  }
+
+  @override
+  String get planLeftThisMonth => 'Left of your income';
+
+  @override
+  String planLeftIn(String month) {
+    return 'Left of $month\'s income';
+  }
+
+  @override
+  String planSpentIn(String month) {
+    return 'Spent in $month';
+  }
+
+  @override
+  String get planOverIncome => 'Spent over your income';
+
+  @override
+  String planOfIncome(String amount) {
+    return 'of $amount income';
+  }
+
+  @override
+  String get planSaved => 'Saved';
+
+  @override
+  String get planLeft => 'Left';
+
+  @override
+  String planLeftAmount(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String get planEmptyBody =>
+      'Once payments come in, this shows how your income splits into Needs, Wants and Savings.';
+
+  @override
+  String planCategoriesVsSoFar(String month) {
+    return 'Change against $month by this day';
+  }
+
+  @override
+  String planCategoriesVs(String month) {
+    return 'Change against $month';
+  }
+
+  @override
+  String planChangeMore(int pct, String month) {
+    return '$pct% more than $month';
+  }
+
+  @override
+  String planChangeLess(int pct, String month) {
+    return '$pct% less than $month';
+  }
+
+  @override
+  String leaderboardBehind(String amount, String name) {
+    return '$amount behind $name';
+  }
+
+  @override
+  String leaderboardAhead(String amount, String name) {
+    return '$amount ahead of $name';
+  }
+
+  @override
+  String leaderboardTied(String name) {
+    return 'Level with $name';
+  }
 }
