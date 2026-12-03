@@ -9,6 +9,7 @@ import '../../../../core/di/app_state.dart';
 import '../../../../core/di/session.dart';
 import '../../../../core/di/social.dart';
 import '../../../../core/error/failure.dart';
+import '../../domain/usecases/share_payment.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
@@ -246,6 +247,9 @@ class _ShareBody extends ConsumerWidget {
   static String _errorText(AppLocalizations l, Object e) {
     if (e is ValidationFailure && e.message == ShareIssue.photoTooLarge.name) {
       return l.errPhotoTooLarge;
+    }
+    if (e is NetworkFailure && e.code == SharePayment.photoUploadFailed) {
+      return l.errPhotoUpload;
     }
     return SocialErrors.text(l, e, action: SocialAction.post);
   }

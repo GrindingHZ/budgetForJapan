@@ -233,6 +233,33 @@ void main() {
     expect(s.posts.created.single['photoKey'], 'posts/me/photo-1.jpg');
   });
 
+  appTest('a photo the storage refuses says so, not that the post is gone', (
+    tester,
+    app,
+  ) async {
+    await seedPayment(app.db, 'p1');
+    s.uploader.fail['upload'] = const ApiFailure('NOT_FOUND', statusCode: 404);
+    await open(tester, app, 'p1');
+    await tester.tap(find.byKey(const Key('share-gallery')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('share-post')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('share-error')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.text(
+        "The photo couldn't be uploaded. Try again, or remove it and post "
+        'without a photo.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('deleted'), findsNothing);
+    expect(s.posts.created, isEmpty);
+  });
+
   appTest('BR-PST-03 a photo over 5 MB is refused', (tester, app) async {
     await seedPayment(app.db, 'p1');
     processor.size = 5 * 1024 * 1024 + 1;

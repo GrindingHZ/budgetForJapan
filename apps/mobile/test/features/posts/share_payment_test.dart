@@ -107,6 +107,20 @@ void main() {
     },
   );
 
+  test('a photo the storage refuses is a photo upload failure, not a '
+      'missing post, and nothing is posted', () async {
+    f.uploader.fail['upload'] = const ApiFailure('NOT_FOUND', statusCode: 404);
+    await expectLater(
+      share(req(photo: photo)),
+      throwsA(
+        isA<NetworkFailure>()
+            .having((e) => e.code, 'code', SharePayment.photoUploadFailed)
+            .having((e) => e.statusCode, 'statusCode', 404),
+      ),
+    );
+    expect(f.posts.created, isEmpty);
+  });
+
   test('a retry of the same draft does not upload the photo again', () async {
     await share(req(photo: photo, uploadedPhotoKey: 'posts/me/old.jpg'));
     expect(f.uploader.uploads, isEmpty);

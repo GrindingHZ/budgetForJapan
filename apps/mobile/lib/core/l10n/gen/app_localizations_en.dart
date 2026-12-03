@@ -2769,4 +2769,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String leaderboardTied(String name) {
     return 'Level with $name';
   }
+
+  @override
+  String get errPhotoUpload =>
+      'The photo couldn\'t be uploaded. Try again, or remove it and post without a photo.';
 }

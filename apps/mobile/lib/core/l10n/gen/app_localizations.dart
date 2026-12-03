@@ -4833,6 +4833,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Level with {name}'**
   String leaderboardTied(String name);
+
+  /// No description provided for @errPhotoUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo couldn\'t be uploaded. Try again, or remove it and post without a photo.'**
+  String get errPhotoUpload;
 }
 
 class _AppLocalizationsDelegate
