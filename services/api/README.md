@@ -63,7 +63,7 @@ or export them for a host run):
 | Variable | Effect |
 | --- | --- |
 | `CLERK_SECRET_KEY` | Clerk auth. Without it the API starts but every authenticated route returns 401. |
-| `ANTHROPIC_API_KEY` | Uses Anthropic (`claude-haiku-5-5` for category guesses, `claude-opus-5-5` for insights). Empty: the built-in fake AI. |
+| `ANTHROPIC_API_KEY` | Uses Anthropic (`claude-haiku-5-5` to read captured notifications, `claude-opus-5-5` for insights). Empty: `POST /v1/capture/extract` answers 503 and insights use the built-in fake. |
 
 In production (`NODE_ENV=production`) the API refuses to start unless these are set:
 

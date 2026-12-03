@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
- * ADR 0023: the per-shop AI category guess is replaced by one AI reading per notification
+ * ADR 0024: the per-shop AI category guess is replaced by one AI reading per notification
  * (POST /v1/capture/extract), which stores nothing. Its shared cache goes.
  */
 export class DropAiCategoryCache1764892800000 implements MigrationInterface {

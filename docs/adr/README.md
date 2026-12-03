@@ -15,7 +15,7 @@ Each record follows the format Status / Context / Decision / Consequences. Secti
 | [0009](0009-aws-ap-southeast-5.md)                      | Cloud: AWS ap-southeast-5 (Malaysia) with CDK                         | Superseded by 0020                  |
 | [0010](0010-outbox-lww-sync.md)                         | Sync model: local outbox, last write wins, soft deletes               | Accepted                            |
 | [0011](0011-crowd-directory-businesses-only.md)         | Crowd category directory: businesses only                             | Accepted                            |
-| [0012](0012-ai-suggest-never-pick.md)                   | AI suggests categories and never picks them                           | Accepted                            |
+| [0012](0012-ai-suggest-never-pick.md)                   | AI suggests categories and never picks them                           | Partly superseded by 0024           |
 | [0013](0013-monorepo-and-pr-rules.md)                   | One monorepo, Conventional Commits, PR rules and per-package releases | Accepted                            |
 | [0014](0014-aws-deploy-pipeline.md)                     | AWS deploy pipeline conventions                                       | Superseded by 0020                  |
 | [0015](0015-ai-sdk-notes.md)                            | AI SDK usage notes and insight fact interpretations                   | Accepted                            |
@@ -27,6 +27,7 @@ Each record follows the format Status / Context / Decision / Consequences. Secti
 | [0021](0021-local-notifications-instead-of-push.md)     | Local notifications instead of push                                   | Accepted                            |
 | [0022](0022-fewer-default-categories.md)                | Fewer default categories (17 to 9) and the id mapping                 | Accepted                            |
 | [0023](0023-email-code-sign-in-only.md)                 | Email-code sign-in only (Google removed)                              | Accepted                            |
+| [0024](0024-ai-reads-each-notification.md)              | AI reads each captured notification; own names masked                 | Accepted                            |
 
 ## Adding an ADR
 
