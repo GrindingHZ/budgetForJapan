@@ -26,6 +26,8 @@ class CategoriesScreen extends ConsumerWidget {
     final l = context.l10n;
     final async = ref.watch(categoriesProvider);
     return Scaffold(
+      // Text is typed in sheets, which lift themselves over the keyboard.
+      resizeToAvoidBottomInset: false,
       appBar: AppTopBar(
         action: TopBarPill(
           key: const Key('category-add'),

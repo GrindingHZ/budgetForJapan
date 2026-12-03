@@ -38,6 +38,8 @@ class PaymentDetailScreen extends ConsumerWidget {
     final async = ref.watch(paymentByIdProvider(paymentId));
     final p = async.value;
     return Scaffold(
+      // Text is typed in sheets, which lift themselves over the keyboard.
+      resizeToAvoidBottomInset: false,
       appBar: AppTopBar(
         title: l.paymentTitle,
         action: IconButton(

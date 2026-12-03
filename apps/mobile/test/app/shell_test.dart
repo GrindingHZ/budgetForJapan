@@ -45,6 +45,21 @@ void main() {
     expect(find.byKey(const Key('plan-month')), findsOneWidget);
   });
 
+  appTest('Back on another tab goes Home first, not out of the app', (
+    tester,
+    app,
+  ) async {
+    await existingUser(app);
+    final router = await app.pumpRouter(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('nav-activity')));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, '/activity');
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, '/home');
+  });
+
   appTest(
     'BR-CHK-07 opening the app with waiting cards goes to Check payments',
     (tester, app) async {
