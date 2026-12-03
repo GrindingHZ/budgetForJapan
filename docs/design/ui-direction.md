@@ -37,7 +37,7 @@ Application ids: `my.bolui.app` (prod), `my.bolui.app.dev` (slate launcher icon)
    (`Illustration`, `EmptyState.illustration`, `PromoCard.illustration`); small spots fall back to an
    icon in a tinted circle.
 7. **Flat**: no shadows; surfaces separate by colour (`bgAlternate`) or a hairline (`line`).
-8. **Calm and honest**: no confetti or emoji in chrome; AI output carries a "Suggested" /
+8. **Calm and honest**: no confetti, and no emoji in chrome except the reaction pills (👍 😮 🙋 😬 💡); no "·" separators in plan and status lines, which use layout instead; AI output carries a "Suggested" /
    "Written by AI" `StatusPill`.
 9. **Navigation is an island**: a floating dark capsule with icon-only tabs that grows a live
    status ("2 payments to check") like Apple's Dynamic Island. See `screen-intent.md` for what
