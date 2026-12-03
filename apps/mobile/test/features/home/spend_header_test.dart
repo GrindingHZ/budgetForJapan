@@ -117,6 +117,45 @@ void main() {
     expect(await app.prefs.getString('home.hero'), 'spent');
   });
 
+  appTest(
+    'the switch names both figures and picks one by tap',
+    (tester, app) async {
+      await seedPayment(
+        app.db,
+        'r',
+        amount: '1000.00',
+        type: 'received',
+        categoryId: 'income',
+        paidAt: _at(2026, 11, 1),
+      );
+      await seedPayment(
+        app.db,
+        'a',
+        amount: '300.00',
+        paidAt: _at(2026, 11, 3),
+      );
+      await app.pump(
+        tester,
+        const HomeScreen(),
+        extra: [homePlanCardSlotProvider.overrideWithValue(null)],
+      );
+      await tester.pumpAndSettle();
+      final sw = find.byKey(const Key('home-hero-switch'));
+      expect(
+        find.descendant(of: sw, matching: find.text('Left to spend')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(of: sw, matching: find.text('Spent this month')),
+      );
+      await tester.pumpAndSettle();
+      expect(_inHeader('RM 300.00'), findsOneWidget);
+      expect(await app.prefs.getString('home.hero'), 'spent');
+    },
+    // The test font is wide; on a phone both names fit at 393.
+    size: const Size(900, 1000),
+  );
+
   appTest('no income yet this month: based on last month\'s income', (
     tester,
     app,
