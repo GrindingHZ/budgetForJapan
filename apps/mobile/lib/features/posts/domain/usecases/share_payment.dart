@@ -37,6 +37,9 @@ class ShareRequest {
 /// 2. the photo goes to its pre-signed URL (TR-MED-01);
 /// 3. POST /v1/posts; on PAYMENT_NOT_SYNCED it pushes again and retries once.
 class SharePayment {
+  /// [NetworkFailure.code] when the photo could not be put in storage.
+  static const photoUploadFailed = 'PHOTO_UPLOAD_FAILED';
+
   SharePayment({
     required PostsRepository posts,
     required PhotoUploader uploader,
@@ -75,7 +78,17 @@ class SharePayment {
         contentType: photo.contentType,
         sizeBytes: photo.sizeBytes,
       );
-      await _uploader.upload(ticket, photo);
+      try {
+        await _uploader.upload(ticket, photo);
+      } on ApiFailure catch (f) {
+        // The storage's own answer, not the API's: a 404 here is a missing
+        // bucket or a wrong storage endpoint, never a missing post.
+        throw NetworkFailure(
+          'photo upload: ${f.statusCode}',
+          statusCode: f.statusCode,
+          code: photoUploadFailed,
+        );
+      }
       photoKey = ticket.key;
       onPhotoUploaded?.call(photoKey);
     }

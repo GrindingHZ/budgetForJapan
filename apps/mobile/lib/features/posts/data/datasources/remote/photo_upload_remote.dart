@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
 import 'package:dio/dio.dart';
 
@@ -31,15 +31,30 @@ class PresignedPhotoUploader implements PhotoUploader {
   @override
   Future<void> upload(PhotoUploadTicket ticket, PreparedPhoto photo) =>
       guardApi(() async {
-        await _dio.put<Object?>(
-          ticket.url,
-          // A plain List would be sent as JSON.
-          data: Uint8List.fromList(photo.bytes),
-          options: Options(
-            headers: ticket.headers,
-            sendTimeout: ApiTimeouts.upload,
-            receiveTimeout: ApiTimeouts.upload,
-          ),
-        );
+        try {
+          await _put(ticket, photo);
+        } on DioException catch (e) {
+          // The storage's reply names the cause (NoSuchBucket, a wrong
+          // endpoint...). The URL is signed, so it is never logged.
+          final body = '${e.response?.data ?? ''}';
+          debugPrint(
+            'Photo upload failed: ${e.response?.statusCode ?? e.type.name} '
+            '${body.length > 300 ? body.substring(0, 300) : body}',
+          );
+          rethrow;
+        }
       });
+
+  Future<void> _put(PhotoUploadTicket ticket, PreparedPhoto photo) async {
+    await _dio.put<Object?>(
+      ticket.url,
+      // A plain List would be sent as JSON.
+      data: Uint8List.fromList(photo.bytes),
+      options: Options(
+        headers: ticket.headers,
+        sendTimeout: ApiTimeouts.upload,
+        receiveTimeout: ApiTimeouts.upload,
+      ),
+    );
+  }
 }
