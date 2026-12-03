@@ -18,7 +18,7 @@ class ServerNoticeBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final upgrade = ref.watch(upgradeRequiredProvider);
     final skew = ref.watch(clockSkewProvider);
-    if (!upgrade && !skew) return child;
+    final shown = upgrade || skew;
     final c = BoLuiColors.of(context);
     final l = context.l10n;
     Widget bar(Key key, Color color, String text, VoidCallback? onTap) =>
@@ -40,30 +40,39 @@ class ServerNoticeBanner extends ConsumerWidget {
             ),
           ),
         );
+    // One tree shape whether or not a banner shows: [child] holds the router,
+    // and moving it would rebuild every open screen and lose its state.
     return Column(
       children: [
-        SafeArea(
-          bottom: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (upgrade)
-                bar(
-                  const Key('banner-upgrade'),
-                  c.danger,
-                  l.updateRequiredBanner,
-                  onUpdateTap,
-                ),
-              if (skew)
-                bar(const Key('banner-clock'), c.warn, l.clockSkewBanner, null),
-            ],
+        if (shown)
+          SafeArea(
+            bottom: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (upgrade)
+                  bar(
+                    const Key('banner-upgrade'),
+                    c.danger,
+                    l.updateRequiredBanner,
+                    onUpdateTap,
+                  ),
+                if (skew)
+                  bar(
+                    const Key('banner-clock'),
+                    c.warn,
+                    l.clockSkewBanner,
+                    null,
+                  ),
+              ],
+            ),
           ),
-        ),
         Expanded(
+          key: const ValueKey('server-notice-child'),
           child: MediaQuery.removePadding(
             context: context,
-            removeTop: true,
+            removeTop: shown,
             child: child,
           ),
         ),
