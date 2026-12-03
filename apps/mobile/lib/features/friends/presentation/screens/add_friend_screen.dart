@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/online_gate.dart';
 import '../../../../core/widgets/social_errors.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../domain/entities/friends.dart';
 import '../../domain/entities/user_summary.dart';
 import '../../domain/rules/friend_code_rules.dart';
@@ -22,10 +24,9 @@ class AddFriendScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final raw = code;
     return Scaffold(
-      appBar: AppBar(title: Text(l.friendsAdd)),
+      appBar: const AppTopBar(),
       body: OnlineGate(
         child: raw == null
             ? const _SearchBody()
@@ -80,69 +81,109 @@ class _ConfirmCodeBodyState extends ConsumerState<_ConfirmCodeBody> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final code = widget.code;
     if (code == null) {
       return Center(
-        child: Text(
-          l.friendsCodeInvalid,
+        child: EmptyState(
           key: const Key('add-friend-invalid'),
-          style: BoLuiType.body.copyWith(color: c.muted),
+          icon: PhosphorIconsRegular.qrCode,
+          title: l.friendsCodeInvalid,
         ),
       );
     }
     final sent = _sent;
-    return ListView(
-      padding: const EdgeInsets.all(BoLuiSpace.m),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l.friendsConfirmTitle, style: BoLuiType.title),
-        const SizedBox(height: BoLuiSpace.s),
-        Text(
-          l.friendsConfirmBody,
-          style: BoLuiType.body.copyWith(color: c.muted),
-        ),
-        const SizedBox(height: BoLuiSpace.m),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.qr_code_2),
-            title: Text(l.friendsCodeLabel),
-            subtitle: Text(
-              code,
-              key: const Key('add-friend-code-value'),
-              style: BoLuiType.title,
-            ),
-          ),
-        ),
-        const SizedBox(height: BoLuiSpace.m),
-        if (sent != null) ...[
-          PersonTile(user: sent.user),
-          Text(
-            _sentText(l, sent),
-            key: const Key('add-friend-result'),
-            style: BoLuiType.body,
-          ),
-          const SizedBox(height: BoLuiSpace.m),
-          OutlinedButton(
-            key: const Key('add-friend-done'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            child: Text(l.done),
-          ),
-        ] else ...[
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: BoLuiSpace.s),
-              child: Text(
-                _error!,
-                key: const Key('add-friend-error'),
-                style: BoLuiType.body.copyWith(color: c.danger),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(0, AppSpace.s8, 0, AppSpace.s24),
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.gutter,
+                ),
+                child: FlowHeader(
+                  title: l.friendsConfirmTitle,
+                  body: l.friendsConfirmBody,
+                ),
               ),
-            ),
-          FilledButton(
-            key: const Key('add-friend-send-code'),
-            onPressed: _busy ? null : _send,
-            child: Text(l.friendsSendRequest),
+              const SizedBox(height: AppSpace.s24),
+              ListCell(
+                media: const IconCircle.primary(PhosphorIconsRegular.qrCode),
+                title: l.friendsCodeLabel,
+                end: Text(
+                  code,
+                  key: const Key('add-friend-code-value'),
+                  style: AppText.money(
+                    AppText.headline,
+                  ).copyWith(color: c.fg, letterSpacing: 1),
+                ),
+              ),
+              if (sent != null) ...[
+                PersonTile(user: sent.user),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.gutter,
+                    vertical: AppSpace.s8,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        PhosphorIconsFill.checkCircle,
+                        color: c.fgPositive,
+                        size: AppSize.iconM,
+                      ),
+                      const SizedBox(width: AppSpace.s8),
+                      Expanded(
+                        child: Text(
+                          _sentText(l, sent),
+                          key: const Key('add-friend-result'),
+                          style: AppText.body.copyWith(color: c.fg),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ] else if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.gutter,
+                    vertical: AppSpace.s8,
+                  ),
+                  child: Text(
+                    _error!,
+                    key: const Key('add-friend-error'),
+                    style: AppText.body.copyWith(color: c.fgNegative),
+                  ),
+                ),
+            ],
           ),
-        ],
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              AppSpace.s8,
+              AppSpace.gutter,
+              AppSpace.s16,
+            ),
+            child: sent != null
+                ? SecondaryButton(
+                    key: const Key('add-friend-done'),
+                    label: l.done,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  )
+                : PrimaryButton(
+                    key: const Key('add-friend-send-code'),
+                    label: l.friendsSendRequest,
+                    loading: _busy,
+                    onPressed: _send,
+                  ),
+          ),
+        ),
       ],
     );
   }
@@ -207,9 +248,7 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
     );
     if (r != null && mounted) {
       setState(() => _sent[user.id] = r);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_sentText(l, r))));
+      showToast(context, _sentText(l, r));
     }
   }
 
@@ -244,110 +283,139 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final found = _found;
+    Widget gutter(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+      child: child,
+    );
+    Widget label(String text) => gutter(
+      Padding(
+        padding: const EdgeInsets.only(bottom: AppSpace.s8),
+        child: Text(text, style: AppText.label1.copyWith(color: c.fg)),
+      ),
+    );
+    Widget note(String text, {Key? key, Color? color}) => gutter(
+      Padding(
+        padding: const EdgeInsets.only(top: AppSpace.s8),
+        child: Text(
+          text,
+          key: key,
+          style: AppText.label2.copyWith(color: color ?? c.fgMuted),
+        ),
+      ),
+    );
     return ListView(
-      padding: const EdgeInsets.all(BoLuiSpace.m),
+      padding: const EdgeInsets.fromLTRB(0, AppSpace.s8, 0, AppSpace.s32),
       children: [
-        Text(l.friendsByUsername, style: BoLuiType.label),
-        const SizedBox(height: BoLuiSpace.s),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                key: const Key('add-friend-username'),
-                controller: _username,
-                autocorrect: false,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => _search(),
-                decoration: InputDecoration(
-                  prefixText: '@',
-                  hintText: l.friendsUsernameHint,
+        gutter(FlowHeader(title: l.friendsAdd, body: l.friendsAddBody)),
+        const SizedBox(height: AppSpace.s32),
+        label(l.friendsUsernameLabel),
+        gutter(
+          TextField(
+            key: const Key('add-friend-username'),
+            controller: _username,
+            autocorrect: false,
+            enableSuggestions: false,
+            textInputAction: TextInputAction.search,
+            onSubmitted: (_) => _search(),
+            style: AppText.body.copyWith(color: c.fg),
+            decoration: InputDecoration(
+              hintText: l.friendsUsernameHint,
+              prefixIcon: Padding(
+                padding: const EdgeInsets.only(
+                  left: AppSpace.s16,
+                  right: AppSpace.s4,
+                ),
+                child: Text(
+                  '@',
+                  style: AppText.body.copyWith(color: c.fgMuted),
                 ),
               ),
+              prefixIconConstraints: const BoxConstraints(),
+              suffixIcon: _searching
+                  ? const Padding(
+                      padding: EdgeInsets.all(AppSpace.s16),
+                      child: SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  : IconButton(
+                      key: const Key('add-friend-search'),
+                      tooltip: l.friendsSearch,
+                      icon: Icon(
+                        PhosphorIconsRegular.magnifyingGlass,
+                        color: c.fg,
+                      ),
+                      onPressed: _search,
+                    ),
             ),
-            const SizedBox(width: BoLuiSpace.s),
-            FilledButton(
-              key: const Key('add-friend-search'),
-              onPressed: _searching ? null : _search,
-              child: Text(l.friendsSearch),
-            ),
-          ],
+          ),
         ),
         if (_searchError != null)
-          Padding(
-            padding: const EdgeInsets.only(top: BoLuiSpace.s),
-            child: Text(
-              _searchError!,
-              style: BoLuiType.body.copyWith(color: c.danger),
-            ),
-          ),
-        if (_searched && found == null)
-          Padding(
-            padding: const EdgeInsets.only(top: BoLuiSpace.s),
-            child: Text(
-              l.friendsNoUser,
-              key: const Key('add-friend-none'),
-              style: BoLuiType.body.copyWith(color: c.muted),
-            ),
-          ),
+          note(_searchError!, color: c.fgNegative)
+        else if (_searched && found == null)
+          note(l.friendsNoUser, key: const Key('add-friend-none')),
         if (found != null)
-          Card(
-            margin: const EdgeInsets.only(top: BoLuiSpace.s),
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.s8),
             child: PersonTile(
               key: const Key('add-friend-found'),
               user: found,
               trailing: _sent.containsKey(found.id)
-                  ? Text(
-                      _sent[found.id]!.isFriendship
+                  ? StatusPill(
+                      label: _sent[found.id]!.isFriendship
                           ? l.friendsTag
                           : l.friendsRequested,
-                      style: BoLuiType.label.copyWith(color: c.muted),
+                      tone: StatusTone.positive,
                     )
-                  : FilledButton(
+                  : PrimaryButton(
                       key: const Key('add-friend-send'),
+                      label: l.friendsAddShort,
+                      compact: true,
+                      expand: false,
+                      icon: PhosphorIconsRegular.userPlus,
                       onPressed: () => _sendTo(found),
-                      child: Text(l.friendsAddShort),
                     ),
             ),
           ),
-        const SizedBox(height: BoLuiSpace.l),
-        Text(l.friendsByCode, style: BoLuiType.label),
-        const SizedBox(height: BoLuiSpace.s),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                key: const Key('add-friend-code'),
-                controller: _code,
-                autocorrect: false,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(hintText: l.friendsCodeHint),
+        const SizedBox(height: AppSpace.s24),
+        label(l.friendsCodeLabel),
+        gutter(
+          TextField(
+            key: const Key('add-friend-code'),
+            controller: _code,
+            autocorrect: false,
+            enableSuggestions: false,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.send,
+            onSubmitted: (_) => _sendCode(),
+            style: AppText.money(AppText.body).copyWith(color: c.fg),
+            decoration: InputDecoration(
+              hintText: l.friendsCodeHint,
+              suffixIcon: IconButton(
+                key: const Key('add-friend-send-typed-code'),
+                tooltip: l.friendsSendShort,
+                icon: Icon(PhosphorIconsRegular.paperPlaneRight, color: c.fg),
+                onPressed: _sendCode,
               ),
             ),
-            const SizedBox(width: BoLuiSpace.s),
-            OutlinedButton(
-              key: const Key('add-friend-send-typed-code'),
-              onPressed: _sendCode,
-              child: Text(l.friendsSendShort),
-            ),
-          ],
+          ),
         ),
         if (_codeMessage != null)
-          Padding(
-            padding: const EdgeInsets.only(top: BoLuiSpace.s),
-            child: Text(
-              _codeMessage!,
-              key: const Key('add-friend-code-message'),
-              style: BoLuiType.body,
-            ),
+          note(
+            _codeMessage!,
+            key: const Key('add-friend-code-message'),
+            color: c.fg,
           ),
-        const SizedBox(height: BoLuiSpace.l),
-        OutlinedButton.icon(
+        const SizedBox(height: AppSpace.s24),
+        ListCell.navigation(
           key: const Key('add-friend-scan'),
-          onPressed: () => scanFriendQr(context),
-          icon: const Icon(Icons.qr_code_scanner),
-          label: Text(l.friendsScan),
+          media: const IconCircle(PhosphorIconsRegular.scan),
+          title: l.friendsScan,
+          description: l.friendsScanDesc,
+          onTap: () => scanFriendQr(context),
         ),
       ],
     );
