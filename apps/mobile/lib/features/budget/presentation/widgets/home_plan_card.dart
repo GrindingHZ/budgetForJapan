@@ -99,25 +99,28 @@ class HomePlanCard extends ConsumerWidget {
                 style: AppText.label2.copyWith(color: c.fgMuted),
               ),
             ),
-          cell(
-            const Key('home-bar-needs'),
-            Bucket.needs,
-            s.needs,
-            Money.rm(s.needs.actual),
-          ),
-          cell(
-            const Key('home-bar-wants'),
-            Bucket.wants,
-            s.wants,
-            Money.rm(s.wants.actual),
-          ),
-          cell(
-            const Key('home-bar-savings'),
-            Bucket.savings,
-            s.savings,
-            // No leftover without income: what was moved to savings.
-            s.hasIncome ? leftoverText(l, s) : Money.rm(s.movedToSavings),
-          ),
+          if (bucketShown(s.needs))
+            cell(
+              const Key('home-bar-needs'),
+              Bucket.needs,
+              s.needs,
+              Money.rm(s.needs.actual),
+            ),
+          if (bucketShown(s.wants))
+            cell(
+              const Key('home-bar-wants'),
+              Bucket.wants,
+              s.wants,
+              Money.rm(s.wants.actual),
+            ),
+          if (bucketShown(s.savings, moved: s.movedToSavings))
+            cell(
+              const Key('home-bar-savings'),
+              Bucket.savings,
+              s.savings,
+              // No leftover without income: what was moved to savings.
+              s.hasIncome ? leftoverText(l, s) : Money.rm(s.movedToSavings),
+            ),
         ],
       ],
     );
