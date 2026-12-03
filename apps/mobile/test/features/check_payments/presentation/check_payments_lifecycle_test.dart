@@ -169,7 +169,7 @@ void main() {
 
     expect(find.byKey(const Key('undo-snack')), findsNothing);
     expect(await countRows(app.db, 'payments'), 1);
-    expect(find.text('All caught up'), findsOneWidget);
+    expect(find.text("You're all caught up"), findsOneWidget);
   });
 
   appTest('Undo after Back is a no-op: the swipe was written on leaving', (

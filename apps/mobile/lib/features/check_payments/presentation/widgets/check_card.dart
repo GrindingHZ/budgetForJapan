@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/category_widgets.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../payments/domain/entities/payment_type.dart';
 import '../../../suggestions/domain/suggestion_provider.dart';
@@ -34,8 +36,9 @@ class CheckCardActions {
   final VoidCallback onNote;
 }
 
-/// One waiting payment (BR-CHK-01): source app, time, amount, Spent/Received,
-/// shop, category row with chips, own transfer and note.
+/// One waiting payment (BR-CHK-01): source app and time, the amount, shop,
+/// AI hints, Spent/Received, the category with suggestion chips, own transfer
+/// and note.
 class CheckCard extends StatelessWidget {
   const CheckCard({
     super.key,
@@ -43,140 +46,176 @@ class CheckCard extends StatelessWidget {
     required this.categories,
     required this.now,
     required this.actions,
-    this.elevated = true,
   });
 
   final CheckCardView card;
   final Map<String, Category> categories;
   final DateTime now;
   final CheckCardActions actions;
-  final bool elevated;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final p = card.payment;
-    final received = p.type == PaymentType.received;
+    final received = p.type == PaymentType.received && !p.directionUnclear;
     final shop = p.merchant?.trim() ?? '';
     final aiAmount = rules.aiAmountHint(p);
-    return Container(
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-        boxShadow: elevated
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-              ]
-            : null,
+    final hints = [
+      if (p.directionUnclear)
+        StatusPill(
+          key: const Key('direction-unclear'),
+          label: l.directionUnclear,
+          tone: StatusTone.warning,
+          icon: PhosphorIconsBold.arrowsDownUp,
+        ),
+      if (aiAmount != null)
+        StatusPill(
+          key: const Key('ai-amount-hint'),
+          label: l.aiReadAmount(Money.rm(aiAmount)),
+          tone: StatusTone.warning,
+          icon: PhosphorIconsFill.sparkle,
+        ),
+      if (rules.mightNotBePayment(p))
+        StatusPill(
+          key: const Key('ai-not-payment-hint'),
+          label: l.aiMightNotBePayment,
+          tone: StatusTone.warning,
+          icon: PhosphorIconsFill.sparkle,
+        ),
+      if (p.ownTransfer)
+        StatusPill(
+          label: l.ownTransfer,
+          icon: PhosphorIconsBold.arrowsLeftRight,
+        ),
+    ];
+    const gutter = EdgeInsets.symmetric(horizontal: AppSpace.gutter);
+    return Material(
+      color: c.bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.cardLarge),
+        side: BorderSide(color: c.line),
       ),
-      padding: const EdgeInsets.all(BoLuiSpace.m + 4),
+      clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s8),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                Expanded(
+            Padding(
+              padding: gutter,
+              child: Row(
+                children: [
+                  const IconCircle(PhosphorIconsRegular.bellSimple),
+                  const SizedBox(width: AppSpace.s12),
+                  Expanded(
+                    child: Text(
+                      l.fromApp(card.appName),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.headline.copyWith(color: c.fg),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.s8),
+                  _Editable(
+                    key: const Key('card-datetime'),
+                    onTap: actions.onDateTime,
+                    child: Text(
+                      DateLabels.dayTime(p.postTime, now: now),
+                      style: AppText.money(
+                        AppText.label2,
+                      ).copyWith(color: c.fgMuted),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpace.s24),
+            Padding(
+              padding: gutter,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _Editable(
+                  key: const Key('card-amount'),
+                  onTap: actions.onAmount,
                   child: Text(
-                    l.fromApp(card.appName),
-                    style: BoLuiType.label.copyWith(color: c.muted),
+                    Money.signed(p.amount, received: received),
+                    style: AppText.money(
+                      AppText.display3,
+                    ).copyWith(color: received ? c.fgPositive : c.fg),
                   ),
                 ),
-                InkWell(
-                  key: const Key('card-datetime'),
-                  onTap: actions.onDateTime,
+              ),
+            ),
+            Padding(
+              padding: gutter,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _Editable(
+                  key: const Key('card-shop'),
+                  onTap: actions.onShop,
                   child: Text(
-                    DateLabels.dayTime(p.postTime, now: now),
-                    style: BoLuiType.caption.copyWith(color: c.muted),
+                    shop.isEmpty ? l.unknownShop : shop,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.title3.copyWith(
+                      color: shop.isEmpty ? c.fgMuted : c.fg,
+                    ),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: BoLuiSpace.m),
-            InkWell(
-              key: const Key('card-amount'),
-              onTap: actions.onAmount,
-              child: Text(
-                Money.signed(p.amount, received: received),
-                style: BoLuiType.display.copyWith(
-                  color: received ? c.received : c.spent,
-                ),
               ),
             ),
-            if (aiAmount != null)
-              Text(
-                l.aiReadAmount(Money.rm(aiAmount)),
-                key: const Key('ai-amount-hint'),
-                style: BoLuiType.caption.copyWith(color: c.muted),
-              ),
-            if (rules.mightNotBePayment(p))
-              Text(
-                l.aiMightNotBePayment,
-                key: const Key('ai-not-payment-hint'),
-                style: BoLuiType.caption.copyWith(color: c.muted),
-              ),
-            const SizedBox(height: BoLuiSpace.s),
-            if (p.directionUnclear)
+            if (hints.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s12),
               Padding(
-                padding: const EdgeInsets.only(bottom: BoLuiSpace.s),
-                child: Text(
-                  l.directionUnclear,
-                  key: const Key('direction-unclear'),
-                  style: BoLuiType.label.copyWith(color: c.warn),
+                padding: gutter,
+                child: Wrap(
+                  spacing: AppSpace.s8,
+                  runSpacing: AppSpace.s8,
+                  children: hints,
                 ),
               ),
-            SegmentedButton<PaymentType>(
-              key: const Key('card-type'),
-              segments: [
-                ButtonSegment(value: PaymentType.spent, label: Text(l.spent)),
-                ButtonSegment(
-                  value: PaymentType.received,
-                  label: Text(l.received),
+            ],
+            const SizedBox(height: AppSpace.s16),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.gutter - AppSpace.s4,
+              ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SegmentedTabs<PaymentType?>(
+                  key: const Key('card-type'),
+                  segments: {
+                    PaymentType.spent: l.spent,
+                    PaymentType.received: l.received,
+                  },
+                  selected: p.directionUnclear ? null : p.type,
+                  onChanged: (t) => actions.onType(t!),
                 ),
-              ],
-              emptySelectionAllowed: true,
-              selected: p.directionUnclear ? const {} : {p.type},
-              onSelectionChanged: (s) {
-                if (s.isNotEmpty) actions.onType(s.first);
-              },
+              ),
             ),
-            const SizedBox(height: BoLuiSpace.m),
-            _FieldRow(
-              key: const Key('card-shop'),
-              label: l.fieldShop,
-              value: shop.isEmpty ? l.unknownShop : shop,
-              onTap: actions.onShop,
-              strong: true,
-            ),
-            const SizedBox(height: BoLuiSpace.s),
+            const SizedBox(height: AppSpace.s8),
             _CategoryRow(
               card: card,
               categories: categories,
               onPick: actions.onCategory,
               onMore: actions.onMoreCategories,
             ),
-            const SizedBox(height: BoLuiSpace.s),
-            SwitchListTile(
+            ListCell.toggle(
               key: const Key('card-own-transfer'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(l.myOwnMoney),
-              subtitle: Text(l.ownTransferHint, style: BoLuiType.caption),
+              media: const IconCircle(PhosphorIconsRegular.arrowsLeftRight),
+              title: l.myOwnMoney,
+              description: l.ownTransferHint,
               value: p.ownTransfer,
               onChanged: actions.onOwnTransfer,
             ),
-            _FieldRow(
+            ListCell.navigation(
               key: const Key('card-note'),
-              label: l.fieldNote,
-              value: (p.note ?? '').isEmpty ? l.noteHint : p.note!,
+              media: const IconCircle(PhosphorIconsRegular.notePencil),
+              title: (p.note ?? '').isEmpty ? l.noteHint : p.note!,
+              description: (p.note ?? '').isEmpty ? null : l.fieldNote,
               onTap: actions.onNote,
-              muted: (p.note ?? '').isEmpty,
             ),
           ],
         ),
@@ -185,60 +224,37 @@ class CheckCard extends StatelessWidget {
   }
 }
 
-class _FieldRow extends StatelessWidget {
-  const _FieldRow({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.onTap,
-    this.strong = false,
-    this.muted = false,
-  });
+/// A value that opens its edit sheet: a quiet pencil after it.
+class _Editable extends StatelessWidget {
+  const _Editable({super.key, required this.onTap, required this.child});
 
-  final String label;
-  final String value;
   final VoidCallback onTap;
-  final bool strong;
-  final bool muted;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final c = BoLuiColors.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(BoLuiSpace.chipRadius),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: BoLuiSpace.s),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 72,
-              child: Text(
-                label,
-                style: BoLuiType.caption.copyWith(color: c.muted),
-              ),
-            ),
-            Expanded(
-              child: Text(
-                value,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: (strong ? BoLuiType.title : BoLuiType.body).copyWith(
-                  color: muted ? c.muted : c.ink,
-                  fontSize: strong ? 18 : null,
-                ),
-              ),
-            ),
-            Icon(Icons.edit_outlined, size: 16, color: c.muted),
-          ],
-        ),
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(AppRadius.r8),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AppSpace.s32),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: child),
+          const SizedBox(width: AppSpace.s6),
+          Icon(
+            PhosphorIconsRegular.pencilSimple,
+            size: AppSize.iconS,
+            color: context.colors.fgMuted,
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
-/// The picked category as a filled chip with its source caption, up to 3
-/// option chips ("Suggested" for an AI chip) and More… (ui-direction.md, 5.2).
+/// The picked category as a row with its source caption ("Suggested by AI"),
+/// then up to 3 suggestion chips and More… (ui-direction.md, 5.2).
 class _CategoryRow extends StatelessWidget {
   const _CategoryRow({
     required this.card,
@@ -255,7 +271,7 @@ class _CategoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final pickedId = card.pickedCategoryId;
     final picked = pickedId == null ? null : categories[pickedId];
     final source = card.payment.categoryId != null
@@ -274,76 +290,107 @@ class _CategoryRow extends StatelessWidget {
           chip,
     ];
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            SizedBox(
-              width: 72,
-              child: Text(
-                l.fieldCategory,
-                style: BoLuiType.caption.copyWith(color: c.muted),
-              ),
-            ),
-            Expanded(
-              child: Wrap(
-                spacing: BoLuiSpace.s,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  InputChip(
-                    key: const Key('picked-category'),
-                    avatar: CategoryDot(category: picked),
-                    label: Text(picked?.name ?? l.uncategorized),
-                    selected: picked != null,
-                    showCheckmark: false,
-                    onPressed: onMore,
-                  ),
-                  if (caption != null)
-                    Text(
-                      caption,
-                      style: BoLuiType.caption.copyWith(color: c.muted),
-                    ),
-                ],
-              ),
-            ),
-          ],
+        ListCell.navigation(
+          key: const Key('picked-category'),
+          media: CategoryIcon(category: picked),
+          title: picked?.name ?? l.uncategorized,
+          description: caption,
+          onTap: onMore,
         ),
-        const SizedBox(height: BoLuiSpace.xs),
-        Padding(
-          padding: const EdgeInsets.only(left: 72),
-          child: Wrap(
-            spacing: BoLuiSpace.s,
-            runSpacing: BoLuiSpace.xs,
-            children: [
-              for (final chip in chips)
-                ActionChip(
-                  key: Key('chip-${chip.categoryId}'),
-                  avatar: chip.source == ChipSource.ai
-                      ? Icon(
-                          Icons.auto_awesome_outlined,
-                          size: 16,
-                          color: c.primary,
-                        )
-                      : CategoryDot(category: categories[chip.categoryId]),
-                  label: Text(
-                    chip.source == ChipSource.ai
+        if (chips.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter + AppSize.media + AppSpace.s12,
+              0,
+              AppSpace.gutter,
+              AppSpace.s8,
+            ),
+            child: Wrap(
+              spacing: AppSpace.s8,
+              runSpacing: AppSpace.s8,
+              children: [
+                for (final chip in chips)
+                  _Chip(
+                    key: Key('chip-${chip.categoryId}'),
+                    label: chip.source == ChipSource.ai
                         ? '${categories[chip.categoryId]!.name} · ${l.suggested}'
                         : categories[chip.categoryId]!.name,
+                    leading: chip.source == ChipSource.ai
+                        ? Icon(
+                            PhosphorIconsFill.sparkle,
+                            size: AppSize.iconS,
+                            color: c.fgPrimary,
+                          )
+                        : CategoryDot(category: categories[chip.categoryId]),
+                    primary: chip.source == ChipSource.ai,
+                    onTap: () => onPick(chip.categoryId),
                   ),
-                  side: chip.source == ChipSource.ai
-                      ? BorderSide(color: c.primary)
-                      : null,
-                  onPressed: () => onPick(chip.categoryId),
+                _Chip(
+                  key: const Key('chip-more'),
+                  label: l.more,
+                  onTap: onMore,
                 ),
-              ActionChip(
-                key: const Key('chip-more'),
-                label: Text(l.more),
-                onPressed: onMore,
-              ),
-            ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A compact pill choice: grey, or primary wash for the AI suggestion.
+class _Chip extends StatelessWidget {
+  const _Chip({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.leading,
+    this.primary = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final Widget? leading;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Material(
+      color: primary ? c.bgPrimaryWash : c.bgSecondary,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSize.controlCompact),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (leading != null) ...[
+                  leading!,
+                  const SizedBox(width: AppSpace.s6),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.label1.copyWith(
+                      color: primary ? c.fgPrimary : c.fg,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
