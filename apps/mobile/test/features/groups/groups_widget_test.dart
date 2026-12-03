@@ -433,6 +433,30 @@ void main() {
       );
     });
 
+    appTest('the month strip starts at the month the group was made', (
+      tester,
+      app,
+    ) async {
+      s.leaderboard.answer = (g, m, t) => board(m!, t!);
+      s.groups.groups['g1'] = groupDetail(
+        'g1',
+        createdAt: DateTime.utc(2026, 9, 14),
+      );
+      await app.pump(
+        tester,
+        const Scaffold(
+          body: SingleChildScrollView(child: LeaderboardSection(groupId: 'g1')),
+        ),
+        extra: s.overrides,
+      );
+      await tester.pumpAndSettle();
+      for (final m in ['Sep', 'Oct', 'Nov']) {
+        expect(find.text(m), findsOneWidget);
+      }
+      expect(find.text('Aug'), findsNothing);
+      expect(find.text('Apr'), findsNothing);
+    });
+
     appTest('TC-LB-08 a non-member gets NOT_FOUND', (tester, app) async {
       s.leaderboard.fail['leaderboard'] = const ApiFailure(
         'NOT_FOUND',

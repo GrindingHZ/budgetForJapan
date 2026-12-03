@@ -75,6 +75,23 @@ void main() {
     expect(m.last.wire, '2025-12');
   });
 
+  test('the months start at the month the group was made (MYT)', () {
+    final now = DateTime.utc(2026, 11, 30, 4);
+    // 31 Aug 17:00 UTC is 1 Sep 01:00 MYT.
+    final m = LeaderboardViewModel.months(
+      now,
+      since: DateTime.utc(2026, 8, 31, 17),
+    );
+    expect(m.map((e) => e.wire), ['2026-11', '2026-10', '2026-09']);
+    expect(LeaderboardViewModel.months(now, since: now).map((e) => e.wire), [
+      '2026-11',
+    ]);
+    expect(
+      LeaderboardViewModel.months(now, since: DateTime.utc(2020)),
+      hasLength(12),
+    );
+  });
+
   test('TC-LB-06 the MYT month: 30 Nov 16:30 UTC is already December', () {
     expect(
       LeaderboardViewModel.months(

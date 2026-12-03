@@ -26,6 +26,7 @@ abstract final class GroupsDto {
     'members',
     'pendingRequestCount',
     'codeCreatedAt',
+    'createdAt',
   ];
   static const memberSchema = 'GroupMemberDto';
   static const memberFields = ['user', 'joinedAt', 'isOwner'];
@@ -75,6 +76,7 @@ abstract final class GroupsDto {
     ],
     pendingRequestCount: (j['pendingRequestCount'] as num?)?.toInt(),
     codeCreatedAt: SocialJson.time(j['codeCreatedAt']),
+    createdAt: j['createdAt'] == null ? null : SocialJson.time(j['createdAt']),
   );
 
   static JoinRequest joinRequest(Map<String, Object?> j) => JoinRequest(

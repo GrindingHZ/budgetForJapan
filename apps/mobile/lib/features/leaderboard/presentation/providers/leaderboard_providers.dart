@@ -18,8 +18,13 @@ final leaderboardProvider = FutureProvider.autoDispose
           .leaderboard(groupId, month: month, tab: tab);
     });
 
-/// The months of the picker (current "so far" first).
-final leaderboardMonthsProvider = Provider<List<LeaderboardMonth>>((ref) {
-  ref.watch(calendarMonthProvider);
-  return LeaderboardViewModel.months(ref.watch(clockProvider).now());
-});
+/// The months of the picker of a group (current "so far" first), from the
+/// month the group was made.
+final leaderboardMonthsProvider = Provider.autoDispose
+    .family<List<LeaderboardMonth>, String>((ref, groupId) {
+      ref.watch(calendarMonthProvider);
+      return LeaderboardViewModel.months(
+        ref.watch(clockProvider).now(),
+        since: ref.watch(groupDetailProvider(groupId)).value?.createdAt,
+      );
+    });
