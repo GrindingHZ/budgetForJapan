@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bolui/core/utils/periods.dart';
+import 'package:bolui/core/widgets/ui/ui.dart';
 import 'package:bolui/features/budget/presentation/screens/plan_screen.dart';
 import 'package:bolui/features/budget/presentation/widgets/home_plan_card.dart';
 import 'package:bolui/features/capture/data/services/payment_apps.dart';
@@ -72,12 +73,12 @@ void main() {
       expect(find.text('RM 2,300.00'), findsOneWidget);
       expect(find.text('of RM 2,500.00 target'), findsOneWidget);
       expect(find.text('92%'), findsOneWidget);
-      expect(find.text('close to limit'), findsOneWidget);
+      expect(find.text('Close to limit'), findsOneWidget);
       expect(find.text('RM 1,700.00'), findsOneWidget);
       expect(find.text('113%'), findsOneWidget);
-      expect(find.text('over by RM 200.00'), findsOneWidget);
+      expect(find.text('Over by RM 200.00'), findsOneWidget);
       expect(find.text('RM 1,000.00'), findsOneWidget);
-      expect(find.text('on track'), findsOneWidget);
+      expect(find.text('On track'), findsOneWidget);
       expect(find.text('of which RM 500.00 moved to savings'), findsOneWidget);
       expect(find.text('RM 4,000.00'), findsOneWidget);
       // 30 Nov: 4,000 ÷ 30 × 30.
@@ -90,7 +91,7 @@ void main() {
   );
 
   appTest(
-    'TC-BUD-02 income RM 0: amounts, "–" and "No income recorded this month."',
+    'TC-BUD-02 income RM 0: amounts only and "No income recorded this month."',
     (tester, app) async {
       await seedPayment(
         app.db,
@@ -103,11 +104,17 @@ void main() {
       await app.pump(tester, const PlanScreen());
       await tester.pumpAndSettle();
       expect(find.text('No income recorded this month.'), findsOneWidget);
-      expect(find.text('–'), findsNWidgets(3));
+      expect(
+        find.text('Add your income to see your 50/30/20 plan.'),
+        findsOneWidget,
+      );
+      // A calm state before payday: amounts only, no bars, status or "Over".
+      expect(find.byKey(const Key('plan-spent')), findsOneWidget);
       expect(find.text('RM 12.00'), findsWidgets);
-      expect(find.text('on track'), findsNothing);
-      expect(find.textContaining('over by'), findsNothing);
-      expect(find.text('Over by RM 12.00'), findsOneWidget);
+      expect(find.text('–'), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.text('On track'), findsNothing);
+      expect(find.textContaining('ver by'), findsNothing);
     },
   );
 
@@ -126,7 +133,7 @@ void main() {
     await tester.tap(find.byKey(const Key('plan-month-next')));
     await tester.pumpAndSettle();
     expect(find.text('November 2026 so far'), findsOneWidget);
-    final next = tester.widget<IconButton>(
+    final next = tester.widget<CircleIconButton>(
       find.byKey(const Key('plan-month-next')),
     );
     expect(next.onPressed, isNull);
@@ -145,7 +152,10 @@ void main() {
       expect(find.text('The three parts must add up to 100%.'), findsOneWidget);
       expect(find.text('Total 110%'), findsOneWidget);
       final save = tester.widget<FilledButton>(
-        find.byKey(const Key('targets-save')),
+        find.descendant(
+          of: find.byKey(const Key('targets-save')),
+          matching: find.byType(FilledButton),
+        ),
       );
       expect(save.onPressed, isNull);
 
@@ -233,6 +243,7 @@ void main() {
   );
 
   appTest('Home card opens Plan', (tester, app) async {
+    await seedPayment(app.db, 'p1');
     await app.prefs.setBool(OnboardingKeys.done, true);
     await app.prefs.setBool(PaymentApps.chosenKey, true);
     await app.pumpRouter(tester);
@@ -240,5 +251,69 @@ void main() {
     await tester.tap(find.byKey(const Key('home-plan-card')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('plan-edit-targets')), findsOneWidget);
+  });
+
+  appTest('Categories: the tabs show the categories of each bucket', (
+    tester,
+    app,
+  ) async {
+    await workedExample(app);
+    await app.pump(tester, const PlanScreen());
+    await tester.pumpAndSettle();
+    final cats = find.byKey(const Key('plan-category-tabs'));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('plan-category-groceries')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('plan-category-bills')), findsOneWidget);
+    expect(find.byKey(const Key('plan-category-groceries')), findsOneWidget);
+    expect(find.text('65% of Needs'), findsOneWidget);
+    expect(find.byKey(const Key('plan-category-food')), findsNothing);
+    await tester.tap(find.descendant(of: cats, matching: find.text('Wants')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('plan-category-food')), findsOneWidget);
+    expect(find.byKey(const Key('plan-category-bills')), findsNothing);
+  });
+
+  appTest('Edit targets: a slider sets the number field', (tester, app) async {
+    await app.pump(tester, const PlanScreen());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('plan-edit-targets')));
+    await tester.pumpAndSettle();
+    final slider = find.byKey(const Key('target-slider-needs'));
+    final r = tester.getRect(slider);
+    await tester.tapAt(Offset(r.left + r.width * 0.6, r.center.dy));
+    await tester.pump();
+    final field = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(const Key('target-needs')),
+        matching: find.byType(EditableText),
+      ),
+    );
+    final v = int.parse(field.controller.text);
+    expect(v, greaterThan(50));
+    expect(find.text('Total ${v + 50}%'), findsOneWidget);
+    expect(find.byKey(const Key('targets-error')), findsOneWidget);
+  });
+
+  appTest('Home card before payday: amounts only, no "Over"', (
+    tester,
+    app,
+  ) async {
+    await seedPayment(
+      app.db,
+      'a',
+      name: 'Kopi',
+      amount: '12.00',
+      categoryId: 'food',
+      paidAt: _nov(10),
+    );
+    await app.pump(tester, const Scaffold(body: HomePlanCard()));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-plan-no-income')), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.textContaining('ver by'), findsNothing);
+    expect(find.text('–'), findsNothing);
   });
 }

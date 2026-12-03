@@ -2,15 +2,18 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/providers.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
-import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/clock.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/periods.dart';
 import '../../../../core/widgets/bucket_widgets.dart';
+import '../../../../core/theme/tokens.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/plan_targets.dart';
 import '../../domain/rules/plan_calculator.dart';
@@ -18,15 +21,17 @@ import '../providers/plan_providers.dart';
 import '../widgets/edit_targets_sheet.dart';
 import '../widgets/plan_widgets.dart';
 
-/// Plan (50/30/20, spec 6 and 10.1): month switcher, income headline, three
-/// bucket tiles with progress and status words, the uncategorized line with
-/// Categorise, the pace line and Edit targets.
+/// Plan (50/30/20, spec 6 and 10.1): month switcher, income headline with the
+/// pace, how the income splits, Spending and the uncategorized line with
+/// Categorise, the three buckets with bars and status pills, and the
+/// categories of each bucket. Edit targets opens a sheet.
 class PlanScreen extends ConsumerWidget {
   const PlanScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final c = context.colors;
     final month = ref.watch(planMonthProvider);
     final current = ref.watch(currentMonthProvider);
     final summary = ref.watch(planSummaryProvider(month));
@@ -35,54 +40,83 @@ class PlanScreen extends ConsumerWidget {
     final label = MonthNav.label(month);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.planTitle),
-        actions: [
-          IconButton(
-            key: const Key('plan-edit-targets'),
-            tooltip: l.editTargets,
-            icon: const Icon(Icons.tune),
-            onPressed: () => _editTargets(context, ref),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.s),
-            child: Row(
-              children: [
-                IconButton(
-                  key: const Key('plan-month-prev'),
-                  tooltip: l.previousMonth,
-                  icon: const Icon(Icons.chevron_left),
-                  onPressed: controller.previous,
-                ),
-                Expanded(
-                  child: Text(
-                    month == current ? l.planMonthSoFar(label) : label,
-                    key: const Key('plan-month'),
-                    textAlign: TextAlign.center,
-                    style: BoLuiType.label,
+      backgroundColor: c.bg,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.gutter,
+                AppSpace.s8,
+                AppSpace.s8,
+                0,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l.planTitle,
+                        style: AppText.title1.copyWith(color: c.fg),
+                      ),
+                    ),
                   ),
-                ),
-                IconButton(
-                  key: const Key('plan-month-next'),
-                  tooltip: l.nextMonth,
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: canNext ? controller.next : null,
-                ),
-              ],
+                  TopBarIcon(
+                    key: const Key('plan-edit-targets'),
+                    icon: PhosphorIconsRegular.slidersHorizontal,
+                    tooltip: l.editTargets,
+                    onPressed: () => _editTargets(context, ref),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            child: summary.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Center(child: Text(l.loadFailed)),
-              data: (s) => _PlanBody(summary: s),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.gutter - AppSpace.s4,
+                AppSpace.s8,
+                AppSpace.gutter - AppSpace.s4,
+                0,
+              ),
+              child: Row(
+                children: [
+                  CircleIconButton(
+                    key: const Key('plan-month-prev'),
+                    icon: PhosphorIconsRegular.caretLeft,
+                    tooltip: l.previousMonth,
+                    onPressed: controller.previous,
+                  ),
+                  Expanded(
+                    child: Text(
+                      month == current ? l.planMonthSoFar(label) : label,
+                      key: const Key('plan-month'),
+                      textAlign: TextAlign.center,
+                      style: AppText.headline.copyWith(color: c.fg),
+                    ),
+                  ),
+                  CircleIconButton(
+                    key: const Key('plan-month-next'),
+                    icon: PhosphorIconsRegular.caretRight,
+                    tooltip: l.nextMonth,
+                    onPressed: canNext ? controller.next : null,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            Expanded(
+              child: summary.when(
+                loading: () => const SizedBox.shrink(),
+                error: (_, _) => EmptyState(
+                  icon: PhosphorIconsRegular.warningCircle,
+                  title: l.loadFailed,
+                ),
+                data: (s) => _PlanBody(summary: s),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -93,9 +127,11 @@ class PlanScreen extends ConsumerWidget {
     if (next == null || next == initial) return;
     await ref.read(savePlanTargetsProvider)(next);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
+    showToast(
       context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.targetsSaved)));
+      context.l10n.targetsSaved,
+      icon: PhosphorIconsFill.checkCircle,
+    );
   }
 }
 
@@ -111,253 +147,334 @@ void openUncategorized(BuildContext context, WidgetRef ref, YearMonth month) {
   );
 }
 
-class _PlanBody extends ConsumerWidget {
+class _PlanBody extends ConsumerStatefulWidget {
   const _PlanBody({required this.summary});
 
   final PlanSummary summary;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_PlanBody> createState() => _PlanBodyState();
+}
+
+class _PlanBodyState extends ConsumerState<_PlanBody> {
+  Bucket _bucket = Bucket.needs;
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
-    final s = summary;
+    final c = context.colors;
+    final s = widget.summary;
+    const gutter = EdgeInsets.symmetric(horizontal: AppSpace.gutter);
+
+    final income = s.hasIncome;
+
+    Widget bucket(
+      Bucket b,
+      BucketLine line, {
+      required String amount,
+      String? name,
+      Widget? footnote,
+    }) {
+      final words = statusWords(l, line);
+      final target = line.targetAmount;
+      // Without income there is no target: amounts only, no bar or status.
+      return ProgressCell(
+        key: Key('tile-${b.name}'),
+        media: IconCircle.category(b.icon, tint: b.color(c)),
+        title: name ?? b.label(l),
+        value: amount,
+        valueKey: Key('amount-${b.name}'),
+        subtitle: l.planTargetPct(line.targetPct),
+        valueDetail: target == null ? null : l.planOfTarget(Money.rm(target)),
+        progress: income ? barValue(line) : null,
+        color: line.status == BucketStatus.over ? c.fgNegative : b.color(c),
+        detail: income ? percentText(l, line) : null,
+        detailKey: Key('percent-${b.name}'),
+        pill: words == null
+            ? null
+            : StatusPill(
+                key: Key('status-${b.name}'),
+                label: sentenceCase(words),
+                tone: statusTone(line.status),
+              ),
+        footnote: footnote,
+      );
+    }
+
+    final warn = IconCircle.category(
+      PhosphorIconsRegular.warningCircle,
+      tint: c.fgWarning,
+    );
+    final received = s.uncategorizedReceivedCount;
+    final moved = s.movedToSavings > Decimal.zero
+        ? Text(
+            l.planMovedToSavings(Money.rm(s.movedToSavings)),
+            key: const Key('plan-moved'),
+            style: AppText.label2.copyWith(color: c.fgMuted),
+          )
+        : null;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        BoLuiSpace.m,
-        BoLuiSpace.s,
-        BoLuiSpace.m,
-        BoLuiSpace.xl,
-      ),
+      padding: const EdgeInsets.only(top: AppSpace.s24, bottom: AppSpace.s32),
       children: [
-        Text(l.planIncome, style: BoLuiType.label.copyWith(color: c.muted)),
-        Text(
-          Money.rm(s.income),
-          key: const Key('plan-income'),
-          style: BoLuiType.display,
+        Padding(
+          padding: gutter,
+          child: income
+              ? AmountHeader(
+                  key: const Key('plan-income'),
+                  label: l.planIncome,
+                  amount: Money.rm(s.income),
+                )
+              : AmountHeader(
+                  key: const Key('plan-spent'),
+                  label: l.planSpending,
+                  amount: Money.rm(s.spending),
+                ),
         ),
-        if (!s.hasIncome)
-          Padding(
-            padding: const EdgeInsets.only(top: BoLuiSpace.xs),
-            child: Text(
-              l.planNoIncome,
-              key: const Key('plan-no-income'),
-              style: BoLuiType.body.copyWith(color: c.muted),
-            ),
-          ),
-        if (s.uncategorizedReceivedCount > 0)
-          _ActionLine(
-            key: const Key('plan-income-prompt'),
-            text: l.planCategoriseIncome(s.uncategorizedReceivedCount),
-            onTap: () => openUncategorized(context, ref, s.month),
-          ),
-        const SizedBox(height: BoLuiSpace.m),
-        _BucketTile(
-          key: const Key('tile-needs'),
-          bucket: Bucket.needs,
-          line: s.needs,
-          amount: Money.rm(s.needs.actual),
-        ),
-        _BucketTile(
-          key: const Key('tile-wants'),
-          bucket: Bucket.wants,
-          line: s.wants,
-          amount: Money.rm(s.wants.actual),
-        ),
-        _BucketTile(
-          key: const Key('tile-savings'),
-          bucket: Bucket.savings,
-          name: l.planLeftover,
-          line: s.savings,
-          amount: leftoverText(l, s.leftover),
-          footnote: s.movedToSavings > Decimal.zero
-              ? l.planMovedToSavings(Money.rm(s.movedToSavings))
-              : null,
-        ),
-        const SizedBox(height: BoLuiSpace.s),
-        _Line(
-          label: l.planSpending,
-          value: Money.rm(s.spending),
-          valueKey: const Key('plan-spending'),
-        ),
-        if (s.uncategorizedSpentCount > 0)
-          _ActionLine(
-            key: const Key('plan-uncategorized'),
-            text:
-                '${l.planUncategorized(s.uncategorizedSpentCount)} · '
-                '${Money.rm(s.uncategorizedSpent)}',
-            onTap: () => openUncategorized(context, ref, s.month),
-          ),
         if (s.pace != null)
           Padding(
-            padding: const EdgeInsets.only(top: BoLuiSpace.s),
-            child: Text(
-              l.planPace(Money.rm(s.pace!)),
-              key: const Key('plan-pace'),
-              style: BoLuiType.body.copyWith(color: c.muted),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              AppSpace.s4,
+              AppSpace.gutter,
+              0,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  PhosphorIconsRegular.trendUp,
+                  size: AppSize.iconS,
+                  color: c.fgMuted,
+                ),
+                const SizedBox(width: AppSpace.s6),
+                Expanded(
+                  child: Text(
+                    l.planPace(Money.rm(s.pace!)),
+                    key: const Key('plan-pace'),
+                    style: AppText.money(
+                      AppText.label1,
+                    ).copyWith(color: c.fgMuted),
+                  ),
+                ),
+              ],
             ),
           ),
+        if (income)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              AppSpace.s24,
+              AppSpace.gutter,
+              0,
+            ),
+            child: _SplitBar(summary: s),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              AppSpace.s24,
+              AppSpace.gutter,
+              0,
+            ),
+            child: PromoCard(
+              key: const Key('plan-no-income'),
+              media: const IconCircle.primary(PhosphorIconsRegular.coins),
+              title: l.planNoIncome,
+              body: received > 0
+                  ? l.planCategoriseIncome(received)
+                  : l.planAddIncome,
+              actionLabel: received > 0 ? l.categorise : l.addPayment,
+              onAction: received > 0
+                  ? () => openUncategorized(context, ref, s.month)
+                  : () => context.pushOnce(Routes.addPayment),
+            ),
+          ),
+        const SizedBox(height: AppSpace.s16),
+        if (income && received > 0)
+          ListCell(
+            key: const Key('plan-income-prompt'),
+            media: warn,
+            title: l.planCategoriseIncome(received),
+            end: TertiaryButton(
+              label: l.categorise,
+              compact: true,
+              onPressed: () => openUncategorized(context, ref, s.month),
+            ),
+          ),
+        if (income)
+          ListCell(
+            key: const Key('plan-spending'),
+            media: const IconCircle(PhosphorIconsRegular.receipt),
+            title: l.planSpending,
+            value: Money.rm(s.spending),
+          ),
+        if (s.uncategorizedSpentCount > 0)
+          ListCell(
+            key: const Key('plan-uncategorized'),
+            media: warn,
+            title:
+                '${l.planUncategorized(s.uncategorizedSpentCount)} · '
+                '${Money.rm(s.uncategorizedSpent)}',
+            end: TertiaryButton(
+              label: l.categorise,
+              compact: true,
+              onPressed: () => openUncategorized(context, ref, s.month),
+            ),
+          ),
+        SectionHeader(title: l.planBucketsTitle),
+        bucket(Bucket.needs, s.needs, amount: Money.rm(s.needs.actual)),
+        bucket(Bucket.wants, s.wants, amount: Money.rm(s.wants.actual)),
+        if (income)
+          bucket(
+            Bucket.savings,
+            s.savings,
+            name: l.planLeftover,
+            amount: leftoverText(l, s.leftover),
+            footnote: moved,
+          )
+        else
+          // No leftover without income: show what was moved to savings.
+          bucket(Bucket.savings, s.savings, amount: Money.rm(s.movedToSavings)),
+        SectionHeader(title: l.planCategoriesTitle),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.gutter,
+            0,
+            AppSpace.gutter,
+            AppSpace.s8,
+          ),
+          child: SegmentedTabs<Bucket>(
+            key: const Key('plan-category-tabs'),
+            segments: {for (final b in Bucket.values) b: b.label(l)},
+            selected: _bucket,
+            onChanged: (b) => setState(() => _bucket = b),
+          ),
+        ),
+        ..._categories(context, s.month),
       ],
     );
   }
+
+  List<Widget> _categories(BuildContext context, YearMonth month) {
+    final l = context.l10n;
+    final c = context.colors;
+    final all = ref.watch(planCategorySpendProvider(month));
+    if (all == null) return const [];
+    final list = all[_bucket]!;
+    if (list.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.gutter,
+            vertical: AppSpace.s16,
+          ),
+          child: Text(
+            l.planNoCategorySpend(_bucket.label(l)),
+            key: const Key('plan-no-categories'),
+            style: AppText.body.copyWith(color: c.fgMuted),
+          ),
+        ),
+      ];
+    }
+    final total = list.fold(Decimal.zero, (sum, e) => sum + e.amount);
+    return [
+      for (final e in list)
+        () {
+          final share = total == Decimal.zero
+              ? 0.0
+              : e.amount.toDouble() / total.toDouble();
+          final color = colorFromHex(e.category.colorHex);
+          return ProgressCell(
+            key: Key('plan-category-${e.category.id}'),
+            media: IconCircle.category(categoryIcon(e.category), tint: color),
+            title: e.category.name,
+            value: Money.rm(e.amount),
+            subtitle: l.planPaymentCount(e.count),
+            valueDetail: l.planShareOfBucket(
+              (share * 100).round(),
+              _bucket.label(l),
+            ),
+            progress: share,
+            color: color,
+          );
+        }(),
+    ];
+  }
 }
 
-class _BucketTile extends StatelessWidget {
-  const _BucketTile({
-    super.key,
-    required this.bucket,
-    required this.line,
-    required this.amount,
-    this.name,
-    this.footnote,
-  });
+/// How the income splits: Needs, Wants, the uncategorized Spent and what is
+/// left, as one bar in the bucket colours.
+class _SplitBar extends StatelessWidget {
+  const _SplitBar({required this.summary});
 
-  final Bucket bucket;
-  final BucketLine line;
-  final String amount;
-  final String? name;
-  final String? footnote;
+  final PlanSummary summary;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
-    final color = bucket.color(c);
-    final words = statusWords(l, line);
-    final target = line.targetAmount;
-    return Card(
-      margin: const EdgeInsets.only(bottom: BoLuiSpace.s),
-      child: Padding(
-        padding: const EdgeInsets.all(BoLuiSpace.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.circle, size: 10, color: color),
-                const SizedBox(width: BoLuiSpace.s),
-                Expanded(
-                  child: Text(name ?? bucket.label(l), style: BoLuiType.label),
-                ),
-                Text(
-                  l.planTargetPct(line.targetPct),
-                  style: BoLuiType.caption.copyWith(color: c.muted),
-                ),
-              ],
-            ),
-            const SizedBox(height: BoLuiSpace.s),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Flexible(
-                  child: Text(
-                    amount,
-                    key: Key('amount-${bucket.name}'),
-                    style: BoLuiType.title.copyWith(
-                      fontFeatures: BoLuiType.tabular,
+    final c = context.colors;
+    final s = summary;
+    final left = s.leftover > Decimal.zero ? s.leftover : Decimal.zero;
+    final parts = [
+      (s.needs.actual, c.needs, l.bucketNeeds),
+      (s.wants.actual, c.wants, l.bucketWants),
+      (s.uncategorizedSpent, c.fgMuted, l.uncategorized),
+      (left, c.savings, l.bucketSavings),
+    ].where((p) => p.$1 > Decimal.zero).toList();
+    if (parts.isEmpty) return const SizedBox.shrink();
+    // The cells below carry the same numbers for screen readers.
+    return ExcludeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: SizedBox(
+              height: AppSpace.s8,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, (amount, color, _)) in parts.indexed) ...[
+                    if (i > 0)
+                      SizedBox(
+                        width: AppSpace.s2,
+                        child: ColoredBox(color: c.bg),
+                      ),
+                    Expanded(
+                      flex: (amount.toDouble() * 100).round().clamp(1, 1 << 30),
+                      child: ColoredBox(color: color),
                     ),
-                  ),
-                ),
-                if (target != null) ...[
-                  const SizedBox(width: BoLuiSpace.s),
-                  Flexible(
-                    child: Text(
-                      l.planOfTarget(Money.rm(target)),
-                      style: BoLuiType.caption.copyWith(color: c.muted),
-                    ),
-                  ),
+                  ],
                 ],
-              ],
-            ),
-            const SizedBox(height: BoLuiSpace.s),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: barValue(line),
-                minHeight: 8,
-                color: line.status == BucketStatus.over ? c.danger : color,
-                backgroundColor: c.surfaceVariant,
               ),
             ),
-            const SizedBox(height: BoLuiSpace.xs),
-            Row(
-              children: [
-                Text(
-                  percentText(l, line),
-                  key: Key('percent-${bucket.name}'),
-                  style: BoLuiType.caption,
-                ),
-                if (words != null) ...[
-                  const SizedBox(width: BoLuiSpace.s),
-                  Expanded(
-                    child: Text(
-                      words,
-                      key: Key('status-${bucket.name}'),
-                      style: BoLuiType.label.copyWith(
-                        color: statusColor(c, line.status),
+          ),
+          const SizedBox(height: AppSpace.s12),
+          Wrap(
+            spacing: AppSpace.s16,
+            runSpacing: AppSpace.s4,
+            children: [
+              for (final (_, color, label) in parts)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: AppSpace.s8,
+                      height: AppSpace.s8,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
                       ),
                     ),
-                  ),
-                ],
-              ],
-            ),
-            if (footnote != null)
-              Padding(
-                padding: const EdgeInsets.only(top: BoLuiSpace.xs),
-                child: Text(
-                  footnote!,
-                  key: const Key('plan-moved'),
-                  style: BoLuiType.caption.copyWith(color: c.muted),
+                    const SizedBox(width: AppSpace.s6),
+                    Text(
+                      label,
+                      style: AppText.label2.copyWith(color: c.fgMuted),
+                    ),
+                  ],
                 ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Line extends StatelessWidget {
-  const _Line({required this.label, required this.value, this.valueKey});
-
-  final String label;
-  final String value;
-  final Key? valueKey;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: BoLuiSpace.xs),
-    child: Row(
-      children: [
-        Expanded(child: Text(label, style: BoLuiType.body)),
-        Text(
-          value,
-          key: valueKey,
-          style: BoLuiType.body.copyWith(fontFeatures: BoLuiType.tabular),
-        ),
-      ],
-    ),
-  );
-}
-
-/// A line with a Categorise action (BR-BUD-03, BR-BUD-10).
-class _ActionLine extends StatelessWidget {
-  const _ActionLine({super.key, required this.text, required this.onTap});
-
-  final String text;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = BoLuiColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: BoLuiSpace.s),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(text, style: BoLuiType.body.copyWith(color: c.warn)),
+            ],
           ),
-          TextButton(onPressed: onTap, child: Text(context.l10n.categorise)),
         ],
       ),
     );

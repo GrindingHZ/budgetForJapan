@@ -1,8 +1,14 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/constants.dart';
+import '../../../../core/di/app_state.dart';
+import '../../../../core/di/providers.dart';
 import '../../../../core/di/repositories.dart';
+import '../../../../core/utils/periods.dart';
+import '../../../categories/domain/entities/category.dart';
 import '../../../payments/domain/entities/payment.dart';
+import '../../../payments/domain/entities/payment_type.dart';
 
 /// Home: the latest saved payments (spec 10.1).
 final latestPaymentsProvider = StreamProvider<List<Payment>>(
@@ -10,3 +16,174 @@ final latestPaymentsProvider = StreamProvider<List<Payment>>(
       .watch(paymentRepositoryProvider)
       .watchLatest(AppConstants.homeLatestCount),
 );
+
+/// The chart windows of the Home spending header.
+enum SpendRange { week, month, threeMonths, year, all }
+
+/// Cumulative spending over one [SpendRange], one point per MYT day.
+class SpendOverview {
+  const SpendOverview({
+    required this.range,
+    required this.total,
+    required this.values,
+    required this.days,
+    required this.previous,
+    required this.ranges,
+    required this.hasPayments,
+  });
+
+  final SpendRange range;
+
+  /// Spending in the window so far.
+  final Decimal total;
+
+  /// Running total at the end of each day of [days].
+  final List<double> values;
+
+  /// The MYT dates of [values] (UTC DateTimes at 00:00).
+  final List<DateTime> days;
+
+  /// Spending in the window just before, to the same point; null when there is
+  /// no data that far back.
+  final Decimal? previous;
+
+  /// The ranges the data reaches back far enough for, in display order.
+  final List<SpendRange> ranges;
+
+  /// False before the first saved payment.
+  final bool hasPayments;
+}
+
+/// The same rule as Spending in the plan (BR-BUD-02, BR-BUD-05, BR-BUD-06):
+/// Spent, not an own transfer, not in a Savings-bucket category.
+bool countsAsSpending(Payment p, Map<String, Category> categories) {
+  if (p.isDeleted || p.ownTransfer || p.type != PaymentType.spent) {
+    return false;
+  }
+  final c = p.categoryId == null ? null : categories[p.categoryId];
+  final bucket = c != null && c.type == PaymentType.spent ? c.bucket : null;
+  return bucket != Bucket.savings;
+}
+
+final _allPaymentsProvider = StreamProvider<List<Payment>>(
+  (ref) => ref.watch(paymentRepositoryProvider).watchAll(),
+);
+
+DateTime _date(DateTime wall) => DateTime.utc(wall.year, wall.month, wall.day);
+
+/// First day of [range]'s window that ends on [today].
+DateTime rangeStart(SpendRange range, DateTime today, {DateTime? first}) =>
+    switch (range) {
+      SpendRange.week => DateTime.utc(today.year, today.month, today.day - 6),
+      SpendRange.month => DateTime.utc(today.year, today.month, 1),
+      SpendRange.threeMonths => DateTime.utc(
+        today.year,
+        today.month - 3,
+        today.day + 1,
+      ),
+      SpendRange.year => DateTime.utc(
+        today.year - 1,
+        today.month,
+        today.day + 1,
+      ),
+      SpendRange.all => first ?? today,
+    };
+
+/// The window before [range]'s, to the same point: last month to the same
+/// day, or the same number of days before.
+(DateTime, DateTime)? previousWindow(SpendRange range, DateTime today) {
+  final start = rangeStart(range, today);
+  switch (range) {
+    case SpendRange.all:
+      return null;
+    case SpendRange.month:
+      final days = DateTime.utc(today.year, today.month, 0).day;
+      final day = today.day > days ? days : today.day;
+      return (
+        DateTime.utc(today.year, today.month - 1, 1),
+        DateTime.utc(today.year, today.month - 1, day + 1),
+      );
+    default:
+      final length = today.difference(start).inDays + 1;
+      return (start.subtract(Duration(days: length)), start);
+  }
+}
+
+/// Home: spending of the selected window, live.
+final spendOverviewProvider = Provider.autoDispose
+    .family<AsyncValue<SpendOverview>, SpendRange>((ref, range) {
+      final payments = ref.watch(_allPaymentsProvider);
+      final categories = ref.watch(categoriesProvider);
+      if (payments.hasError && !payments.hasValue) {
+        return AsyncError(payments.error!, payments.stackTrace!);
+      }
+      if (!payments.hasValue || !categories.hasValue) {
+        return const AsyncLoading();
+      }
+      final byId = {for (final c in categories.requireValue) c.id: c};
+      final today = _date(Myt.wall(ref.watch(clockProvider).now()));
+      final daily = <DateTime, Decimal>{};
+      DateTime? first;
+      for (final p in payments.requireValue) {
+        if (p.isDeleted) continue;
+        final day = _date(Myt.wallOfMs(p.paidAt));
+        if (first == null || day.isBefore(first)) first = day;
+        if (!countsAsSpending(p, byId)) continue;
+        daily[day] = (daily[day] ?? Decimal.zero) + p.amount;
+      }
+
+      final ranges = [
+        SpendRange.week,
+        SpendRange.month,
+        for (final (r, before) in [
+          (SpendRange.threeMonths, SpendRange.month),
+          (SpendRange.year, SpendRange.threeMonths),
+          (SpendRange.all, SpendRange.year),
+        ])
+          if (first != null && first.isBefore(rangeStart(before, today))) r,
+      ];
+      final shown = ranges.contains(range) ? range : SpendRange.month;
+      var start = rangeStart(shown, today, first: first);
+      if (start.isAfter(today)) start = today;
+
+      Decimal sum(DateTime from, DateTime to) {
+        var s = Decimal.zero;
+        for (final MapEntry(key: day, value: v) in daily.entries) {
+          if (!day.isBefore(from) && day.isBefore(to)) s += v;
+        }
+        return s;
+      }
+
+      final days = <DateTime>[];
+      final values = <double>[];
+      var running = Decimal.zero;
+      for (
+        var d = start;
+        !d.isAfter(today);
+        d = d.add(const Duration(days: 1))
+      ) {
+        running += daily[d] ?? Decimal.zero;
+        days.add(d);
+        values.add(running.toDouble());
+      }
+      if (values.length == 1) {
+        // One day still draws a line: start it from nothing.
+        days.insert(0, days.first);
+        values.insert(0, 0);
+      }
+
+      final prev = previousWindow(shown, today);
+      return AsyncData(
+        SpendOverview(
+          range: shown,
+          total: running,
+          values: values,
+          days: days,
+          previous: prev != null && first != null && first.isBefore(start)
+              ? sum(prev.$1, prev.$2)
+              : null,
+          ranges: ranges,
+          hasPayments: first != null,
+        ),
+      );
+    });
