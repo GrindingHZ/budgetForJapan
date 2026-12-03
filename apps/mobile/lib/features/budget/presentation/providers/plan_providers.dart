@@ -75,6 +75,37 @@ final planSummaryProvider = Provider.autoDispose
       );
     });
 
+/// Home: this month's plan against last month's Income until this month's
+/// passes it, the same basis as the Home limit (SpendAllowance). The month
+/// is the earlier one when its Income is used, else null.
+final homePlanSummaryProvider =
+    Provider.autoDispose<AsyncValue<(PlanSummary, YearMonth?)>>((ref) {
+      final month = ref.watch(currentMonthProvider);
+      final earlier = month.plusMonths(-1);
+      final thisMonth = ref.watch(planSummaryProvider(month));
+      final lastMonth = ref.watch(planSummaryProvider(earlier));
+      if (thisMonth.hasError && !thisMonth.hasValue) {
+        return AsyncError(thisMonth.error!, thisMonth.stackTrace!);
+      }
+      if (!thisMonth.hasValue) return const AsyncLoading();
+      final s = thisMonth.requireValue;
+      final last = lastMonth.value;
+      if (last == null || last.income <= s.income) return AsyncData((s, null));
+      return AsyncData((
+        PlanCalculator.calculate(
+          payments: ref.watch(planPaymentsProvider(month)).requireValue,
+          categories: {
+            for (final c in ref.watch(categoriesProvider).requireValue) c.id: c,
+          },
+          targets: ref.watch(planTargetsProvider).requireValue,
+          month: month,
+          now: ref.watch(clockProvider).now(),
+          expectedIncome: last.income,
+        ),
+        earlier,
+      ));
+    });
+
 /// Saves the targets through the outbox (TR-SYN-01).
 final savePlanTargetsProvider = Provider<Future<void> Function(PlanTargets)>(
   (ref) =>
