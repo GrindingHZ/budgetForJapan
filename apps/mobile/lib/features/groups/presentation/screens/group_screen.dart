@@ -29,6 +29,9 @@ class GroupScreen extends ConsumerWidget {
   /// this feature does not import it (TR-ARC-04).
   final Widget Function(String groupId)? leaderboard;
 
+  static bool _gone(Object error) =>
+      error is ApiFailure && error.code == ApiErrorCode.notFound;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -45,9 +48,12 @@ class GroupScreen extends ConsumerWidget {
             leaderboard: leaderboard,
           ),
           AsyncValue(:final error?) => SocialErrorView(
-            message: error is ApiFailure && error.code == ApiErrorCode.notFound
+            title: _gone(error) ? l.groupNotFoundTitle : null,
+            message: _gone(error)
                 ? l.groupNotFound
                 : SocialErrors.text(l, error),
+            error: error,
+            illustration: _gone(error) ? BoLuiIllustration.groups : null,
             onRetry: () => ref.invalidate(groupDetailProvider(groupId)),
           ),
           _ => ListView(

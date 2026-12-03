@@ -191,8 +191,9 @@ class SyncIssuesScreen extends ConsumerWidget {
           LargeTitle(l.syncIssues),
           if (issues.isEmpty)
             EmptyState(
-              icon: PhosphorIconsRegular.cloudCheck,
-              title: l.syncIssuesEmpty,
+              illustration: BoLuiIllustration.allCaughtUp,
+              title: l.syncIssuesEmptyTitle,
+              body: l.syncIssuesEmptyBody,
             ),
           for (final x in issues)
             Padding(

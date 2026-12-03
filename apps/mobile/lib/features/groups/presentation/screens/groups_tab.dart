@@ -97,7 +97,7 @@ class _GroupsBody extends ConsumerWidget {
             AsyncData(:final value) when value.isEmpty => [
               EmptyState(
                 key: const Key('groups-empty'),
-                icon: PhosphorIconsRegular.usersThree,
+                illustration: BoLuiIllustration.groups,
                 title: l.groupsEmptyTitle,
                 body: l.groupsEmpty,
               ),
@@ -108,6 +108,7 @@ class _GroupsBody extends ConsumerWidget {
             AsyncValue(:final error?) => [
               SocialErrorView(
                 message: SocialErrors.text(l, error),
+                error: error,
                 onRetry: () => ref.invalidate(myGroupsProvider),
               ),
             ],

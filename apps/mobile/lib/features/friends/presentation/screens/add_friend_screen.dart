@@ -87,8 +87,9 @@ class _ConfirmCodeBodyState extends ConsumerState<_ConfirmCodeBody> {
       return Center(
         child: EmptyState(
           key: const Key('add-friend-invalid'),
-          icon: PhosphorIconsRegular.qrCode,
-          title: l.friendsCodeInvalid,
+          illustration: BoLuiIllustration.scanCode,
+          title: l.friendsCodeInvalidTitle,
+          body: l.friendsCodeInvalid,
         ),
       );
     }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
@@ -49,6 +48,7 @@ class _FeedBody extends ConsumerWidget {
           key: const Key('feed-error'),
           title: l.feedLoadFailed,
           message: SocialErrors.text(l, error),
+          error: error,
           onRetry: () => ref.invalidate(feedControllerProvider),
         ),
         _ => ListView(
@@ -66,7 +66,7 @@ class _FeedBody extends ConsumerWidget {
           children: [
             EmptyState(
               key: const Key('feed-empty'),
-              icon: PhosphorIconsRegular.newspaper,
+              illustration: BoLuiIllustration.photo,
               title: l.feedEmptyTitle,
               body: l.feedEmpty,
             ),

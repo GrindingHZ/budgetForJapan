@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../l10n/l10n.dart';
 import 'ui/ui.dart';
@@ -36,7 +35,7 @@ class PlaceholderBody extends StatelessWidget {
   Widget build(BuildContext context) => Center(
     child: SingleChildScrollView(
       child: EmptyState(
-        icon: PhosphorIconsRegular.hammer,
+        illustration: BoLuiIllustration.update,
         title: title,
         body: context.l10n.placeholderBody,
       ),

@@ -93,9 +93,9 @@ class NotificationLogScreen extends ConsumerWidget {
                 ? Center(
                     child: SingleChildScrollView(
                       child: EmptyState(
-                        icon: PhosphorIconsRegular.bellSimple,
+                        illustration: BoLuiIllustration.readNotifications,
                         title: l.logEmptyTitle,
-                        body: l.logEmpty,
+                        body: l.logEmptyBody,
                       ),
                     ),
                   )
