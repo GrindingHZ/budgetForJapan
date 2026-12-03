@@ -72,6 +72,13 @@ const NOTES: ExtractInput[] = [
     postedAt: '2026-12-03T04:12:00.000Z',
   },
   { id: 'p2', app: 'Google Wallet', title: null, text: 'RM 9.90 with Visa', postedAt: null },
+  {
+    id: 'p3',
+    app: 'com.maybank2u.life',
+    title: 'MAE',
+    text: 'You have received RM45.00 from LIM JIA WEI.',
+    postedAt: null,
+  },
 ];
 
 const reading = (o: Record<string, unknown> = {}) => ({
@@ -97,6 +104,17 @@ describe('AnthropicCaptureExtractor (TR-AI-02..05, TR-AI-14)', () => {
     expect(body).not.toHaveProperty('top_k');
     expect(body).not.toHaveProperty('thinking');
     expect(body).toMatchSnapshot();
+  });
+
+  it('BR-AIX-03: a personal name is a person; money from a person with no reason has no category', () => {
+    const system = buildExtractParams('m', NOTES).system;
+    expect(system).toContain('a personal name in a transfer is a person, never a\n  business');
+    expect(system).toContain(
+      'Money received from a person with no reason in the\n  text may be a gift, money paid back',
+    );
+    expect(system).toContain('categoryId is null, and the\n  holder picks');
+    // The received lines no longer send every transfer from a friend to income.
+    expect(system).not.toContain('money from family or friends');
   });
 
   it('BR-AIX-03: enums for type, kind and a categoryId per type', () => {

@@ -10,8 +10,8 @@ savings: savings and investment products, unit trusts, brokers
 other: anything else, including money sent to a person for no stated reason`;
 
 /** Received defaults and what belongs in each. */
-export const RECEIVED_CATEGORY_LINES = `income: salary and wages, freelance and gig work, side business sales, gifts, ang pow, duit raya, money from family or friends
-refund: refunds, reversals and cashback from shops and services, money paid back`;
+export const RECEIVED_CATEGORY_LINES = `income: salary and wages, freelance and gig work, side business sales, and gifts, ang pow, duit raya or allowance when the text says so
+refund: refunds, reversals and cashback from shops and services, and money paid back when the text says so`;
 
 /** B.1 Payment extraction (system prompt, TR-AI-14). */
 export const EXTRACT_SYSTEM_PROMPT = `You read payment notifications from a Malaysian phone for a money app.
@@ -31,10 +31,14 @@ For each notification, return:
   side ("[ME]", "you", the holder's account or card) is never the counterparty. Null when not named,
   and null for a payment between the holder's own accounts.
 - counterpartyKind: "business" for a shop, merchant, company or service; "person" for a person's
-  name such as "TANING MARIO"; "own_account" when both sides are the holder, such as a transfer to
-  or from "[ME]", or a wallet reload or top-up from the holder's own bank or card; "unknown" otherwise.
+  name such as "TANING MARIO" or "LIM JIA WEI": a personal name in a transfer is a person, never a
+  business, unless the name itself reads as a company (such as "SDN BHD" or "ENTERPRISE");
+  "own_account" when both sides are the holder, such as a transfer to or from "[ME]", or a wallet
+  reload or top-up from the holder's own bank or card; "unknown" otherwise.
 - categoryId: the one most likely category for the payment, from the list of its type below;
-  null when it is not a payment or nothing fits.
+  null when it is not a payment or nothing fits. Money received from a person with no reason in the
+  text may be a gift, money paid back or a payment for something: categoryId is null, and the
+  holder picks. Use the reason when the text gives one ("ang pow" is income, "pay back" is refund).
 - confidence: from 0 to 1, how sure you are of the whole reading. Use 0.3 or less when the text is unclear.
 
 Spent categories:
