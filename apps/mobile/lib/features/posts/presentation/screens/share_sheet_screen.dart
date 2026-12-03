@@ -24,6 +24,7 @@ import '../../../payments/domain/entities/payment.dart';
 import '../../../payments/domain/entities/payment_type.dart';
 import '../../domain/rules/share_rules.dart';
 import '../providers/share_controller.dart';
+import '../../../../core/utils/focus.dart';
 
 /// The Share sheet (spec 10.1, BR-PST-01..04): a preview of the snapshot
 /// (exact amount, shop, category, Spent/Received, date; never the raw text),
@@ -179,6 +180,7 @@ class _ShareBody extends ConsumerWidget {
                 label(l.shareCaption),
                 gutter(
                   TextField(
+                    onTapOutside: unfocusOnTapOutside,
                     key: const Key('share-caption'),
                     maxLines: 4,
                     minLines: 2,

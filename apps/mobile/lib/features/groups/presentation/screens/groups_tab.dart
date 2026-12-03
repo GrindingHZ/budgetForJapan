@@ -15,6 +15,7 @@ import '../../../../core/widgets/ui/ui.dart';
 import '../../domain/entities/group.dart';
 import '../../domain/rules/group_rules.dart';
 import '../providers/groups_providers.dart';
+import '../../../../core/utils/focus.dart';
 
 /// Groups (spec 10.1): my groups; create, join by code.
 class GroupsTab extends StatelessWidget {
@@ -248,6 +249,7 @@ class _GroupNameScreenState extends State<GroupNameScreen> {
         Text(l.groupNameLabel, style: AppText.label1.copyWith(color: c.fg)),
         const SizedBox(height: AppSpace.s8),
         TextField(
+          onTapOutside: unfocusOnTapOutside,
           key: const Key('group-name'),
           controller: _c,
           autofocus: true,
@@ -327,6 +329,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
         Text(l.groupCodeLabel, style: AppText.label1.copyWith(color: c.fg)),
         const SizedBox(height: AppSpace.s8),
         TextField(
+          onTapOutside: unfocusOnTapOutside,
           key: const Key('join-code'),
           controller: _c,
           autofocus: true,

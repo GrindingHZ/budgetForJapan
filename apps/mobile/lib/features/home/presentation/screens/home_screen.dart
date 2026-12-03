@@ -42,7 +42,10 @@ class HomeScreen extends ConsumerWidget {
       backgroundColor: c.bg,
       appBar: TopSearchBar(
         hint: l.searchHint,
-        onSearch: () => context.go(Routes.activity),
+        onSearch: () {
+          ref.read(activitySearchFocusProvider.notifier).request();
+          context.go(Routes.activity);
+        },
         leading: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpace.s12, 0, AppSpace.s12, 0),
           child: Semantics(
