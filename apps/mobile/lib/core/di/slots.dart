@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/budget/presentation/widgets/home_plan_card.dart';
+import '../../features/feed/presentation/widgets/home_feed_section.dart';
 import '../../features/insights/presentation/widgets/home_insight_card.dart';
 import '../../features/update/presentation/widgets/update_banner.dart';
 
@@ -26,4 +27,11 @@ final homeUpdateBannerSlotProvider = Provider<WidgetBuilder?>(
 final homeInsightSlotProvider = Provider<WidgetBuilder?>(
   (ref) =>
       (_) => const HomeInsightCard(),
+);
+
+/// Home, at the bottom: the newest posts with See all (the feed feature).
+/// Null shows nothing.
+final homeFeedSlotProvider = Provider<WidgetBuilder?>(
+  (ref) =>
+      (_) => const HomeFeedSection(),
 );

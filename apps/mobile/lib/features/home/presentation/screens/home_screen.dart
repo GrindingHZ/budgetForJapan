@@ -33,6 +33,7 @@ class HomeScreen extends ConsumerWidget {
     final categories = ref.watch(categoryMapProvider);
     final planCard = ref.watch(homePlanCardSlotProvider);
     final insightCard = ref.watch(homeInsightSlotProvider);
+    final feed = ref.watch(homeFeedSlotProvider);
     final updateBanner = ref.watch(homeUpdateBannerSlotProvider);
     final now = ref.watch(clockProvider).now();
     final noPayments = latest.value?.isEmpty ?? false;
@@ -133,6 +134,7 @@ class HomeScreen extends ConsumerWidget {
                         ),
                     ],
             ),
+            ?feed?.call(context),
           ],
         ),
       ),

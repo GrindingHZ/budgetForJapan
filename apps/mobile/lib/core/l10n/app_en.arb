@@ -931,5 +931,6 @@
   "@leaderboardTied": {"placeholders": {"name": {"type": "String"}}},
   "errPhotoUpload": "The photo couldn't be uploaded. Try again, or remove it and post without a photo.",
   "monthToNow": "{start} – Now",
-  "@monthToNow": {"placeholders": {"start": {"type": "String"}}}
+  "@monthToNow": {"placeholders": {"start": {"type": "String"}}},
+  "homeFeedTitle": "From friends"
 }
