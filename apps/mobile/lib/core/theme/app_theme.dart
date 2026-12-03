@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'slide_page_transitions.dart';
 import 'tokens.dart';
 
 /// Material 3 themes built from [BoLuiColors] and [AppText].
@@ -88,6 +89,16 @@ abstract final class AppTheme {
       canvasColor: c.bg,
       dividerColor: c.line,
       extensions: [c],
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: SlidePageTransitionsBuilder(),
+          TargetPlatform.iOS: SlidePageTransitionsBuilder(),
+          TargetPlatform.fuchsia: SlidePageTransitionsBuilder(),
+          TargetPlatform.linux: SlidePageTransitionsBuilder(),
+          TargetPlatform.macOS: SlidePageTransitionsBuilder(),
+          TargetPlatform.windows: SlidePageTransitionsBuilder(),
+        },
+      ),
       iconTheme: IconThemeData(color: c.fg, size: AppSize.iconM),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: c.fgPrimary,
