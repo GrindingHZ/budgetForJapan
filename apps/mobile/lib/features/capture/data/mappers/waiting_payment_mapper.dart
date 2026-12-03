@@ -1,5 +1,8 @@
+import 'package:drift/drift.dart';
+
 import '../../../../core/database/app_database.dart';
 import '../../../payments/domain/entities/payment_type.dart';
+import '../../domain/entities/ai_reading.dart';
 import '../../domain/entities/waiting_payment.dart';
 import '../../domain/rules/counterparty_class.dart';
 import '../../domain/rules/types.dart';
@@ -33,29 +36,58 @@ WaitingPayment waitingFromRow(PendingPaymentRow r) => WaitingPayment(
   ownTransfer: r.ownTransfer,
   categoryHint: r.categoryHint,
   note: r.note,
+  notificationTitle: r.notificationTitle,
+  aiStatus: AiReadStatus.fromWire(r.aiStatus),
+  ai: aiReadingFromRow(r),
 );
 
-/// Domain → drift row.
-PendingPaymentRow rowFromWaiting(WaitingPayment p) => PendingPaymentRow(
-  id: p.id,
-  amount: p.amount,
-  currency: p.currency,
-  merchant: p.merchant,
-  transactionType: p.type.wireName,
-  sourcePackage: p.sourcePackage,
-  rawNotificationText: p.rawNotificationText,
-  notificationPostTime: p.postTime,
-  notificationKey: p.notificationKey,
-  dedupKey: p.dedupKey,
-  format: formatToDb(p.format),
-  categoryId: p.categoryId,
-  likelyPromotion: p.likelyPromotion,
-  createdAt: p.createdAt,
-  edited: p.edited,
-  directionUnclear: p.directionUnclear,
-  counterpartyKey: p.counterpartyKey,
-  counterpartyClass: p.counterpartyClass.wireName,
-  ownTransfer: p.ownTransfer,
-  categoryHint: p.categoryHint,
-  note: p.note,
-);
+/// The stored AI reading; null until one is back.
+AiReading? aiReadingFromRow(PendingPaymentRow r) {
+  final isPayment = r.aiIsPayment;
+  final confidence = r.aiConfidence;
+  if (isPayment == null || confidence == null) return null;
+  final type = r.aiType;
+  return AiReading(
+    isPayment: isPayment,
+    type: type == 'spent' || type == 'received'
+        ? PaymentType.fromWire(type!)
+        : null,
+    amountSen: r.aiAmountSen,
+    currency: r.aiCurrency,
+    counterparty: r.aiCounterparty,
+    counterpartyKind: AiCounterpartyKind.fromWire(r.aiCounterpartyKind),
+    categoryId: r.aiCategoryId,
+    confidence: confidence,
+  );
+}
+
+/// The fields of a card the user (or a merged AI reading) can change. The
+/// capture-time fields and the AI bookkeeping stay as stored.
+PendingPaymentsCompanion editableFromWaiting(WaitingPayment p) =>
+    PendingPaymentsCompanion(
+      amount: Value(p.amount),
+      merchant: Value(p.merchant),
+      transactionType: Value(p.type.wireName),
+      notificationPostTime: Value(p.postTime),
+      dedupKey: Value(p.dedupKey),
+      categoryId: Value(p.categoryId),
+      edited: Value(p.edited),
+      directionUnclear: Value(p.directionUnclear),
+      counterpartyKey: Value(p.counterpartyKey),
+      counterpartyClass: Value(p.counterpartyClass.wireName),
+      ownTransfer: Value(p.ownTransfer),
+      note: Value(p.note),
+    );
+
+/// An AI reading as columns.
+PendingPaymentsCompanion aiReadingColumns(AiReading a) =>
+    PendingPaymentsCompanion(
+      aiIsPayment: Value(a.isPayment),
+      aiType: Value(a.type?.wireName),
+      aiAmountSen: Value(a.amountSen),
+      aiCurrency: Value(a.currency),
+      aiCounterparty: Value(a.counterparty),
+      aiCounterpartyKind: Value(a.counterpartyKind.wireName),
+      aiCategoryId: Value(a.categoryId),
+      aiConfidence: Value(a.confidence),
+    );

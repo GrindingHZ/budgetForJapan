@@ -1,10 +1,8 @@
--- Server suggestion answers (TR-SUG-03). Expires after 7 days. type spent|received.
+-- Crowd answers of the server (TR-SUG-03). Expires after 7 days. type spent|received.
 CREATE TABLE suggestion_cache (
     counterpartyKey TEXT NOT NULL,
     type TEXT NOT NULL,
     crowdJson TEXT,
-    aiCategoryId TEXT,
-    aiConfidence REAL,
     fetchedAt INTEGER NOT NULL,
     PRIMARY KEY (counterpartyKey, type)
 ) AS SuggestionCacheRow;

@@ -37,6 +37,7 @@ class ForceCapture {
       overrideFor: (k) => overrides[k],
       myAccountKeys: await _myAccounts.keys(),
       signedIn: false,
+      title: title,
     );
     await _pending.forceCapture(input);
     return true;

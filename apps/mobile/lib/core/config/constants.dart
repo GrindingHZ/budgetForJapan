@@ -52,11 +52,14 @@ abstract final class AppConstants {
   /// BR-CRD-02: crowd minimum voters.
   static const int crowdMinVoters = 5;
 
-  /// BR-AIG-03: AI minimum confidence for a chip.
+  /// BR-AIG-03 / BR-AIX-05: AI minimum confidence for a category, a type or
+  /// a counterparty.
   static const double aiMinConfidence = 0.5;
 
-  /// BR-AIG-05 / TR-SUG-03: AI cache (server) and local suggestion cache.
-  static const Duration aiCache = Duration(days: 30);
+  /// BR-AIX-05: "Might not be a payment" from this confidence.
+  static const double aiNotPaymentConfidence = 0.8;
+
+  /// TR-SUG-03: local crowd answer cache.
   static const Duration localSuggestionCache = Duration(days: 7);
 
   /// TR-SUG-03: lookup batch size.

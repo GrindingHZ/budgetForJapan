@@ -5,14 +5,14 @@ import '../../domain/entities/suggestion_inputs.dart';
 /// LookupRequestDto, LookupResponseDto) ↔ domain (TR-ARC-02).
 abstract final class LookupDto {
   /// `{items: [{key, type}]}`. Only the key and the type: nothing else about
-  /// the payment leaves the phone (BR-AIG-02, BR-KEY-03).
+  /// the payment goes to the crowd directory (BR-KEY-03).
   static Map<String, Object?> request(List<LookupItem> items) => {
     'items': [
       for (final i in items) {'key': i.key, 'type': i.type.wireName},
     ],
   };
 
-  /// `{results: [{key, type, crowd, ai}]}`. Results that do not parse are dropped.
+  /// `{results: [{key, type, crowd}]}`. Results that do not parse are dropped.
   static List<LookupAnswer> response(Object? json) {
     if (json is! Map) return const [];
     final results = json['results'];
@@ -32,7 +32,6 @@ abstract final class LookupDto {
       key: key,
       type: PaymentType.fromWire(type as String),
       crowd: crowdFromJson(r['crowd']),
-      ai: aiFromJson(r['ai']),
     );
   }
 
@@ -66,12 +65,4 @@ abstract final class LookupDto {
         {'canonicalId': chip.canonicalId, 'share': chip.share},
     ],
   };
-
-  static AiGuess? aiFromJson(Object? a) {
-    if (a is! Map) return null;
-    final id = a['canonicalId'];
-    final confidence = a['confidence'];
-    if (id is! String || confidence is! num) return null;
-    return AiGuess(canonicalId: id, confidence: confidence.toDouble());
-  }
 }

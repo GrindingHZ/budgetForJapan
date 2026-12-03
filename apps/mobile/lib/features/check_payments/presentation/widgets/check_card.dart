@@ -8,6 +8,7 @@ import '../../../../core/widgets/category_widgets.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../payments/domain/entities/payment_type.dart';
 import '../../../suggestions/domain/suggestion_provider.dart';
+import '../../domain/check_rules.dart' as rules;
 import '../providers/check_payments_controller.dart';
 
 /// What the card asks the screen to do when a field is tapped (BR-CHK-03).
@@ -58,6 +59,7 @@ class CheckCard extends StatelessWidget {
     final p = card.payment;
     final received = p.type == PaymentType.received;
     final shop = p.merchant?.trim() ?? '';
+    final aiAmount = rules.aiAmountHint(p);
     return Container(
       decoration: BoxDecoration(
         color: c.surface,
@@ -108,6 +110,18 @@ class CheckCard extends StatelessWidget {
                 ),
               ),
             ),
+            if (aiAmount != null)
+              Text(
+                l.aiReadAmount(Money.rm(aiAmount)),
+                key: const Key('ai-amount-hint'),
+                style: BoLuiType.caption.copyWith(color: c.muted),
+              ),
+            if (rules.mightNotBePayment(p))
+              Text(
+                l.aiMightNotBePayment,
+                key: const Key('ai-not-payment-hint'),
+                style: BoLuiType.caption.copyWith(color: c.muted),
+              ),
             const SizedBox(height: BoLuiSpace.s),
             if (p.directionUnclear)
               Padding(
@@ -250,6 +264,7 @@ class _CategoryRow extends StatelessWidget {
     final caption = switch (source) {
       PickedSource.card => l.youPicked,
       PickedSource.memory => l.youUsuallyPick,
+      PickedSource.ai => l.aiSuggests,
       PickedSource.crowd => l.mostPeoplePick,
       PickedSource.none => null,
     };

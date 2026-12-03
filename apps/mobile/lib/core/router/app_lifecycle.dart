@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/onboarding/domain/onboarding_rules.dart';
+import '../di/ai_reading.dart';
 import '../di/app_state.dart';
 import '../di/providers.dart';
 import '../di/repositories.dart';
+import '../di/session.dart';
 import '../di/suggestions.dart';
 import 'routes.dart';
 
@@ -14,7 +16,9 @@ import 'routes.dart';
 ///   when cards wait, at start and on each return from the background;
 /// - the capture isolate's writes show (ExternalWrites polls while in front);
 /// - the held swipe is written when the app goes to the background (BR-CHK-02);
-/// - the tracking pill reads the listener again on resume (BR-BG-04).
+/// - the tracking pill reads the listener again on resume (BR-BG-04);
+/// - waiting payments without an AI reading are sent at start, on resume and
+///   at sign-in (BR-AIX-06).
 class AppLifecycleGate extends ConsumerStatefulWidget {
   const AppLifecycleGate({
     super.key,
@@ -45,8 +49,14 @@ class _AppLifecycleGateState extends ConsumerState<AppLifecycleGate>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     ref.read(externalWritesProvider).start();
+    ref.listenManual<bool>(onlineFeaturesEnabledProvider, (previous, next) {
+      if (next && previous != true) _readAi();
+    });
+    _readAi();
     WidgetsBinding.instance.addPostFrameCallback((_) => _autoOpen());
   }
+
+  void _readAi() => ref.read(aiReadingDrainProvider).run().ignore();
 
   @override
   void dispose() {
@@ -63,6 +73,7 @@ class _AppLifecycleGateState extends ConsumerState<AppLifecycleGate>
         ref.read(calendarMonthProvider.notifier).refresh();
         // TR-SUG-03: keys the capture worker queued are asked on resume.
         ref.read(suggestionLookupsProvider).onResume().ignore();
+        _readAi();
         if (_wasInBackground) {
           _wasInBackground = false;
           _autoOpen();

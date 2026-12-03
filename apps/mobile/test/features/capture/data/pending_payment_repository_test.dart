@@ -193,6 +193,18 @@ void main() {
           'ownTransfer': 0,
           'categoryHint': null,
           'note': null,
+          'notificationTitle': null,
+          'aiStatus': 'skipped',
+          'aiAttempts': 0,
+          'aiNextAttemptAt': 0,
+          'aiIsPayment': null,
+          'aiType': null,
+          'aiAmountSen': null,
+          'aiCurrency': null,
+          'aiCounterparty': null,
+          'aiCounterpartyKind': null,
+          'aiCategoryId': null,
+          'aiConfidence': null,
         });
       },
     );

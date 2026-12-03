@@ -88,6 +88,9 @@ abstract interface class CaptureHost {
 
   /// Set the function that native code calls when the queue has new rows.
   void onDrain(Future<void> Function() handler);
+
+  /// Build.VERSION.SDK_INT.
+  Future<int> sdkInt();
 }
 
 /// [CaptureHost] on the platform channel.
@@ -148,6 +151,9 @@ class ChannelCaptureHost implements CaptureHost {
     'setPaymentApps',
     {'apps': apps.toList()..sort()},
   );
+
+  @override
+  Future<int> sdkInt() async => (await _channel.invokeMethod<int>('sdkInt'))!;
 
   @override
   void onDrain(Future<void> Function() handler) =>

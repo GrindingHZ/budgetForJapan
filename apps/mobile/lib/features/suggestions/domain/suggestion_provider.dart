@@ -1,8 +1,9 @@
 import '../../capture/domain/rules/counterparty_class.dart';
 import '../../payments/domain/entities/payment_type.dart';
+import 'entities/suggestion_inputs.dart';
 
 /// Where a picked category came from (TR-SUG-01).
-enum PickedSource { card, memory, crowd, none }
+enum PickedSource { card, memory, ai, crowd, none }
 
 /// Where a chip came from (TR-SUG-01). [rule] is an exact rule's hint
 /// (Grab ride → transport).
@@ -78,6 +79,7 @@ class SuggestionRequest {
     required this.counterpartyClass,
     this.cardCategoryId,
     this.categoryHint,
+    this.ai,
   });
 
   final String counterpartyKey;
@@ -90,9 +92,13 @@ class SuggestionRequest {
   /// A canonical category an exact rule suggests.
   final String? categoryHint;
 
+  /// The category of the card's AI reading (BR-AIG-03).
+  final AiGuess? ai;
+
   @override
   bool operator ==(Object other) =>
       other is SuggestionRequest &&
+      other.ai == ai &&
       other.counterpartyKey == counterpartyKey &&
       other.type == type &&
       other.counterpartyClass == counterpartyClass &&
@@ -106,6 +112,7 @@ class SuggestionRequest {
     counterpartyClass,
     cardCategoryId,
     categoryHint,
+    ai,
   );
 }
 

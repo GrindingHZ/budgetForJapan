@@ -58,17 +58,12 @@ class DriftSuggestionCache implements SuggestionCacheStore {
 
   static LookupAnswer answerFromRow(SuggestionCacheRow r) {
     final crowdJson = r.crowdJson;
-    final aiId = r.aiCategoryId;
-    final aiConfidence = r.aiConfidence;
     return LookupAnswer(
       key: r.counterpartyKey,
       type: PaymentType.fromWire(r.type),
       crowd: crowdJson == null
           ? null
           : LookupDto.crowdFromJson(jsonDecode(crowdJson)),
-      ai: aiId == null || aiConfidence == null
-          ? null
-          : AiGuess(canonicalId: aiId, confidence: aiConfidence),
     );
   }
 
@@ -142,8 +137,6 @@ class DriftSuggestionCache implements SuggestionCacheStore {
                     ? null
                     : jsonEncode(LookupDto.crowdToJson(a!.crowd!)),
               ),
-              aiCategoryId: Value(a?.ai?.canonicalId),
-              aiConfidence: Value(a?.ai?.confidence),
               fetchedAt: fetchedAtMs,
             ),
           );

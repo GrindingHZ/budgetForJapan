@@ -19,6 +19,9 @@ Future<void> seedCard(
   int createdAt = 1,
   String key = 'restoran contoh',
   String cls = 'business',
+  String aiStatus = 'skipped',
+  String? title,
+  bool ownTransfer = false,
 }) => db
     .into(db.pendingPayments)
     .insert(
@@ -39,6 +42,9 @@ Future<void> seedCard(
         directionUnclear: Value(unclear),
         counterpartyKey: Value(key),
         counterpartyClass: Value(cls),
+        aiStatus: Value(aiStatus),
+        notificationTitle: Value(title),
+        ownTransfer: Value(ownTransfer),
       ),
     );
 

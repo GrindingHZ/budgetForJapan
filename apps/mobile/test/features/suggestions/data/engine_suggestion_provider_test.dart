@@ -49,15 +49,16 @@ Future<void> foodHabit(AppDatabase db, String name) async {
   }
 }
 
-Future<void> cacheAi(AppDatabase db, String key, String id, double c) => db
-    .into(db.suggestionCache)
-    .insert(
-      SuggestionCacheCompanion.insert(
-        counterpartyKey: key,
-        type: 'spent',
+/// The AI reading of card [cardId] is back with category [id] (BR-AIX-05).
+Future<void> readByAi(AppDatabase db, String cardId, String id, double c) =>
+    (db.update(db.pendingPayments)..where((t) => t.id.equals(cardId))).write(
+      PendingPaymentsCompanion(
+        aiStatus: const Value('done'),
+        aiIsPayment: const Value(true),
+        aiType: const Value('spent'),
+        aiCounterpartyKind: const Value('business'),
         aiCategoryId: Value(id),
         aiConfidence: Value(c),
-        fetchedAt: testNow.millisecondsSinceEpoch,
       ),
     );
 
@@ -111,12 +112,12 @@ void main() {
       await pumpEventQueue();
       expect(cardOf(c, 'c').pickedCategoryId, 'groceries');
 
-      // "5 s": the late answer arrives (crowd pick + AI).
+      // "5 s": the late answer arrives (a crowd pick).
       api.pending.first.complete(const [
         LookupAnswer(
           key: 'nasi kandar x',
           type: PaymentType.spent,
-          ai: AiGuess(canonicalId: 'food', confidence: 0.8),
+          crowd: CrowdResult(pickedCanonicalId: 'food', voters: 7),
         ),
       ]);
       await pumpEventQueue();
@@ -126,7 +127,7 @@ void main() {
       expect(card.suggestion.pickedSource, PickedSource.card);
       expect(
         card.suggestion.chips
-            .where((x) => x.source == ChipSource.ai)
+            .where((x) => x.source == ChipSource.crowd)
             .single
             .categoryId,
         'food',
@@ -247,8 +248,7 @@ void main() {
       expect(state.cards!.every((x) => x.pickedCategoryId == 'food'), isTrue);
       expect(state.canSaveAll, isTrue);
 
-      // A fourth card whose only suggestion is the AI chip.
-      await cacheAi(app.db, 'kedai baru', 'groceries', 0.9);
+      // A fourth card whose only suggestion is its AI reading.
       await seedCard(
         app.db,
         'ai',
@@ -258,15 +258,13 @@ void main() {
         postTime: 1796011300000,
         amount: '9.00',
       );
+      await readByAi(app.db, 'ai', 'groceries', 0.9);
       await pumpEventQueue();
       await pumpEventQueue();
       final after = c.read(checkPaymentsControllerProvider);
       final aiCard = after.cards!.firstWhere((x) => x.payment.id == 'ai');
-      expect(
-        aiCard.suggestion.chips.single,
-        const SuggestionChip(categoryId: 'groceries', source: ChipSource.ai),
-      );
-      expect(aiCard.pickedCategoryId, isNull);
+      expect(aiCard.pickedCategoryId, 'groceries');
+      expect(aiCard.suggestion.pickedSource, PickedSource.ai);
       expect(aiCard.sure, isFalse);
       expect(after.canSaveAll, isFalse);
     },

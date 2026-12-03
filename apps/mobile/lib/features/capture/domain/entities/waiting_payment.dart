@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 
 import '../../../payments/domain/entities/payment_type.dart';
 import '../rules/counterparty_class.dart';
+import 'ai_reading.dart';
 import '../rules/types.dart';
 
 /// A waiting payment: found in a notification, not checked yet (glossary 1.5).
@@ -29,6 +30,9 @@ class WaitingPayment {
     this.ownTransfer = false,
     this.categoryHint,
     this.note,
+    this.notificationTitle,
+    this.aiStatus = AiReadStatus.skipped,
+    this.ai,
   });
 
   final String id;
@@ -62,6 +66,11 @@ class WaitingPayment {
   /// A canonical category id an exact rule suggests (Grab ride → transport).
   final String? categoryHint;
   final String? note;
+  final String? notificationTitle;
+  final AiReadStatus aiStatus;
+
+  /// The AI reading, once it is back (BR-AIX-05).
+  final AiReading? ai;
 
   static const _keep = Object();
 
@@ -78,6 +87,8 @@ class WaitingPayment {
     CounterpartyClass? counterpartyClass,
     bool? ownTransfer,
     Object? note = _keep,
+    AiReadStatus? aiStatus,
+    Object? ai = _keep,
   }) => WaitingPayment(
     id: id,
     amount: amount ?? this.amount,
@@ -102,6 +113,9 @@ class WaitingPayment {
     ownTransfer: ownTransfer ?? this.ownTransfer,
     categoryHint: categoryHint,
     note: identical(note, _keep) ? this.note : note as String?,
+    notificationTitle: notificationTitle,
+    aiStatus: aiStatus ?? this.aiStatus,
+    ai: identical(ai, _keep) ? this.ai : ai as AiReading?,
   );
 
   @override
@@ -119,7 +133,9 @@ class WaitingPayment {
       other.counterpartyKey == counterpartyKey &&
       other.counterpartyClass == counterpartyClass &&
       other.ownTransfer == ownTransfer &&
-      other.note == note;
+      other.note == note &&
+      other.aiStatus == aiStatus &&
+      other.ai == ai;
 
   @override
   int get hashCode => Object.hash(id, amount, merchant, type, categoryId);

@@ -29,7 +29,13 @@ class CheckCardView {
       payment.categoryId ?? suggestion.pickedCategoryId;
 
   /// BR-CHK-05.
-  bool get sure => rules.isSure(payment, pickedCategoryId: pickedCategoryId);
+  bool get sure => rules.isSure(
+    payment,
+    pickedCategoryId: pickedCategoryId,
+    aiPicked:
+        payment.categoryId == null &&
+        suggestion.pickedSource == PickedSource.ai,
+  );
 
   /// BR-CHK-04.
   bool get canSave => rules.canSave(payment);
@@ -93,6 +99,7 @@ class CheckPaymentsController extends Notifier<CheckState> {
     counterpartyClass: p.counterpartyClass,
     cardCategoryId: p.categoryId,
     categoryHint: p.categoryHint,
+    ai: rules.aiGuessOf(p),
   );
 
   void _syncSuggestions(List<WaitingPayment> rows) {

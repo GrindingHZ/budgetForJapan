@@ -10,6 +10,7 @@ import 'package:bolui/features/capture/data/repositories/my_accounts_repository_
 import 'package:bolui/features/capture/data/repositories/pending_payment_repository_impl.dart';
 import 'package:bolui/features/capture/data/services/capture_worker.dart';
 import 'package:bolui/features/capture/data/services/payment_apps.dart';
+import 'package:bolui/features/capture/domain/repositories/ai_reading_repositories.dart';
 import 'package:bolui/features/capture/domain/rules/counterparty_class.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -24,6 +25,18 @@ const wallet = 'com.google.android.apps.walletnfcrel';
 const qrText =
     'Successful payment of RM 15.00 to RESTORAN CONTOH. REF: QR123456.';
 const T = 1762000000000;
+
+class SpyAiScheduler implements AiReadingScheduler {
+  int calls = 0;
+  bool fail = false;
+
+  @override
+  Future<void> schedule() async {
+    calls++;
+    if (fail) throw StateError('workmanager not initialized');
+  }
+}
+
 const P = T - 60000;
 
 QueuedNotification row(
@@ -50,6 +63,7 @@ void main() {
   late CaptureWorker worker;
   late MyAccountsRepositoryImpl myAccounts;
   late CounterpartyOverrideRepositoryImpl overrides;
+  late SpyAiScheduler aiReading;
 
   Future<int> countPending(AppDatabase d) => countRows(d, 'pending_payments');
 
@@ -81,6 +95,7 @@ void main() {
       myAccounts: myAccounts,
       overrides: overrides,
       isSignedIn: () => SessionFlags.isSignedIn(prefs),
+      aiReading: aiReading = SpyAiScheduler(),
     );
   });
   tearDown(() => db.close());
@@ -314,6 +329,38 @@ void main() {
         expect(queued.map((r) => r.counterpartyKey), ['restoran contoh']);
       },
     );
+
+    test(
+      'BR-AIX-06 signed in: the card waits for AI reading and a run is scheduled',
+      () async {
+        await prefs.setStringList('payment_app_allowlist', [wallet]);
+        await prefs.setBool(SessionFlags.signedInKey, true);
+        aiReading.fail = true;
+        host.queue.add(
+          row(1, wallet, 'RM 9.90 with Visa •••• 1234', title: 'ZUS Coffee'),
+        );
+        await worker.drain();
+        final card = await db.select(db.pendingPayments).getSingle();
+        expect(
+          (card.aiStatus, card.notificationTitle),
+          ('pending', 'ZUS Coffee'),
+        );
+        // A failed schedule does not undo the card; the app sends it later.
+        expect(aiReading.calls, 1);
+        expect(host.finished.single.$2, 'WAITING');
+      },
+    );
+
+    test('BR-AIX-01 signed out: the card is never sent to the AI', () async {
+      await prefs.setStringList('payment_app_allowlist', [maybank]);
+      host.queue.add(row(1, maybank, qrText, key: 'k1'));
+      await worker.drain();
+      expect(
+        (await db.select(db.pendingPayments).getSingle()).aiStatus,
+        'skipped',
+      );
+      expect(aiReading.calls, 0);
+    });
 
     test('signed out: nothing is queued for a lookup', () async {
       await prefs.setStringList('payment_app_allowlist', [maybank]);

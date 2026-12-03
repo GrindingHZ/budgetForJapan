@@ -7,6 +7,7 @@ import '../../../../core/utils/clock.dart';
 import '../../../../core/utils/ids.dart';
 import '../../../../core/utils/money.dart';
 import '../../../payments/domain/entities/payment_type.dart';
+import '../../domain/entities/ai_reading.dart';
 import '../../domain/entities/capture_input.dart';
 import '../../domain/entities/waiting_payment.dart';
 import '../../domain/repositories/my_accounts_repository.dart';
@@ -141,6 +142,12 @@ class PendingPaymentRepositoryImpl implements PendingPaymentRepository {
             counterpartyClass: Value(input.counterpartyClass.wireName),
             ownTransfer: Value(input.ownTransfer),
             categoryHint: Value(input.categoryHint),
+            notificationTitle: Value(input.title),
+            aiStatus: Value(
+              input.sendToAi
+                  ? AiReadStatus.pending.wireName
+                  : AiReadStatus.skipped.wireName,
+            ),
           ),
         );
     return id;
@@ -208,7 +215,9 @@ class PendingPaymentRepositoryImpl implements PendingPaymentRepository {
       counterpartyKey: key,
       counterpartyClass: counterpartyClass,
     );
-    await _db.update(_db.pendingPayments).replace(rowFromWaiting(edited));
+    await (_db.update(
+      _db.pendingPayments,
+    )..where((t) => t.id.equals(p.id))).write(editableFromWaiting(edited));
   }
 
   @override

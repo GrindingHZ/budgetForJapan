@@ -12,6 +12,40 @@ import '../default_categories.dart';
 /// drift_schemas/`) and extend test/core/database/database_test.dart.
 Future<void> runMigrations(AppDatabase db, Migrator m, int from, int to) async {
   if (from < 2) await mergeRetiredCategories(db);
+  if (from < 3) await addAiReading(db, m);
+}
+
+/// Version 3 (ADR 0024): the AI reading columns of waiting payments, and the
+/// suggestion cache without its AI columns. Cards that waited before the
+/// update are never sent (aiStatus 'skipped' by default). Columns that are
+/// already there are kept, so a half-run step can run again.
+Future<void> addAiReading(AppDatabase db, Migrator m) async {
+  final have = {
+    for (final r
+        in await db.customSelect('PRAGMA table_info(pending_payments)').get())
+      r.read<String>('name'),
+  };
+  for (final column in [
+    db.pendingPayments.notificationTitle,
+    db.pendingPayments.aiStatus,
+    db.pendingPayments.aiAttempts,
+    db.pendingPayments.aiNextAttemptAt,
+    db.pendingPayments.aiIsPayment,
+    db.pendingPayments.aiType,
+    db.pendingPayments.aiAmountSen,
+    db.pendingPayments.aiCurrency,
+    db.pendingPayments.aiCounterparty,
+    db.pendingPayments.aiCounterpartyKind,
+    db.pendingPayments.aiCategoryId,
+    db.pendingPayments.aiConfidence,
+  ]) {
+    if (!have.contains(column.name)) {
+      await m.addColumn(db.pendingPayments, column);
+    }
+  }
+  // A cache: answers are asked again when a card shows.
+  await db.customStatement('DROP TABLE IF EXISTS suggestion_cache');
+  await m.createTable(db.suggestionCache);
 }
 
 /// Old default names of the defaults that stay (ADR 0022). A default the user

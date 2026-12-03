@@ -7,6 +7,8 @@ import '../../../../core/utils/clock.dart';
 import '../../../../core/utils/ids.dart';
 import '../repositories/my_accounts_repository_impl.dart';
 import '../repositories/pending_payment_repository_impl.dart';
+import '../../domain/repositories/ai_reading_repositories.dart';
+import 'ai_reading_work.dart';
 import 'capture_worker.dart';
 import 'payment_apps.dart';
 
@@ -22,6 +24,7 @@ Future<CaptureWorker> runCapture({
   required SharedPreferencesAsync prefs,
   Clock clock = const SystemClock(),
   IdGenerator ids = const UuidV7Generator(),
+  AiReadingScheduler? aiReading,
 }) async {
   Future<CaptureWorker>? starting;
 
@@ -45,6 +48,8 @@ Future<CaptureWorker> runCapture({
       myAccounts: MyAccountsRepositoryImpl(db, outbox, clock: clock, ids: ids),
       overrides: overrides,
       isSignedIn: () => SessionFlags.isSignedIn(prefs),
+      aiReading:
+          aiReading ?? WorkmanagerAiReadingScheduler(sdkInt: host.sdkInt),
     );
   }
 

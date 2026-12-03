@@ -352,6 +352,24 @@ abstract class AppLocalizations {
   /// **'Suggested'**
   String get suggested;
 
+  /// No description provided for @aiSuggests.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested by AI'**
+  String get aiSuggests;
+
+  /// No description provided for @aiReadAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'AI read {amount}'**
+  String aiReadAmount(String amount);
+
+  /// No description provided for @aiMightNotBePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Might not be a payment'**
+  String get aiMightNotBePayment;
+
   /// No description provided for @more.
   ///
   /// In en, this message translates to:
@@ -1621,7 +1639,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyWhoBody.
   ///
   /// In en, this message translates to:
-  /// **'Only you see the bank notification text. It is never in a post, notification, AI request, insight, crowd vote, log or analytics event. Other people see only your display name, username, the posts you share with them, reactions on those posts and group leaderboard totals.'**
+  /// **'Only you see the bank notification text. It is never in a post, notification, insight, crowd vote, log or analytics event; the AI reading below only reads it. Other people see only your display name, username, the posts you share with them, reactions on those posts and group leaderboard totals.'**
   String get privacyWhoBody;
 
   /// No description provided for @privacyAiTitle.
@@ -1633,7 +1651,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyAiBody.
   ///
   /// In en, this message translates to:
-  /// **'Category guesses send only the shop name. Monthly summaries send only the facts list (formatted numbers, category and shop names): never single payments, notification text, people\'s names, or your name or id.'**
+  /// **'When you are signed in, each new payment notification\'s text is sent to BoLui\'s server and to Anthropic (Claude) to read the amount, the other side and a category. Your own names (My accounts and your profile name) are replaced with [ME] on this phone first. BoLui\'s server does not store or log the text. Signed out, nothing is sent. Monthly summaries send only the facts list (formatted numbers, category and shop names): never single payments, notification text, people\'s names, or your name or id.'**
   String get privacyAiBody;
 
   /// No description provided for @privacySecurityTitle.
@@ -2839,7 +2857,7 @@ abstract class AppLocalizations {
   /// No description provided for @counterpartyKindHint.
   ///
   /// In en, this message translates to:
-  /// **'Only shops are used for crowd and AI suggestions.'**
+  /// **'Only shops are used for crowd suggestions.'**
   String get counterpartyKindHint;
 
   /// No description provided for @planMonthSoFar.
@@ -3163,13 +3181,13 @@ abstract class AppLocalizations {
   /// No description provided for @consentStays.
   ///
   /// In en, this message translates to:
-  /// **'Waiting payments, the notification log and dropped notifications stay on this phone.'**
+  /// **'Waiting payments, the notification log and dropped notifications stay on this phone. Only the text of each new payment notification is sent to BoLui\'s server and Anthropic for AI reading, with your own names hidden as [ME]; it is not stored there.'**
   String get consentStays;
 
   /// No description provided for @consentPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Only you can see the notification text. You can delete your account at any time in Settings.'**
+  /// **'Only you can see the notification text. Signed out, nothing is sent for AI reading. You can delete your account at any time in Settings.'**
   String get consentPrivacy;
 
   /// No description provided for @consentAgree.
