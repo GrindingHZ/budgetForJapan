@@ -48,9 +48,10 @@ class FakeSyncServer {
     'shopping',
     'bills',
     'groceries',
+    'savings',
     'other',
-    'salary',
-    'other_income',
+    'income',
+    'refund',
   };
 
   /// A pull with `since` below this asks for a full re-pull (TR-SYN-06).

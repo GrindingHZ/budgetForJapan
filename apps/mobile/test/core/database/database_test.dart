@@ -34,8 +34,8 @@ void main() {
     setUp(() => db = memoryDb());
     tearDown(() => db.close());
 
-    test('version 1 has every table of 12.4', () async {
-      expect(db.schemaVersion, 1);
+    test('version 2 has every table of 12.4', () async {
+      expect(db.schemaVersion, 2);
       final rows = await db
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
@@ -65,7 +65,7 @@ void main() {
     });
 
     test(
-      'the 17 default categories of spec 5.1 are seeded with their colours',
+      'the 9 default categories of spec 5.1 are seeded with their colours',
       () async {
         final rows = await db.allCategories().get();
         expect(rows.map((r) => r.id), defaultCategories.map((c) => c.id));
@@ -79,15 +79,15 @@ void main() {
             food.canonicalId,
             food.isDefault,
           ),
-          ('Food & Dining', 'spent', 'wants', '#E5483B', 'food', true),
+          ('Food', 'spent', 'wants', '#E5483B', 'food', true),
         );
         final refund = rows.firstWhere((r) => r.id == 'refund');
         expect(
           (refund.type, refund.bucket, refund.countsAsIncome),
           ('received', null, false),
         );
-        final salary = rows.firstWhere((r) => r.id == 'salary');
-        expect(salary.countsAsIncome, isTrue);
+        final income = rows.firstWhere((r) => r.id == 'income');
+        expect(income.countsAsIncome, isTrue);
         // Seeded as synced with updatedAt 0: the account's copy wins at the first pull.
         expect(
           rows.every((r) => r.syncState == 'synced' && r.updatedAt == 0),
@@ -164,30 +164,25 @@ void main() {
       }
     });
 
-    test(
-      'migration scaffold: opening a version 1 file again keeps rows and seeds once',
-      () async {
-        final dir = Directory.systemTemp.createTempSync('bolui_db');
-        final file = File('${dir.path}/s.db');
-        try {
-          var db = AppDatabase(
-            NativeDatabase(file, setup: configureConnection),
-          );
-          await db.customStatement(
-            "INSERT INTO sync_state (\"key\", value) VALUES ('deviceId', 'd1')",
-          );
-          await db.close();
-          db = AppDatabase(NativeDatabase(file, setup: configureConnection));
-          final v = await db.customSelect('PRAGMA user_version').getSingle();
-          expect(v.data.values.single, 1);
-          expect(await countRows(db, 'categories'), defaultCategories.length);
-          expect(await countRows(db, 'sync_state'), 1);
-          await db.close();
-        } finally {
-          dir.deleteSync(recursive: true);
-        }
-      },
-    );
+    test('opening a database file again keeps rows and seeds once', () async {
+      final dir = Directory.systemTemp.createTempSync('bolui_db');
+      final file = File('${dir.path}/s.db');
+      try {
+        var db = AppDatabase(NativeDatabase(file, setup: configureConnection));
+        await db.customStatement(
+          "INSERT INTO sync_state (\"key\", value) VALUES ('deviceId', 'd1')",
+        );
+        await db.close();
+        db = AppDatabase(NativeDatabase(file, setup: configureConnection));
+        final v = await db.customSelect('PRAGMA user_version').getSingle();
+        expect(v.data.values.single, 2);
+        expect(await countRows(db, 'categories'), defaultCategories.length);
+        expect(await countRows(db, 'sync_state'), 1);
+        await db.close();
+      } finally {
+        dir.deleteSync(recursive: true);
+      }
+    });
   });
 
   group('OutboxWriter (TR-SYN-01)', () {
@@ -336,6 +331,179 @@ void main() {
         'class': 'business',
       });
       expect((await db.categoryById('food').getSingle()).syncState, 'dirty');
+    });
+  });
+
+  group('version 1 → 2: fewer default categories (ADR 0022)', () {
+    late Directory dir;
+    late File file;
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('bolui_db');
+      file = File('${dir.path}/s.db');
+    });
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    AppDatabase open() =>
+        AppDatabase(NativeDatabase(file, setup: configureConnection));
+
+    PaymentRow payment(String id, String type, String? categoryId) =>
+        PaymentRow(
+          id: id,
+          amount: Decimal.parse('10.00'),
+          currency: 'MYR',
+          type: type,
+          ownTransfer: false,
+          counterpartyName: 'Manna Dossirak',
+          counterpartyKey: 'manna dossirak',
+          counterpartyClass: 'business',
+          categoryId: categoryId,
+          paidAt: 1,
+          source: 'manual',
+          dedupKey: 'manual:$id',
+          captureFormat: 'known',
+          edited: false,
+          hiddenFromLeaderboards: false,
+          createdAt: 1,
+          updatedAt: 5,
+          syncState: 'synced',
+        );
+
+    CategoryRow category(
+      String id,
+      String name,
+      String type, {
+      String? bucket,
+      String? canonicalId,
+      bool isDefault = true,
+    }) => CategoryRow(
+      id: id,
+      name: name,
+      type: type,
+      bucket: bucket,
+      countsAsIncome: type == 'received',
+      canonicalId: canonicalId ?? (isDefault ? id : null),
+      colorHex: '#546E7A',
+      isDefault: isDefault,
+      archived: false,
+      sortOrder: 20,
+      updatedAt: 0,
+      syncState: 'synced',
+    );
+
+    /// A version 1 file as the old app left it.
+    Future<void> writeVersion1() async {
+      final db = open();
+      final outbox = OutboxWriter(db, FixedClock(DateTime.utc(2026, 12, 1)));
+      await db.customStatement("DELETE FROM categories WHERE id = 'income'");
+      await db.batch((b) {
+        b.insertAll(db.categories, [
+          category('salary', 'Gaji', 'received'),
+          category('housing', 'Rent & Housing', 'spent', bucket: 'needs'),
+          category('repayment', 'Repayment from people', 'received'),
+          category(
+            'c1',
+            'Movies',
+            'spent',
+            bucket: 'wants',
+            canonicalId: 'entertainment',
+            isDefault: false,
+          ),
+        ]);
+        b.insertAll(db.payments, [
+          payment('p-salary', 'received', 'salary'),
+          payment('p-housing', 'spent', 'housing'),
+          payment('p-groceries', 'spent', 'groceries'),
+          payment('p-none', 'spent', null),
+        ]);
+      });
+      await db.customStatement(
+        "UPDATE categories SET name = CASE id WHEN 'food' THEN 'Food & Dining' "
+        "WHEN 'bills' THEN 'My Bills' WHEN 'refund' THEN 'Refund' END "
+        "WHERE id IN ('food', 'bills', 'refund')",
+      );
+      // Not pushed yet: a payment, a rename of a retired default, a default edit.
+      await outbox.savePayment(payment('p-gift', 'received', 'gift_in'));
+      await outbox.saveCategory(
+        (await db.categoryById('salary').getSingle()).copyWith(name: 'Pay'),
+      );
+      await outbox.saveCategory(
+        (await db.categoryById('food').getSingle()).copyWith(
+          bucket: const Value('needs'),
+        ),
+      );
+      await db.customStatement(
+        'INSERT INTO pending_payments (id, amount, currency, transactionType, '
+        'sourcePackage, rawNotificationText, notificationPostTime, dedupKey, format, '
+        'categoryId, createdAt, categoryHint) VALUES (\'w1\', \'5.00\', \'MYR\', '
+        "'spent', 'my.com.tngdigital.ewallet', 'x', 1, 'd-w1', 'known', "
+        "'transfer_out', 1, 'health')",
+      );
+      await db.customStatement(
+        'INSERT INTO suggestion_cache (counterpartyKey, type, aiCategoryId, '
+        "aiConfidence, fetchedAt) VALUES ('kedai', 'spent', 'entertainment', 0.9, 1)",
+      );
+      await db.customStatement('PRAGMA user_version = 1');
+      await db.close();
+    }
+
+    test('remaps every stored id and keeps synced rows synced', () async {
+      await writeVersion1();
+      final db = open();
+      try {
+        final v = await db.customSelect('PRAGMA user_version').getSingle();
+        expect(v.data.values.single, 2);
+
+        final pays = {
+          for (final p in await db.select(db.payments).get()) p.id: p,
+        };
+        expect(pays['p-salary']!.categoryId, 'income');
+        expect(pays['p-housing']!.categoryId, 'bills');
+        expect(pays['p-groceries']!.categoryId, 'groceries');
+        expect(pays['p-none']!.categoryId, isNull);
+        expect(pays['p-gift']!.categoryId, 'income');
+        // The server makes the same change; nothing new to push.
+        expect(
+          (pays['p-salary']!.updatedAt, pays['p-salary']!.syncState),
+          (5, 'synced'),
+        );
+
+        final cats = await db.allCategories().get();
+        expect(
+          [
+            for (final c in cats)
+              if (c.isDefault) (c.id, c.name),
+          ],
+          [
+            ('food', 'Food'),
+            ('groceries', 'Groceries'),
+            ('transport', 'Transport'),
+            ('bills', 'My Bills'),
+            ('shopping', 'Shopping'),
+            ('savings', 'Savings'),
+            ('other', 'Other'),
+            ('income', 'Income'),
+            ('refund', 'Refunds'),
+          ],
+        );
+        expect(cats.firstWhere((c) => c.id == 'c1').canonicalId, 'shopping');
+
+        final waiting = await db.select(db.pendingPayments).getSingle();
+        expect((waiting.categoryId, waiting.categoryHint), ('other', 'bills'));
+        expect(await countRows(db, 'suggestion_cache'), 0);
+
+        final outbox = {
+          for (final r in await db.select(db.syncOutbox).get())
+            r.entityId: (jsonDecode(r.payloadJson) as Map)['data'] as Map,
+        };
+        expect(outbox.keys.toSet(), {'p-gift', 'food'});
+        expect(outbox['p-gift']!['categoryId'], 'income');
+        expect(
+          (outbox['food']!['name'], outbox['food']!['bucket']),
+          ('Food', 'needs'),
+        );
+      } finally {
+        await db.close();
+      }
     });
   });
 }

@@ -64,8 +64,8 @@ void main() {
     'TC-BUD-01 the worked example BR-BUD-12: every number as in the example',
     () {
       final s = plan([
-        pay('5000.00', type: PaymentType.received, category: 'salary'),
-        pay('1500.00', category: 'housing'),
+        pay('5000.00', type: PaymentType.received, category: 'income'),
+        pay('1500.00', category: 'bills'),
         pay('800.00', category: 'groceries'),
         pay('1700.00', category: 'food'),
         pay('500.00', category: 'savings'),
@@ -109,18 +109,18 @@ void main() {
     'TC-BUD-03 own transfers RM 500 Spent and Received: no effect on any total',
     () {
       final base = [
-        pay('3000.00', type: PaymentType.received, category: 'salary'),
+        pay('3000.00', type: PaymentType.received, category: 'income'),
         pay('100.00', category: 'food'),
       ];
       final a = plan(base);
       final b = plan([
         ...base,
-        pay('500.00', own: true, category: 'transfer_out'),
+        pay('500.00', own: true, category: 'other'),
         pay(
           '500.00',
           own: true,
           type: PaymentType.received,
-          category: 'gift_in',
+          category: 'income',
         ),
         pay('500.00', own: true),
       ]);
@@ -134,9 +134,9 @@ void main() {
 
   test('TC-BUD-04 a refund RM 50 is not income (BR-CAT-03)', () {
     final s = plan([
-      pay('1000.00', type: PaymentType.received, category: 'salary'),
+      pay('1000.00', type: PaymentType.received, category: 'income'),
       pay('50.00', type: PaymentType.received, category: 'refund'),
-      pay('20.00', type: PaymentType.received, category: 'repayment'),
+      pay('20.00', type: PaymentType.received, category: 'refund'),
     ]);
     expect(s.income, d('1000'));
     expect(s.uncategorizedReceivedCount, 0);
@@ -146,7 +146,7 @@ void main() {
     'TC-BUD-05 ASB RM 500 (Savings bucket): not spending; shown as moved to savings',
     () {
       final s = plan([
-        pay('2000.00', type: PaymentType.received, category: 'salary'),
+        pay('2000.00', type: PaymentType.received, category: 'income'),
         pay('500.00', category: 'savings'),
       ]);
       expect(s.spending, Decimal.zero);
@@ -159,7 +159,7 @@ void main() {
     'TC-BUD-06 spending above income: Savings is negative (shown "Over by RM X")',
     () {
       final s = plan([
-        pay('1000.00', type: PaymentType.received, category: 'salary'),
+        pay('1000.00', type: PaymentType.received, category: 'income'),
         pay('1200.00', category: 'food'),
       ]);
       expect(s.leftover, d('-200'));
@@ -185,7 +185,7 @@ void main() {
     'TC-BUD-09 Wants used 79.99%, 80%, 100% → on track, close to limit, over',
     () {
       PlanSummary wants(String amount) => plan([
-        pay('10000.00', type: PaymentType.received, category: 'salary'),
+        pay('10000.00', type: PaymentType.received, category: 'income'),
         pay(amount, category: 'food'),
       ]);
       // Target 30% of 10,000 = 3,000.
@@ -253,7 +253,7 @@ void main() {
     'TC-BUD-11 Food moved from Wants to Needs: the same month recalculates',
     () {
       final payments = [
-        pay('1000.00', type: PaymentType.received, category: 'salary'),
+        pay('1000.00', type: PaymentType.received, category: 'income'),
         pay('300.00', category: 'food'),
       ];
       final before = plan(payments);
@@ -272,7 +272,7 @@ void main() {
 
   test('BR-BUD-03 / BR-BUD-10 uncategorized lines and the income prompt', () {
     final s = plan([
-      pay('1000.00', type: PaymentType.received, category: 'salary'),
+      pay('1000.00', type: PaymentType.received, category: 'income'),
       pay('200.00', type: PaymentType.received),
       pay('300.00', type: PaymentType.received),
       pay('45.50'),
@@ -301,7 +301,7 @@ void main() {
 
   test('BR-BUD-07 targets are used: 60/20/20', () {
     final s = plan([
-      pay('1000.00', type: PaymentType.received, category: 'salary'),
+      pay('1000.00', type: PaymentType.received, category: 'income'),
       pay('500.00', category: 'groceries'),
     ], targets: const PlanTargets(needsPct: 60, wantsPct: 20, savingsPct: 20));
     expect(s.needs.targetAmount, d('600'));

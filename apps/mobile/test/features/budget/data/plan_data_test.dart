@@ -74,7 +74,7 @@ void main() {
         's',
         name: 'Boss',
         type: 'received',
-        categoryId: 'salary',
+        categoryId: 'income',
         amount: '3000.00',
         paidAt: oct,
       );

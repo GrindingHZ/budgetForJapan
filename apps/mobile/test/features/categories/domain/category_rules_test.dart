@@ -36,13 +36,13 @@ void main() {
       // A Received category may share a Spent name (BR-CAT-01: one type each).
       expect(check('Groceries', type: PaymentType.received), isNull);
       expect(
-        check('salary', type: PaymentType.received),
+        check('income', type: PaymentType.received),
         CategoryNameError.taken,
       );
     });
 
     test('renaming keeps its own name free', () {
-      expect(check('food & dining', exclude: 'food'), isNull);
+      expect(check('food', exclude: 'food'), isNull);
       expect(check('Groceries', exclude: 'food'), CategoryNameError.taken);
     });
 
@@ -84,16 +84,15 @@ void main() {
       );
       expect(CategoryRules.countsAsIncomeFor(PaymentType.spent, true), isFalse);
       expect(CategoryRules.canMoveBucket(byId('food')), isTrue);
-      expect(CategoryRules.canMoveBucket(byId('salary')), isFalse);
+      expect(CategoryRules.canMoveBucket(byId('income')), isFalse);
       expect(CategoryRules.canToggleIncome(byId('refund')), isTrue);
       expect(CategoryRules.canToggleIncome(byId('food')), isFalse);
     },
   );
 
-  test('BR-CAT-03 Refund and Repayment start off', () {
+  test('BR-CAT-03 Refunds start off', () {
     expect(byId('refund').countsAsIncome, isFalse);
-    expect(byId('repayment').countsAsIncome, isFalse);
-    expect(byId('salary').countsAsIncome, isTrue);
+    expect(byId('income').countsAsIncome, isTrue);
   });
 
   test(
@@ -124,11 +123,7 @@ void main() {
       'groceries',
       'transport',
       'bills',
-      'housing',
-      'health',
       'shopping',
-      'entertainment',
-      'transfer_out',
       'savings',
       'other',
     ]);

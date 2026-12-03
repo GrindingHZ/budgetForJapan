@@ -22,7 +22,7 @@ Future<void> workedExample(TestApp app) async {
     name: 'Boss',
     type: 'received',
     amount: '5000.00',
-    categoryId: 'salary',
+    categoryId: 'income',
     paidAt: _nov(1),
   );
   await seedPayment(
@@ -30,7 +30,7 @@ Future<void> workedExample(TestApp app) async {
     'rent',
     name: 'Landlord',
     amount: '1500.00',
-    categoryId: 'housing',
+    categoryId: 'bills',
     paidAt: _nov(2),
   );
   await seedPayment(

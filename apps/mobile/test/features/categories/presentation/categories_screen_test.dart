@@ -10,7 +10,7 @@ void main() {
     (tester, app) async {
       await app.pump(tester, const CategoriesScreen());
       await tester.pumpAndSettle();
-      expect(find.text('Food & Dining'), findsOneWidget);
+      expect(find.text('Food'), findsOneWidget);
       expect(find.text('Groceries'), findsOneWidget);
       expect(
         find.descendant(
@@ -21,7 +21,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('tab-received')));
       await tester.pumpAndSettle();
-      expect(find.text('Salary'), findsOneWidget);
+      expect(find.text('Income'), findsOneWidget);
       final refund = tester.widget<Switch>(
         find.byKey(const Key('income-refund')),
       );
@@ -80,14 +80,14 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const Key('category-works-like')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Food & Dining').last);
+      await tester.tap(find.text('Food').last);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('category-save')));
       await tester.pumpAndSettle();
 
       expect(find.text('Mamak added'), findsOneWidget);
       expect(find.text('Mamak'), findsOneWidget);
-      expect(find.text('Works like Food & Dining'), findsOneWidget);
+      expect(find.text('Works like Food'), findsOneWidget);
       final rows = await (app.db.select(
         app.db.categories,
       )..where((t) => t.name.equals('Mamak'))).get();
@@ -102,7 +102,7 @@ void main() {
     (tester, app) async {
       await app.pump(tester, const CategoriesScreen());
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Food & Dining'));
+      await tester.tap(find.text('Food'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('category-archive')), findsNothing);
       expect(

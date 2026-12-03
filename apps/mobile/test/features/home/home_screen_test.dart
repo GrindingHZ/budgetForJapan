@@ -54,7 +54,7 @@ void main() {
       name: 'ALI',
       type: 'received',
       amount: '20.00',
-      categoryId: 'gift_in',
+      categoryId: 'income',
     );
     await app.pump(tester, const HomeScreen());
     await tester.pumpAndSettle();
