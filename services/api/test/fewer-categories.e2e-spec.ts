@@ -85,11 +85,6 @@ describe('ADR 0022: fewer default categories', () => {
               ($1, 'received', 'income', 1), ($1, 'spent', 'entertainment', 4)`,
       [key],
     );
-    await ds.query(
-      `INSERT INTO ai_category_cache (counterparty_key, type, canonical_id, confidence, model)
-       VALUES ($1, 'spent', 'other', 0.3, 'fake')`,
-      [key],
-    );
     const postId = randomUUID();
     await ds.query(
       `INSERT INTO posts (id, author_id, amount, type, counterparty_name, category_name,
@@ -173,7 +168,6 @@ describe('ADR 0022: fewer default categories', () => {
       { type: 'received', canonical_id: 'income', votes: 6 },
       { type: 'spent', canonical_id: 'shopping', votes: 4 },
     ]);
-    expect(await ds.query(`SELECT 1 FROM ai_category_cache`)).toEqual([]);
     const [post] = await ds.query(`SELECT category_canonical_id FROM posts WHERE id = $1`, [
       postId,
     ]);

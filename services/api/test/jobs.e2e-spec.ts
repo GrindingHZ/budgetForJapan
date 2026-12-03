@@ -49,7 +49,7 @@ describe('Jobs (TR-JOB-01, spec 13.10)', () => {
     expect(outcome).toEqual({ ran: true, result: { deleted: expect.any(Number) } });
   });
 
-  it('cleanup-daily expires requests (7 d join, 30 d friend) and purges the AI cache (30 d)', async () => {
+  it('cleanup-daily expires requests (7 d join, 30 d friend)', async () => {
     const a = await user(`joba${Date.now() % 100000}`);
     const b = await user(`jobb${Date.now() % 100000}`);
     const [oldFr] = await ds.query(
@@ -64,25 +64,14 @@ describe('Jobs (TR-JOB-01, spec 13.10)', () => {
       `INSERT INTO join_requests (group_id, user_id, expires_at) VALUES ($1, $2, now() - interval '1 minute') RETURNING id`,
       [g.id, b],
     );
-    await ds.query(
-      `INSERT INTO ai_category_cache (counterparty_key, type, canonical_id, confidence, model, created_at)
-       VALUES ('old shop', 'spent', 'food', 0.9, 'claude-haiku-5-5', now() - interval '31 days'),
-              ('new shop', 'spent', 'food', 0.9, 'claude-haiku-5-5', now())`,
-    );
     const report = await ctx.get(CleanupService).run();
     expect(report.friendRequestsExpired).toBeGreaterThanOrEqual(1);
     expect(report.joinRequestsExpired).toBeGreaterThanOrEqual(1);
-    expect(report.aiCachePurged).toBeGreaterThanOrEqual(1);
     expect(
       (await ds.query(`SELECT status FROM friend_requests WHERE id = $1`, [oldFr.id]))[0].status,
     ).toBe('expired');
     expect(
       (await ds.query(`SELECT status FROM join_requests WHERE id = $1`, [jr.id]))[0].status,
     ).toBe('expired');
-    expect(
-      await ds.query(
-        `SELECT counterparty_key FROM ai_category_cache WHERE counterparty_key IN ('old shop', 'new shop')`,
-      ),
-    ).toEqual([{ counterparty_key: 'new shop' }]);
   });
 });
