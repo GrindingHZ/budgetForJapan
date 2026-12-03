@@ -69,6 +69,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
 
     return switch (state.step) {
       OnboardingStep.welcome => _OnboardingPage(
+        illustration: BoLuiIllustration.getStarted,
         title: l.onbWelcomeTitle,
         body: l.onbWelcomeBody,
         content: [
@@ -88,10 +89,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       ),
       OnboardingStep.access => _OnboardingPage(
         step: 1,
-        media: const IconCircle.primary(
-          PhosphorIconsRegular.bellRinging,
-          size: 56,
-        ),
+        illustration: BoLuiIllustration.readNotifications,
         title: l.onbAccessTitle,
         body: l.onbAccessBody,
         meta: l.uiApproxMinutes(1),
@@ -110,11 +108,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       ),
       OnboardingStep.blocked => _OnboardingPage(
         step: 1,
-        media: IconCircle.category(
-          PhosphorIconsRegular.shieldWarning,
-          tint: c.fgWarning,
-          size: 56,
-        ),
+        illustration: BoLuiIllustration.error,
         title: l.onbBlockedTitle,
         body: l.onbBlockedBody,
         actions: [
@@ -131,10 +125,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       ),
       OnboardingStep.apps => _OnboardingPage(
         step: 2,
-        media: const IconCircle.primary(
-          PhosphorIconsRegular.squaresFour,
-          size: 56,
-        ),
+        illustration: BoLuiIllustration.phoneAlert,
         title: l.onbAppsTitle,
         body: l.paymentAppsBody,
         meta: l.uiApproxMinutes(1),
@@ -153,10 +144,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
       ),
       OnboardingStep.running => _OnboardingPage(
         step: 3,
-        media: const IconCircle.primary(
-          PhosphorIconsRegular.batteryCharging,
-          size: 56,
-        ),
+        illustration: BoLuiIllustration.secure,
         title: l.onbRunningTitle,
         body: l.onbRunningBody,
         meta: l.uiApproxMinutes(1),
@@ -203,10 +191,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
         ],
       ),
       OnboardingStep.ready => _OnboardingPage(
-        media: const IconCircle.primary(
-          PhosphorIconsFill.checkCircle,
-          size: 56,
-        ),
+        illustration: BoLuiIllustration.success,
         title: l.onbReadyTitle,
         body: l.onbReadyBody,
         content: [
@@ -231,12 +216,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
 }
 
 /// One onboarding screen: the mark (and "Step n of 3" with a progress bar),
-/// an icon, big title, muted body, an optional time estimate, content, and
+/// an illustration, big title, muted body, an optional time estimate, content, and
 /// the actions pinned at the bottom.
 class _OnboardingPage extends StatelessWidget {
   const _OnboardingPage({
     this.step,
-    this.media,
+    this.illustration,
     required this.title,
     required this.body,
     this.meta,
@@ -245,7 +230,7 @@ class _OnboardingPage extends StatelessWidget {
   });
 
   final int? step;
-  final Widget? media;
+  final BoLuiIllustration? illustration;
   final String title;
   final String body;
   final String? meta;
@@ -277,7 +262,7 @@ class _OnboardingPage extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.only(
-                  top: AppSpace.s24,
+                  top: AppSpace.s16,
                   bottom: AppSpace.s24,
                 ),
                 children: [
@@ -288,8 +273,8 @@ class _OnboardingPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (media != null) ...[
-                          media!,
+                        if (illustration != null) ...[
+                          Illustration(illustration!, size: 120),
                           const SizedBox(height: AppSpace.s24),
                         ],
                         Semantics(
