@@ -39,10 +39,8 @@ Application ids: `my.bolui.app` (prod), `my.bolui.app.dev`.
 | savings | `#2BA36B` | `#6FD3A0` | Savings bucket |
 
 Category colours follow Koban's ringgit-note scheme and are stored per category (`colorHex`):
-food `#E5483B`, transport `#1F6FE0`, shopping `#7B4FD6`, bills `#E07A0F`, health `#0E9C95`,
-entertainment `#6E9A12`, groceries `#2E9E5B`, housing `#8D6E63`, transfer_out `#546E7A`,
-savings `#2BA36B`, other `#6B7686`; received: salary `#13804B`, side_income `#00897B`, gift_in `#AD1457`,
-refund `#5C6BC0`, repayment `#7CB342`, other_income `#78909C`. Uncategorized `#9E9E9E`.
+food `#E5483B`, groceries `#2E9E5B`, transport `#1F6FE0`, bills `#E07A0F`, shopping `#7B4FD6`,
+savings `#2BA36B`, other `#6B7686`; received: income `#13804B`, refunds `#5C6BC0` (ADR 0022). Uncategorized `#9E9E9E`.
 
 ## Type
 
