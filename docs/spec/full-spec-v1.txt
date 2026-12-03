@@ -56,7 +56,7 @@ Flutter + Riverpod, clean architecture (core/ + features/). Local database: drif
 Backend
 NestJS + TypeORM + PostgreSQL. REST API (not GraphQL), documented with OpenAPI.
 Auth
-Clerk: Google sign-in, or email with a one-time code. Flutter SDK clerk_flutter (beta) is accepted.
+Clerk: email with a one-time code (ADR 0023). Flutter SDK clerk_flutter (beta) is accepted.
 Cloud
 AWS ap-southeast-5 (Malaysia): RDS PostgreSQL, S3, ECS Fargate. Local: Docker Compose. Testing: Android emulator.
 Data location
@@ -170,9 +170,9 @@ The monthly summary: a list of facts and one AI-written paragraph.
 
 2. Accounts and sign-in
 BR-ACC-01  The user can use capture, Check payments, categories and the 50/30/20 view without signing in. Signing in is required for sync, friends, groups, posts, leaderboards, AI suggestions and insights. (new)
-BR-ACC-02  Sign-in offers two methods: Google, and email with a one-time code sent to that email. There are no passwords.
+BR-ACC-02  Sign-in is by email with a one-time code sent to that email. There are no passwords and no Google sign-in (ADR 0023).
 BR-ACC-03  At first sign-in the user picks a username: 3–20 characters from a–z, 0–9, _ and .; it starts with a letter; it is unique, ignoring case. The app checks availability as the user types.
-BR-ACC-04  The user also has a display name (1–40 characters, default: the first name from Google or the email part before @). Friends and group members see the display name and the username.
+BR-ACC-04  The user also has a display name (1–40 characters, default: the first name on the account or the email part before @). Friends and group members see the display name and the username.
 BR-ACC-05  The username can be changed at most once every 30 days. The old username is free again after 30 days.
 BR-ACC-06  When a user signs in on a phone that already has local data from before sign-in, that data is uploaded to the account. When the account already has data and the phone is empty (a new phone), the app downloads it. When both have data, they are merged (section 12.6).
 BR-ACC-07  Sign out keeps local data on the phone but stops sync. Signing in with a different account on the same phone asks: “Remove this phone’s data first?” with Remove and Keep and merge.
@@ -712,7 +712,7 @@ POST /v1/sync/push
 200 { "results": [ { "id": "0193f6c1-…", "status": "applied", "serverVersion": 41 } ] }
 
 12.7 Auth, push and updates
-TR-AUT-01  clerk_flutter handles Google and email-code sign-in. The dio interceptor asks the SDK for a fresh session token before each request (Clerk tokens live about 60 s) and sends Authorization: Bearer <token>. On 401 it refreshes once and retries once; a second 401 signs the user out of online features.
+TR-AUT-01  clerk_flutter handles email-code sign-in. The dio interceptor asks the SDK for a fresh session token before each request (Clerk tokens live about 60 s) and sends Authorization: Bearer <token>. On 401 it refreshes once and retries once; a second 401 signs the user out of online features.
 TR-AUT-02  The dev flavor adds “Sign in as a seeded user” on the sign-in screen. It works only against a server with AUTH_MODE=dev and sends X-Dev-User: <username>. The staging and prod flavors do not contain this code (separate source set per flavor).
 TR-PSH-10  After sign-in and on FCM token refresh, the app calls PUT /v1/devices/{deviceId} with the FCM token. Push payloads carry {type, id}; tapping one opens the matching deep link.
 TR-UPD-01  Self-updater (port of Koban lib/update/): once a day it reads https://<releases bucket>/android/latest.json {versionCode, versionName, apkUrl, sha256, notes}. If versionCode is higher, it shows Update available. After download it checks the SHA-256, the package name and the version code before it gives the APK to the Android installer.
@@ -766,7 +766,7 @@ TR-NET-02  Android flavors dev, staging and prod have different application ids 
 TR-NET-03  Clear-text HTTP. Android blocks http:// by default (API 28+). The dev flavor has a network_security_config.xml that allows clear text only for 10.0.2.2, localhost and the configured LAN IP, and trusts user-installed certificates so testers can inspect traffic with a proxy (mitmproxy, Charles). Staging and prod allow HTTPS only and trust only system certificates. A unit test reads the merged manifest of each flavor and fails if prod allows clear text.
 TR-NET-04  Pre-signed URLs must be reachable from the phone. The API container reaches LocalStack as http://localstack:4566, but the phone cannot resolve that name. The API therefore has two settings: S3_ENDPOINT (internal, used for HeadObject and deletes) and S3_PUBLIC_ENDPOINT (used only to sign URLs given to the app, for example http://10.0.2.2:4566). On AWS both are unset and the SDK uses the regional S3 host. Path-style addressing is on for LocalStack only. TC-NET-03 checks that an upload URL from the local stack works from the emulator.
 TR-NET-05  Sim-worker and Fake Bank read the worker URL from the same idea: http://10.0.2.2:7070 on the emulator, localhost:7070 with adb reverse on a USB phone.
-TR-NET-06  Auth per environment. Clerk dev and prod instances have different publishable keys, JWT keys and webhook secrets. The API’s CLERK_AUTHORIZED_PARTIES lists the values that instance’s tokens carry, and a token from the other instance is rejected (TC-AUTH-01). Google sign-in needs an OAuth Android client for each application id and signing key pair: dev and staging with the debug key, prod with the release key (SHA-1 registered in Google Cloud).
+TR-NET-06  Auth per environment. Clerk dev and prod instances have different publishable keys, JWT keys and webhook secrets. The API’s CLERK_AUTHORIZED_PARTIES lists the values that instance’s tokens carry, and a token from the other instance is rejected (TC-AUTH-01).
 TR-NET-07  HTTPS on AWS. ALB with an ACM certificate for api.<domain> and api-dev.<domain>, TLS 1.2+, HTTP redirected to HTTPS, HSTS header. The app does not pin certificates in v1 (ACM rotates them); it relies on system trust and HTTPS-only config.
 TR-NET-08  App version check. Every request sends X-App-Version: <versionCode> and X-App-Env: <ENV_NAME>. The API has MIN_APP_VERSION; older apps get 426 UPGRADE_REQUIRED, and the app shows “Update the app to keep syncing” with the updater. An X-App-Env that does not match the server’s environment returns 400 WRONG_ENVIRONMENT, which catches a staging build pointed at prod.
 TR-NET-09  Timeouts and retries. Connect 10 s, receive 30 s (photo upload 60 s). Only safe requests are retried automatically: GET, and POSTs with client-generated ids (idempotent, TR-API-02), with backoff 1, 2, 4 s. The app watches connectivity and runs the sync trigger when the network returns.
@@ -1319,7 +1319,6 @@ GitHub Actions: on pull request run lint, unit, e2e (Testcontainers) and the Ope
 	•	Release builds are signed with the project release key (kept in Secrets Manager / CI secrets, never in git). versionCode increases with every release.
 	•	CI builds app-release.apk, computes its SHA-256, uploads it to releases/android/<versionCode>/ and then writes latest.json last, so a half-finished upload is never offered.
 	•	First install is by USB (adb install) or a direct download link. Android Play Protect may warn about apps that ask for notification access when they come from a browser or chat app (Koban experience). The tester guide must say so.
-	•	The Google sign-in OAuth client must include the SHA-1 of both the debug and the release keys.
 16. Delivery phases (for coding agents)
 Each phase is one branch and one pull request that builds, runs and passes its own tests without later phases. A phase is done only when every exit test listed passes in CI, or on the emulator for device tests, with the output attached to the pull request. Integration checkpoints (I1–I3) join the phases and must pass before the next group of phases starts.
 TR-PH-01  Contracts first: a phase that adds endpoints commits the OpenAPI change and the generated Dart client before mobile code uses them. Mobile work can then use a mock server made from the contract while the backend is built.
@@ -1791,7 +1790,7 @@ Sync push before consent
 403 CONSENT_REQUIRED
 E
 TC-AUTH-06
-Google sign-in and email-code sign-in on the emulator
+Email-code sign-in on the emulator
 Signed in; username step shown once
 D
 
@@ -2150,7 +2149,6 @@ All 5 synced; no duplicates
 	•	A real Maybank and a real TnG payment of RM 1 are captured and parsed.
 	•	Install the release APK over the previous release; data and tracking stay.
 	•	Play Protect warning wording matches the tester guide.
-	•	Google sign-in works with the release build (release SHA-1 registered).
 	•	Turn off notification access in Android Settings; the app shows the fix within one minute.
 17.5 Definition of done (whole product)
 	•	Every BR rule has at least one TC case, and every TC case passes.
@@ -2551,7 +2549,7 @@ Kept
 Simulated worker that pushes notifications
 15.3
 Kept (Fake Bank + sim-worker)
-Clerk: Google or email OTP
+Clerk: email OTP (Google removed, ADR 0023)
 2, TR-AUT-01
 Kept
 UI/UX (empty)

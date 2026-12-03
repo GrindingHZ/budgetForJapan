@@ -14,10 +14,10 @@ Repository: `github.com/GrindingHZ/budgetForJapan`.
 
 ## Clerk (sign-in)
 
-The development instance is set up: email code and Google are on, passwords are off, and `com.clerk.flutter://callback` is an allowed redirect. For another instance:
+The development instance is set up: email code is on, passwords are off. The app signs in only with email codes ([ADR 0023](../adr/0023-email-code-sign-in-only.md)). For another instance:
 
-1. Create the application with **Email verification code** and **Google** on, and **Password** off.
-2. Configure → Native applications: turn on the Native API and allow the redirect `com.clerk.flutter://callback`.
+1. Create the application with **Email verification code** on, and **Password** and all social connections off.
+2. Configure → Native applications: turn on the Native API.
 3. Put the secret key in `.env` (`CLERK_SECRET_KEY`) and the publishable key in `apps/mobile/env/local.json` (`CLERK_PUBLISHABLE_KEY`).
 
 The Clerk CLI can do the same: `npx -y clerk@latest auth login`, `link --app <app id>`, `env pull --print`, and `config patch` / `api /redirect_urls` for the settings.
@@ -26,7 +26,7 @@ Test emails such as `you+clerk_test@example.com` accept the code `424242`.
 
 **Webhook** (needs a public URL): Configure → Webhooks → endpoint `https://<api host>/v1/webhooks/clerk` with `user.created`, `user.updated` and `user.deleted`; put the signing secret in `CLERK_WEBHOOK_SECRET`.
 
-**Production**: create the production instance with `npx -y clerk@latest deploy`. Google then needs your own OAuth client: in Google Cloud, create a *Web application* OAuth client with the redirect URI Clerk shows, and paste its id and secret into Clerk.
+**Production**: create the production instance with `npx -y clerk@latest deploy`, with the same settings.
 
 ## Anthropic (AI)
 

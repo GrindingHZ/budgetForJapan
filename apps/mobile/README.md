@@ -56,7 +56,7 @@ Grant notification access to the dev app with `tool/grant_listener.sh` (or `make
 
 ## Signing in
 
-Sign-in uses Clerk: Continue with Google, or email with a one-time code. The app works signed out;
+Sign-in uses Clerk: email with a one-time code. The app works signed out;
 online features (sync, social, insights) start after sign-in and the upload consent.
 
 For local testing use a Clerk test email: any address of the form

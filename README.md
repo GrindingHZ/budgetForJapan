@@ -36,7 +36,7 @@ BoLui needs Android 8.0 or later.
 2. Open the file. If Android asks, allow your browser or file manager to install unknown apps.
 3. If Play Protect warns about the app, choose **Install anyway**. It warns because BoLui reads notifications and doesn't come from the Play Store.
 4. Open BoLui and follow the setup: turn on notification access, tick your payment apps, and allow it to run in the background (on Xiaomi phones also turn on Autostart).
-5. Sign in with Google or your email to sync, use friends and groups, and get AI suggestions. Capture, checking payments and the plan also work without an account.
+5. Sign in with your email (a one-time code, no password) to sync, use friends and groups, and get AI suggestions. Capture, checking payments and the plan also work without an account.
 
 BoLui checks for updates once a day and offers new versions itself.
 
