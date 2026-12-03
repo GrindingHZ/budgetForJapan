@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../domain/entities/notification_settings.dart';
@@ -95,7 +95,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: FilledButton(
-                      onPressed: () => context.push(Routes.signIn),
+                      onPressed: () => context.pushOnce(Routes.signIn),
                       child: Text(l.accountSignIn),
                     ),
                   ),

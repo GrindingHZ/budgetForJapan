@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/providers.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/periods.dart';
@@ -44,7 +44,7 @@ class AccountScreen extends ConsumerWidget {
               const SizedBox(height: BoLuiSpace.m),
               FilledButton(
                 key: const Key('account-sign-in'),
-                onPressed: () => context.push(Routes.signIn),
+                onPressed: () => context.pushOnce(Routes.signIn),
                 child: Text(l.accountSignIn),
               ),
             ],

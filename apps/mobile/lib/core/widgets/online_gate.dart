@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../di/session.dart';
 import '../l10n/l10n.dart';
+import '../router/push_once.dart';
 import '../router/routes.dart';
 import '../theme/tokens.dart';
 
@@ -47,7 +47,7 @@ class SignInPrompt extends StatelessWidget {
             const SizedBox(height: BoLuiSpace.m),
             FilledButton(
               key: const Key('social-sign-in-button'),
-              onPressed: () => context.push(Routes.signIn),
+              onPressed: () => context.pushOnce(Routes.signIn),
               child: Text(l.socialSignInButton),
             ),
           ],

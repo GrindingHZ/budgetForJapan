@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
@@ -9,6 +8,7 @@ import '../../../../core/di/social.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/api_error.dart';
+import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/date_labels.dart';
@@ -311,7 +311,7 @@ class _Body extends ConsumerWidget {
           key: const Key('detail-share'),
           onPressed: p.ownTransfer
               ? null
-              : () => context.push(Routes.share(p.id)),
+              : () => context.pushOnce(Routes.share(p.id)),
           icon: const Icon(Icons.ios_share),
           label: Text(l.share),
         ),
