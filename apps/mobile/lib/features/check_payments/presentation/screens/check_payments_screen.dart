@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
@@ -10,6 +11,7 @@ import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/category_widgets.dart';
 import '../../../../core/widgets/input_sheets.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/payment_checks.dart';
 import '../providers/check_payments_controller.dart';
@@ -62,11 +64,23 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
   void _showUndo(String text) {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
+    final c = context.colors;
+    // Not showToast: the bar needs its key, persist: false and the hold window.
     final snack = _undoSnack = messenger.showSnackBar(
       SnackBar(
         persist: false,
         key: const Key('undo-snack'),
-        content: Text(text),
+        content: Row(
+          children: [
+            Icon(
+              PhosphorIconsFill.checkCircle,
+              size: AppSize.iconM - 4,
+              color: c.fgInverse,
+            ),
+            const SizedBox(width: AppSpace.s12),
+            Expanded(child: Text(text)),
+          ],
+        ),
         duration: ref.read(paymentChecksProvider).holdWindow,
         action: SnackBarAction(
           label: context.l10n.undo,
@@ -123,31 +137,39 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
     if (!value || name.isEmpty || !mounted) return;
     // BR-OWN-02: offer to add the counterparty to My accounts.
     final l = context.l10n;
-    final add = await showDialog<bool>(
+    final add = await showAppBottomSheet<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.addToMyAccountsTitle(name)),
-        content: Text(l.addToMyAccountsBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l.cancel),
-          ),
-          TextButton(
-            key: const Key('add-my-account'),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l.add),
-          ),
-        ],
+      title: l.addToMyAccountsTitle(name),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l.addToMyAccountsBody,
+              style: AppText.body.copyWith(color: context.colors.fgMuted),
+            ),
+            const SizedBox(height: AppSpace.s24),
+            PrimaryButton(
+              key: const Key('add-my-account'),
+              label: l.add,
+              onPressed: () => Navigator.pop(context, true),
+            ),
+            const SizedBox(height: AppSpace.s12),
+            SecondaryButton(
+              label: l.cancel,
+              onPressed: () => Navigator.pop(context, false),
+            ),
+          ],
+        ),
       ),
     );
     if (add == true &&
         mounted &&
         await _controller.addToMyAccounts(name) &&
         mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l.addedToMyAccounts)));
+      showToast(context, l.addedToMyAccounts);
     }
   }
 
@@ -198,15 +220,12 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
     final state = ref.watch(checkPaymentsControllerProvider);
     final categories = ref.watch(categoryMapProvider);
     final now = ref.watch(clockProvider).now();
     ref.listen(confirmResultsProvider, (_, next) {
       if (next.value == ConfirmResult.alreadySaved) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(l.alreadySaved)));
+        showToast(context, l.alreadySaved);
       }
     });
 
@@ -215,106 +234,154 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
       final total = cards.length + state.handled;
       if (total > _total) _total = total;
     }
+    final canClose = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.checkPaymentsTitle),
-        actions: [
-          if (state.canSaveAll)
-            Padding(
-              padding: const EdgeInsets.only(right: BoLuiSpace.s),
-              child: TextButton(
+      appBar: AppTopBar(
+        nav: canClose ? TopBarNav.close : TopBarNav.none,
+        title: l.checkPaymentsTitle,
+        action: state.canSaveAll
+            ? TopBarPill(
                 key: const Key('save-all'),
-                onPressed: _saveAll,
-                child: Text(l.saveAll),
-              ),
-            ),
-        ],
+                icon: PhosphorIconsBold.checks,
+                label: l.saveAll,
+                onTap: _saveAll,
+              )
+            : null,
       ),
       body: SafeArea(
+        top: false,
         child: cards == null
             ? const Center(child: CircularProgressIndicator())
             : cards.isEmpty
-            ? _Empty(onHome: () => context.go(Routes.home))
-            : Column(
+            ? Column(
                 children: [
-                  Text(
-                    l.checkCounter(
-                      (state.handled + 1).clamp(1, _total),
-                      _total,
-                    ),
-                    key: const Key('check-counter'),
-                    style: BoLuiType.label.copyWith(color: c.muted),
-                  ),
-                  const SizedBox(height: BoLuiSpace.s),
                   Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BoLuiSpace.m,
-                      ),
-                      child: Stack(
-                        children: [
-                          if (cards.length > 1)
-                            Positioned.fill(
-                              top: 12,
-                              left: 8,
-                              right: 8,
-                              child: Opacity(
-                                opacity: 0.5,
-                                child: CheckCard(
-                                  key: ValueKey(
-                                    'behind-${cards[1].payment.id}',
-                                  ),
-                                  card: cards[1],
-                                  categories: categories,
-                                  now: now,
-                                  elevated: false,
-                                  actions: _actions(cards[1]),
-                                ),
-                              ),
-                            ),
-                          Positioned.fill(
-                            child: _SwipeCard(
-                              key: ValueKey('swipe-${cards.first.payment.id}'),
-                              card: cards.first,
-                              onSwipe: (save) =>
-                                  _swipe(cards.first, save: save),
-                              blockedMessage: l.directionUnclear,
-                              child: CheckCard(
-                                card: cards.first,
-                                categories: categories,
-                                now: now,
-                                actions: _actions(cards.first),
-                              ),
-                            ),
-                          ),
-                        ],
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: EmptyState(
+                          icon: PhosphorIconsRegular.checks,
+                          title: l.allCaughtUp,
+                          body: l.allCaughtUpBody,
+                        ),
                       ),
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(BoLuiSpace.m),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            key: const Key('not-a-payment'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: c.danger,
-                              side: BorderSide(color: c.danger),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpace.gutter,
+                      AppSpace.s12,
+                      AppSpace.gutter,
+                      AppSpace.s16,
+                    ),
+                    child: PrimaryButton(
+                      key: const Key('back-home'),
+                      label: l.backHome,
+                      onPressed: () => context.go(Routes.home),
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                children: [
+                  _Progress(
+                    index: (state.handled + 1).clamp(1, _total),
+                    total: _total,
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.s16,
+                      ),
+                      child: LayoutBuilder(
+                        builder: (context, box) => Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxHeight: box.maxHeight - _peek * 2,
                             ),
-                            onPressed: () => _swipe(cards.first, save: false),
-                            child: Text(l.notAPayment),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                for (
+                                  var i = (cards.length - 1).clamp(0, 2);
+                                  i > 0;
+                                  i--
+                                )
+                                  Positioned.fill(
+                                    top: _peek * i,
+                                    bottom: -_peek * i,
+                                    left: AppSpace.s12 * i,
+                                    right: AppSpace.s12 * i,
+                                    child: _CardBehind(
+                                      key: i == 1
+                                          ? ValueKey(
+                                              'behind-${cards[1].payment.id}',
+                                            )
+                                          : null,
+                                    ),
+                                  ),
+                                _SwipeCard(
+                                  key: ValueKey(
+                                    'swipe-${cards.first.payment.id}',
+                                  ),
+                                  card: cards.first,
+                                  onSwipe: (save) =>
+                                      _swipe(cards.first, save: save),
+                                  blockedMessage: l.directionUnclear,
+                                  child: CheckCard(
+                                    card: cards.first,
+                                    categories: categories,
+                                    now: now,
+                                    actions: _actions(cards.first),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        const SizedBox(width: BoLuiSpace.m),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpace.gutter,
+                      AppSpace.s16,
+                      AppSpace.gutter,
+                      0,
+                    ),
+                    child: Text(
+                      l.checkSwipeHint,
+                      textAlign: TextAlign.center,
+                      style: AppText.legal.copyWith(
+                        color: context.colors.fgMuted,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpace.gutter,
+                      AppSpace.s12,
+                      AppSpace.gutter,
+                      AppSpace.s16,
+                    ),
+                    child: Row(
+                      children: [
+                        // Its natural width, so the label never truncates.
+                        SecondaryButton(
+                          key: const Key('not-a-payment'),
+                          label: l.notAPayment,
+                          expand: false,
+                          onPressed: () => _swipe(cards.first, save: false),
+                        ),
+                        const SizedBox(width: AppSpace.s12),
                         Expanded(
-                          child: FilledButton(
+                          child: PrimaryButton(
                             key: const Key('save-payment'),
+                            label: l.save,
                             onPressed: cards.first.canSave
                                 ? () => _swipe(cards.first, save: true)
                                 : null,
-                            child: Text(l.savePayment),
                           ),
                         ),
                       ],
@@ -322,6 +389,73 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
                   ),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+/// How far each waiting card behind the top one peeks out below it.
+const _peek = AppSpace.s8;
+
+/// The edge of a waiting card under the top one.
+class _CardBehind extends StatelessWidget {
+  const _CardBehind({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.bg,
+        borderRadius: BorderRadius.circular(AppRadius.cardLarge),
+        border: Border.all(color: c.line),
+      ),
+    );
+  }
+}
+
+/// "2 of 5" with a thin bar under the top bar.
+class _Progress extends StatelessWidget {
+  const _Progress({required this.index, required this.total});
+
+  final int index;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.gutter,
+        AppSpace.s4,
+        AppSpace.gutter,
+        AppSpace.s16,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: total == 0 ? 0 : index / total),
+                duration: AppMotion.moderate3,
+                curve: AppMotion.global,
+                builder: (context, v, _) => LinearProgressIndicator(
+                  value: v,
+                  minHeight: AppSpace.s4,
+                  color: c.bgPrimary,
+                  backgroundColor: c.bgSecondary,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpace.s12),
+          Text(
+            context.l10n.checkCounter(index, total),
+            key: const Key('check-counter'),
+            style: AppText.money(AppText.label1).copyWith(color: c.fgMuted),
+          ),
+        ],
       ),
     );
   }
@@ -345,14 +479,13 @@ class _SwipeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
+    final l = context.l10n;
     return Dismissible(
       key: ValueKey('dismiss-${card.payment.id}'),
       confirmDismiss: (direction) async {
         if (direction == DismissDirection.startToEnd && !card.canSave) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(blockedMessage)));
+          showToast(context, blockedMessage);
           return false;
         }
         return true;
@@ -360,71 +493,59 @@ class _SwipeCard extends StatelessWidget {
       onDismissed: (direction) =>
           onSwipe(direction == DismissDirection.startToEnd),
       background: _SwipeHint(
-        color: c.received,
-        icon: Icons.check,
+        wash: c.bgPrimaryWash,
+        color: c.fgPrimary,
+        icon: PhosphorIconsBold.check,
+        label: l.save,
         alignment: Alignment.centerLeft,
       ),
       secondaryBackground: _SwipeHint(
-        color: c.danger,
-        icon: Icons.close,
+        wash: c.bgAlternate,
+        color: c.fgMuted,
+        icon: PhosphorIconsBold.x,
+        label: l.notAPayment,
         alignment: Alignment.centerRight,
       ),
-      child: child,
+      child: SizedBox(width: double.infinity, child: child),
     );
   }
 }
 
 class _SwipeHint extends StatelessWidget {
   const _SwipeHint({
+    required this.wash,
     required this.color,
     required this.icon,
+    required this.label,
     required this.alignment,
   });
 
+  final Color wash;
   final Color color;
   final IconData icon;
+  final String label;
   final Alignment alignment;
 
   @override
   Widget build(BuildContext context) => Container(
     alignment: alignment,
-    padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.l),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s32),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.15),
-      borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
+      color: wash,
+      borderRadius: BorderRadius.circular(AppRadius.cardLarge),
     ),
-    child: Icon(icon, color: color, size: 32),
-  );
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty({required this.onHome});
-
-  final VoidCallback onHome;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final c = BoLuiColors.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(BoLuiSpace.l),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.task_alt, size: 48, color: c.received),
-            const SizedBox(height: BoLuiSpace.m),
-            Text(l.allCaughtUp, style: BoLuiType.title),
-            const SizedBox(height: BoLuiSpace.s),
-            Text(
-              l.allCaughtUpBody,
-              style: BoLuiType.body.copyWith(color: c.muted),
-            ),
-            const SizedBox(height: BoLuiSpace.l),
-            OutlinedButton(onPressed: onHome, child: Text(l.backHome)),
-          ],
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: AppSpace.s56,
+          height: AppSpace.s56,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          child: Icon(icon, color: context.colors.bg, size: AppSize.iconL - 4),
         ),
-      ),
-    );
-  }
+        const SizedBox(height: AppSpace.s8),
+        Text(label, style: AppText.label1.copyWith(color: color)),
+      ],
+    ),
+  );
 }

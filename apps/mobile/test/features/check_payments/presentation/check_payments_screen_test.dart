@@ -178,19 +178,17 @@ void main() {
       );
       await open(tester);
       expect(find.text('Spent or received? Pick one to save.'), findsOneWidget);
-      final save = tester.widget<FilledButton>(
-        find.byKey(const Key('save-payment')),
+      FilledButton save() => tester.widget<FilledButton>(
+        find.descendant(
+          of: find.byKey(const Key('save-payment')),
+          matching: find.byType(FilledButton),
+        ),
       );
-      expect(save.onPressed, isNull);
+      expect(save().onPressed, isNull);
       await tester.tap(find.text('Received'));
       await tester.pumpAndSettle();
       expect(find.text('+ RM 9.90'), findsOneWidget);
-      expect(
-        tester
-            .widget<FilledButton>(find.byKey(const Key('save-payment')))
-            .onPressed,
-        isNotNull,
-      );
+      expect(save().onPressed, isNotNull);
       await tester.tap(find.byKey(const Key('save-payment')));
       await endHold(tester);
       final p = await app.db.select(app.db.payments).getSingle();
@@ -282,6 +280,6 @@ void main() {
 
   check('an empty list says All caught up', (tester) async {
     await open(tester);
-    expect(find.text('All caught up'), findsOneWidget);
+    expect(find.text("You're all caught up"), findsOneWidget);
   });
 }
