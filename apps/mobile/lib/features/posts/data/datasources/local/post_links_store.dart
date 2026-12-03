@@ -56,6 +56,9 @@ class PrefsPostLinks implements PostLinksRepository {
   }
 
   @override
+  Future<void> clear() => _prefs.remove(key);
+
+  @override
   Future<void> removePayment(String paymentId) async {
     final m = await _read();
     m.remove(paymentId);

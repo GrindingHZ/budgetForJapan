@@ -533,6 +533,8 @@ void main() {
     await links.removePayment('pay-1');
     expect(await links.postIdsOf('pay-1'), isEmpty);
     expect(await links.postIdsOf('pay-2'), ['p3']);
+    await links.clear();
+    expect(await links.postIdsOf('pay-2'), isEmpty);
   });
 }
 

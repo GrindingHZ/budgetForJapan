@@ -487,12 +487,17 @@ class DriftLocalAccountData implements LocalAccountData {
     this._db, {
     required Clock clock,
     required IdGenerator ids,
+    List<Future<void> Function()> alsoRemove = const [],
   }) : _clock = clock,
-       _ids = ids;
+       _ids = ids,
+       _alsoRemove = alsoRemove;
 
   final AppDatabase _db;
   final Clock _clock;
   final IdGenerator _ids;
+
+  /// Account data kept outside the database (post links in preferences).
+  final List<Future<void> Function()> _alsoRemove;
 
   @override
   Future<bool> hasData() async {
@@ -500,6 +505,7 @@ class DriftLocalAccountData implements LocalAccountData {
         .customSelect(
           'SELECT '
           'EXISTS(SELECT 1 FROM payments) OR '
+          'EXISTS(SELECT 1 FROM pending_payments) OR '
           'EXISTS(SELECT 1 FROM my_accounts) OR '
           'EXISTS(SELECT 1 FROM counterparty_overrides) OR '
           'EXISTS(SELECT 1 FROM categories WHERE isDefault = 0 OR updatedAt > 0) OR '
@@ -523,16 +529,25 @@ class DriftLocalAccountData implements LocalAccountData {
   }
 
   @override
-  Future<void> removeAll() => _db.transaction(() async {
-    await _db.delete(_db.payments).go();
-    await _db.delete(_db.myAccounts).go();
-    await _db.delete(_db.counterpartyOverrides).go();
-    await _db.delete(_db.categories).go();
-    await _db.delete(_db.planTargets).go();
-    await _db.delete(_db.syncOutbox).go();
-    await _resetSyncState();
-    await seedDefaults(_db);
-  });
+  Future<void> removeAll() async {
+    await _db.transaction(() async {
+      await _db.delete(_db.payments).go();
+      await _db.delete(_db.pendingPayments).go();
+      await _db.delete(_db.droppedNotifications).go();
+      await _db.delete(_db.myAccounts).go();
+      await _db.delete(_db.counterpartyOverrides).go();
+      await _db.delete(_db.categories).go();
+      await _db.delete(_db.planTargets).go();
+      await _db.delete(_db.syncOutbox).go();
+      await _db.delete(_db.suggestionCache).go();
+      await _db.delete(_db.suggestionLookupQueue).go();
+      await _resetSyncState();
+      await seedDefaults(_db);
+    });
+    for (final remove in _alsoRemove) {
+      await remove();
+    }
+  }
 
   @override
   Future<void> prepareMergeIntoNewAccount() => _db.transaction(() async {

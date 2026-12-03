@@ -26,6 +26,7 @@ import '../network/api_client.dart';
 import '../network/connectivity_watcher.dart';
 import 'notifications.dart';
 import 'providers.dart';
+import 'social.dart';
 
 /// Composition root of accounts (features/auth) and sync (features/sync).
 /// Other features read [onlineFeaturesEnabledProvider] to gate online work
@@ -112,6 +113,7 @@ final localAccountDataProvider = Provider<LocalAccountData>(
     ref.watch(databaseProvider),
     clock: ref.watch(clockProvider),
     ids: ref.watch(idGeneratorProvider),
+    alsoRemove: [ref.read(postLinksRepositoryProvider).clear],
   ),
 );
 
