@@ -190,27 +190,25 @@ class _SignInViewState extends ConsumerState<SignInView> with _Busy {
           )
         else
           Gutter(
-            AppTextField(
-              key: const Key('sign-in-email'),
-              label: l.signInEmailLabel,
-              hint: l.signInEmailHint,
-              controller: _email,
-              autofocus: !widget.expired,
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.email],
-              textInputAction: TextInputAction.send,
-              error: _emailError,
-              onChanged: (_) => setState(() => _emailError = null),
-              onSubmitted: (_) => _sendCode(),
-            ),
-          ),
-      ],
-      bottom: !configured
-          ? null
-          : Column(
-              mainAxisSize: MainAxisSize.min,
+            Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                AppTextField(
+                  key: const Key('sign-in-email'),
+                  label: l.signInEmailLabel,
+                  hint: l.signInEmailHint,
+                  controller: _email,
+                  autofocus: !widget.expired,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  textInputAction: TextInputAction.send,
+                  error: _emailError,
+                  onChanged: (_) => setState(() => _emailError = null),
+                  onSubmitted: (_) => _sendCode(),
+                ),
+                // Right under the field, as Coinbase does: the keyboard
+                // never hides it.
+                const SizedBox(height: AppSpace.s24),
                 PrimaryButton(
                   key: const Key('sign-in-send-code'),
                   label: l.signInSendCode,
@@ -227,6 +225,8 @@ class _SignInViewState extends ConsumerState<SignInView> with _Busy {
                 ),
               ],
             ),
+          ),
+      ],
     );
   }
 
@@ -285,7 +285,7 @@ class _SignInViewState extends ConsumerState<SignInView> with _Busy {
                 Center(
                   child: TertiaryButton(
                     key: const Key('sign-in-go-back'),
-                    label: l.signInGoBack,
+                    label: l.signInUseDifferentEmail,
                     onPressed: _back,
                   ),
                 ),
@@ -481,6 +481,7 @@ class _ConsentViewState extends ConsumerState<ConsentView> with _Busy {
     final l = context.l10n;
     final colors = context.colors;
     final c = ref.read(sessionControllerProvider.notifier);
+    final total = (widget.me?.needsUsername ?? true) ? 3 : 2;
     // Not a ListCell: these lines must never be cut short.
     Widget item(IconData icon, String text) => Padding(
       padding: const EdgeInsets.symmetric(
@@ -498,42 +499,29 @@ class _ConsentViewState extends ConsumerState<ConsentView> with _Busy {
       ),
     );
     return AuthPage(
-      title: l.consentSetupTitle,
-      body: MetaLine(text: l.uiApproxMinutes(1)),
+      topBar: AppTopBar(
+        nav: TopBarNav.close,
+        action: _StepLabel(n: 2, total: total),
+      ),
+      media: const Illustration(BoLuiIllustration.privacy, size: 120),
+      title: l.consentTitle,
+      body: Text(l.consentIntro),
       content: [
-        Gutter(
-          AppStepper(
-            steps: [
-              AppStep(title: l.consentStepEmail, state: AppStepState.done),
-              AppStep(
-                title: l.consentStepAgree,
-                description: l.consentStepAgreeBody,
-                state: AppStepState.current,
-              ),
-              if (widget.me?.needsUsername ?? true)
-                AppStep(title: l.consentStepProfile, state: AppStepState.todo),
-            ],
-          ),
-        ),
-        SectionHeader(title: l.consentTitle),
-        Gutter(
-          Text(
-            l.consentIntro,
-            style: AppText.body.copyWith(color: colors.fgMuted),
-          ),
-        ),
-        const SizedBox(height: AppSpace.s8),
         item(PhosphorIconsRegular.receipt, l.consentPayments),
-        item(PhosphorIconsRegular.squaresFour, l.consentCategories),
+        item(PhosphorIconsRegular.tag, l.consentCategories),
         item(PhosphorIconsRegular.slidersHorizontal, l.consentSettings),
         SectionHeader(title: l.privacyStaysTitle),
+        item(PhosphorIconsRegular.hourglassMedium, l.consentStaysWaiting),
+        item(PhosphorIconsRegular.listBullets, l.consentStaysLog),
+        item(PhosphorIconsRegular.bellSlash, l.consentStaysDropped),
+        const SizedBox(height: AppSpace.s16),
         Gutter(
           Text(
-            l.consentStays,
-            style: AppText.body.copyWith(color: colors.fgMuted),
+            l.consentAiNote,
+            style: AppText.label2.copyWith(color: colors.fgMuted),
           ),
         ),
-        const SizedBox(height: AppSpace.s16),
+        const SizedBox(height: AppSpace.s12),
         Gutter(
           Text(
             l.consentPrivacy,
@@ -561,6 +549,20 @@ class _ConsentViewState extends ConsumerState<ConsentView> with _Busy {
       ),
     );
   }
+}
+
+/// "Step n of total" at the top right of the account set-up steps.
+class _StepLabel extends StatelessWidget {
+  const _StepLabel({required this.n, required this.total});
+
+  final int n;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    context.l10n.onbStep(n, total),
+    style: AppText.label1.copyWith(color: context.colors.fgMuted),
+  );
 }
 
 /// BR-ACC-03 (username, live check) and BR-ACC-04 (display name).
@@ -662,23 +664,13 @@ class _ProfileViewState extends ConsumerState<ProfileView> with _Busy {
         ? Icon(PhosphorIconsFill.checkCircle, color: c.fgPositive)
         : null;
     return AuthPage(
-      title: l.consentSetupTitle,
-      body: MetaLine(text: l.uiApproxMinutes(1)),
+      topBar: const AppTopBar(
+        nav: TopBarNav.close,
+        action: _StepLabel(n: 3, total: 3),
+      ),
+      title: l.profileTitle,
+      body: Text(l.profileDisplayNameHelp),
       content: [
-        Gutter(
-          AppStepper(
-            steps: [
-              AppStep(title: l.consentStepEmail, state: AppStepState.done),
-              AppStep(title: l.consentStepAgree, state: AppStepState.done),
-              AppStep(
-                title: l.profileTitle,
-                description: l.profileDisplayNameHelp,
-                state: AppStepState.current,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpace.s24),
         Gutter(
           AppTextField(
             key: const Key('profile-username'),
