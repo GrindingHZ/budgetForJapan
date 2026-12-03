@@ -27,15 +27,6 @@ export class CleanupRepository {
     return returningCount(raw);
   }
 
-  /** BR-AIG-05: AI guesses are cached for 30 days. */
-  async purgeAiCache(cutoff: Date): Promise<number> {
-    const raw: unknown = await this.dataSource.query(
-      `DELETE FROM ai_category_cache WHERE created_at < $1 RETURNING counterparty_key`,
-      [cutoff],
-    );
-    return returningCount(raw);
-  }
-
   /** push_throttles rows older than the throttle window are useless (spec 7.5). */
   async purgePushThrottles(before: Date): Promise<number> {
     const raw: unknown = await this.dataSource.query(

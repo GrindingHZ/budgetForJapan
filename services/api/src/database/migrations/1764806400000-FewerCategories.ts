@@ -88,7 +88,8 @@ export class FewerCategories1764806400000 implements MigrationInterface {
     );
     await q.query(`DELETE FROM crowd_directory WHERE canonical_id IN (${RETIRED_IDS})`);
 
-    await q.query(`DELETE FROM ai_category_cache`);
+    // DropAiCategoryCache removes the table later; the e2e suite runs this step again after it.
+    if (await q.hasTable('ai_category_cache')) await q.query(`DELETE FROM ai_category_cache`);
 
     await q.query(
       `UPDATE posts p SET category_canonical_id = m.new_id, updated_at = now()

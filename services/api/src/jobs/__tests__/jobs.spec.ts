@@ -24,12 +24,11 @@ describe('job-lock.rules (TR-JOB-01)', () => {
 });
 
 describe('CleanupService (spec 13.10)', () => {
-  it('expires requests, purges tombstones, the AI cache and orphan photos with the right cutoffs', async () => {
+  it('expires requests, purges tombstones, old throttles, notifications and orphan photos with the right cutoffs', async () => {
     const now = new Date('2026-11-30T19:00:00.000Z');
     const repo = {
       expireJoinRequests: jest.fn().mockResolvedValue(1),
       expireFriendRequests: jest.fn().mockResolvedValue(2),
-      purgeAiCache: jest.fn().mockResolvedValue(3),
       purgePushThrottles: jest.fn().mockResolvedValue(5),
       purgeNotifications: jest.fn().mockResolvedValue(7),
       referencedPhotoKeys: jest.fn().mockResolvedValue(new Set(['k'])),
@@ -48,7 +47,6 @@ describe('CleanupService (spec 13.10)', () => {
       joinRequestsExpired: 1,
       friendRequestsExpired: 2,
       tombstonesPurged: { payments: 4 },
-      aiCachePurged: 3,
       pushThrottlesPurged: 5,
       notificationsPurged: 7,
       orphanPhotosDeleted: 6,
@@ -59,7 +57,6 @@ describe('CleanupService (spec 13.10)', () => {
       new Date('2026-10-31T19:00:00.000Z'),
       now,
     );
-    expect(repo.purgeAiCache).toHaveBeenCalledWith(new Date('2026-10-31T19:00:00.000Z'));
     expect(sync.purgeTombstones).toHaveBeenCalledWith(now);
     expect(media.deleteOrphanPhotos).toHaveBeenCalledWith(
       new Date('2026-11-29T19:00:00.000Z'),
