@@ -304,7 +304,8 @@ function f03(ctx: Context): Fact | null {
   }[] = [];
   for (const id of ids) {
     const cat = ctx.cats.get(id);
-    if (!cat || cat.type !== 'spent') continue;
+    // Savings-bucket categories are not spending; F01 reports what was moved to savings.
+    if (!cat || cat.type !== 'spent' || cat.bucket === 'savings') continue;
     const now = ctx.totals.byCategory.get(id) ?? 0n;
     const sum = past.reduce((s, p) => s + (p.byCategory.get(id) ?? 0n), 0n);
     // A category with no history has no average to compare with.
@@ -354,11 +355,17 @@ interface CounterpartyTotal {
   lastAt: number;
 }
 
-/** Spent per business counterparty key in a list of payments (names: latest seen). */
-function businessSpent(payments: FactPayment[]): Map<string, CounterpartyTotal> {
+/**
+ * Spending per business counterparty key (names: latest seen). Money moved to a Savings-bucket
+ * category is not spending (BR-BUD-06), so a monthly ASNB transfer is never a "top shop".
+ */
+function businessSpent(
+  payments: FactPayment[],
+  cats: Map<string, FactCategory>,
+): Map<string, CounterpartyTotal> {
   const out = new Map<string, CounterpartyTotal>();
   for (const p of payments) {
-    if (p.type !== 'spent' || p.counterpartyClass !== 'business') continue;
+    if (!isSpending(p, cats) || p.counterpartyClass !== 'business') continue;
     const amount = sen(p);
     const row = out.get(p.counterpartyKey) ?? {
       key: p.counterpartyKey,
@@ -389,7 +396,7 @@ const byTotalDesc = (a: CounterpartyTotal, b: CounterpartyTotal) =>
 
 /** F04 top_counterparties: businesses only; persons are left out (TC-INS-02). */
 function f04(ctx: Context): Fact | null {
-  const rows = [...businessSpent(ctx.current).values()]
+  const rows = [...businessSpent(ctx.current, ctx.cats).values()]
     .sort(byTotalDesc)
     .slice(0, TOP_COUNTERPARTIES);
   if (rows.length === 0) return null;
@@ -414,7 +421,7 @@ function f04(ctx: Context): Fact | null {
  * Only businesses are named in facts (BR-INS-02), so person counterparties are left out.
  */
 function f05(ctx: Context): Fact | null {
-  const rows = [...businessSpent(ctx.current).values()]
+  const rows = [...businessSpent(ctx.current, ctx.cats).values()]
     .filter((r) => r.count >= FREQUENT_MIN_COUNT && r.allSmall)
     .sort((a, b) => b.count - a.count || byTotalDesc(a, b));
   const r = rows[0];
@@ -435,7 +442,7 @@ function f05(ctx: Context): Fact | null {
  */
 function f06(ctx: Context): Fact | null {
   const months = Array.from({ length: RECURRING_MONTHS }, (_, i) => addMonths(ctx.input.month, -i));
-  const perMonth = months.map((m) => businessSpent(ctx.paymentsOf(m)));
+  const perMonth = months.map((m) => businessSpent(ctx.paymentsOf(m), ctx.cats));
   const rows: CounterpartyTotal[] = [];
   for (const row of perMonth[0].values()) {
     const ok = perMonth.slice(1).every((pm) => {
