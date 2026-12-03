@@ -30,6 +30,17 @@ void main() {
     expect(find.byKey(const Key('home-post-p4')), findsNothing);
   });
 
+  appTest('my own posts are left out', (tester, app) async {
+    s.posts.feedPages[null] = FeedPage([
+      post('mine', isMine: true),
+      post('theirs'),
+    ], null);
+    await app.pump(tester, home(), extra: s.overrides);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-post-mine')), findsNothing);
+    expect(find.byKey(const Key('home-post-theirs')), findsOneWidget);
+  });
+
   appTest('nothing on Home when the feed is empty', (tester, app) async {
     await app.pump(tester, home(), extra: s.overrides);
     await tester.pumpAndSettle();

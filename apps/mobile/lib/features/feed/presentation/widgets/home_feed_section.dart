@@ -23,7 +23,11 @@ class HomeFeedSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final posts = ref.watch(feedControllerProvider).value?.posts ?? const [];
+    // Friends' posts only: the user's own have My posts.
+    final posts = [
+      for (final p in ref.watch(feedControllerProvider).value?.posts ?? [])
+        if (!p.isMine) p,
+    ];
     if (posts.isEmpty) return const SizedBox.shrink();
     final overrides = ref.watch(reactionOverridesProvider);
     return Column(
@@ -39,7 +43,7 @@ class HomeFeedSection extends ConsumerWidget {
           ListCell(
             key: Key('home-post-${p.id}'),
             media: UserAvatar(name: p.author.name),
-            title: p.isMine ? l.groupYou(p.author.name) : p.author.name,
+            title: p.author.name,
             description: (p.caption?.trim().isNotEmpty ?? false)
                 ? p.caption!.trim().split('\n').first
                 : p.counterpartyName,
