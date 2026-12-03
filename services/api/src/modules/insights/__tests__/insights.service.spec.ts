@@ -10,6 +10,7 @@ import type { FactPayment } from '../facts.rules';
 import type { GroupRanksSource, InsightNotifier } from '../insights.ports';
 import { InsightsRepository } from '../insights.repository';
 import { InsightsService } from '../insights.service';
+import { insightCustomId } from '../summary.rules';
 
 const U1 = '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b';
 const U2 = '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c';
@@ -116,7 +117,7 @@ describe('InsightsService.generateForMonth (BR-INS-01..04, TR-AI-10/11)', () => 
       failed: 0,
     });
     expect(writer.writeBatch).toHaveBeenCalledWith([
-      expect.objectContaining({ customId: `insight:${U1}:${MONTH}` }),
+      expect.objectContaining({ customId: insightCustomId(U1, MONTH) }),
     ]);
     expect(writer.write).not.toHaveBeenCalled();
     expect(repo.save).toHaveBeenCalledWith(
@@ -134,7 +135,7 @@ describe('InsightsService.generateForMonth (BR-INS-01..04, TR-AI-10/11)', () => 
 
   it('TC-INS-05: refusal (no batch answer), then a failing retry → template stored', async () => {
     const { svc, repo, writer } = setup();
-    writer.writeBatch.mockResolvedValue(new Map([[`insight:${U1}:${MONTH}`, null]]));
+    writer.writeBatch.mockResolvedValue(new Map([[insightCustomId(U1, MONTH), null]]));
     writer.write.mockResolvedValue(BAD);
     const report = await svc.generateForMonth(MONTH);
     expect(report).toMatchObject({ written: 1, ai: 0, template: 1 });

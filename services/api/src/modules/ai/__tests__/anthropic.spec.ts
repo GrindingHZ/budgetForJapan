@@ -213,17 +213,17 @@ describe('AnthropicInsightWriter (TR-AI-09..11)', () => {
       .mockResolvedValueOnce({ id: 'b1', processing_status: 'ended' });
     c.messages.batches.results.mockResolvedValue(
       (async function* () {
-        yield { custom_id: 'insight:u3:2026-11', result: { type: 'expired' } };
+        yield { custom_id: 'insight_u3_202611', result: { type: 'expired' } };
         yield {
-          custom_id: 'insight:u2:2026-11',
+          custom_id: 'insight_u2_202611',
           result: { type: 'succeeded', message: answer('Second user.') },
         };
         yield {
-          custom_id: 'insight:other:2026-11',
+          custom_id: 'insight_other_202611',
           result: { type: 'succeeded', message: answer('x') },
         };
         yield {
-          custom_id: 'insight:u1:2026-11',
+          custom_id: 'insight_u1_202611',
           result: { type: 'succeeded', message: answer('First user.') },
         };
       })(),
@@ -231,20 +231,20 @@ describe('AnthropicInsightWriter (TR-AI-09..11)', () => {
     const sleep = jest.fn().mockResolvedValue(undefined);
     const w = new AnthropicInsightWriter(asClient(c), 'claude-opus-5-5', 300_000, sleep);
     const out = await w.writeBatch(
-      ['u1', 'u2', 'u3'].map((u) => ({ customId: `insight:${u}:2026-11`, input: INPUT })),
+      ['u1', 'u2', 'u3'].map((u) => ({ customId: `insight_${u}_202611`, input: INPUT })),
     );
-    expect(out.get('insight:u1:2026-11')?.summary).toBe('First user.');
-    expect(out.get('insight:u2:2026-11')?.summary).toBe('Second user.');
-    expect(out.get('insight:u3:2026-11')).toBeNull();
-    expect(out.has('insight:other:2026-11')).toBe(false);
+    expect(out.get('insight_u1_202611')?.summary).toBe('First user.');
+    expect(out.get('insight_u2_202611')?.summary).toBe('Second user.');
+    expect(out.get('insight_u3_202611')).toBeNull();
+    expect(out.has('insight_other_202611')).toBe(false);
     // Polls every 5 minutes until ended (TR-AI-10).
     expect(sleep).toHaveBeenCalledTimes(3);
     expect(sleep).toHaveBeenCalledWith(300_000);
     const created = c.messages.batches.create.mock.calls[0][0];
     expect(created.requests.map((r: { custom_id: string }) => r.custom_id)).toEqual([
-      'insight:u1:2026-11',
-      'insight:u2:2026-11',
-      'insight:u3:2026-11',
+      'insight_u1_202611',
+      'insight_u2_202611',
+      'insight_u3_202611',
     ]);
     const params = created.requests[0].params;
     expect(params).not.toHaveProperty('fallbacks'); // batches do not accept it (TR-AI-11)

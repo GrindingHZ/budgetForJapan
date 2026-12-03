@@ -12,14 +12,17 @@ export function templateSummary(facts: Pick<Fact, 'priority' | 'text'>[]): strin
     .join(' ');
 }
 
-/** TR-AI-10: Message Batch custom_id = insight:<userId>:<YYYY-MM>. */
+/**
+ * TR-AI-10: Message Batch custom_id = insight_<userId>_<YYYYMM>. The Batch API only accepts
+ * ^[a-zA-Z0-9_-]{1,64}$, so the month loses its dash and ':' is not a separator.
+ */
 export function insightCustomId(userId: string, month: string): string {
-  return `insight:${userId}:${month}`;
+  return `insight_${userId}_${month.replace('-', '')}`;
 }
 
 export function parseInsightCustomId(customId: string): { userId: string; month: string } | null {
-  const m = /^insight:([0-9a-f-]{36}):(\d{4}-(?:0[1-9]|1[0-2]))$/.exec(customId);
-  return m ? { userId: m[1], month: m[2] } : null;
+  const m = /^insight_([0-9a-f-]{36})_(\d{4})(0[1-9]|1[0-2])$/.exec(customId);
+  return m ? { userId: m[1], month: `${m[2]}-${m[3]}` } : null;
 }
 
 /** The part of a fact the user sees; used to tell whether facts changed (BR-INS-06). */

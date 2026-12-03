@@ -70,7 +70,7 @@ export interface InsightDraft {
 }
 
 export interface InsightBatchRequest {
-  /** insight:<userId>:<YYYY-MM> (TR-AI-10). */
+  /** insight_<userId>_<YYYYMM> (TR-AI-10). */
   customId: string;
   input: InsightWriterInput;
 }
