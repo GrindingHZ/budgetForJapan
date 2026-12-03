@@ -80,6 +80,7 @@ class ClerkAuthGateway implements AuthGateway {
   @override
   Future<void> sendEmailCode(String email) async {
     await _init();
+    _current = null; // The client drops any earlier session (startEmailCode).
     await _map(() => _client.startEmailCode(email.trim()));
   }
 

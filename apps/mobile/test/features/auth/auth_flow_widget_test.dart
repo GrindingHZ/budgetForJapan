@@ -8,12 +8,12 @@ import 'package:bolui/core/database/app_database.dart';
 import 'package:bolui/core/database/outbox_writer.dart';
 import 'package:bolui/core/di/session.dart';
 import 'package:bolui/core/l10n/l10n.dart';
+import 'package:bolui/core/router/app_router.dart';
 import 'package:bolui/core/router/routes.dart';
 import 'package:bolui/core/theme/app_theme.dart';
 import 'package:bolui/features/auth/data/repositories/prefs_session_store.dart';
 import 'package:bolui/features/auth/domain/repositories/auth_gateway.dart';
 import 'package:bolui/features/auth/presentation/screens/account_screen.dart';
-import 'package:bolui/features/auth/presentation/screens/auth_flow_screen.dart';
 import 'package:bolui/features/sync/presentation/screens/sync_screens.dart';
 
 import '../../support/fake_auth.dart';
@@ -37,7 +37,7 @@ void main() {
       routes: [
         GoRoute(path: '/', builder: (_, _) => const Text('start')),
         GoRoute(path: Routes.me, builder: (_, _) => const Text('me')),
-        GoRoute(path: Routes.signIn, builder: (_, _) => const AuthFlowScreen()),
+        authFlowRoute(),
         GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),
         GoRoute(path: Routes.sync, builder: (_, _) => const SyncStatusScreen()),
         GoRoute(
@@ -148,6 +148,28 @@ void main() {
     expect(find.byKey(const Key('profile-username')), findsNothing);
     expect(find.byKey(const Key('consent-agree')), findsNothing);
     expect(find.byKey(const Key('account-display-name')), findsOneWidget);
+  });
+
+  appTest('closing the setup half-way ends it; Sign in starts at the email', (
+    tester,
+    app,
+  ) async {
+    final router = await pumpFlow(tester, app);
+    await openSignIn(tester, router);
+    await signInWithEmail(tester);
+    await tester.tap(find.byKey(const Key('consent-agree')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile-username')), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('start'), findsOneWidget);
+    expect(gateway.signOuts, 1);
+
+    await openSignIn(tester, router);
+    expect(find.byKey(const Key('profile-username')), findsNothing);
+    expect(find.byKey(const Key('sign-in-email')), findsOneWidget);
+    expect(hooks.events, isEmpty);
   });
 
   appTest('BR-PRV-01 "Not now" on the upload notice stays signed out', (

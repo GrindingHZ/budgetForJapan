@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/providers/session_controller.dart';
 import '../../features/auth/presentation/screens/account_screen.dart';
 import '../../features/auth/presentation/screens/auth_flow_screen.dart';
 import '../../features/budget/presentation/screens/plan_screen.dart';
@@ -75,8 +76,22 @@ final List<RouteBase> _settingsPlaceholders = [
   ),
 ];
 
+/// The account flow. Leaving it before the end (close, back) ends the
+/// half-done sign-in, so the next Sign in starts at the email.
+GoRoute authFlowRoute() => GoRoute(
+  path: Routes.signIn,
+  builder: (_, _) => const AuthFlowScreen(),
+  onExit: (context, _) {
+    ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(sessionControllerProvider.notifier).abandonSignIn().ignore();
+    return true;
+  },
+);
+
 final List<RouteBase> _fullScreen = [
-  GoRoute(path: Routes.signIn, builder: (_, _) => const AuthFlowScreen()),
+  authFlowRoute(),
   GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
   GoRoute(
     path: Routes.checkPayments,

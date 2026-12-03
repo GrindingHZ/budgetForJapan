@@ -16,11 +16,14 @@ abstract interface class ClerkClient {
   Future<String> sessionToken({bool forceRefresh = false});
 
   /// Sign in (or sign up when the email is new) and send the email code.
+  /// Each call starts over: a session or attempt an earlier, abandoned flow
+  /// left on the client is dropped first.
   Future<void> startEmailCode(String email);
 
   /// Check the email code. Throws [ClerkCallError].
   Future<void> attemptEmailCode(String code);
 
+  /// Ends the session on the server and clears the client's sign-in state.
   Future<void> signOut();
 }
 
@@ -84,9 +87,33 @@ class SdkClerkClient implements ClerkClient {
     return (await _a.sessionToken()).jwt;
   });
 
+  /// Ends the Clerk session on the server while the client token is still
+  /// held (the SDK's signOut drops the token before its DELETE /client, so
+  /// the session would stay alive there), then drops the local client.
+  Future<void> _endSession() async {
+    final session = _a.session;
+    if (session != null) {
+      try {
+        await _a.signOutOf(session);
+      } on clerk.ClerkError {
+        // Gone already; the local sign-out below still runs.
+      }
+    }
+    await _a.signOut();
+  }
+
+  /// Each code request starts on a clean client: no session of an abandoned
+  /// sign-up and no sign-in or sign-up object of an earlier attempt, which
+  /// the SDK would otherwise reuse for the new email.
+  Future<void> _startOver() async {
+    _signingUp = false;
+    if (_a.isSignedIn) await _endSession();
+    if (_a.signIn != null || _a.signUp != null) await _a.resetClient();
+  }
+
   @override
   Future<void> startEmailCode(String email) => _call(() async {
-    _signingUp = false;
+    await _startOver();
     try {
       await _a.attemptSignIn(
         strategy: clerk.Strategy.emailCode,
@@ -126,6 +153,7 @@ class SdkClerkClient implements ClerkClient {
 
   @override
   Future<void> signOut() => _call(() async {
-    if (_auth != null) await _a.signOut();
+    _signingUp = false;
+    if (_auth != null) await _endSession();
   });
 }

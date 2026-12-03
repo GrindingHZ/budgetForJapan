@@ -174,6 +174,22 @@ void main() {
       expect(clerk.signedOut, isTrue);
       expect(await g.sessionToken(), isNull);
     });
+
+    test(
+      'a new code request drops the session of an abandoned setup',
+      () async {
+        final clerk = FakeClerk();
+        final g = ClerkAuthGateway(publishableKey: 'pk_test_x', client: clerk);
+        await g.sendEmailCode('new@example.com');
+        await g.verifyEmailCode('424242');
+        expect(g.current, isNotNull);
+
+        await g.sendEmailCode('other@example.com');
+        expect(clerk.sentTo, 'other@example.com');
+        expect(g.current, isNull);
+        expect(await g.sessionToken(), isNull);
+      },
+    );
   });
 
   test('SessionAuthGateway restores only a sign-in it recorded', () async {
