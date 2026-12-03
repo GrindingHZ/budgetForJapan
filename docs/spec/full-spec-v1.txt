@@ -272,7 +272,7 @@ ADR 0022 cut the list from 17 to 9 and merged the retired ids: housing, health �
 BR-CAT-01  A category is for Spent or for Received, never both. The card’s category list shows only categories of the card’s type.
 BR-CAT-02  Every Spent category is in exactly one bucket. The user can move any Spent category to another bucket. The change applies to all months, past ones included, because the bucket belongs to the category.
 BR-CAT-03  Every Received category has Counts as income on or off. Refunds starts off, so getting money back is not counted as earning it.
-BR-CAT-04  The user can add a category: name (1–30 characters, unique per type, ignoring case), type, bucket (Spent) or counts-as-income (Received), and optionally “Works like…” one default category. That link gives the new category a canonical id, which is used for the crowd directory, AI guesses and leaderboard category tabs. Without the link, the category is personal: it counts in Total and in its bucket only.
+BR-CAT-04  The user can add a category: name (1–30 characters, unique per type, ignoring case), type, bucket (Spent) or counts-as-income (Received), and optionally “Works like…” one default category. That link gives the new category a canonical id, which is used for the crowd directory, AI categories and leaderboard category tabs. Without the link, the category is personal: it counts in Total and in its bucket only.
 BR-CAT-05  The user can rename any category and archive a custom one. Archived categories keep their past payments but are not offered for new ones. Default categories cannot be deleted, only renamed.
 BR-CAT-06  Changing a saved payment’s category asks: “Also change the past N payments to <counterparty>?” with Change all and Only this one, and Undo (Koban applyToPast). N counts the same counterparty key and type.
 5.2 Where a suggestion comes from
@@ -290,13 +290,13 @@ Personal category memory (5.3)
 Yes, at ≥ 70%
 Chosen, or “You usually pick” chips
 3
+AI reading of the card (5.6), any counterparty
+Yes, at confidence ≥ 0.5
+Chosen with “Suggested by AI”, or a chip after memory’s; never makes the card sure (BR-CHK-05)
+4
 Crowd directory, businesses only (5.5)
 Yes, at ≥ 70%
 Chosen with “Most people pick”, or chips
-4
-AI guess, businesses only (5.6)
-Never
-One chip labelled “Suggested”
 5
 Nothing
 –
@@ -325,18 +325,30 @@ BR-KEY-02  Each payment gets a counterparty class. The first check that applies 
 	•	A business word in the raw name (Appendix A list: SDN BHD, ENTERPRISE, RESTORAN, MART, CAFE, KEDAI, PHARMACY, …) → business.
 	•	A personal-name marker (BIN, BINTI, BTE, A/L, A/P) → person.
 	•	Otherwise unknown.
-BR-KEY-03  Only business counterparties leave the phone for the crowd directory and AI. Person and unknown counterparties are never sent to those features. (Synced payments still hold every name on the server; see section 10.)
+BR-KEY-03  Only business counterparty keys leave the phone for the crowd directory. Person and unknown counterparties are never sent to it. The AI reading (5.6) is separate: it sends whole notifications captured while signed in, with the holder’s own names masked (BR-AIX-02), whatever the class. (Synced payments still hold every name on the server; see section 10.)
 5.5 Crowd directory
 BR-CRD-01  For each business counterparty key and type, each signed-in user has one vote: the canonical id of the category they used most for it in their saved payments (ties: most recent). Custom categories without a canonical id give no vote. Own transfers give no vote.
 BR-CRD-02  The directory entry for a key counts votes from distinct users. If there are at least 5 voters and the top canonical category has ≥ 70% of the votes, it is picked for users with no personal pick, and the card shows “Most people pick this”. Categories with ≥ 30% become chips.
 BR-CRD-03  The directory stores counts per key and category only, never which user voted. Users are counted through a one-way keyed hash of their id, so a user’s vote can be changed or removed without storing who they are.
 BR-CRD-04  A user’s picked category from the crowd maps to the user’s own category with that canonical id. If the user renamed it, the user’s name shows. If they have no category with that canonical id, the crowd result is ignored.
-5.6 AI category guess
-BR-AIG-01  The AI guess runs only for a business counterparty when personal memory picked nothing and the crowd directory picked nothing. The user must be signed in and online.
-BR-AIG-02  Only the cleaned counterparty name and Spent/Received are sent. Never the raw notification text, the amount, the time, the user’s id or any person’s name.
-BR-AIG-03  AI answers with one canonical category id and a confidence from 0 to 1. A confidence below 0.5, an id that is not a default category of the card’s type, or no answer at all gives no chip.
-BR-AIG-04  The AI guess is always a chip, never picked, labelled “Suggested”. Saving the card with that chip teaches personal memory like any other choice.
-BR-AIG-05  AI answers are cached on the server per counterparty key and type for 30 days. All users share the cache, because it holds no personal data. A cached answer costs nothing.
+5.6 AI reading of a notification (ADR 0024)
+One AI call reads the whole captured notification: payment or not, direction, amount, the other side and its kind, and a category. The regex rules (BR-CAP) and the classifier (BR-KEY-02) still read every notification first, offline, and stay the answer whenever the AI has none.
+BR-AIX-01  Only notifications captured while the user is signed in are read; a card captured signed out is never sent. Sending needs the user signed in with consent (BR-ACC-01) and online. Waiting cards from before this feature are never sent.
+BR-AIX-02  Before a notification leaves the phone, every occurrence of the holder’s own names (each My accounts label and the profile’s name, as written, reversed, and last name first; whole words, any case, any spacing) is replaced by [ME]. What is sent: the masked text and title, the app’s package and the post time. Never the user id, other payments or anything the user typed. The server passes it to Anthropic (Claude Haiku) and stores and logs none of it: only counts, timing and outcome.
+BR-AIX-03  The answer per notification: isPayment, type (spent|received|null), amount in sen, currency, counterparty, counterpartyKind (business|person|own_account|unknown), categoryId (a default canonical id of that type, or null) and a confidence from 0 to 1. The holder’s side is never the counterparty; both sides the holder → own_account. The server drops answers for ids it was not sent, a counterparty containing [ME], and any category that is not a default of the answer’s type.
+BR-AIX-04  No answer (signed out, offline, server 503 AI_UNAVAILABLE, a timeout, a refusal, an id missing from the answer): the card stays exactly as the regex rules, the classifier and the crowd lookup made it. A failed try is retried by a later run after 1, 5, 15 and 60 minutes, at most 5 tries in all.
+BR-AIX-05  How a reading changes a card the user has not edited yet (an edited card only stores the reading):
+	•	Amount: the regex amount stays. When the AI read a different amount the card shows “AI read RM X”. A card with amount 0 takes the AI amount.
+	•	Type, counterparty name and kind: the AI’s, when it is a payment and its confidence is at least 0.5; otherwise the regex’s. The user’s own shop/person setting for the key still wins (BR-KEY-02). A counterparty containing [ME] is ignored. The dedup key stays as captured.
+	•	own_account, or a counterparty in My accounts, makes the card an own transfer (BR-OWN-01).
+	•	Category: see BR-AIG-01..04.
+	•	isPayment false with confidence ≥ 0.8: the card shows “Might not be a payment”. It is never dropped by itself.
+BR-AIX-06  Timing: right after the capture engine stores a card (it stays offline, TR-CAP-02) it enqueues a one-off workmanager task with a network constraint (expedited from Android 12). The task opens the database, restores the session like the background sync and sends every card that has no reading yet, at most 20 per request. The app runs the same step on start, on resume and at sign-in; with nothing due it is one query.
+BR-AIG-01  The AI category comes from the card’s own reading (BR-AIX-03), for any counterparty class.
+BR-AIG-02  What is sent is defined in BR-AIX-02. Nothing is sent for category guessing alone.
+BR-AIG-03  A confidence below 0.5, an id that is not a default category of the card’s type, a reading that is not a payment, or no answer gives no AI category.
+BR-AIG-04  The AI category ranks below personal memory and above the crowd: when memory picks nothing, it is picked with the caption “Suggested by AI”; otherwise it is the first chip after memory’s. It never saves by itself: an AI pick alone does not make a card sure, so Save all needs another source (BR-CHK-05). Saving the card with it teaches personal memory like any other choice.
+BR-AIG-05  Removed (ADR 0024): there is no shared server cache of guesses per shop.
 6. Income vs spending: the 50/30/20 plan
 BR-BUD-01  The plan period is the calendar month in MYT. A payment belongs to the month of its payment time.
 BR-BUD-02  Counted payments are saved, not deleted, and not own transfers. Waiting payments never count.
@@ -462,9 +474,9 @@ BR-INS-04  The server checks every rule in BR-INS-03 in code (TR-AI-12). On fail
 BR-INS-05  The insight screen shows the summary first, then every fact as its own line, so the facts stand without the AI text. A label says “Summary written by AI from the facts below.”
 BR-INS-06  An insight is made once per month and stored. If the user edits payments of that month later, the facts on screen are recalculated live, and the stored summary shows “Written before later changes” when any fact changed.
 10. Privacy and data
-BR-PRV-01  At first sign-in the app explains, on one screen, what is uploaded: saved payments including the bank notification text, categories and settings. It must get an explicit I agree before the first sync. Without it the user stays signed out.
-BR-PRV-02  Waiting (unchecked) payments, the notification log and dropped notifications stay on the phone and are never uploaded.
-BR-PRV-03  Raw notification text is visible only to its owner. It is never in a post, push, AI request, insight, crowd vote, log line or analytics event.
+BR-PRV-01  At first sign-in the app explains, on one screen, what is uploaded: saved payments including the bank notification text, categories and settings, and that each new payment notification is read by AI with the holder’s names hidden (BR-AIX-02). It must get an explicit I agree before the first sync. Without it the user stays signed out.
+BR-PRV-02  Waiting (unchecked) payments, the notification log and dropped notifications stay on the phone and are never uploaded. The one exception is the AI reading of BR-AIX: the masked text of a new payment notification is sent to be read, and is not kept.
+BR-PRV-03  Raw notification text is visible only to its owner. It is never in a post, push, insight, crowd vote, log line or analytics event. The AI reading request (BR-AIX-02) carries it with the holder’s names masked; the server logs neither it nor the answer.
 BR-PRV-04  Other users see only: display name, username, posts they are in the audience of, reactions on those posts, and group leaderboard totals.
 BR-PRV-05  Data is encrypted in transit (TLS 1.2+) and at rest (RDS and S3 encryption). Photos are private in S3 and served through links that expire.
 BR-PRV-06  The app follows Malaysia’s Personal Data Protection Act: the consent in BR-PRV-01, deletion in BR-ACC-08, and a Privacy notice reachable from Settings.
@@ -648,8 +660,8 @@ payments
 id, amount, currency, type (spent|received), ownTransfer, counterpartyName, counterpartyKey, counterpartyClass, categoryId?, note?, paidAt, source (notification|manual), sourcePackage?, rawNotificationText?, notificationKey?, dedupKey, captureFormat (known|unknown), edited, hiddenFromLeaderboards, createdAt, updatedAt, deletedAt?, syncState (dirty|synced)
 Saved payments (Koban expenses). Unique index on dedupKey; index (counterpartyKey, type, paidAt).
 pending_payments
-Koban columns + counterpartyKey, counterpartyClass, ownTransfer, categoryId?, directionUnclear
-Waiting payments. Never synced.
+Koban columns + counterpartyKey, counterpartyClass, ownTransfer, categoryId?, directionUnclear, notificationTitle?, aiStatus (pending|done|failed|skipped), aiAttempts, aiNextAttemptAt, aiIsPayment?, aiType?, aiAmountSen?, aiCurrency?, aiCounterparty?, aiCounterpartyKind?, aiCategoryId?, aiConfidence?
+Waiting payments. Never synced. The ai* columns hold the AI reading (BR-AIX, schema version 3).
 dropped_notifications
 dedupKey PK, notificationKey?, droppedAt
 30-day drop memory (Koban).
@@ -666,7 +678,7 @@ counterparty_overrides
 counterpartyKey PK, class, updatedAt, syncState
 User’s shop/person setting.
 suggestion_cache
-counterpartyKey, type, crowdJson?, aiCategoryId?, aiConfidence?, fetchedAt
+counterpartyKey, type, crowdJson?, fetchedAt
 PK (key, type). Expires after 7 days.
 suggestion_lookup_queue
 counterpartyKey, type, enqueuedAt
@@ -679,7 +691,7 @@ key PK, value
 pullCursor, lastPushAt, lastPullAt, deviceId.
 
 12.5 Suggestion engine
-TR-SUG-01  SuggestionEngine.suggest(input) → Suggestion is a pure function. Input: the card type, the memory rows, the crowd result (or null), the AI result (or null), the user’s categories and the most-used list. Output: pickedCategoryId?, pickedSource (card|memory|crowd|none), chips: [{categoryId, source (memory|crowd|ai|recent), share?}].
+TR-SUG-01  SuggestionEngine.suggest(input) → Suggestion is a pure function. Input: the card type, the memory rows, the card’s AI category (or null), the crowd result (or null), the user’s categories and the most-used list. Output: pickedCategoryId?, pickedSource (card|memory|ai|crowd|none), chips: [{categoryId, source (memory|ai|crowd|recent|rule), share?}].
 TR-SUG-02  Memory rows come from one indexed query in the UI isolate when the card list builds:
 SELECT categoryId, COUNT(*) AS n, MAX(paidAt) AS lastAt
 FROM payments
@@ -803,8 +815,9 @@ src/
     sync/            push/pull controller + SyncService (payments, categories, plan, my accounts, overrides)
     payments/        Payment entity + repository (used by sync, posts, leaderboard, insights)
     categories/      defaults (canonical taxonomy), category entity
-    suggestions/     lookup controller, CrowdDirectoryService, AiCategoryService
-    ai/              CategoryGuesser + InsightWriter interfaces, Anthropic + Fake implementations
+    suggestions/     lookup controller, CrowdDirectoryService
+    capture/         POST /v1/capture/extract (AI reading of masked notifications, BR-AIX)
+    ai/              CaptureExtractor + InsightWriter interfaces, Anthropic implementations, fake insight writer
     friends/         requests, friendships, blocks, friend codes
     groups/          groups, members, join requests, codes
     posts/           posts, audiences, feed, reactions
@@ -884,8 +897,11 @@ GET /v1/sync/pull?since&limit
 Pull changes (≤ 500)
 
 POST /v1/suggestions/lookup
-Crowd + AI for ≤ 50 business keys
-BR-CRD, BR-AIG
+Crowd answers for ≤ 50 business keys
+BR-CRD
+POST /v1/capture/extract
+AI reading of ≤ 20 masked notifications; 503 AI_UNAVAILABLE without an answer; 30 per minute
+BR-AIX, TR-AI-14
 GET /v1/users/search?username=
 Exact username search
 Hides blockers
@@ -994,9 +1010,6 @@ PK (voter_hash, counterparty_key, type)
 crowd_directory
 counterparty_key, type, canonical_id, votes
 PK (key, type, canonical_id). Updated in the same transaction as crowd_votes.
-ai_category_cache
-counterparty_key, type, canonical_id, confidence, model, created_at
-PK (key, type); 30-day expiry
 friend_requests
 id, from_user_id, to_user_id, status (pending|accepted|declined|cancelled|expired), created_at, decided_at
 unique pending pair
@@ -1081,7 +1094,7 @@ insights-monthly
 Build facts for every user with a counted payment last month; send AI requests as one Message Batch; validate; store; push “summary ready”.
 cleanup-daily
 Every day, 03:00
-Expire join requests (7 d) and friend requests (30 d); purge tombstones older than 90 days; purge ai_category_cache older than 30 days.
+Expire join requests (7 d) and friend requests (30 d); purge tombstones older than 90 days.
 account-deletion
 Every 15 min
 Process users with status deleting (BR-ACC-08), including S3 objects and the Clerk user.
@@ -1104,9 +1117,9 @@ S3_ENDPOINT, S3_PUBLIC_ENDPOINT, S3_FORCE_PATH_STYLE
 LocalStack only: internal endpoint, endpoint used in URLs given to the phone (TR-NET-04)
 APP_ENV, MIN_APP_VERSION
 Environment name checked against X-App-Env; oldest app version allowed (TR-NET-08)
-ANTHROPIC_API_KEY, AI_PROVIDER (anthropic|fake)
+ANTHROPIC_API_KEY (empty: capture extract answers 503, insights use the fake writer)
 AI
-AI_GUESS_MODEL (= claude-haiku-5-5), AI_INSIGHT_MODEL (= claude-opus-5-5)
+AI_EXTRACT_MODEL (= claude-haiku-5-5), AI_INSIGHT_MODEL (= claude-opus-5-5)
 Models
 CROWD_HASH_SECRET
 HMAC key for voter hashes
@@ -1115,29 +1128,24 @@ Push
 
 13.12 Security and logging
 TR-SEC-01  Every endpoint except /health and the Clerk webhook needs a valid token. Every query on user data filters by the caller’s id; a record the caller may not see returns 404, never 403, so ids cannot be probed.
-TR-SEC-02  General rate limit: 120 requests per minute per user (@nestjs/throttler), sync push 30 per minute. Body limit 1 MB, sync push 5 MB. helmet headers. CORS off; see 12.8 for why it does not apply to the app.
+TR-SEC-02  General rate limit: 120 requests per minute per user (@nestjs/throttler), sync push and capture extract 30 per minute. Body limit 1 MB, sync push 5 MB. helmet headers. CORS off; see 12.8 for why it does not apply to the app.
 TR-SEC-03  Logs are JSON (pino) with request id, user id, route, status and duration. Request and response bodies are never logged. Fields named rawNotificationText, caption, email and token are redacted by the logger config.
 14. AI integration
-TR-AI-01  The ai module exposes two interfaces: CategoryGuesser.guess(items) → results and InsightWriter.write(facts) → {summary, factIdsUsed}. AnthropicCategoryGuesser and AnthropicInsightWriter use @anthropic-ai/sdk. FakeCategoryGuesser and FakeInsightWriter return fixed answers from a table, for local runs and tests (AI_PROVIDER=fake). No other module imports the SDK.
+TR-AI-01  The ai module exposes two interfaces: CaptureExtractor.extract(items) → results and InsightWriter.write(facts) → {summary, factIdsUsed}. AnthropicCaptureExtractor and AnthropicInsightWriter use @anthropic-ai/sdk. Without ANTHROPIC_API_KEY there is no extractor (the endpoint answers 503 AI_UNAVAILABLE) and FakeInsightWriter writes summaries from a table. No other module imports the SDK.
 TR-AI-02  Requests never include temperature, top_p or top_k; the current API version rejects them. Responses are read through structured outputs (client.messages.parse with output_config.format = zodOutputFormat(schema)), and parsed_output is checked for null.
 TR-AI-03  Every response is checked for stop_reason === "refusal" before its content is read. A refusal counts as “no answer”.
 TR-AI-04  The SDK client is made once (new Anthropic() reading ANTHROPIC_API_KEY), with maxRetries: 2. Errors are caught most-specific first (rate limit, then API status, then connection), and each maps to “no answer”. AI failure never fails the user’s request.
 TR-AI-05  Logs per call: model, purpose, input and output token counts, duration, outcome. Never the prompt or the answer text in production.
-14.1 Category guess (Claude Haiku)
-TR-AI-06  Model claude-haiku-5-5 (AI_GUESS_MODEL). output_config.effort = "low" (classification). max_tokens = 2048. Request timeout 8 s.
-TR-AI-07  One request per lookup call, with up to 50 not-cached business keys of one type. Schema: { results: [ { key: string, categoryId: enum(default canonical ids of that type), confidence: number } ] }. The prompt is in Appendix B.1.
-TR-AI-08  Code checks every result: key must be one of the keys sent (others dropped); confidence must be between 0 and 1; below 0.5 → no chip. Valid results go into ai_category_cache. Keys missing from the answer get no chip and are not cached, so they are asked again next time.
-const Guess = z.object({ results: z.array(z.object({
-  key: z.string(), categoryId: z.enum(SPENT_CANONICAL_IDS), confidence: z.number() })) });
- 
+14.1 Notification reading (Claude Haiku)
+TR-AI-14  Model claude-haiku-5-5 (AI_EXTRACT_MODEL). output_config.effort = "low", no thinking parameter, max_tokens = 4096, request timeout 25 s including the SDK’s retries. One request per POST /v1/capture/extract call, with up to 20 notifications. Schema: { results: [ one of {type: "spent", categoryId: enum(Spent default ids) | null} | {type: "received", categoryId: enum(Received default ids) | null} | {type: null, categoryId: null}, each with id, isPayment, amountSen (integer | null), currency, counterparty, counterpartyKind (enum), confidence ] }. The prompt is in Appendix B.1; the category descriptions live in one place (prompts.ts). Code then applies BR-AIX-03. Measured in Dec 2026: one notification p50 1.4 s (max 1.7 s); 5 in one call p50 2.1 s (max 2.6 s).
 const res = await client.messages.parse({
-  model: cfg.aiGuessModel,                // claude-haiku-5-5
-  max_tokens: 2048,
-  output_config: { effort: 'low', format: zodOutputFormat(Guess) },
-  system: GUESS_SYSTEM_PROMPT,             // Appendix B.1
-  messages: [{ role: 'user', content: JSON.stringify({ type: 'spent', shops: keys }) }],
-}, { timeout: 8_000 });
-if (res.stop_reason === 'refusal' || !res.parsed_output) return [];
+  model: cfg.ai.extractModel,              // claude-haiku-5-5
+  max_tokens: 4096,
+  output_config: { effort: 'low', format: zodOutputFormat(extractSchema()) },
+  system: EXTRACT_SYSTEM_PROMPT,           // Appendix B.1
+  messages: [{ role: 'user', content: JSON.stringify({ notifications }) }],
+}, { timeout: 25_000, signal: AbortSignal.timeout(25_000) });
+if (res.stop_reason === 'refusal' || !res.parsed_output) return null;   // → 503 AI_UNAVAILABLE
 
 14.2 Insight summary (Claude Opus)
 TR-AI-09  Model claude-opus-5-5 (AI_INSIGHT_MODEL), output_config.effort = "medium", max_tokens = 16000. Schema: { summary: string, factIdsUsed: string[] }. Prompt in Appendix B.2.
@@ -2260,12 +2268,18 @@ BR-SUG-02
 Crowd minimum voters
 5
 BR-CRD-02
-AI minimum confidence for a chip
+AI minimum confidence (category, type, counterparty)
 0.5
-BR-AIG-03
-AI cache / local suggestion cache
-30 days / 7 days
-BR-AIG-05, TR-SUG-03
+BR-AIG-03, BR-AIX-05
+“Might not be a payment” from
+0.8
+BR-AIX-05
+AI reading: batch / tries / waits
+20 / 5 / 1, 5, 15, 60 min
+BR-AIX-04, TR-AI-14
+Local suggestion cache
+7 days
+TR-SUG-03
 Lookup batch size
 50
 TR-SUG-03
@@ -2324,25 +2338,18 @@ TR-SEC-02
 Business words (BR-KEY-02, whole words, any case): SDN BHD, SDN. BHD., S/B, BHD, BERHAD, PLT, ENTERPRISE, ENT, TRADING, RESOURCES, HOLDINGS, RESTORAN, RESTAURANT, CAFE, CAFÉ, KOPITIAM, BAKERY, MART, MINIMARKET, SUPERMARKET, HYPERMARKET, STORE, SHOP, KEDAI, PHARMACY, FARMASI, CLINIC, KLINIK, HOSPITAL, HOTEL, STATION, PETRONAS, SHELL, PETRON, CALTEX, BHPETROL, GRAB, FOODPANDA, SHOPEE, LAZADA, TNB, UNIFI, MAXIS, CELCOMDIGI, U MOBILE, ASTRO.
 Personal-name markers: BIN, BINTI, BTE, BT, A/L, A/P, ANAK.
 Appendix B – AI prompts
-B.1 Category guess (system prompt)
-You classify Malaysian shop names into budget categories for a money app.
-For each shop in the input, choose the one most likely category id from the allowed list,
-and give a confidence from 0 to 1 that a typical customer paying this shop is paying for
-that category. A name in Malay, Chinese, Korean, Japanese or another language often names
-a dish or a food word (for example nasi, mee, kopi, dim sum, dosirak, ramen, sushi); such a
-shop is a food shop. Give 0.3 or less when the name does not say what the shop sells, for
-example a holding company name. Use only the name. Return every key exactly as given, once.
- 
-Allowed categories (Spent):
+B.1 Notification reading (system prompt)
+The prompt is EXTRACT_SYSTEM_PROMPT in services/api/src/modules/ai/prompts.ts. In short: Malaysian payment notifications (Maybank/MAE, Touch 'n Go eWallet, Grab, Google Wallet, others) shown on the holder’s own phone; “[ME]” is the holder; isPayment only when money moved; in “received from X for Y”, “paid to X” or “transfer to X” X is the counterparty and the holder’s side never is; both sides the holder → own_account; amounts in sen; then the Spent and Received category lists:
 food: restaurants of any cuisine, cafes, kopitiams, hawker stalls, food courts, bakeries, food delivery
 groceries: supermarkets, hypermarkets, convenience stores, mini marts, wet markets
 transport: e-hailing rides, fuel, tolls, parking, public transport, car service
 bills: electricity, water, internet, mobile plans, insurance, rent, maintenance fees, clinics, pharmacies, hospitals, dental
 shopping: retail, marketplaces, clothes, electronics, beauty, cinemas, streaming, games, events, sports, travel
 savings: savings and investment products, unit trusts, brokers
-other: anything else
-
-The Received prompt is the same with the Received categories and their descriptions (income: salary and wages, freelance and gig work, side business sales, gifts, ang pow, duit raya; refund: refunds, reversals and cashback from shops and services, money paid back). The user message is JSON: {"type":"spent","shops":["jaya grocer","zus coffee"]}.
+other: anything else, including money sent to a person for no stated reason
+income: salary and wages, freelance and gig work, side business sales, gifts, ang pow, duit raya, money from family or friends
+refund: refunds, reversals and cashback from shops and services, money paid back
+The user message is JSON: {"notifications":[{"id":"…","app":"my.com.tngdigital.ewallet","title":null,"text":"RM 0.10 received from TANING MARIO for [ME]","postedAt":"2026-12-03T04:12:00.000Z"}]}.
 B.2 Insight summary (system prompt)
 You write a short monthly money summary for one person, using only the facts given.
 Rules:
