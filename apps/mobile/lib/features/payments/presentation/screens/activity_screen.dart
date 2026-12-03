@@ -1,5 +1,8 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
@@ -11,18 +14,22 @@ import '../../../../core/utils/money.dart';
 import '../../../../core/utils/periods.dart';
 import '../../../../core/widgets/category_widgets.dart';
 import '../../../../core/widgets/payment_row.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../../categories/domain/entities/category.dart';
+import '../../domain/entities/payment.dart';
 import '../../domain/usecases/filter_payments.dart';
 import '../providers/activity_controller.dart';
+import '../widgets/filter_pill.dart';
 
-/// Activity (spec 10.1): month or all payments, search, category filter.
+/// Activity (spec 10.1): month or all payments, search, category filter,
+/// grouped by day.
 class ActivityScreen extends ConsumerWidget {
   const ActivityScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final state = ref.watch(activityControllerProvider);
     final controller = ref.read(activityControllerProvider.notifier);
     final shown = ref.watch(activityShownProvider);
@@ -32,147 +39,275 @@ class ActivityScreen extends ConsumerWidget {
     final now = ref.watch(clockProvider).now();
     final canNext = MonthNav.next(state.month, state.currentMonth) != null;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l.activityTitle)),
-      floatingActionButton: FloatingActionButton(
-        key: const Key('activity-add'),
-        tooltip: l.addPayment,
-        onPressed: () => context.pushOnce(Routes.addPayment),
-        child: const Icon(Icons.add),
+    final controls = <Widget>[
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.gutter - AppSpace.s4,
+          AppSpace.s16,
+          AppSpace.gutter,
+          0,
+        ),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: SegmentedTabs<bool>(
+            key: const Key('activity-scope'),
+            segments: {false: l.activityMonth, true: l.activityAll},
+            selected: state.allTime,
+            onChanged: controller.setAllTime,
+          ),
+        ),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: BoLuiSpace.m),
-            child: Row(
-              children: [
-                SegmentedButton<bool>(
-                  key: const Key('activity-scope'),
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(value: false, label: Text(l.activityMonth)),
-                    ButtonSegment(value: true, label: Text(l.activityAll)),
-                  ],
-                  selected: {state.allTime},
-                  onSelectionChanged: (s) => controller.setAllTime(s.first),
+      SizedBox(
+        height: AppSize.controlCompact + AppSpace.s24,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.gutter,
+            vertical: AppSpace.s12,
+          ),
+          children: [
+            FilterPill(
+              label: l.allCategoriesLabel,
+              selected:
+                  state.filter.categoryId == null &&
+                  !state.filter.uncategorized,
+              onTap: () => controller.setCategory(null),
+            ),
+            for (final cat in categories)
+              if (!cat.archived)
+                FilterPill(
+                  key: Key('filter-${cat.id}'),
+                  label: cat.name,
+                  leading: CategoryDot(category: cat),
+                  selected: state.filter.categoryId == cat.id,
+                  onTap: () => controller.setCategory(cat.id),
                 ),
-                if (!state.allTime) ...[
-                  const Spacer(),
-                  IconButton(
-                    key: const Key('month-prev'),
-                    icon: const Icon(Icons.chevron_left),
-                    onPressed: controller.previousMonth,
+            FilterPill(
+              key: const Key('filter-uncategorized'),
+              label: l.uncategorized,
+              leading: const CategoryDot(),
+              selected: state.filter.uncategorized,
+              onTap: () => controller.setCategory(null, uncategorized: true),
+            ),
+          ],
+        ),
+      ),
+      if (!state.allTime)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
+          child: Row(
+            children: [
+              IconButton(
+                key: const Key('month-prev'),
+                tooltip: l.activityPreviousMonth,
+                icon: const Icon(PhosphorIconsRegular.caretLeft),
+                onPressed: controller.previousMonth,
+              ),
+              Expanded(
+                child: Text(
+                  MonthNav.label(state.month),
+                  textAlign: TextAlign.center,
+                  style: AppText.headline.copyWith(color: c.fg),
+                ),
+              ),
+              IconButton(
+                key: const Key('month-next'),
+                tooltip: l.activityNextMonth,
+                icon: const Icon(PhosphorIconsRegular.caretRight),
+                onPressed: canNext ? controller.nextMonth : null,
+              ),
+            ],
+          ),
+        ),
+    ];
+
+    final body = shown.when<List<Widget>>(
+      loading: () => const [
+        SkeletonListCell(),
+        SkeletonListCell(),
+        SkeletonListCell(),
+      ],
+      error: (_, _) => [
+        EmptyState(
+          icon: PhosphorIconsRegular.warningCircle,
+          title: l.activityLoadFailedTitle,
+          body: l.loadFailed,
+        ),
+      ],
+      data: (payments) {
+        if (payments.isEmpty) {
+          return [
+            state.filter.isEmpty
+                ? EmptyState(
+                    icon: PhosphorIconsRegular.receipt,
+                    title: l.activityEmptyTitle,
+                    body: l.noPaymentsYet,
+                  )
+                : EmptyState(
+                    icon: PhosphorIconsRegular.magnifyingGlass,
+                    title: l.noResults,
                   ),
-                  Flexible(
-                    child: Text(
-                      MonthNav.label(state.month),
-                      style: BoLuiType.label,
-                      overflow: TextOverflow.ellipsis,
+          ];
+        }
+        final totals = totalsOf(payments);
+        return [
+          _Totals(spent: totals.spent, received: totals.received),
+          for (final (day, list) in _byDay(payments)) ...[
+            SectionHeader(
+              title: _dayLabel(l, day, now),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.gutter,
+                AppSpace.s24,
+                AppSpace.gutter,
+                AppSpace.s4,
+              ),
+            ),
+            for (final p in list)
+              PaymentRow(
+                payment: p,
+                category: byId[p.categoryId],
+                now: now,
+                timeOnly: true,
+                onTap: () => context.pushOnce(Routes.payment(p.id)),
+              ),
+          ],
+        ];
+      },
+    );
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.gutter,
+                AppSpace.s8,
+                AppSpace.s12,
+                AppSpace.s12,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l.activityTitle,
+                        style: AppText.title1.copyWith(color: c.fg),
+                      ),
                     ),
                   ),
-                  IconButton(
-                    key: const Key('month-next'),
-                    icon: const Icon(Icons.chevron_right),
-                    onPressed: canNext ? controller.nextMonth : null,
+                  CircleIconButton(
+                    key: const Key('activity-add'),
+                    icon: PhosphorIconsBold.plus,
+                    tooltip: l.addPayment,
+                    onPressed: () => context.pushOnce(Routes.addPayment),
                   ),
                 ],
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BoLuiSpace.m,
-              BoLuiSpace.s,
-              BoLuiSpace.m,
-              0,
-            ),
-            child: const _SearchField(),
-          ),
-          SizedBox(
-            height: 48,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                horizontal: BoLuiSpace.m,
-                vertical: BoLuiSpace.s,
               ),
-              children: [
-                _FilterChip(
-                  label: l.allCategoriesLabel,
-                  selected:
-                      state.filter.categoryId == null &&
-                      !state.filter.uncategorized,
-                  onTap: () => controller.setCategory(null),
-                ),
-                for (final cat in categories)
-                  if (!cat.archived)
-                    _FilterChip(
-                      key: Key('filter-${cat.id}'),
-                      label: cat.name,
-                      category: cat,
-                      selected: state.filter.categoryId == cat.id,
-                      onTap: () => controller.setCategory(cat.id),
-                    ),
-                _FilterChip(
-                  key: const Key('filter-uncategorized'),
-                  label: l.uncategorized,
-                  selected: state.filter.uncategorized,
-                  onTap: () =>
-                      controller.setCategory(null, uncategorized: true),
-                ),
-              ],
             ),
-          ),
-          Expanded(
-            child: shown.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Center(child: Text(l.loadFailed)),
-              data: (payments) {
-                if (payments.isEmpty) {
-                  return Center(
-                    child: Text(
-                      state.filter.isEmpty ? l.noPaymentsYet : l.noResults,
-                      textAlign: TextAlign.center,
-                      style: BoLuiType.body.copyWith(color: c.muted),
-                    ),
-                  );
-                }
-                final totals = totalsOf(payments);
-                return ListView(
-                  padding: const EdgeInsets.only(bottom: 96),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BoLuiSpace.m,
-                        vertical: BoLuiSpace.s,
-                      ),
-                      child: Text(
-                        '${l.spentTotal(Money.rm(totals.spent))} · '
-                        '${l.receivedTotal(Money.rm(totals.received))}',
-                        key: const Key('activity-totals'),
-                        style: BoLuiType.label.copyWith(color: c.muted),
-                      ),
-                    ),
-                    for (final p in payments)
-                      PaymentRow(
-                        payment: p,
-                        category: byId[p.categoryId],
-                        now: now,
-                        onTap: () => context.pushOnce(Routes.payment(p.id)),
-                      ),
-                  ],
-                );
-              },
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+              child: _SearchField(),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: AppSpace.s32),
+                children: [...controls, ...body],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static final _dayFormat = DateFormat('EEE, d MMM', 'en_US');
+  static final _dayYearFormat = DateFormat('EEE, d MMM yyyy', 'en_US');
+
+  /// Payments (newest first) in runs of the same MYT day.
+  static List<(DateTime, List<Payment>)> _byDay(List<Payment> payments) {
+    final out = <(DateTime, List<Payment>)>[];
+    for (final p in payments) {
+      final w = Myt.wallOfMs(p.paidAt);
+      final day = DateTime.utc(w.year, w.month, w.day);
+      if (out.isNotEmpty && out.last.$1 == day) {
+        out.last.$2.add(p);
+      } else {
+        out.add((day, [p]));
+      }
+    }
+    return out;
+  }
+
+  static String _dayLabel(AppLocalizations l, DateTime day, DateTime now) {
+    final n = Myt.wall(now);
+    final today = DateTime.utc(n.year, n.month, n.day);
+    final diff = today.difference(day).inDays;
+    if (diff == 0) return l.activityToday;
+    if (diff == 1) return l.activityYesterday;
+    return (day.year == today.year ? _dayFormat : _dayYearFormat).format(day);
+  }
+}
+
+/// Spent and received of what is shown, side by side.
+class _Totals extends StatelessWidget {
+  const _Totals({required this.spent, required this.received});
+
+  final Decimal spent;
+  final Decimal received;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    Widget stat(String label, String amount, Color color) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: AppText.label2.copyWith(color: c.fgMuted)),
+          const SizedBox(height: AppSpace.s2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              amount,
+              style: AppText.money(AppText.title3).copyWith(color: color),
             ),
           ),
         ],
       ),
     );
+    return Padding(
+      key: const Key('activity-totals'),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.gutter,
+        AppSpace.s12,
+        AppSpace.gutter,
+        0,
+      ),
+      child: AppCard(
+        style: AppCardStyle.filled,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            stat(l.spent, Money.rm(spent), c.fg),
+            const SizedBox(width: AppSpace.s16),
+            stat(
+              l.received,
+              Money.signed(received, received: true),
+              c.fgPositive,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
-/// The search box. It follows the filter, so a link that resets the filter
-/// (Plan → Categorise) also clears the text left in the box.
+/// The grey search pill. It follows the filter, so a link that resets the
+/// filter (Plan → Categorise) also clears the text left in the box.
 class _SearchField extends ConsumerStatefulWidget {
   const _SearchField();
 
@@ -193,48 +328,57 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    final setQuery = ref.read(activityControllerProvider.notifier).setQuery;
     ref.listen(activityControllerProvider.select((s) => s.filter.query), (
       _,
       q,
     ) {
       if (_text.text != q) _text.text = q;
     });
+    const pill = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
+      borderSide: BorderSide.none,
+    );
     return TextField(
       key: const Key('activity-search'),
       controller: _text,
+      style: AppText.body.copyWith(color: c.fg),
+      textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: context.l10n.searchHint,
-        prefixIcon: const Icon(Icons.search),
+        hintStyle: AppText.body.copyWith(color: c.fgMuted),
+        filled: true,
+        fillColor: c.bgAlternate,
         isDense: true,
+        contentPadding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
+        border: pill,
+        enabledBorder: pill,
+        focusedBorder: pill,
+        prefixIcon: Icon(
+          PhosphorIconsRegular.magnifyingGlass,
+          size: AppSize.iconS + 4,
+          color: c.fgMuted,
+        ),
+        suffixIcon: ValueListenableBuilder(
+          valueListenable: _text,
+          builder: (context, v, _) => v.text.isEmpty
+              ? const SizedBox.shrink()
+              : IconButton(
+                  tooltip: context.l10n.activityClearSearch,
+                  icon: Icon(
+                    PhosphorIconsFill.xCircle,
+                    size: AppSize.iconS + 4,
+                    color: c.fgMuted,
+                  ),
+                  onPressed: () {
+                    _text.clear();
+                    setQuery('');
+                  },
+                ),
+        ),
       ),
-      onChanged: ref.read(activityControllerProvider.notifier).setQuery,
+      onChanged: setQuery,
     );
   }
-}
-
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.category,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Category? category;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(right: BoLuiSpace.s),
-    child: FilterChip(
-      avatar: category == null ? null : CategoryDot(category: category),
-      label: Text(label),
-      selected: selected,
-      showCheckmark: false,
-      onSelected: (_) => onTap(),
-    ),
-  );
 }

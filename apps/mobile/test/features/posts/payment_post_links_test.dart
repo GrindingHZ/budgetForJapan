@@ -82,7 +82,14 @@ void main() {
     await tester.pumpAndSettle();
     final share = find.byKey(const Key('detail-share'));
     await tester.ensureVisible(share);
-    expect(tester.widget<ButtonStyleButton>(share).onPressed, isNull);
+    expect(
+      tester
+          .widget<ButtonStyleButton>(
+            find.descendant(of: share, matching: find.byType(FilledButton)),
+          )
+          .onPressed,
+      isNull,
+    );
     expect(find.byKey(const Key('detail-share-own-transfer')), findsOneWidget);
   });
 }

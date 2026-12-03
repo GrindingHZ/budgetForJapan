@@ -469,14 +469,20 @@ abstract class AppLocalizations {
   /// No description provided for @allCaughtUp.
   ///
   /// In en, this message translates to:
-  /// **'All caught up'**
+  /// **'You\'re all caught up'**
   String get allCaughtUp;
 
   /// No description provided for @allCaughtUpBody.
   ///
   /// In en, this message translates to:
-  /// **'No payments to check.'**
+  /// **'New payments show up here as soon as BoLui reads them.'**
   String get allCaughtUpBody;
+
+  /// No description provided for @checkSwipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe right to save, left if it is not a payment'**
+  String get checkSwipeHint;
 
   /// No description provided for @backHome.
   ///
@@ -754,6 +760,48 @@ abstract class AppLocalizations {
   /// **'Received {amount}'**
   String receivedTotal(String amount);
 
+  /// No description provided for @activityToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get activityToday;
+
+  /// No description provided for @activityYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get activityYesterday;
+
+  /// No description provided for @activityPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get activityPreviousMonth;
+
+  /// No description provided for @activityNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get activityNextMonth;
+
+  /// No description provided for @activityClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get activityClearSearch;
+
+  /// No description provided for @activityEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet'**
+  String get activityEmptyTitle;
+
+  /// No description provided for @activityLoadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get activityLoadFailedTitle;
+
   /// No description provided for @paymentTitle.
   ///
   /// In en, this message translates to:
@@ -777,6 +825,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notification text'**
   String get rawNotification;
+
+  /// No description provided for @paymentOptionsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get paymentOptionsHeader;
 
   /// No description provided for @hideFromLeaderboards.
   ///
@@ -868,6 +922,24 @@ abstract class AppLocalizations {
   /// **'Payment added'**
   String get paymentAdded;
 
+  /// No description provided for @addPaymentToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String addPaymentToday(String time);
+
+  /// No description provided for @addPaymentCashOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash payment'**
+  String get addPaymentCashOut;
+
+  /// No description provided for @addPaymentCashIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get addPaymentCashIn;
+
   /// No description provided for @notificationLogTitle.
   ///
   /// In en, this message translates to:
@@ -879,6 +951,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No notifications yet. Notifications from your payment apps show here.'**
   String get logEmpty;
+
+  /// No description provided for @logEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged yet'**
+  String get logEmptyTitle;
 
   /// No description provided for @logFilterAll.
   ///
