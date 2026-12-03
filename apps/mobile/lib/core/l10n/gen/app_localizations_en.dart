@@ -2781,4 +2781,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeFeedTitle => 'From friends';
+
+  @override
+  String get monthPickerTitle => 'Pick a month';
+
+  @override
+  String get monthPickerHint => 'Pick another month';
 }

@@ -98,3 +98,21 @@ class CalendarMonth extends Notifier<YearMonth> {
 final calendarMonthProvider = NotifierProvider<CalendarMonth, YearMonth>(
   CalendarMonth.new,
 );
+
+/// The MYT months holding at least one saved payment, newest first, with the
+/// current month always in. The month pickers offer only these.
+final monthsWithPaymentsProvider = StreamProvider<List<YearMonth>>((ref) {
+  final current = ref.watch(calendarMonthProvider);
+  return ref.watch(paymentRepositoryProvider).watchAll().map((payments) {
+    final months = {current};
+    for (final p in payments) {
+      if (p.isDeleted) continue;
+      months.add(
+        YearMonth.ofInstant(
+          DateTime.fromMillisecondsSinceEpoch(p.paidAt, isUtc: true),
+        ),
+      );
+    }
+    return months.toList()..sort((a, b) => b.compareTo(a));
+  });
+});

@@ -40,7 +40,7 @@ void main() {
       await seedPayment(app.db, 'oct', name: 'OLD SHOP', paidAt: 1792000000000);
       await app.pump(tester, const ActivityScreen());
       await tester.pumpAndSettle();
-      expect(find.text('November 2026'), findsOneWidget);
+      expect(find.text('1 Nov – Now'), findsOneWidget);
       expect(find.text('OLD SHOP'), findsNothing);
       final totals = find.byKey(const Key('activity-totals'));
       expect(
@@ -65,7 +65,7 @@ void main() {
       expect(find.text('OLD SHOP'), findsNothing);
       await tester.tap(find.byKey(const Key('month-prev')));
       await tester.pumpAndSettle();
-      expect(find.text('October 2026'), findsOneWidget);
+      expect(find.text('October'), findsOneWidget);
       expect(find.text('OLD SHOP'), findsOneWidget);
       await tester.tap(find.byKey(const Key('month-next')));
       await tester.tap(find.text('All'));

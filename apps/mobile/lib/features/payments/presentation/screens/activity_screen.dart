@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/app_state.dart';
+import '../../../../core/widgets/month_picker.dart';
 import '../../../../core/di/providers.dart';
+import '../../../../core/utils/date_labels.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
@@ -33,6 +35,8 @@ class ActivityScreen extends ConsumerWidget {
     final l = context.l10n;
     final c = context.colors;
     final state = ref.watch(activityControllerProvider);
+    // Kept warm so the month picker opens with every month at once.
+    ref.watch(monthsWithPaymentsProvider);
     final controller = ref.read(activityControllerProvider.notifier);
     final shown = ref.watch(activityShownProvider);
     final categories =
@@ -106,12 +110,35 @@ class ActivityScreen extends ConsumerWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(
-                  state.allTime
-                      ? l.activityAllTime
-                      : MonthNav.label(state.month),
-                  style: AppText.title3.copyWith(color: c.fg),
-                ),
+                child: state.allTime
+                    ? Text(
+                        l.activityAllTime,
+                        style: AppText.title3.copyWith(color: c.fg),
+                      )
+                    : Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: MonthPickerButton(
+                          key: const Key('activity-month'),
+                          label: state.month == state.currentMonth
+                              ? l.monthToNow(DateLabels.monthStart(state.month))
+                              : DateLabels.monthName(
+                                  state.month,
+                                  now: ref.watch(clockProvider).now(),
+                                ),
+                          style: AppText.title3.copyWith(color: c.fg),
+                          onTap: () async {
+                            final months =
+                                ref.read(monthsWithPaymentsProvider).value ??
+                                [state.currentMonth];
+                            final m = await pickMonth(
+                              context,
+                              months: months,
+                              selected: state.month,
+                            );
+                            if (m != null) controller.selectMonth(m);
+                          },
+                        ),
+                      ),
               ),
             ),
             if (!state.allTime) ...[
