@@ -215,7 +215,7 @@ class _RowTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpace.s8),
-          UserAvatar(name: r.name),
+          UserAvatar(name: r.name, photoUrl: r.avatarUrl),
           const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(

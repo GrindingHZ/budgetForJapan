@@ -1,3 +1,4 @@
+import '../../../posts/domain/entities/post.dart';
 import '../../domain/entities/me.dart';
 import '../../domain/repositories/account_repository.dart';
 import '../datasources/remote/account_remote.dart';
@@ -27,6 +28,18 @@ class AccountRepositoryImpl implements AccountRepository {
   @override
   Future<UsernameAvailability> usernameAvailable(String username) =>
       _remote.usernameAvailable(username);
+
+  @override
+  Future<PhotoUploadTicket> requestAvatarUpload({
+    required String contentType,
+    required int sizeBytes,
+  }) => _remote.avatarUpload(contentType, sizeBytes);
+
+  @override
+  Future<Me> setAvatar(String photoKey) => _remote.setAvatar(photoKey);
+
+  @override
+  Future<Me> removeAvatar() => _remote.removeAvatar();
 
   @override
   Future<void> deleteAccount() => _remote.deleteMe();

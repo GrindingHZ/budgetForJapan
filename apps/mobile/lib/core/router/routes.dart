@@ -34,6 +34,9 @@ abstract final class Routes {
   static const friendsQr = '/friends/qr';
   static const friendsBlocks = '/friends/blocks';
   static String post(String id) => '/posts/$id';
+
+  /// My own posts (Me → Social → My posts).
+  static const myPosts = '/me/posts';
   static String group(String id) => '/groups/$id';
   static const insights = '/me/insights';
 

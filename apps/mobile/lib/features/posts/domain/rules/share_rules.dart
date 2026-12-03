@@ -64,4 +64,20 @@ abstract final class ShareRules {
 
   static bool fitsEdge(int width, int height) =>
       width <= photoMaxEdge && height <= photoMaxEdge;
+
+  /// A profile photo is a square of at most this many px: sharp at the
+  /// largest avatar on a 3x screen, small enough to load fast in lists.
+  static const avatarEdge = 512;
+
+  /// The centre square of a [width] x [height] photo: its left and top
+  /// offsets and its side.
+  static ({int left, int top, int side}) centreSquare(int width, int height) {
+    final side = width < height ? width : height;
+    return (left: (width - side) ~/ 2, top: (height - side) ~/ 2, side: side);
+  }
+
+  /// The side of the saved avatar for a square of [side] px: never larger
+  /// than [avatarEdge], never scaled up.
+  static int avatarSide(int side) =>
+      side < 1 ? 1 : (side > avatarEdge ? avatarEdge : side);
 }

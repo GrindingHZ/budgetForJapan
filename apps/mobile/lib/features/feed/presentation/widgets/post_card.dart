@@ -64,7 +64,7 @@ class PostCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  UserAvatar(name: p.author.name),
+                  UserAvatar(name: p.author.name, photoUrl: p.author.avatarUrl),
                   const SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: Column(

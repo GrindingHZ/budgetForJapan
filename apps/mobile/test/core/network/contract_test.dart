@@ -122,6 +122,21 @@ void main() {
     );
   });
 
+  test('profile photo DTO field names match the contract', () {
+    final set = MeDto.setAvatar('avatars/u/a.jpg');
+    expect(props(MeDto.setAvatarSchema), set.keys.toSet());
+    expect(set.keys, containsAll(required(MeDto.setAvatarSchema)));
+    expect(
+      props(MeDto.avatarUploadRequestSchema),
+      MeDto.avatarUploadRequest('image/jpeg', 1).keys.toSet(),
+    );
+    expect(
+      props(MeDto.avatarUploadSchema),
+      containsAll(MeDto.avatarUploadFields),
+    );
+    expect(MeDto.readFields, contains('avatarUrl'));
+  });
+
   test('sync DTO field names match the contract', () {
     expect(props(SyncDto.changeSchema), SyncDto.changeFields.toSet());
     expect(props(SyncDto.resultSchema), containsAll(SyncDto.resultFields));

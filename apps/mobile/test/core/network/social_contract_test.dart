@@ -64,6 +64,7 @@ void main() {
       SocialEndpoints.listBlocks,
       SocialEndpoints.listJoinRequests,
       SocialEndpoints.feed,
+      SocialEndpoints.myPosts,
       SocialEndpoints.reactors,
     ]) {
       expect(query(e), containsAll(['cursor', 'limit']), reason: '$e');

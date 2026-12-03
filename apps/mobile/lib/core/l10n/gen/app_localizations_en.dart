@@ -2787,4 +2787,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get monthPickerHint => 'Pick another month';
+
+  @override
+  String get meSocialSection => 'Social';
+
+  @override
+  String get myPostsTitle => 'My posts';
+
+  @override
+  String get myPostsRowBody => 'Payments you\'ve shared';
+
+  @override
+  String get myPostsEmptyTitle => 'Nothing shared yet';
+
+  @override
+  String get myPostsEmptyBody =>
+      'Open a payment and tap Share to post it to your friends or a group.';
+
+  @override
+  String get myPostsLoadFailed => 'Couldn\'t load your posts';
+
+  @override
+  String myPostsGroupsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups you left',
+      one: '1 group you left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String myPostsSharedWith(String audience) {
+    return 'Shared with $audience';
+  }
+
+  @override
+  String get myPostsNoReactions => 'No reactions yet';
+
+  @override
+  String get myPostsOptions => 'Post options';
+
+  @override
+  String get myPostsView => 'View post';
+
+  @override
+  String get myPostsDelete => 'Delete post';
+
+  @override
+  String get profilePhotoTitle => 'Profile photo';
+
+  @override
+  String get profilePhotoBody =>
+      'Friends and group members see it next to your name.';
+
+  @override
+  String get profilePhotoChange => 'Change profile photo';
+
+  @override
+  String get profilePhotoChoose => 'Choose photo';
+
+  @override
+  String get profilePhotoTake => 'Take photo';
+
+  @override
+  String get profilePhotoRemove => 'Remove photo';
+
+  @override
+  String get profilePhotoSaved => 'Profile photo updated';
+
+  @override
+  String get profilePhotoRemoved => 'Profile photo removed';
+
+  @override
+  String get profilePhotoUploading => 'Uploading your photo';
+
+  @override
+  String get profilePhotoUploadFailed =>
+      'The photo couldn\'t be uploaded. Try again.';
 }

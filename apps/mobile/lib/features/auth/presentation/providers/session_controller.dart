@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/providers.dart';
 import '../../../../core/di/session.dart';
+import '../../../../core/di/social.dart';
 import '../../../../core/error/failure.dart';
+import '../../../posts/domain/entities/post.dart';
 import '../../domain/entities/auth_session.dart';
 import '../../domain/entities/me.dart';
 import '../../domain/repositories/auth_gateway.dart';
@@ -284,6 +286,14 @@ class SessionController extends Notifier<SessionState> {
   Future<void> changeDisplayName(String name) => _updateMe(
     () => ref.read(accountRepositoryProvider).update(displayName: name.trim()),
   );
+
+  /// Uploads [photo] (a prepared square) and makes it my profile photo.
+  Future<void> changeProfilePhoto(PreparedPhoto photo) =>
+      _updateMe(() => ref.read(changeProfilePhotoProvider)(photo));
+
+  /// Back to initials.
+  Future<void> removeProfilePhoto() =>
+      _updateMe(() => ref.read(accountRepositoryProvider).removeAvatar());
 
   /// BR-ACC-05: at most once every 30 days (the server checks too).
   Future<void> changeUsername(String username) async {

@@ -60,6 +60,7 @@ abstract final class SocialEndpoints {
   static const getPost = ApiEndpoint('GET', '/v1/posts/{id}');
   static const deletePost = ApiEndpoint('DELETE', '/v1/posts/{id}');
   static const feed = ApiEndpoint('GET', '/v1/feed');
+  static const myPosts = ApiEndpoint('GET', '/v1/me/posts');
   static const putReaction = ApiEndpoint('PUT', '/v1/posts/{id}/reaction');
   static const deleteReaction = ApiEndpoint(
     'DELETE',
@@ -97,6 +98,7 @@ abstract final class SocialEndpoints {
     getPost,
     deletePost,
     feed,
+    myPosts,
     putReaction,
     deleteReaction,
     reactors,

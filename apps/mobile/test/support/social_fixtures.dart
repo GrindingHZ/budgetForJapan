@@ -4,10 +4,11 @@ import 'package:bolui/features/payments/domain/entities/payment_type.dart';
 import 'package:bolui/features/posts/domain/entities/post.dart';
 
 /// JSON of the contract DTOs, for remote tests.
-Map<String, Object?> userJson(String id, {String? name}) => {
+Map<String, Object?> userJson(String id, {String? name, String? avatarUrl}) => {
   'id': id,
   'username': id,
   'displayName': name ?? 'User $id',
+  'avatarUrl': avatarUrl,
 };
 
 Map<String, Object?> postJson(
@@ -52,8 +53,12 @@ Map<String, Object?> postJson(
   'createdAt': '2026-11-29T09:57:20.000Z',
 };
 
-UserSummary user(String id, {String? name}) =>
-    UserSummary(id: id, username: id, displayName: name ?? 'User $id');
+UserSummary user(String id, {String? name, String? avatarUrl}) => UserSummary(
+  id: id,
+  username: id,
+  displayName: name ?? 'User $id',
+  avatarUrl: avatarUrl,
+);
 
 Post post(
   String id, {
@@ -65,6 +70,8 @@ Post post(
   ReactionKind? mine,
   String? paymentId,
   String? caption = 'Flat white',
+  PostAudience? audience,
+  String counterpartyName = 'ZUS COFFEE',
 }) => Post(
   id: id,
   author: author ?? user('meiling', name: 'Mei Ling'),
@@ -73,13 +80,14 @@ Post post(
   amount: Decimal.parse(amount),
   currency: 'MYR',
   type: PaymentType.spent,
-  counterpartyName: 'ZUS COFFEE',
+  counterpartyName: counterpartyName,
   categoryName: 'Food & Dining',
   categoryCanonicalId: 'food',
   colorHex: '#E5483B',
   paidOn: '2026-11-29',
   caption: caption,
   photoUrl: photoUrl,
+  audience: audience,
   reactions: ReactionState(counts: ReactionCounts(counts), mine: mine),
   createdAt: DateTime.utc(2026, 11, 29, 9, 57),
 );

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../../core/network/api_client.dart';
 import '../../../../../core/network/api_paths.dart';
+import '../../../../posts/domain/entities/post.dart';
 import '../../../domain/entities/me.dart';
 import '../../models/me_dto.dart';
 
@@ -32,6 +33,33 @@ class AccountRemote {
         );
         return UsernameAvailabilityDto.parse(r.data!);
       });
+
+  /// POST /v1/media/avatar: a pre-signed PUT for a profile photo.
+  Future<PhotoUploadTicket> avatarUpload(String contentType, int size) =>
+      guardApi(() async {
+        final r = await _dio.post<Map<String, Object?>>(
+          ApiEndpoints.avatarUpload.path(),
+          data: MeDto.avatarUploadRequest(contentType, size),
+        );
+        return MeDto.avatarTicket(r.data!);
+      });
+
+  /// PUT /v1/me/avatar with the uploaded key.
+  Future<Me> setAvatar(String photoKey) => guardApi(() async {
+    final r = await _dio.put<Map<String, Object?>>(
+      ApiEndpoints.setAvatar.path(),
+      data: MeDto.setAvatar(photoKey),
+    );
+    return MeDto.fromJson(r.data!).toEntity();
+  });
+
+  /// DELETE /v1/me/avatar.
+  Future<Me> removeAvatar() => guardApi(() async {
+    final r = await _dio.delete<Map<String, Object?>>(
+      ApiEndpoints.removeAvatar.path(),
+    );
+    return MeDto.fromJson(r.data!).toEntity();
+  });
 
   Future<void> deleteMe() => guardApi(() async {
     await _dio.delete<Object?>(ApiEndpoints.deleteMe.path());

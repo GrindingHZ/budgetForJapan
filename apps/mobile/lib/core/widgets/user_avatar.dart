@@ -2,13 +2,23 @@ import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
 
-/// A round avatar with the person's initials (no photos of people in v1),
-/// tinted by name so a list of people is easy to scan.
+/// A round avatar: the person's profile photo when they have one, else their
+/// initials tinted by name so a list of people is easy to scan. The initials
+/// also show while the photo loads and when it cannot be loaded (the link
+/// lasts 60 minutes).
 class UserAvatar extends StatelessWidget {
-  const UserAvatar({super.key, required this.name, this.radius = 20});
+  const UserAvatar({
+    super.key,
+    required this.name,
+    this.radius = 20,
+    this.photoUrl,
+  });
 
   final String name;
   final double radius;
+
+  /// The profile photo link, or null for initials.
+  final String? photoUrl;
 
   static String initials(String name) {
     final parts = name
@@ -30,24 +40,79 @@ class UserAvatar extends StatelessWidget {
     final tint = tints[seed % tints.length];
     final size = radius * 2;
     return ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: tint.withValues(alpha: 0.14),
-          shape: BoxShape.circle,
-        ),
-        child: Text(
-          initials(name),
-          maxLines: 1,
-          textScaler: TextScaler.noScaling,
-          style: AppText.label1.copyWith(
-            color: tint,
-            fontSize: (size * 0.36).clamp(11, 28),
-            height: 1,
+      child: AvatarPhoto(
+        url: photoUrl,
+        size: size,
+        fallback: Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: tint.withValues(alpha: 0.14),
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            initials(name),
+            maxLines: 1,
+            textScaler: TextScaler.noScaling,
+            style: AppText.label1.copyWith(
+              color: tint,
+              fontSize: (size * 0.36).clamp(11, 28),
+              height: 1,
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A [size] circle with the photo at [url] over [fallback]. The fallback
+/// shows until the first frame arrives and stays when loading fails, so the
+/// circle is never empty or broken.
+class AvatarPhoto extends StatelessWidget {
+  const AvatarPhoto({
+    super.key,
+    required this.url,
+    required this.size,
+    required this.fallback,
+  });
+
+  final String? url;
+  final double size;
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = url;
+    if (u == null || u.isEmpty) return fallback;
+    // Decode at the size shown, not the stored 512 px.
+    final px = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          fallback,
+          ClipOval(
+            child: Image.network(
+              u,
+              fit: BoxFit.cover,
+              cacheWidth: px,
+              gaplessPlayback: true,
+              frameBuilder: (context, child, frame, synchronous) {
+                if (synchronous) return child;
+                return AnimatedOpacity(
+                  opacity: frame == null ? 0 : 1,
+                  duration: AppMotion.moderate1,
+                  curve: AppMotion.global,
+                  child: child,
+                );
+              },
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+        ],
       ),
     );
   }

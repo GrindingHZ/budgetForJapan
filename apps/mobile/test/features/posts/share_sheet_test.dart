@@ -101,6 +101,17 @@ class FakeProcessor implements PhotoProcessor {
       height: 1200,
     );
   }
+
+  @override
+  Future<PreparedPhoto> prepareAvatar(String path) async {
+    paths.add(path);
+    return PreparedPhoto(
+      bytes: _png,
+      contentType: 'image/jpeg',
+      width: 512,
+      height: 512,
+    );
+  }
 }
 
 void main() {

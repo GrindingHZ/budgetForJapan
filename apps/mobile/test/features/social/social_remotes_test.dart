@@ -442,6 +442,40 @@ void main() {
     });
 
     test(
+      'my posts: GET /v1/me/posts with the cursor; audience and photos',
+      () async {
+        spy.respond = (_) => ApiAnswer.ok({
+          'items': [
+            {
+              ...postJson('p1', isMine: true, paymentId: 'pay-1'),
+              'author': userJson(
+                'me',
+                name: 'Mei',
+                avatarUrl: 'https://storage.test/avatars/me/a.jpg?sig',
+              ),
+            },
+          ],
+          'nextCursor': null,
+        });
+        final page = await repo.myPosts(cursor: 'c1', limit: 10);
+        expect('${spy.last.method} ${spy.last.path}', 'GET /v1/me/posts');
+        expect(spy.last.query, {'limit': '10', 'cursor': 'c1'});
+        final p = page.items.single;
+        expect(page.nextCursor, isNull);
+        expect(p.isMine, isTrue);
+        expect(p.audience?.friends, isTrue);
+        expect(p.audience?.groupIds, ['g1']);
+        expect(p.author.avatarUrl, 'https://storage.test/avatars/me/a.jpg?sig');
+        // Everywhere else a user without a photo has none.
+        spy.respond = (_) => ApiAnswer.ok({
+          'items': [postJson('p2')],
+          'nextCursor': null,
+        });
+        expect((await repo.feed()).items.single.author.avatarUrl, isNull);
+      },
+    );
+
+    test(
       'TC-REA-01 PUT {kind} and DELETE reaction; TC-REA-02 FORBIDDEN',
       () async {
         spy.respond = (c) => c.path.endsWith('/reactions')

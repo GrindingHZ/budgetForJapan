@@ -139,7 +139,10 @@ class _Reactors extends ConsumerWidget {
             for (final r in value)
               ListCell(
                 key: Key('reactor-${r.user.id}'),
-                media: UserAvatar(name: r.user.name),
+                media: UserAvatar(
+                  name: r.user.name,
+                  photoUrl: r.user.avatarUrl,
+                ),
                 title: r.user.name,
                 description: '@${r.user.username}',
                 end: Semantics(
