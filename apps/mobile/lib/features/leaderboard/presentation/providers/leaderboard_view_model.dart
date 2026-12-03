@@ -82,13 +82,16 @@ abstract final class LeaderboardViewModel {
   );
 
   /// The months of the picker, newest first: the current MYT month ("so
-  /// far"), then [pastMonths] past months.
-  static List<LeaderboardMonth> months(DateTime now) {
+  /// far"), then up to [pastMonths] past months, none before the MYT month
+  /// of [since] (when the group was made).
+  static List<LeaderboardMonth> months(DateTime now, {DateTime? since}) {
     final current = YearMonth.ofInstant(now);
+    final first = since == null ? null : YearMonth.ofInstant(since);
     return [
       LeaderboardMonth(current, isCurrent: true),
       for (var i = 1; i <= pastMonths; i++)
-        LeaderboardMonth(current.plusMonths(-i), isCurrent: false),
+        if (first == null || current.plusMonths(-i).compareTo(first) >= 0)
+          LeaderboardMonth(current.plusMonths(-i), isCurrent: false),
     ];
   }
 

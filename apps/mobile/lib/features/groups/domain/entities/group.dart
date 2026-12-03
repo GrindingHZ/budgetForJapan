@@ -48,6 +48,7 @@ class GroupDetail {
     required this.members,
     required this.pendingRequestCount,
     required this.codeCreatedAt,
+    this.createdAt,
   });
 
   final String id;
@@ -62,6 +63,9 @@ class GroupDetail {
   /// Owner only; null for other members.
   final int? pendingRequestCount;
   final DateTime codeCreatedAt;
+
+  /// When the group was made (the leaderboard offers months from then).
+  final DateTime? createdAt;
 }
 
 enum JoinRequestStatus {

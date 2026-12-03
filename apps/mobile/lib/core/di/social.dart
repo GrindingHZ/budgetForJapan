@@ -39,6 +39,13 @@ final groupsRepositoryProvider = Provider<GroupsRepository>(
   (ref) => GroupsRepositoryImpl(GroupsRemote(ref.watch(apiDioProvider))),
 );
 
+/// One group with its members (members only; 404 otherwise). The group
+/// screen and its leaderboard share it.
+final groupDetailProvider = FutureProvider.autoDispose
+    .family<GroupDetail, String>(
+      (ref, id) => ref.watch(groupsRepositoryProvider).group(id),
+    );
+
 final leaderboardRepositoryProvider = Provider<LeaderboardRepository>(
   (ref) =>
       LeaderboardRepositoryImpl(LeaderboardRemote(ref.watch(apiDioProvider))),

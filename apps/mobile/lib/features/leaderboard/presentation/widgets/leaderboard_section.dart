@@ -39,7 +39,7 @@ class _LeaderboardSectionState extends ConsumerState<LeaderboardSection> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.colors;
-    final months = ref.watch(leaderboardMonthsProvider);
+    final months = ref.watch(leaderboardMonthsProvider(widget.groupId));
     final month = _month ?? months.first.wire;
     final picked = months.firstWhere(
       (m) => m.wire == month,

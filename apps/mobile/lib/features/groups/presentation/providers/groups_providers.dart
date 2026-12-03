@@ -4,11 +4,7 @@ import '../../../../core/di/social.dart';
 import '../../domain/entities/group.dart';
 import '../../domain/repositories/groups_repository.dart';
 
-/// One group with its members (members only; 404 otherwise).
-final groupDetailProvider = FutureProvider.autoDispose
-    .family<GroupDetail, String>(
-      (ref, id) => ref.watch(groupsRepositoryProvider).group(id),
-    );
+export '../../../../core/di/social.dart' show groupDetailProvider;
 
 /// The pending join requests of a group (owner only).
 final joinRequestsProvider = FutureProvider.autoDispose

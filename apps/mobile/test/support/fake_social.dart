@@ -157,6 +157,7 @@ GroupDetail groupDetail(
   bool isOwner = false,
   String ownerId = 'owner',
   List<GroupMember>? members,
+  DateTime? createdAt,
 }) {
   final m =
       members ??
@@ -172,6 +173,7 @@ GroupDetail groupDetail(
     members: m,
     pendingRequestCount: isOwner ? 0 : null,
     codeCreatedAt: DateTime.utc(2026, 7, 1),
+    createdAt: createdAt,
   );
 }
 
