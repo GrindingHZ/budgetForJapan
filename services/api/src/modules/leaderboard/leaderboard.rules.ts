@@ -14,11 +14,7 @@ const TAB_LABELS: Record<string, string> = {
   groceries: 'Groceries',
   transport: 'Transport',
   bills: 'Bills',
-  housing: 'Housing',
-  health: 'Health',
   shopping: 'Shopping',
-  entertainment: 'Entertainment',
-  transfer_out: 'Transfer to people',
   other: 'Other',
 };
 

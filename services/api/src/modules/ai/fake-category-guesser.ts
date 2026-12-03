@@ -10,18 +10,28 @@ const EXACT: Record<string, { categoryId: string; confidence: number }> = {
 
 const SPENT_PATTERNS: { pattern: RegExp; categoryId: string; confidence: number }[] = [
   {
-    pattern: /\b(kopi|kopitiam|cafe|coffee|restoran|restaurant|nasi|bakery)\b/,
+    pattern:
+      /\b(kopi|kopitiam|cafe|coffee|restoran|restaurant|nasi|mee|bakery|kitchen|dining|food|bistro|korean|japanese|thai|dosirak|dossirak|ramen|sushi|bbq|burger|pizza|chicken|tea)\b/,
     categoryId: 'food',
     confidence: 0.85,
   },
   { pattern: /\b(petrol|shell|petronas|caltex)\b/, categoryId: 'transport', confidence: 0.9 },
-  { pattern: /\b(grocer|mart|supermarket|speedmart)\b/, categoryId: 'groceries', confidence: 0.8 },
-  { pattern: /\b(pharmacy|farmasi|clinic|klinik)\b/, categoryId: 'health', confidence: 0.8 },
+  {
+    pattern: /\b(grocer|grocery|mart|minimarket|supermarket|hypermarket|speedmart)\b/,
+    categoryId: 'groceries',
+    confidence: 0.8,
+  },
+  {
+    pattern: /\b(pharmacy|farmasi|clinic|klinik|hospital|tnb|unifi|maxis)\b/,
+    categoryId: 'bills',
+    confidence: 0.8,
+  },
+  { pattern: /\b(cinema|cinemas|gsc|tgv)\b/, categoryId: 'shopping', confidence: 0.75 },
 ];
 
 const RECEIVED_PATTERNS: { pattern: RegExp; categoryId: string; confidence: number }[] = [
   { pattern: /\b(refund|reversal|cashback)\b/, categoryId: 'refund', confidence: 0.8 },
-  { pattern: /\b(payroll|salary|gaji)\b/, categoryId: 'salary', confidence: 0.75 },
+  { pattern: /\b(payroll|salary|gaji)\b/, categoryId: 'income', confidence: 0.75 },
 ];
 
 /** Deterministic table guesser for local runs and tests (no ANTHROPIC_API_KEY). */
@@ -37,5 +47,5 @@ export function fakeGuess(type: CategoryType, key: string): RawCategoryGuess {
   const patterns = type === 'spent' ? SPENT_PATTERNS : RECEIVED_PATTERNS;
   const hit = patterns.find((p) => p.pattern.test(key));
   if (hit) return { key, categoryId: hit.categoryId, confidence: hit.confidence };
-  return { key, categoryId: type === 'spent' ? 'other' : 'other_income', confidence: 0.3 };
+  return { key, categoryId: type === 'spent' ? 'other' : 'income', confidence: 0.3 };
 }

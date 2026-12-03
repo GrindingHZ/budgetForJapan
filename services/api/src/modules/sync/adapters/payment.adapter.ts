@@ -1,5 +1,6 @@
 import { EntityManager } from 'typeorm';
 import { normalizeMoney } from '../../../common/money/money.rules';
+import { currentCategoryId } from '../../categories/categories.rules';
 import { CategoriesService } from '../../categories/categories.service';
 import { Payment } from '../../payments/entities/payment.entity';
 import { crowdKeysToRecompute, paymentProblems, PaymentType } from '../../payments/payments.rules';
@@ -45,7 +46,7 @@ export class PaymentAdapter implements SyncAdapter<Payment> {
     _e: Payment | null,
     m: EntityManager,
   ) {
-    const categoryId = strOrNull(data, 'categoryId');
+    const categoryId = currentCategoryId(strOrNull(data, 'categoryId'));
     if (categoryId === null) return [];
     const type = str(data, 'type') as PaymentType;
     // TR-SYN-12 / TC-SYN-10: unknown category (or one of the other type) is rejected.
@@ -68,7 +69,7 @@ export class PaymentAdapter implements SyncAdapter<Payment> {
       counterpartyName: str(d, 'counterpartyName'),
       counterpartyKey: str(d, 'counterpartyKey'),
       counterpartyClass: str(d, 'counterpartyClass'),
-      categoryId: strOrNull(d, 'categoryId'),
+      categoryId: currentCategoryId(strOrNull(d, 'categoryId')),
       note: strOrNull(d, 'note'),
       paidAt: new Date(str(d, 'paidAt')),
       source: str(d, 'source'),

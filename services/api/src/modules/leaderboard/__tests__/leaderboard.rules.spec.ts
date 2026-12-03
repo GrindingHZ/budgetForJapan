@@ -60,13 +60,13 @@ describe('leaderboard.rules (BR-LB-03..05)', () => {
     ]);
   });
 
-  it('BR-LB-05: Total then the 10 default Spent categories except Savings', () => {
-    expect(LEADERBOARD_TABS).toHaveLength(11);
+  it('BR-LB-05: Total then the 6 default Spent categories except Savings', () => {
+    expect(LEADERBOARD_TABS).toHaveLength(7);
     expect(isLeaderboardTab('food')).toBe(true);
     expect(isLeaderboardTab('savings')).toBe(false);
     const tabs = leaderboardTabs();
     expect(tabs[0]).toEqual({ id: 'total', name: 'Total', colorHex: null });
-    expect(tabs.find((t) => t.id === 'transfer_out')).toMatchObject({ name: 'Transfer to people' });
+    expect(tabs.find((t) => t.id === 'bills')).toMatchObject({ name: 'Bills' });
     expect(tabs.find((t) => t.id === 'food')?.colorHex).toBe('#E5483B');
   });
 });

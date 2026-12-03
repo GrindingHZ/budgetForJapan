@@ -122,7 +122,7 @@ export class PaymentSyncDataDto {
 }
 
 export class CategorySyncDataDto {
-  @ApiProperty({ minLength: 1, maxLength: 30, example: 'Food & Dining' })
+  @ApiProperty({ minLength: 1, maxLength: 30, example: 'Food' })
   @IsString()
   @MaxLength(100)
   name!: string;

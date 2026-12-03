@@ -3,6 +3,7 @@ import {
   Bucket,
   categoryProblems,
   CategoryType,
+  currentCategoryId,
   effectiveCanonicalId,
   isDefaultCategoryId,
 } from '../../categories/categories.rules';
@@ -41,7 +42,7 @@ export class CategoryAdapter implements SyncAdapter<Category> {
       type: str(d, 'type') as CategoryType,
       bucket: (strOrNull(d, 'bucket') as Bucket | null) ?? null,
       countsAsIncome: bool(d, 'countsAsIncome'),
-      canonicalId: strOrNull(d, 'canonicalId'),
+      canonicalId: currentCategoryId(strOrNull(d, 'canonicalId')),
       colorHex: str(d, 'colorHex'),
     });
   }
@@ -73,7 +74,7 @@ export class CategoryAdapter implements SyncAdapter<Category> {
       type: str(d, 'type'),
       bucket: strOrNull(d, 'bucket'),
       countsAsIncome: bool(d, 'countsAsIncome'),
-      canonicalId: isDefault ? id : strOrNull(d, 'canonicalId'),
+      canonicalId: isDefault ? id : currentCategoryId(strOrNull(d, 'canonicalId')),
       colorHex: str(d, 'colorHex'),
       isDefault,
       archived: isDefault ? false : bool(d, 'archived'),

@@ -53,8 +53,8 @@ export interface ValidGuess {
 
 /**
  * TR-AI-08 / BR-AIG-03: keeps only answers for keys that were sent (first answer per key),
- * with a confidence in [0, 1] and a default canonical id of the asked type. A shop is never
- * "Transfer to people". The result may still be below the chip threshold.
+ * with a confidence in [0, 1] and a default canonical id of the asked type. The result may
+ * still be below the chip threshold.
  */
 export function validateGuesses(
   type: CategoryType,
@@ -67,7 +67,6 @@ export function validateGuesses(
   for (const r of results) {
     if (typeof r.key !== 'string' || !sent.has(r.key) || done.has(r.key)) continue;
     if (typeof r.categoryId !== 'string' || !isCanonicalIdFor(r.categoryId, type)) continue;
-    if (type === 'spent' && r.categoryId === 'transfer_out') continue;
     if (typeof r.confidence !== 'number' || !Number.isFinite(r.confidence)) continue;
     if (r.confidence < 0 || r.confidence > 1) continue;
     done.add(r.key);

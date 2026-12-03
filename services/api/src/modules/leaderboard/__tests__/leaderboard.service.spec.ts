@@ -46,7 +46,7 @@ describe('LeaderboardService (section 8, spec 13.7)', () => {
       ['Cy', null, '0.00', false],
     ]);
     expect(lb.entries[0].user.username).toBe('');
-    expect(lb.tabs).toHaveLength(11);
+    expect(lb.tabs).toHaveLength(7);
   });
 
   it('validates month and tab; past months are not current', async () => {

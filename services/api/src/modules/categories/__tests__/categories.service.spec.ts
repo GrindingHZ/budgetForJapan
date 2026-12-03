@@ -15,10 +15,10 @@ describe('CategoriesService', () => {
   const m = {} as never;
   beforeEach(() => jest.resetAllMocks());
 
-  it('ensureDefaults inserts 17 epoch-dated defaults so the phone always wins', async () => {
+  it('ensureDefaults inserts 9 epoch-dated defaults so the phone always wins', async () => {
     await svc.ensureDefaults('u1');
     const rows = repo.insertIfMissing.mock.calls[0][0];
-    expect(rows).toHaveLength(17);
+    expect(rows).toHaveLength(9);
     expect(
       rows.every(
         (r) => r.clientUpdatedAt === DEFAULTS_SEEDED_AT && r.isDefault && r.canonicalId === r.id,

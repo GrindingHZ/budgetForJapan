@@ -33,7 +33,7 @@ const PAYMENTS = [
   payment({
     amount: '5000.00',
     type: 'received',
-    categoryId: 'salary',
+    categoryId: 'income',
     counterpartyKey: 'acme',
     counterpartyName: 'Acme',
   }),
@@ -47,7 +47,7 @@ const PAYMENTS = [
   {
     ...payment({
       amount: '900.00',
-      categoryId: 'transfer_out',
+      categoryId: 'other',
       counterpartyKey: 'ali bin abu',
       counterpartyName: 'ALI BIN ABU',
       counterpartyClass: 'person',

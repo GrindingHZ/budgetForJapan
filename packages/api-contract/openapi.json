@@ -108,7 +108,7 @@
             "type": "boolean"
           },
           "name": {
-            "example": "Food & Dining",
+            "example": "Food",
             "maxLength": 30,
             "minLength": 1,
             "type": "string"
@@ -775,7 +775,7 @@
             "type": "number"
           },
           "text": {
-            "example": "Food & Dining is up from the average of recent months: RM 812.40 against RM 590.10 (38% more)",
+            "example": "Food is up from the average of recent months: RM 812.40 against RM 590.10 (38% more)",
             "type": "string"
           }
         },
@@ -4389,11 +4389,7 @@
                 "groceries",
                 "transport",
                 "bills",
-                "housing",
-                "health",
                 "shopping",
-                "entertainment",
-                "transfer_out",
                 "other"
               ],
               "type": "string"
