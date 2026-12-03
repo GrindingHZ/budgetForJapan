@@ -45,7 +45,7 @@ final accountRepositoryProvider = Provider<AccountRepository>(
   (ref) => AccountRepositoryImpl(ref.watch(accountRemoteProvider)),
 );
 
-/// TR-AUT-01: Clerk (Google, email code).
+/// TR-AUT-01: Clerk (email + one-time code).
 final clerkGatewayProvider = Provider<AuthGateway>(
   (ref) => ClerkAuthGateway(publishableKey: Env.clerkPublishableKey),
 );

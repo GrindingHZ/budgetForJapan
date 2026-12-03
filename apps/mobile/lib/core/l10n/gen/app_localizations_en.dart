@@ -1713,10 +1713,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInIntro =>
-      'Sign in to sync your payments and to use friends, groups and AI suggestions. Capture, Check payments and your plan work without an account.';
-
-  @override
-  String get signInGoogle => 'Continue with Google';
+      'Sign in with your email to sync your payments and use friends, groups and AI suggestions. We\'ll email you a one-time code. Capture, Check payments and your plan work without an account.';
 
   @override
   String get signInEmailLabel => 'Email';
@@ -1736,20 +1733,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInVerify => 'Sign in';
 
   @override
-  String get signInOr => 'or';
-
-  @override
-  String get signInClerkMissing =>
-      'Google and email sign-in are not set up in this build.';
+  String get signInClerkMissing => 'Sign-in is not set up in this build.';
 
   @override
   String get signInErrorCode => 'That code is wrong or has expired.';
 
   @override
   String get signInErrorFailed => 'Sign-in didn\'t work. Try again.';
-
-  @override
-  String get signInCancelled => 'Sign-in was closed.';
 
   @override
   String get signInExpired =>

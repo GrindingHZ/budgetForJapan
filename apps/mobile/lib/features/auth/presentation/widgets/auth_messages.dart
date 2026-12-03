@@ -8,7 +8,6 @@ String authErrorText(AppLocalizations l, Object e) => switch (e) {
   AuthException(error: AuthError.notConfigured) => l.signInClerkMissing,
   AuthException(error: AuthError.codeInvalid) => l.signInErrorCode,
   AuthException(error: AuthError.network) => l.errorNetwork,
-  AuthException(error: AuthError.cancelled) => l.signInCancelled,
   // The Clerk detail tells support why a sign-in failed.
   AuthException(error: AuthError.failed, :final detail)
       when detail.isNotEmpty =>

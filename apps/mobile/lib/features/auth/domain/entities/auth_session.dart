@@ -1,7 +1,7 @@
 /// How the user signed in. A stored value no longer listed here reads as
 /// signed out.
 enum AuthMethod {
-  /// Clerk: Google or email + one-time code.
+  /// Clerk: email + one-time code.
   clerk;
 
   static AuthMethod? fromName(String? v) =>
@@ -23,7 +23,7 @@ class AuthSession {
   final String subject;
   final String? email;
 
-  /// From Google, for the default display name (BR-ACC-04).
+  /// From the Clerk profile, for the default display name (BR-ACC-04).
   final String? firstName;
 
   @override

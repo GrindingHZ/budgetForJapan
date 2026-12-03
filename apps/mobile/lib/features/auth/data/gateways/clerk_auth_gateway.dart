@@ -2,8 +2,8 @@ import '../../domain/entities/auth_session.dart';
 import '../../domain/repositories/auth_gateway.dart';
 import 'clerk_client.dart';
 
-/// TR-AUT-01: Google and email-code sign-in through Clerk (clerk_flutter,
-/// ADR 0016). With no publishable key in the build every option reports
+/// TR-AUT-01: email-code sign-in through Clerk (clerk_flutter, ADR 0016,
+/// ADR 0023). With no publishable key in the build every call reports
 /// [AuthError.notConfigured].
 class ClerkAuthGateway implements AuthGateway {
   ClerkAuthGateway({required String publishableKey, ClerkClient? client})
@@ -16,8 +16,7 @@ class ClerkAuthGateway implements AuthGateway {
   AuthSession? _current;
 
   @override
-  Set<SignInOption> get options =>
-      _configured ? {SignInOption.google, SignInOption.emailCode} : const {};
+  bool get configured => _configured;
 
   void _need() {
     if (!_configured) throw const AuthException(AuthError.notConfigured);
@@ -88,24 +87,6 @@ class ClerkAuthGateway implements AuthGateway {
   Future<AuthSession> verifyEmailCode(String code) async {
     await _init();
     await _map(() => _client.attemptEmailCode(code.trim()));
-    return _signedIn();
-  }
-
-  @override
-  Future<OAuthRequest> beginGoogleSignIn() async {
-    await _init();
-    final url = await _map(_client.startGoogle);
-    return OAuthRequest(
-      authorizeUrl: url,
-      redirectPrefix: _client.oauthRedirectPrefix,
-      userAgent: _client.oauthUserAgent,
-    );
-  }
-
-  @override
-  Future<AuthSession> completeGoogleSignIn(Uri redirect) async {
-    await _init();
-    await _map(() => _client.completeGoogle(redirect));
     return _signedIn();
   }
 

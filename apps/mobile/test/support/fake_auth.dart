@@ -26,7 +26,7 @@ Me testMe({
   deleting: false,
 );
 
-/// A gateway with every option; sign-ins succeed unless [failWith] is set.
+/// A configured gateway; sign-ins succeed unless [failWith] is set.
 class FakeAuthGateway implements AuthGateway {
   FakeAuthGateway({this.restored});
 
@@ -36,7 +36,7 @@ class FakeAuthGateway implements AuthGateway {
   int signOuts = 0;
 
   @override
-  Set<SignInOption> options = {SignInOption.google, SignInOption.emailCode};
+  bool configured = true;
 
   @override
   AuthSession? get current => _current;
@@ -62,21 +62,6 @@ class FakeAuthGateway implements AuthGateway {
       method: AuthMethod.clerk,
       subject: 'clerk_1',
       email: 'mei@example.com',
-    ),
-  );
-
-  @override
-  Future<OAuthRequest> beginGoogleSignIn() async => OAuthRequest(
-    authorizeUrl: Uri.parse('https://accounts.example/o'),
-    redirectPrefix: 'com.clerk.flutter://callback',
-  );
-
-  @override
-  Future<AuthSession> completeGoogleSignIn(Uri redirect) async => _ok(
-    const AuthSession(
-      method: AuthMethod.clerk,
-      subject: 'clerk_1',
-      firstName: 'Mei',
     ),
   );
 

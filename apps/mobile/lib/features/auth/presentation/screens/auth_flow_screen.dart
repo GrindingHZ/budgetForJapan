@@ -8,11 +8,9 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../domain/entities/me.dart';
-import '../../domain/repositories/auth_gateway.dart';
 import '../../domain/rules/account_rules.dart';
 import '../providers/session_controller.dart';
 import '../widgets/auth_messages.dart';
-import 'oauth_web_view.dart';
 
 /// The account flow on one route (/sign-in): sign in → "Remove this phone's
 /// data first?" (BR-ACC-07) → upload notice (BR-PRV-01) → username and
@@ -82,7 +80,7 @@ mixin _Busy<T extends StatefulWidget> on State<T> {
   }
 }
 
-/// BR-ACC-02: Google, or email + one-time code.
+/// BR-ACC-02: email + one-time code.
 class SignInView extends ConsumerStatefulWidget {
   const SignInView({super.key, this.expired = false});
 
@@ -106,14 +104,6 @@ class _SignInViewState extends ConsumerState<SignInView> with _Busy {
 
   SessionController get _c => ref.read(sessionControllerProvider.notifier);
 
-  Future<void> _google() => run(() async {
-    final req = await _c.beginGoogleSignIn();
-    if (!mounted) return;
-    final redirect = await OAuthWebView.open(context, req);
-    if (redirect == null) throw const AuthException(AuthError.cancelled);
-    await _c.completeGoogleSignIn(redirect);
-  });
-
   Future<void> _sendCode() async {
     final email = _email.text.trim();
     if (!email.contains('@')) return;
@@ -126,10 +116,7 @@ class _SignInViewState extends ConsumerState<SignInView> with _Busy {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final options = ref.watch(authOptionsProvider);
-    final clerk =
-        options.contains(SignInOption.google) ||
-        options.contains(SignInOption.emailCode);
+    final configured = ref.watch(authConfiguredProvider);
     return ListView(
       padding: const EdgeInsets.all(BoLuiSpace.m),
       children: [
@@ -144,24 +131,17 @@ class _SignInViewState extends ConsumerState<SignInView> with _Busy {
           ),
         Text(l.signInIntro),
         const SizedBox(height: BoLuiSpace.l),
-        if (!clerk)
+        if (!configured)
           Text(l.signInClerkMissing, key: const Key('clerk-missing'))
         else ...[
-          if (options.contains(SignInOption.google))
-            OutlinedButton.icon(
-              key: const Key('sign-in-google'),
-              onPressed: busy ? null : _google,
-              icon: const Icon(Icons.account_circle_outlined),
-              label: Text(l.signInGoogle),
-            ),
-          const SizedBox(height: BoLuiSpace.m),
-          Center(child: Text(l.signInOr)),
-          const SizedBox(height: BoLuiSpace.m),
           TextField(
             key: const Key('sign-in-email'),
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
+            autocorrect: false,
+            textInputAction: TextInputAction.send,
+            onSubmitted: (_) => _codeSentTo == null ? _sendCode() : null,
             decoration: InputDecoration(labelText: l.signInEmailLabel),
           ),
           const SizedBox(height: BoLuiSpace.s),
@@ -173,11 +153,15 @@ class _SignInViewState extends ConsumerState<SignInView> with _Busy {
             )
           else ...[
             Text(l.signInCodeSent(_codeSentTo!)),
+            const SizedBox(height: BoLuiSpace.s),
             TextField(
               key: const Key('sign-in-code'),
               controller: _code,
+              autofocus: true,
               keyboardType: TextInputType.number,
               autofillHints: const [AutofillHints.oneTimeCode],
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _verify(),
               decoration: InputDecoration(labelText: l.signInCodeLabel),
             ),
             const SizedBox(height: BoLuiSpace.s),

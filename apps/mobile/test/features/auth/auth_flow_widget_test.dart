@@ -11,7 +11,6 @@ import 'package:bolui/core/l10n/l10n.dart';
 import 'package:bolui/core/router/routes.dart';
 import 'package:bolui/core/theme/app_theme.dart';
 import 'package:bolui/features/auth/data/repositories/prefs_session_store.dart';
-import 'package:bolui/features/auth/domain/repositories/auth_gateway.dart';
 import 'package:bolui/features/auth/presentation/screens/account_screen.dart';
 import 'package:bolui/features/auth/presentation/screens/auth_flow_screen.dart';
 import 'package:bolui/features/sync/presentation/screens/sync_screens.dart';
@@ -90,14 +89,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  appTest('the sign-in screen offers Google and the email code only', (
-    tester,
-    app,
-  ) async {
+  appTest('the sign-in screen offers only the email code', (tester, app) async {
     final router = await pumpFlow(tester, app);
     await openSignIn(tester, router);
-    expect(find.byKey(const Key('sign-in-google')), findsOneWidget);
     expect(find.byKey(const Key('sign-in-email')), findsOneWidget);
+    expect(find.byKey(const Key('sign-in-send-code')), findsOneWidget);
+    expect(find.textContaining('Google'), findsNothing);
     expect(find.byKey(const Key('clerk-missing')), findsNothing);
   });
 
@@ -184,19 +181,15 @@ void main() {
     expect(hooks.events, ['in']);
   });
 
-  appTest('Google and email are explained when Clerk is not set up', (
-    tester,
-    app,
-  ) async {
-    gateway.options = {};
+  appTest('sign-in is explained when Clerk is not set up', (tester, app) async {
+    gateway.configured = false;
     final router = await pumpFlow(tester, app);
     await openSignIn(tester, router);
     expect(find.byKey(const Key('clerk-missing')), findsOneWidget);
-    expect(find.byKey(const Key('sign-in-google')), findsNothing);
+    expect(find.byKey(const Key('sign-in-email')), findsNothing);
   });
 
   appTest('email + one-time code sign-in', (tester, app) async {
-    gateway.options = {SignInOption.emailCode};
     final router = await pumpFlow(tester, app);
     await openSignIn(tester, router);
     await tester.enterText(

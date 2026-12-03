@@ -174,11 +174,6 @@ class SessionController extends Notifier<SessionState> {
   Future<void> verifyEmailCode(String code) async =>
       _afterProviderSignIn(await _gateway.verifyEmailCode(code));
 
-  Future<OAuthRequest> beginGoogleSignIn() => _gateway.beginGoogleSignIn();
-
-  Future<void> completeGoogleSignIn(Uri redirect) async =>
-      _afterProviderSignIn(await _gateway.completeGoogleSignIn(redirect));
-
   // ------------------------------------------------- BR-ACC-07 prompt
 
   /// "Remove": the phone's data goes, the account's data comes down.
@@ -317,7 +312,7 @@ class SessionController extends Notifier<SessionState> {
 final sessionControllerProvider =
     NotifierProvider<SessionController, SessionState>(SessionController.new);
 
-/// The sign-in options of this build (BR-ACC-02, TR-AUT-02).
-final authOptionsProvider = Provider<Set<SignInOption>>(
-  (ref) => ref.watch(authGatewayProvider).options,
+/// Whether this build can sign in (BR-ACC-02: email + one-time code).
+final authConfiguredProvider = Provider<bool>(
+  (ref) => ref.watch(authGatewayProvider).configured,
 );
