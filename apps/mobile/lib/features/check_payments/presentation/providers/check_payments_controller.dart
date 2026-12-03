@@ -131,6 +131,7 @@ class CheckPaymentsController extends Notifier<CheckState> {
     }
     try {
       final labels = await ref.read(deviceControlProvider).appLabels(missing);
+      if (!ref.mounted) return;
       for (final p in missing) {
         _appNames[p] = appNameOf(p, labels);
       }
