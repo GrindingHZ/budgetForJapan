@@ -41,7 +41,7 @@ Future<bool> _online() async {
   }
 }
 
-/// Signed in and online (BR-AIG-01, BR-ACC-01).
+/// Signed in and online (BR-ACC-01): crowd lookups and the AI reading.
 final lookupGateProvider = Provider<LookupGate>(
   (ref) => CallbackLookupGate(
     signedIn: () async => ref.read(onlineFeaturesEnabledProvider),

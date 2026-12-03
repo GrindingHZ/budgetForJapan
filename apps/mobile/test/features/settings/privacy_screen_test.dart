@@ -27,11 +27,17 @@ void main() {
         200,
       );
       expect(
-        find.text(
+        find.textContaining(
           'Waiting payments, the notification log and dropped notifications stay on this phone.',
         ),
         findsOneWidget,
       );
+      // BR-AIX-02: the AI reading and the [ME] masking are named.
+      await tester.scrollUntilVisible(
+        find.textContaining('replaced with [ME]'),
+        200,
+      );
+      expect(find.textContaining('Anthropic'), findsWidgets);
       // BR-ACC-08: the delete account pointer.
       await tester.scrollUntilVisible(
         find.byKey(const Key('privacy-open-account')),

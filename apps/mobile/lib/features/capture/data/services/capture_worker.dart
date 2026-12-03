@@ -1,4 +1,5 @@
 import '../../../../core/platform/capture_host.dart';
+import '../../domain/repositories/ai_reading_repositories.dart';
 import '../../domain/repositories/my_accounts_repository.dart';
 import '../../domain/repositories/pending_payment_repository.dart';
 import '../../domain/rules/amount_formatter.dart';
@@ -21,12 +22,14 @@ class CaptureWorker {
     MyAccountsRepository? myAccounts,
     CounterpartyOverrideRepository? overrides,
     Future<bool> Function()? isSignedIn,
+    AiReadingScheduler? aiReading,
   }) : _host = host,
        _payments = payments,
        _paymentApps = paymentApps,
        _myAccounts = myAccounts,
        _overrides = overrides,
-       _isSignedIn = isSignedIn ?? (() async => false);
+       _isSignedIn = isSignedIn ?? (() async => false),
+       _aiReading = aiReading;
 
   final CaptureHost _host;
   final PendingPaymentRepository _payments;
@@ -34,6 +37,7 @@ class CaptureWorker {
   final MyAccountsRepository? _myAccounts;
   final CounterpartyOverrideRepository? _overrides;
   final Future<bool> Function() _isSignedIn;
+  final AiReadingScheduler? _aiReading;
 
   Future<void>? _running;
   bool _again = false;
@@ -62,6 +66,16 @@ class CaptureWorker {
         }
       }
     } while (_again);
+  }
+
+  /// BR-AIX-06: the reading runs in a workmanager task with a network
+  /// constraint; this isolate itself stays offline (TR-CAP-02).
+  Future<void> _scheduleAiReading() async {
+    try {
+      await _aiReading?.schedule();
+    } catch (_) {
+      // The next app start or resume sends it.
+    }
   }
 
   Future<void> _handle(QueuedNotification row, Set<String> apps) async {
@@ -98,6 +112,7 @@ class CaptureWorker {
         overrideFor: (key) => overrides[key],
         myAccountKeys: await _myAccounts?.keys() ?? const {},
         signedIn: await _isSignedIn(),
+        title: row.title,
       );
       final id = await _payments.capture(input);
       if (id == null) {
@@ -114,6 +129,7 @@ class CaptureWorker {
         NotificationDisposition.waiting,
         '${parsed.merchant ?? 'Unknown'} · RM ${AmountFormatter.formatDisplay(parsed.amount)}',
       );
+      if (input.sendToAi) await _scheduleAiReading();
     } catch (e) {
       // The row stays in the queue. The next wake tries it again (at most 5 tries).
       try {

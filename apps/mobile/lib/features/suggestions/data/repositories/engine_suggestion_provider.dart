@@ -13,10 +13,11 @@ import '../../domain/suggestion_provider.dart';
 
 /// The [SuggestionProvider] of the app: [SuggestionEngine] over live data
 /// (5.2). Each card's stream emits as soon as the local sources are read
-/// (memory, categories, most used, cached server answer), so a card never
+/// (memory, categories, most used, cached crowd answer), so a card never
 /// waits for the network (BR-SUG-02). When a lookup stores a late answer, the
-/// cache stream emits and the card gets its chips; a category the user already
-/// tapped is the card's own choice (source 1) and never moves.
+/// cache stream emits and the card gets its chips; when the AI reading comes
+/// back, the card's request changes and the stream starts again. A category
+/// the user already tapped is the card's own choice (source 1) and never moves.
 ///
 /// Watching a business card also asks [SuggestionLookups] for its key (the
 /// cards that are visible, TR-SUG-03); requests of one frame are batched.
@@ -108,7 +109,7 @@ class EngineSuggestionProvider implements SuggestionProvider {
               cardCategoryId: request.cardCategoryId,
               memory: rows,
               crowd: cached?.crowd,
-              ai: cached?.ai,
+              ai: request.ai,
               categories: categories,
               mostUsed: used,
               ruleHint: request.categoryHint,

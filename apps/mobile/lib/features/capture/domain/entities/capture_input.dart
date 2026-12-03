@@ -17,6 +17,8 @@ class CaptureInput {
     required this.ownTransfer,
     this.categoryHint,
     this.enqueueLookup = false,
+    this.title,
+    this.sendToAi = false,
   });
 
   final ParsedExpense parsed;
@@ -32,4 +34,10 @@ class CaptureInput {
 
   /// True when the key goes to suggestion_lookup_queue (business + signed in, 12.3).
   final bool enqueueLookup;
+
+  /// The notification title (Google Wallet puts the shop there).
+  final String? title;
+
+  /// BR-AIX-01: captured while signed in, so the AI may read it.
+  final bool sendToAi;
 }

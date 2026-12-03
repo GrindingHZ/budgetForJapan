@@ -24,11 +24,11 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  /// Version 2 (ADR 0022, data only). A schema change adds a step in
+  /// Version 3 (ADR 0024: AI reading columns). A schema change adds a step in
   /// migrations/migration_steps.dart and a test in
   /// test/core/database/database_test.dart.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

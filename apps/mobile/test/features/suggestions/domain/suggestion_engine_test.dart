@@ -14,6 +14,12 @@ List<MemoryRow> rows(List<(String, int)> counts) => [
     MemoryRow(categoryId: id, count: n, lastAt: 1000 - i),
 ];
 
+const food5 = CrowdResult(
+  pickedCanonicalId: 'food',
+  voters: 5,
+  chips: [CrowdChip(canonicalId: 'groceries', share: 0.2)],
+);
+
 CardSuggestion suggest({
   PaymentType type = PaymentType.spent,
   CounterpartyClass cls = CounterpartyClass.business,
@@ -211,12 +217,6 @@ void main() {
   });
 
   group('crowd directory (BR-CRD-02, BR-CRD-04)', () {
-    const food5 = CrowdResult(
-      pickedCanonicalId: 'food',
-      voters: 5,
-      chips: [CrowdChip(canonicalId: 'groceries', share: 0.2)],
-    );
-
     test(
       'TC-SUG-11 5 voters, 4 Food (80%) → picked with "Most people pick"; 4 voters → not picked',
       () {
@@ -306,38 +306,43 @@ void main() {
       },
     );
 
-    test('BR-KEY-03 crowd and AI count for businesses only', () {
+    test('BR-KEY-03 the crowd counts for businesses only', () {
       for (final cls in [CounterpartyClass.person, CounterpartyClass.unknown]) {
-        final s = suggest(
-          cls: cls,
-          crowd: food5,
-          ai: const AiGuess(canonicalId: 'food', confidence: 0.9),
-        );
+        final s = suggest(cls: cls, crowd: food5);
         expect(s.pickedCategoryId, isNull);
         expect(chipIds(s), isEmpty);
+      }
+    });
+
+    test('BR-AIG-03 the card\'s AI reading counts for any counterparty', () {
+      for (final cls in CounterpartyClass.values) {
+        final s = suggest(
+          cls: cls,
+          ai: const AiGuess(canonicalId: 'transport', confidence: 0.9),
+        );
+        expect(
+          (s.pickedCategoryId, s.pickedSource),
+          ('transport', PickedSource.ai),
+        );
       }
     });
   });
 
   group('AI guess (BR-AIG-03, BR-AIG-04)', () {
     test(
-      'TC-SUG-14 confidence 0.49 → no chip; 0.50 → "Suggested" chip; never picked',
+      'TC-SUG-14 confidence 0.49 → nothing; 0.50 → picked as "Suggested by AI"',
       () {
         final low = suggest(
           ai: const AiGuess(canonicalId: 'food', confidence: 0.49),
         );
+        expect(low.pickedSource, PickedSource.none);
         expect(low.chips.where((c) => c.source == ChipSource.ai), isEmpty);
         final ok = suggest(
           ai: const AiGuess(canonicalId: 'food', confidence: 0.50),
         );
-        expect(ok.pickedCategoryId, isNull);
-        expect(ok.pickedSource, PickedSource.none);
-        expect(ok.chips.first.categoryId, 'food');
-        expect(ok.chips.first.source, ChipSource.ai);
-        final sure = suggest(
-          ai: const AiGuess(canonicalId: 'food', confidence: 0.99),
-        );
-        expect(sure.pickedCategoryId, isNull);
+        expect(ok.pickedCategoryId, 'food');
+        expect(ok.pickedSource, PickedSource.ai);
+        expect(chipIds(ok), isNot(contains('food')));
       },
     );
 
@@ -355,16 +360,41 @@ void main() {
       },
     );
 
-    test('BR-AIG-01 no AI chip when memory or the crowd picked', () {
+    test(
+      'BR-AIG-04 memory picks over the AI; the AI is the first chip after memory',
+      () {
+        final s = suggest(
+          memory: rows([('groceries', 3)]),
+          crowd: food5,
+          ai: const AiGuess(canonicalId: 'transport', confidence: 0.9),
+        );
+        expect(
+          (s.pickedCategoryId, s.pickedSource),
+          ('groceries', PickedSource.memory),
+        );
+        expect(s.chips.map((c) => (c.categoryId, c.source)), [
+          ('transport', ChipSource.ai),
+          ('food', ChipSource.crowd),
+        ]);
+      },
+    );
+
+    test('BR-AIG-04 the AI picks over the crowd; the crowd pick is a chip', () {
       final s = suggest(
-        memory: rows([('groceries', 3)]),
-        ai: const AiGuess(canonicalId: 'food', confidence: 0.9),
+        crowd: food5,
+        ai: const AiGuess(canonicalId: 'transport', confidence: 0.9),
       );
-      expect(s.chips.where((c) => c.source == ChipSource.ai), isEmpty);
+      expect(
+        (s.pickedCategoryId, s.pickedSource),
+        ('transport', PickedSource.ai),
+      );
+      expect(s.chips.map((c) => (c.categoryId, c.source)), [
+        ('food', ChipSource.crowd),
+      ]);
     });
 
     test(
-      'BR-SUG-02 the AI chip is added next to a category the user tapped',
+      'BR-SUG-02 the AI category is a chip next to a category the user tapped',
       () {
         final s = suggest(
           card: 'groceries',

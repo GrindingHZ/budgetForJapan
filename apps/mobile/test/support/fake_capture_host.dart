@@ -63,6 +63,11 @@ class FakeCaptureHost implements CaptureHost {
   @override
   void onDrain(Future<void> Function() handler) => _drainHandler = handler;
 
+  int sdk = 34;
+
+  @override
+  Future<int> sdkInt() async => sdk;
+
   /// Act as a native `drain` call.
   Future<void> triggerDrain() => _drainHandler!();
 }

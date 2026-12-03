@@ -14,7 +14,7 @@ import '../../features/auth/domain/repositories/session_repositories.dart';
 import '../../features/auth/presentation/providers/session_controller.dart';
 import '../../features/sync/data/datasources/local/sync_local_store.dart';
 import '../../features/sync/data/datasources/remote/sync_remote.dart';
-import '../../features/sync/data/services/background_sync.dart';
+import '../../background_main.dart';
 import '../../features/sync/data/services/platform_services.dart';
 import '../../features/sync/data/services/sync_coordinator.dart';
 import '../../features/sync/domain/entities/sync_models.dart';
@@ -148,7 +148,7 @@ final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
 });
 
 final backgroundSyncProvider = Provider<BackgroundSync>(
-  (ref) => WorkmanagerBackgroundSync(backgroundSyncDispatcher),
+  (ref) => WorkmanagerBackgroundSync(backgroundTaskDispatcher),
 );
 
 final connectivityWatcherProvider = Provider<ConnectivityWatcher>(

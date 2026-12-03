@@ -38,8 +38,7 @@ Map<String, Object?> answer(
   String key, {
   String type = 'spent',
   Map<String, Object?>? crowd,
-  Map<String, Object?>? ai,
-}) => {'key': key, 'type': type, 'crowd': crowd, 'ai': ai};
+}) => {'key': key, 'type': type, 'crowd': crowd};
 
 void main() {
   late AppDatabase db;
@@ -314,8 +313,11 @@ void main() {
       () async {
         spy.respond = (_) async => {
           'results': [
-            answer('kfc', ai: {'canonicalId': 'food', 'confidence': 0.9}),
-            answer('not sent', ai: {'canonicalId': 'food', 'confidence': 0.9}),
+            answer('kfc', crowd: {'pickedCanonicalId': 'food', 'voters': 6}),
+            answer(
+              'not sent',
+              crowd: {'pickedCanonicalId': 'food', 'voters': 6},
+            ),
           ],
         };
         await service().refresh(
@@ -326,8 +328,8 @@ void main() {
           isNull,
         );
         final kfc = await cache.watch('kfc', PaymentType.spent, 0).first;
-        expect(kfc!.ai!.canonicalId, 'food');
-        expect(kfc.ai!.confidence, 0.9);
+        expect(kfc!.crowd!.pickedCanonicalId, 'food');
+        expect(kfc.crowd!.voters, 6);
       },
     );
 

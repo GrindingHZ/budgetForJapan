@@ -16,6 +16,7 @@ CaptureInput buildCaptureInput({
   required CounterpartyClass? Function(String key) overrideFor,
   required Set<String> myAccountKeys,
   required bool signedIn,
+  String? title,
 }) {
   final parsed = match.expense;
   final key = CounterpartyKey.of(parsed.merchant);
@@ -43,5 +44,7 @@ CaptureInput buildCaptureInput({
         signedIn &&
         key.isNotEmpty &&
         counterpartyClass == CounterpartyClass.business,
+    title: title,
+    sendToAi: signedIn,
   );
 }

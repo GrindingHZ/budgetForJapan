@@ -7,14 +7,14 @@ import '../../../capture/domain/rules/counterparty_class.dart';
 import '../../domain/entities/suggestion_inputs.dart';
 import '../../domain/repositories/suggestion_repositories.dart';
 
-/// Asks the server for crowd and AI answers (TR-SUG-03): drains
+/// Asks the server for crowd answers (TR-SUG-03): drains
 /// suggestion_lookup_queue plus the business keys of the visible cards that
 /// have no answer from the last 7 days, in batches of at most 50, and stores
 /// the answers in suggestion_cache. The cards' suggestion streams read the
 /// cache, so late answers show as soon as they are stored (BR-SUG-02).
 ///
 /// Only business keys ever leave the phone (BR-KEY-03), and only when the
-/// user is signed in and online (BR-AIG-01). A failed request keeps the queue.
+/// user is signed in and online. A failed request keeps the queue.
 class SuggestionLookupService implements SuggestionLookups {
   SuggestionLookupService({
     required SuggestionCacheStore cache,

@@ -22,7 +22,7 @@ class SuggestionInput {
   /// The card type (Spent or Received).
   final PaymentType type;
 
-  /// Crowd and AI answers count for business counterparties only (BR-KEY-03).
+  /// Crowd answers count for business counterparties only (BR-KEY-03).
   final CounterpartyClass counterpartyClass;
 
   /// The category the user already chose on this card (source 1).
@@ -31,6 +31,8 @@ class SuggestionInput {
   /// The rows of the memory query (TR-SUG-02).
   final List<MemoryRow> memory;
   final CrowdResult? crowd;
+
+  /// The category of the card's AI reading.
   final AiGuess? ai;
 
   /// The user's categories that are not deleted (archived ones included).
@@ -44,8 +46,8 @@ class SuggestionInput {
 }
 
 /// The suggestion engine of spec 5.2 (TR-SUG-01). Pure: the sources are
-/// checked in order (card choice → personal memory → crowd → AI → most used),
-/// the first that picks wins, and lower sources fill the remaining chip slots
+/// checked in order (card choice → personal memory → AI reading → crowd →
+/// most used), the first that picks wins, and lower sources fill the remaining chip slots
 /// with duplicates removed, up to 3 chips (BR-SUG-01). All thresholds come from
 /// [AppConstants] and the 70/30 comparisons are integer math (TR-SUG-04).
 abstract final class SuggestionEngine {
@@ -60,7 +62,7 @@ abstract final class SuggestionEngine {
     // Source 2: personal memory (BR-MEM-01…08).
     final memory = _memory(input.memory, pickable);
 
-    // Source 3 and 4: crowd and AI, businesses only (BR-KEY-03).
+    // The crowd: businesses only (BR-KEY-03).
     final business = input.counterpartyClass == CounterpartyClass.business;
     String? crowdPick;
     final crowdChips = <SuggestionChip>[];
@@ -90,31 +92,28 @@ abstract final class SuggestionEngine {
       }
     }
 
-    SuggestionChip? aiChip;
-    final ai = business ? input.ai : null;
-    // BR-AIG-01: only when memory and the crowd picked nothing. BR-AIG-03: a
-    // confidence of at least 0.5 and a default category of the card's type.
+    // The card's AI reading (BR-AIG-03): a confidence of at least 0.5 and a
+    // default category of the card's type. Any counterparty class: the
+    // reading is of this card, not a lookup of a shared key.
+    String? aiId;
+    final ai = input.ai;
     if (ai != null &&
-        memory.pick == null &&
-        crowdPick == null &&
         ai.confidence >= AppConstants.aiMinConfidence &&
         input.categories.any(
           (c) =>
               c.isDefault && c.type == type && c.canonicalId == ai.canonicalId,
         )) {
-      final id = _mapCanonical(ai.canonicalId, input);
-      // BR-AIG-04: always a chip, never picked.
-      if (id != null) {
-        aiChip = SuggestionChip(categoryId: id, source: ChipSource.ai);
-      }
+      aiId = _mapCanonical(ai.canonicalId, input);
     }
 
-    // The first source that picks wins.
+    // The first source that picks wins: card → memory → AI → crowd (BR-AIG-04).
     final card = input.cardCategoryId;
     final (String? pickedId, PickedSource source) = card != null
         ? (card, PickedSource.card)
         : memory.pick != null
         ? (memory.pick!.categoryId, PickedSource.memory)
+        : aiId != null
+        ? (aiId, PickedSource.ai)
         : crowdPick != null
         ? (crowdPick, PickedSource.crowd)
         : (null, PickedSource.none);
@@ -130,11 +129,13 @@ abstract final class SuggestionEngine {
     // A pick of a lower source becomes its first chip.
     if (memory.pick != null) add(memory.pick!);
     memory.chips.forEach(add);
+    if (aiId != null) {
+      add(SuggestionChip(categoryId: aiId, source: ChipSource.ai));
+    }
     if (crowdPick != null) {
       add(SuggestionChip(categoryId: crowdPick, source: ChipSource.crowd));
     }
     crowdChips.forEach(add);
-    if (aiChip != null) add(aiChip);
     final hint = input.ruleHint;
     if (hint != null) {
       final id = pickable(hint) ? hint : _mapCanonical(hint, input);
@@ -148,7 +149,7 @@ abstract final class SuggestionEngine {
         memory.chips.isEmpty &&
         crowdPick == null &&
         crowdChips.isEmpty &&
-        aiChip == null;
+        aiId == null;
     if (nothing) {
       for (final id in input.mostUsed) {
         add(SuggestionChip(categoryId: id, source: ChipSource.recent));

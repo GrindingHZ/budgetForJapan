@@ -6,6 +6,8 @@ import 'package:bolui/core/database/app_database.dart';
 import 'package:bolui/core/network/api_error.dart';
 import 'package:bolui/core/network/api_paths.dart';
 import 'package:bolui/features/auth/data/models/me_dto.dart';
+import 'package:bolui/features/capture/data/models/extract_dto.dart';
+import 'package:bolui/features/capture/domain/repositories/ai_reading_repositories.dart';
 import 'package:bolui/features/sync/data/mappers/sync_mappers.dart';
 import 'package:bolui/features/sync/data/models/sync_dto.dart';
 import 'package:bolui/features/sync/domain/entities/sync_models.dart';
@@ -209,5 +211,23 @@ void main() {
       'my_account',
       'counterparty_override',
     });
+  });
+
+  test('capture extract DTO field names match the contract (BR-AIX)', () {
+    final body = ExtractDto.request([
+      ExtractItem(
+        id: 'w1',
+        app: 'my.com.tngdigital.ewallet',
+        title: 't',
+        text: 'RM 0.10 received from TANING MARIO for [ME]',
+        postedAt: DateTime.utc(2026, 12, 3),
+      ),
+    ]);
+    expect(props(ExtractDto.requestSchema), body.keys.toSet());
+    final item = ((body['items']! as List).single as Map).keys.toSet();
+    expect(props(ExtractDto.itemSchema), containsAll(item));
+    expect(item, containsAll(required(ExtractDto.itemSchema)));
+    expect(props(ExtractDto.resultSchema), ExtractDto.resultFields);
+    expect(props(ExtractDto.responseSchema), containsAll(['results']));
   });
 }

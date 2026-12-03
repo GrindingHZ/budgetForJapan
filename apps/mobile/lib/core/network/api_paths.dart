@@ -49,6 +49,9 @@ abstract final class ApiEndpoints {
     '/v1/suggestions/lookup',
   );
 
+  // AI reading of captured notifications (BR-AIX), used by features/capture.
+  static const captureExtract = ApiEndpoint('POST', '/v1/capture/extract');
+
   // Insights (spec 9), used by features/insights.
   static const listInsights = ApiEndpoint('GET', '/v1/insights');
   static const getInsight = ApiEndpoint('GET', '/v1/insights/{month}');
@@ -73,6 +76,7 @@ abstract final class ApiEndpoints {
     syncPush,
     syncPull,
     suggestionsLookup,
+    captureExtract,
     // Friends, groups, leaderboard, posts and feed (social_endpoints.dart).
     ...SocialEndpoints.all,
     listInsights,

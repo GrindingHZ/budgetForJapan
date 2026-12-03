@@ -162,6 +162,10 @@ class BoLuiNativePluginTest {
         assertEquals("D", log.detail)
     }
 
+    @Test fun sdkIntGivesTheAndroidVersionToTheCaptureEngine() {
+        assertEquals(34, messenger.call(capture, "sdkInt"))
+    }
+
     @Test fun setPaymentAppsWritesTheNativeCopy() {
         messenger.call(capture, "setPaymentApps", mapOf("apps" to listOf("a", "b")))
         assertEquals(setOf("a", "b"), PaymentAppsMirror.read(context))

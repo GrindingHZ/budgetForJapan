@@ -30,6 +30,9 @@ abstract final class ApiErrorCode {
   static const internal = 'INTERNAL';
   static const upstreamUnavailable = 'UPSTREAM_UNAVAILABLE';
 
+  /// POST /v1/capture/extract: no AI answer; the card keeps its regex reading.
+  static const aiUnavailable = 'AI_UNAVAILABLE';
+
   /// A body without a known code (a proxy page, an old server).
   static const unknown = 'UNKNOWN';
 
@@ -58,6 +61,7 @@ abstract final class ApiErrorCode {
     rateLimited,
     internal,
     upstreamUnavailable,
+    aiUnavailable,
   };
 
   /// The code the server would send for [status] when the body has none.

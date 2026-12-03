@@ -75,7 +75,7 @@ class CrowdResult {
       Object.hash(pickedCanonicalId, voters, Object.hashAll(chips));
 }
 
-/// The AI guess of one business key and type (BR-AIG-03).
+/// The AI's category for one card, from its reading (BR-AIG-03).
 class AiGuess {
   const AiGuess({required this.canonicalId, required this.confidence});
 
@@ -96,28 +96,21 @@ class AiGuess {
 
 /// What the server said about one key and type (TR-SUG-03), as cached.
 class LookupAnswer {
-  const LookupAnswer({
-    required this.key,
-    required this.type,
-    this.crowd,
-    this.ai,
-  });
+  const LookupAnswer({required this.key, required this.type, this.crowd});
 
   final String key;
   final PaymentType type;
   final CrowdResult? crowd;
-  final AiGuess? ai;
 
   @override
   bool operator ==(Object other) =>
       other is LookupAnswer &&
       other.key == key &&
       other.type == type &&
-      other.crowd == crowd &&
-      other.ai == ai;
+      other.crowd == crowd;
 
   @override
-  int get hashCode => Object.hash(key, type, crowd, ai);
+  int get hashCode => Object.hash(key, type, crowd);
 }
 
 /// One item of a lookup request: a business counterparty key and a type.

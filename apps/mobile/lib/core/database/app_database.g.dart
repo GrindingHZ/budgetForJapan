@@ -2259,6 +2259,140 @@ class PendingPayments extends Table
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  static const VerificationMeta _notificationTitleMeta = const VerificationMeta(
+    'notificationTitle',
+  );
+  late final GeneratedColumn<String> notificationTitle =
+      GeneratedColumn<String>(
+        'notificationTitle',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints: '',
+      );
+  static const VerificationMeta _aiStatusMeta = const VerificationMeta(
+    'aiStatus',
+  );
+  late final GeneratedColumn<String> aiStatus = GeneratedColumn<String>(
+    'aiStatus',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'skipped\'',
+    defaultValue: const CustomExpression('\'skipped\''),
+  );
+  static const VerificationMeta _aiAttemptsMeta = const VerificationMeta(
+    'aiAttempts',
+  );
+  late final GeneratedColumn<int> aiAttempts = GeneratedColumn<int>(
+    'aiAttempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _aiNextAttemptAtMeta = const VerificationMeta(
+    'aiNextAttemptAt',
+  );
+  late final GeneratedColumn<int> aiNextAttemptAt = GeneratedColumn<int>(
+    'aiNextAttemptAt',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _aiIsPaymentMeta = const VerificationMeta(
+    'aiIsPayment',
+  );
+  late final GeneratedColumn<bool> aiIsPayment = GeneratedColumn<bool>(
+    'aiIsPayment',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _aiTypeMeta = const VerificationMeta('aiType');
+  late final GeneratedColumn<String> aiType = GeneratedColumn<String>(
+    'aiType',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _aiAmountSenMeta = const VerificationMeta(
+    'aiAmountSen',
+  );
+  late final GeneratedColumn<int> aiAmountSen = GeneratedColumn<int>(
+    'aiAmountSen',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _aiCurrencyMeta = const VerificationMeta(
+    'aiCurrency',
+  );
+  late final GeneratedColumn<String> aiCurrency = GeneratedColumn<String>(
+    'aiCurrency',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _aiCounterpartyMeta = const VerificationMeta(
+    'aiCounterparty',
+  );
+  late final GeneratedColumn<String> aiCounterparty = GeneratedColumn<String>(
+    'aiCounterparty',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _aiCounterpartyKindMeta =
+      const VerificationMeta('aiCounterpartyKind');
+  late final GeneratedColumn<String> aiCounterpartyKind =
+      GeneratedColumn<String>(
+        'aiCounterpartyKind',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints: '',
+      );
+  static const VerificationMeta _aiCategoryIdMeta = const VerificationMeta(
+    'aiCategoryId',
+  );
+  late final GeneratedColumn<String> aiCategoryId = GeneratedColumn<String>(
+    'aiCategoryId',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _aiConfidenceMeta = const VerificationMeta(
+    'aiConfidence',
+  );
+  late final GeneratedColumn<double> aiConfidence = GeneratedColumn<double>(
+    'aiConfidence',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2282,6 +2416,18 @@ class PendingPayments extends Table
     ownTransfer,
     categoryHint,
     note,
+    notificationTitle,
+    aiStatus,
+    aiAttempts,
+    aiNextAttemptAt,
+    aiIsPayment,
+    aiType,
+    aiAmountSen,
+    aiCurrency,
+    aiCounterparty,
+    aiCounterpartyKind,
+    aiCategoryId,
+    aiConfidence,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2463,6 +2609,102 @@ class PendingPayments extends Table
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('notificationTitle')) {
+      context.handle(
+        _notificationTitleMeta,
+        notificationTitle.isAcceptableOrUnknown(
+          data['notificationTitle']!,
+          _notificationTitleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('aiStatus')) {
+      context.handle(
+        _aiStatusMeta,
+        aiStatus.isAcceptableOrUnknown(data['aiStatus']!, _aiStatusMeta),
+      );
+    }
+    if (data.containsKey('aiAttempts')) {
+      context.handle(
+        _aiAttemptsMeta,
+        aiAttempts.isAcceptableOrUnknown(data['aiAttempts']!, _aiAttemptsMeta),
+      );
+    }
+    if (data.containsKey('aiNextAttemptAt')) {
+      context.handle(
+        _aiNextAttemptAtMeta,
+        aiNextAttemptAt.isAcceptableOrUnknown(
+          data['aiNextAttemptAt']!,
+          _aiNextAttemptAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('aiIsPayment')) {
+      context.handle(
+        _aiIsPaymentMeta,
+        aiIsPayment.isAcceptableOrUnknown(
+          data['aiIsPayment']!,
+          _aiIsPaymentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('aiType')) {
+      context.handle(
+        _aiTypeMeta,
+        aiType.isAcceptableOrUnknown(data['aiType']!, _aiTypeMeta),
+      );
+    }
+    if (data.containsKey('aiAmountSen')) {
+      context.handle(
+        _aiAmountSenMeta,
+        aiAmountSen.isAcceptableOrUnknown(
+          data['aiAmountSen']!,
+          _aiAmountSenMeta,
+        ),
+      );
+    }
+    if (data.containsKey('aiCurrency')) {
+      context.handle(
+        _aiCurrencyMeta,
+        aiCurrency.isAcceptableOrUnknown(data['aiCurrency']!, _aiCurrencyMeta),
+      );
+    }
+    if (data.containsKey('aiCounterparty')) {
+      context.handle(
+        _aiCounterpartyMeta,
+        aiCounterparty.isAcceptableOrUnknown(
+          data['aiCounterparty']!,
+          _aiCounterpartyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('aiCounterpartyKind')) {
+      context.handle(
+        _aiCounterpartyKindMeta,
+        aiCounterpartyKind.isAcceptableOrUnknown(
+          data['aiCounterpartyKind']!,
+          _aiCounterpartyKindMeta,
+        ),
+      );
+    }
+    if (data.containsKey('aiCategoryId')) {
+      context.handle(
+        _aiCategoryIdMeta,
+        aiCategoryId.isAcceptableOrUnknown(
+          data['aiCategoryId']!,
+          _aiCategoryIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('aiConfidence')) {
+      context.handle(
+        _aiConfidenceMeta,
+        aiConfidence.isAcceptableOrUnknown(
+          data['aiConfidence']!,
+          _aiConfidenceMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2558,6 +2800,54 @@ class PendingPayments extends Table
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      notificationTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notificationTitle'],
+      ),
+      aiStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aiStatus'],
+      )!,
+      aiAttempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}aiAttempts'],
+      )!,
+      aiNextAttemptAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}aiNextAttemptAt'],
+      )!,
+      aiIsPayment: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}aiIsPayment'],
+      ),
+      aiType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aiType'],
+      ),
+      aiAmountSen: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}aiAmountSen'],
+      ),
+      aiCurrency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aiCurrency'],
+      ),
+      aiCounterparty: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aiCounterparty'],
+      ),
+      aiCounterpartyKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aiCounterpartyKind'],
+      ),
+      aiCategoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aiCategoryId'],
+      ),
+      aiConfidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}aiConfidence'],
+      ),
     );
   }
 
@@ -2595,6 +2885,18 @@ class PendingPaymentRow extends DataClass
   final bool ownTransfer;
   final String? categoryHint;
   final String? note;
+  final String? notificationTitle;
+  final String aiStatus;
+  final int aiAttempts;
+  final int aiNextAttemptAt;
+  final bool? aiIsPayment;
+  final String? aiType;
+  final int? aiAmountSen;
+  final String? aiCurrency;
+  final String? aiCounterparty;
+  final String? aiCounterpartyKind;
+  final String? aiCategoryId;
+  final double? aiConfidence;
   const PendingPaymentRow({
     required this.id,
     required this.amount,
@@ -2617,6 +2919,18 @@ class PendingPaymentRow extends DataClass
     required this.ownTransfer,
     this.categoryHint,
     this.note,
+    this.notificationTitle,
+    required this.aiStatus,
+    required this.aiAttempts,
+    required this.aiNextAttemptAt,
+    this.aiIsPayment,
+    this.aiType,
+    this.aiAmountSen,
+    this.aiCurrency,
+    this.aiCounterparty,
+    this.aiCounterpartyKind,
+    this.aiCategoryId,
+    this.aiConfidence,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2656,6 +2970,36 @@ class PendingPaymentRow extends DataClass
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || notificationTitle != null) {
+      map['notificationTitle'] = Variable<String>(notificationTitle);
+    }
+    map['aiStatus'] = Variable<String>(aiStatus);
+    map['aiAttempts'] = Variable<int>(aiAttempts);
+    map['aiNextAttemptAt'] = Variable<int>(aiNextAttemptAt);
+    if (!nullToAbsent || aiIsPayment != null) {
+      map['aiIsPayment'] = Variable<bool>(aiIsPayment);
+    }
+    if (!nullToAbsent || aiType != null) {
+      map['aiType'] = Variable<String>(aiType);
+    }
+    if (!nullToAbsent || aiAmountSen != null) {
+      map['aiAmountSen'] = Variable<int>(aiAmountSen);
+    }
+    if (!nullToAbsent || aiCurrency != null) {
+      map['aiCurrency'] = Variable<String>(aiCurrency);
+    }
+    if (!nullToAbsent || aiCounterparty != null) {
+      map['aiCounterparty'] = Variable<String>(aiCounterparty);
+    }
+    if (!nullToAbsent || aiCounterpartyKind != null) {
+      map['aiCounterpartyKind'] = Variable<String>(aiCounterpartyKind);
+    }
+    if (!nullToAbsent || aiCategoryId != null) {
+      map['aiCategoryId'] = Variable<String>(aiCategoryId);
+    }
+    if (!nullToAbsent || aiConfidence != null) {
+      map['aiConfidence'] = Variable<double>(aiConfidence);
+    }
     return map;
   }
 
@@ -2690,6 +3034,36 @@ class PendingPaymentRow extends DataClass
           ? const Value.absent()
           : Value(categoryHint),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      notificationTitle: notificationTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notificationTitle),
+      aiStatus: Value(aiStatus),
+      aiAttempts: Value(aiAttempts),
+      aiNextAttemptAt: Value(aiNextAttemptAt),
+      aiIsPayment: aiIsPayment == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aiIsPayment),
+      aiType: aiType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aiType),
+      aiAmountSen: aiAmountSen == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aiAmountSen),
+      aiCurrency: aiCurrency == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aiCurrency),
+      aiCounterparty: aiCounterparty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aiCounterparty),
+      aiCounterpartyKind: aiCounterpartyKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aiCounterpartyKind),
+      aiCategoryId: aiCategoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aiCategoryId),
+      aiConfidence: aiConfidence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aiConfidence),
     );
   }
 
@@ -2724,6 +3098,22 @@ class PendingPaymentRow extends DataClass
       ownTransfer: serializer.fromJson<bool>(json['ownTransfer']),
       categoryHint: serializer.fromJson<String?>(json['categoryHint']),
       note: serializer.fromJson<String?>(json['note']),
+      notificationTitle: serializer.fromJson<String?>(
+        json['notificationTitle'],
+      ),
+      aiStatus: serializer.fromJson<String>(json['aiStatus']),
+      aiAttempts: serializer.fromJson<int>(json['aiAttempts']),
+      aiNextAttemptAt: serializer.fromJson<int>(json['aiNextAttemptAt']),
+      aiIsPayment: serializer.fromJson<bool?>(json['aiIsPayment']),
+      aiType: serializer.fromJson<String?>(json['aiType']),
+      aiAmountSen: serializer.fromJson<int?>(json['aiAmountSen']),
+      aiCurrency: serializer.fromJson<String?>(json['aiCurrency']),
+      aiCounterparty: serializer.fromJson<String?>(json['aiCounterparty']),
+      aiCounterpartyKind: serializer.fromJson<String?>(
+        json['aiCounterpartyKind'],
+      ),
+      aiCategoryId: serializer.fromJson<String?>(json['aiCategoryId']),
+      aiConfidence: serializer.fromJson<double?>(json['aiConfidence']),
     );
   }
   @override
@@ -2751,6 +3141,18 @@ class PendingPaymentRow extends DataClass
       'ownTransfer': serializer.toJson<bool>(ownTransfer),
       'categoryHint': serializer.toJson<String?>(categoryHint),
       'note': serializer.toJson<String?>(note),
+      'notificationTitle': serializer.toJson<String?>(notificationTitle),
+      'aiStatus': serializer.toJson<String>(aiStatus),
+      'aiAttempts': serializer.toJson<int>(aiAttempts),
+      'aiNextAttemptAt': serializer.toJson<int>(aiNextAttemptAt),
+      'aiIsPayment': serializer.toJson<bool?>(aiIsPayment),
+      'aiType': serializer.toJson<String?>(aiType),
+      'aiAmountSen': serializer.toJson<int?>(aiAmountSen),
+      'aiCurrency': serializer.toJson<String?>(aiCurrency),
+      'aiCounterparty': serializer.toJson<String?>(aiCounterparty),
+      'aiCounterpartyKind': serializer.toJson<String?>(aiCounterpartyKind),
+      'aiCategoryId': serializer.toJson<String?>(aiCategoryId),
+      'aiConfidence': serializer.toJson<double?>(aiConfidence),
     };
   }
 
@@ -2776,6 +3178,18 @@ class PendingPaymentRow extends DataClass
     bool? ownTransfer,
     Value<String?> categoryHint = const Value.absent(),
     Value<String?> note = const Value.absent(),
+    Value<String?> notificationTitle = const Value.absent(),
+    String? aiStatus,
+    int? aiAttempts,
+    int? aiNextAttemptAt,
+    Value<bool?> aiIsPayment = const Value.absent(),
+    Value<String?> aiType = const Value.absent(),
+    Value<int?> aiAmountSen = const Value.absent(),
+    Value<String?> aiCurrency = const Value.absent(),
+    Value<String?> aiCounterparty = const Value.absent(),
+    Value<String?> aiCounterpartyKind = const Value.absent(),
+    Value<String?> aiCategoryId = const Value.absent(),
+    Value<double?> aiConfidence = const Value.absent(),
   }) => PendingPaymentRow(
     id: id ?? this.id,
     amount: amount ?? this.amount,
@@ -2800,6 +3214,24 @@ class PendingPaymentRow extends DataClass
     ownTransfer: ownTransfer ?? this.ownTransfer,
     categoryHint: categoryHint.present ? categoryHint.value : this.categoryHint,
     note: note.present ? note.value : this.note,
+    notificationTitle: notificationTitle.present
+        ? notificationTitle.value
+        : this.notificationTitle,
+    aiStatus: aiStatus ?? this.aiStatus,
+    aiAttempts: aiAttempts ?? this.aiAttempts,
+    aiNextAttemptAt: aiNextAttemptAt ?? this.aiNextAttemptAt,
+    aiIsPayment: aiIsPayment.present ? aiIsPayment.value : this.aiIsPayment,
+    aiType: aiType.present ? aiType.value : this.aiType,
+    aiAmountSen: aiAmountSen.present ? aiAmountSen.value : this.aiAmountSen,
+    aiCurrency: aiCurrency.present ? aiCurrency.value : this.aiCurrency,
+    aiCounterparty: aiCounterparty.present
+        ? aiCounterparty.value
+        : this.aiCounterparty,
+    aiCounterpartyKind: aiCounterpartyKind.present
+        ? aiCounterpartyKind.value
+        : this.aiCounterpartyKind,
+    aiCategoryId: aiCategoryId.present ? aiCategoryId.value : this.aiCategoryId,
+    aiConfidence: aiConfidence.present ? aiConfidence.value : this.aiConfidence,
   );
   PendingPaymentRow copyWithCompanion(PendingPaymentsCompanion data) {
     return PendingPaymentRow(
@@ -2848,6 +3280,38 @@ class PendingPaymentRow extends DataClass
           ? data.categoryHint.value
           : this.categoryHint,
       note: data.note.present ? data.note.value : this.note,
+      notificationTitle: data.notificationTitle.present
+          ? data.notificationTitle.value
+          : this.notificationTitle,
+      aiStatus: data.aiStatus.present ? data.aiStatus.value : this.aiStatus,
+      aiAttempts: data.aiAttempts.present
+          ? data.aiAttempts.value
+          : this.aiAttempts,
+      aiNextAttemptAt: data.aiNextAttemptAt.present
+          ? data.aiNextAttemptAt.value
+          : this.aiNextAttemptAt,
+      aiIsPayment: data.aiIsPayment.present
+          ? data.aiIsPayment.value
+          : this.aiIsPayment,
+      aiType: data.aiType.present ? data.aiType.value : this.aiType,
+      aiAmountSen: data.aiAmountSen.present
+          ? data.aiAmountSen.value
+          : this.aiAmountSen,
+      aiCurrency: data.aiCurrency.present
+          ? data.aiCurrency.value
+          : this.aiCurrency,
+      aiCounterparty: data.aiCounterparty.present
+          ? data.aiCounterparty.value
+          : this.aiCounterparty,
+      aiCounterpartyKind: data.aiCounterpartyKind.present
+          ? data.aiCounterpartyKind.value
+          : this.aiCounterpartyKind,
+      aiCategoryId: data.aiCategoryId.present
+          ? data.aiCategoryId.value
+          : this.aiCategoryId,
+      aiConfidence: data.aiConfidence.present
+          ? data.aiConfidence.value
+          : this.aiConfidence,
     );
   }
 
@@ -2874,7 +3338,19 @@ class PendingPaymentRow extends DataClass
           ..write('counterpartyClass: $counterpartyClass, ')
           ..write('ownTransfer: $ownTransfer, ')
           ..write('categoryHint: $categoryHint, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('notificationTitle: $notificationTitle, ')
+          ..write('aiStatus: $aiStatus, ')
+          ..write('aiAttempts: $aiAttempts, ')
+          ..write('aiNextAttemptAt: $aiNextAttemptAt, ')
+          ..write('aiIsPayment: $aiIsPayment, ')
+          ..write('aiType: $aiType, ')
+          ..write('aiAmountSen: $aiAmountSen, ')
+          ..write('aiCurrency: $aiCurrency, ')
+          ..write('aiCounterparty: $aiCounterparty, ')
+          ..write('aiCounterpartyKind: $aiCounterpartyKind, ')
+          ..write('aiCategoryId: $aiCategoryId, ')
+          ..write('aiConfidence: $aiConfidence')
           ..write(')'))
         .toString();
   }
@@ -2902,6 +3378,18 @@ class PendingPaymentRow extends DataClass
     ownTransfer,
     categoryHint,
     note,
+    notificationTitle,
+    aiStatus,
+    aiAttempts,
+    aiNextAttemptAt,
+    aiIsPayment,
+    aiType,
+    aiAmountSen,
+    aiCurrency,
+    aiCounterparty,
+    aiCounterpartyKind,
+    aiCategoryId,
+    aiConfidence,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -2927,7 +3415,19 @@ class PendingPaymentRow extends DataClass
           other.counterpartyClass == this.counterpartyClass &&
           other.ownTransfer == this.ownTransfer &&
           other.categoryHint == this.categoryHint &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.notificationTitle == this.notificationTitle &&
+          other.aiStatus == this.aiStatus &&
+          other.aiAttempts == this.aiAttempts &&
+          other.aiNextAttemptAt == this.aiNextAttemptAt &&
+          other.aiIsPayment == this.aiIsPayment &&
+          other.aiType == this.aiType &&
+          other.aiAmountSen == this.aiAmountSen &&
+          other.aiCurrency == this.aiCurrency &&
+          other.aiCounterparty == this.aiCounterparty &&
+          other.aiCounterpartyKind == this.aiCounterpartyKind &&
+          other.aiCategoryId == this.aiCategoryId &&
+          other.aiConfidence == this.aiConfidence);
 }
 
 class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
@@ -2952,6 +3452,18 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
   final Value<bool> ownTransfer;
   final Value<String?> categoryHint;
   final Value<String?> note;
+  final Value<String?> notificationTitle;
+  final Value<String> aiStatus;
+  final Value<int> aiAttempts;
+  final Value<int> aiNextAttemptAt;
+  final Value<bool?> aiIsPayment;
+  final Value<String?> aiType;
+  final Value<int?> aiAmountSen;
+  final Value<String?> aiCurrency;
+  final Value<String?> aiCounterparty;
+  final Value<String?> aiCounterpartyKind;
+  final Value<String?> aiCategoryId;
+  final Value<double?> aiConfidence;
   final Value<int> rowid;
   const PendingPaymentsCompanion({
     this.id = const Value.absent(),
@@ -2975,6 +3487,18 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
     this.ownTransfer = const Value.absent(),
     this.categoryHint = const Value.absent(),
     this.note = const Value.absent(),
+    this.notificationTitle = const Value.absent(),
+    this.aiStatus = const Value.absent(),
+    this.aiAttempts = const Value.absent(),
+    this.aiNextAttemptAt = const Value.absent(),
+    this.aiIsPayment = const Value.absent(),
+    this.aiType = const Value.absent(),
+    this.aiAmountSen = const Value.absent(),
+    this.aiCurrency = const Value.absent(),
+    this.aiCounterparty = const Value.absent(),
+    this.aiCounterpartyKind = const Value.absent(),
+    this.aiCategoryId = const Value.absent(),
+    this.aiConfidence = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PendingPaymentsCompanion.insert({
@@ -2999,6 +3523,18 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
     this.ownTransfer = const Value.absent(),
     this.categoryHint = const Value.absent(),
     this.note = const Value.absent(),
+    this.notificationTitle = const Value.absent(),
+    this.aiStatus = const Value.absent(),
+    this.aiAttempts = const Value.absent(),
+    this.aiNextAttemptAt = const Value.absent(),
+    this.aiIsPayment = const Value.absent(),
+    this.aiType = const Value.absent(),
+    this.aiAmountSen = const Value.absent(),
+    this.aiCurrency = const Value.absent(),
+    this.aiCounterparty = const Value.absent(),
+    this.aiCounterpartyKind = const Value.absent(),
+    this.aiCategoryId = const Value.absent(),
+    this.aiConfidence = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        amount = Value(amount),
@@ -3032,6 +3568,18 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
     Expression<bool>? ownTransfer,
     Expression<String>? categoryHint,
     Expression<String>? note,
+    Expression<String>? notificationTitle,
+    Expression<String>? aiStatus,
+    Expression<int>? aiAttempts,
+    Expression<int>? aiNextAttemptAt,
+    Expression<bool>? aiIsPayment,
+    Expression<String>? aiType,
+    Expression<int>? aiAmountSen,
+    Expression<String>? aiCurrency,
+    Expression<String>? aiCounterparty,
+    Expression<String>? aiCounterpartyKind,
+    Expression<String>? aiCategoryId,
+    Expression<double>? aiConfidence,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3058,6 +3606,18 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
       if (ownTransfer != null) 'ownTransfer': ownTransfer,
       if (categoryHint != null) 'categoryHint': categoryHint,
       if (note != null) 'note': note,
+      if (notificationTitle != null) 'notificationTitle': notificationTitle,
+      if (aiStatus != null) 'aiStatus': aiStatus,
+      if (aiAttempts != null) 'aiAttempts': aiAttempts,
+      if (aiNextAttemptAt != null) 'aiNextAttemptAt': aiNextAttemptAt,
+      if (aiIsPayment != null) 'aiIsPayment': aiIsPayment,
+      if (aiType != null) 'aiType': aiType,
+      if (aiAmountSen != null) 'aiAmountSen': aiAmountSen,
+      if (aiCurrency != null) 'aiCurrency': aiCurrency,
+      if (aiCounterparty != null) 'aiCounterparty': aiCounterparty,
+      if (aiCounterpartyKind != null) 'aiCounterpartyKind': aiCounterpartyKind,
+      if (aiCategoryId != null) 'aiCategoryId': aiCategoryId,
+      if (aiConfidence != null) 'aiConfidence': aiConfidence,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3084,6 +3644,18 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
     Value<bool>? ownTransfer,
     Value<String?>? categoryHint,
     Value<String?>? note,
+    Value<String?>? notificationTitle,
+    Value<String>? aiStatus,
+    Value<int>? aiAttempts,
+    Value<int>? aiNextAttemptAt,
+    Value<bool?>? aiIsPayment,
+    Value<String?>? aiType,
+    Value<int?>? aiAmountSen,
+    Value<String?>? aiCurrency,
+    Value<String?>? aiCounterparty,
+    Value<String?>? aiCounterpartyKind,
+    Value<String?>? aiCategoryId,
+    Value<double?>? aiConfidence,
     Value<int>? rowid,
   }) {
     return PendingPaymentsCompanion(
@@ -3108,6 +3680,18 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
       ownTransfer: ownTransfer ?? this.ownTransfer,
       categoryHint: categoryHint ?? this.categoryHint,
       note: note ?? this.note,
+      notificationTitle: notificationTitle ?? this.notificationTitle,
+      aiStatus: aiStatus ?? this.aiStatus,
+      aiAttempts: aiAttempts ?? this.aiAttempts,
+      aiNextAttemptAt: aiNextAttemptAt ?? this.aiNextAttemptAt,
+      aiIsPayment: aiIsPayment ?? this.aiIsPayment,
+      aiType: aiType ?? this.aiType,
+      aiAmountSen: aiAmountSen ?? this.aiAmountSen,
+      aiCurrency: aiCurrency ?? this.aiCurrency,
+      aiCounterparty: aiCounterparty ?? this.aiCounterparty,
+      aiCounterpartyKind: aiCounterpartyKind ?? this.aiCounterpartyKind,
+      aiCategoryId: aiCategoryId ?? this.aiCategoryId,
+      aiConfidence: aiConfidence ?? this.aiConfidence,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3180,6 +3764,42 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (notificationTitle.present) {
+      map['notificationTitle'] = Variable<String>(notificationTitle.value);
+    }
+    if (aiStatus.present) {
+      map['aiStatus'] = Variable<String>(aiStatus.value);
+    }
+    if (aiAttempts.present) {
+      map['aiAttempts'] = Variable<int>(aiAttempts.value);
+    }
+    if (aiNextAttemptAt.present) {
+      map['aiNextAttemptAt'] = Variable<int>(aiNextAttemptAt.value);
+    }
+    if (aiIsPayment.present) {
+      map['aiIsPayment'] = Variable<bool>(aiIsPayment.value);
+    }
+    if (aiType.present) {
+      map['aiType'] = Variable<String>(aiType.value);
+    }
+    if (aiAmountSen.present) {
+      map['aiAmountSen'] = Variable<int>(aiAmountSen.value);
+    }
+    if (aiCurrency.present) {
+      map['aiCurrency'] = Variable<String>(aiCurrency.value);
+    }
+    if (aiCounterparty.present) {
+      map['aiCounterparty'] = Variable<String>(aiCounterparty.value);
+    }
+    if (aiCounterpartyKind.present) {
+      map['aiCounterpartyKind'] = Variable<String>(aiCounterpartyKind.value);
+    }
+    if (aiCategoryId.present) {
+      map['aiCategoryId'] = Variable<String>(aiCategoryId.value);
+    }
+    if (aiConfidence.present) {
+      map['aiConfidence'] = Variable<double>(aiConfidence.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3210,6 +3830,18 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
           ..write('ownTransfer: $ownTransfer, ')
           ..write('categoryHint: $categoryHint, ')
           ..write('note: $note, ')
+          ..write('notificationTitle: $notificationTitle, ')
+          ..write('aiStatus: $aiStatus, ')
+          ..write('aiAttempts: $aiAttempts, ')
+          ..write('aiNextAttemptAt: $aiNextAttemptAt, ')
+          ..write('aiIsPayment: $aiIsPayment, ')
+          ..write('aiType: $aiType, ')
+          ..write('aiAmountSen: $aiAmountSen, ')
+          ..write('aiCurrency: $aiCurrency, ')
+          ..write('aiCounterparty: $aiCounterparty, ')
+          ..write('aiCounterpartyKind: $aiCounterpartyKind, ')
+          ..write('aiCategoryId: $aiCategoryId, ')
+          ..write('aiConfidence: $aiConfidence, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4254,28 +4886,6 @@ class SuggestionCache extends Table
     requiredDuringInsert: false,
     $customConstraints: '',
   );
-  static const VerificationMeta _aiCategoryIdMeta = const VerificationMeta(
-    'aiCategoryId',
-  );
-  late final GeneratedColumn<String> aiCategoryId = GeneratedColumn<String>(
-    'aiCategoryId',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
-  static const VerificationMeta _aiConfidenceMeta = const VerificationMeta(
-    'aiConfidence',
-  );
-  late final GeneratedColumn<double> aiConfidence = GeneratedColumn<double>(
-    'aiConfidence',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
   static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
     'fetchedAt',
   );
@@ -4292,8 +4902,6 @@ class SuggestionCache extends Table
     counterpartyKey,
     type,
     crowdJson,
-    aiCategoryId,
-    aiConfidence,
     fetchedAt,
   ];
   @override
@@ -4333,24 +4941,6 @@ class SuggestionCache extends Table
         crowdJson.isAcceptableOrUnknown(data['crowdJson']!, _crowdJsonMeta),
       );
     }
-    if (data.containsKey('aiCategoryId')) {
-      context.handle(
-        _aiCategoryIdMeta,
-        aiCategoryId.isAcceptableOrUnknown(
-          data['aiCategoryId']!,
-          _aiCategoryIdMeta,
-        ),
-      );
-    }
-    if (data.containsKey('aiConfidence')) {
-      context.handle(
-        _aiConfidenceMeta,
-        aiConfidence.isAcceptableOrUnknown(
-          data['aiConfidence']!,
-          _aiConfidenceMeta,
-        ),
-      );
-    }
     if (data.containsKey('fetchedAt')) {
       context.handle(
         _fetchedAtMeta,
@@ -4380,14 +4970,6 @@ class SuggestionCache extends Table
         DriftSqlType.string,
         data['${effectivePrefix}crowdJson'],
       ),
-      aiCategoryId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}aiCategoryId'],
-      ),
-      aiConfidence: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}aiConfidence'],
-      ),
       fetchedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}fetchedAt'],
@@ -4413,15 +4995,11 @@ class SuggestionCacheRow extends DataClass
   final String counterpartyKey;
   final String type;
   final String? crowdJson;
-  final String? aiCategoryId;
-  final double? aiConfidence;
   final int fetchedAt;
   const SuggestionCacheRow({
     required this.counterpartyKey,
     required this.type,
     this.crowdJson,
-    this.aiCategoryId,
-    this.aiConfidence,
     required this.fetchedAt,
   });
   @override
@@ -4431,12 +5009,6 @@ class SuggestionCacheRow extends DataClass
     map['type'] = Variable<String>(type);
     if (!nullToAbsent || crowdJson != null) {
       map['crowdJson'] = Variable<String>(crowdJson);
-    }
-    if (!nullToAbsent || aiCategoryId != null) {
-      map['aiCategoryId'] = Variable<String>(aiCategoryId);
-    }
-    if (!nullToAbsent || aiConfidence != null) {
-      map['aiConfidence'] = Variable<double>(aiConfidence);
     }
     map['fetchedAt'] = Variable<int>(fetchedAt);
     return map;
@@ -4449,12 +5021,6 @@ class SuggestionCacheRow extends DataClass
       crowdJson: crowdJson == null && nullToAbsent
           ? const Value.absent()
           : Value(crowdJson),
-      aiCategoryId: aiCategoryId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(aiCategoryId),
-      aiConfidence: aiConfidence == null && nullToAbsent
-          ? const Value.absent()
-          : Value(aiConfidence),
       fetchedAt: Value(fetchedAt),
     );
   }
@@ -4468,8 +5034,6 @@ class SuggestionCacheRow extends DataClass
       counterpartyKey: serializer.fromJson<String>(json['counterpartyKey']),
       type: serializer.fromJson<String>(json['type']),
       crowdJson: serializer.fromJson<String?>(json['crowdJson']),
-      aiCategoryId: serializer.fromJson<String?>(json['aiCategoryId']),
-      aiConfidence: serializer.fromJson<double?>(json['aiConfidence']),
       fetchedAt: serializer.fromJson<int>(json['fetchedAt']),
     );
   }
@@ -4480,8 +5044,6 @@ class SuggestionCacheRow extends DataClass
       'counterpartyKey': serializer.toJson<String>(counterpartyKey),
       'type': serializer.toJson<String>(type),
       'crowdJson': serializer.toJson<String?>(crowdJson),
-      'aiCategoryId': serializer.toJson<String?>(aiCategoryId),
-      'aiConfidence': serializer.toJson<double?>(aiConfidence),
       'fetchedAt': serializer.toJson<int>(fetchedAt),
     };
   }
@@ -4490,15 +5052,11 @@ class SuggestionCacheRow extends DataClass
     String? counterpartyKey,
     String? type,
     Value<String?> crowdJson = const Value.absent(),
-    Value<String?> aiCategoryId = const Value.absent(),
-    Value<double?> aiConfidence = const Value.absent(),
     int? fetchedAt,
   }) => SuggestionCacheRow(
     counterpartyKey: counterpartyKey ?? this.counterpartyKey,
     type: type ?? this.type,
     crowdJson: crowdJson.present ? crowdJson.value : this.crowdJson,
-    aiCategoryId: aiCategoryId.present ? aiCategoryId.value : this.aiCategoryId,
-    aiConfidence: aiConfidence.present ? aiConfidence.value : this.aiConfidence,
     fetchedAt: fetchedAt ?? this.fetchedAt,
   );
   SuggestionCacheRow copyWithCompanion(SuggestionCacheCompanion data) {
@@ -4508,12 +5066,6 @@ class SuggestionCacheRow extends DataClass
           : this.counterpartyKey,
       type: data.type.present ? data.type.value : this.type,
       crowdJson: data.crowdJson.present ? data.crowdJson.value : this.crowdJson,
-      aiCategoryId: data.aiCategoryId.present
-          ? data.aiCategoryId.value
-          : this.aiCategoryId,
-      aiConfidence: data.aiConfidence.present
-          ? data.aiConfidence.value
-          : this.aiConfidence,
       fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
     );
   }
@@ -4524,22 +5076,13 @@ class SuggestionCacheRow extends DataClass
           ..write('counterpartyKey: $counterpartyKey, ')
           ..write('type: $type, ')
           ..write('crowdJson: $crowdJson, ')
-          ..write('aiCategoryId: $aiCategoryId, ')
-          ..write('aiConfidence: $aiConfidence, ')
           ..write('fetchedAt: $fetchedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-    counterpartyKey,
-    type,
-    crowdJson,
-    aiCategoryId,
-    aiConfidence,
-    fetchedAt,
-  );
+  int get hashCode => Object.hash(counterpartyKey, type, crowdJson, fetchedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4547,8 +5090,6 @@ class SuggestionCacheRow extends DataClass
           other.counterpartyKey == this.counterpartyKey &&
           other.type == this.type &&
           other.crowdJson == this.crowdJson &&
-          other.aiCategoryId == this.aiCategoryId &&
-          other.aiConfidence == this.aiConfidence &&
           other.fetchedAt == this.fetchedAt);
 }
 
@@ -4556,16 +5097,12 @@ class SuggestionCacheCompanion extends UpdateCompanion<SuggestionCacheRow> {
   final Value<String> counterpartyKey;
   final Value<String> type;
   final Value<String?> crowdJson;
-  final Value<String?> aiCategoryId;
-  final Value<double?> aiConfidence;
   final Value<int> fetchedAt;
   final Value<int> rowid;
   const SuggestionCacheCompanion({
     this.counterpartyKey = const Value.absent(),
     this.type = const Value.absent(),
     this.crowdJson = const Value.absent(),
-    this.aiCategoryId = const Value.absent(),
-    this.aiConfidence = const Value.absent(),
     this.fetchedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -4573,8 +5110,6 @@ class SuggestionCacheCompanion extends UpdateCompanion<SuggestionCacheRow> {
     required String counterpartyKey,
     required String type,
     this.crowdJson = const Value.absent(),
-    this.aiCategoryId = const Value.absent(),
-    this.aiConfidence = const Value.absent(),
     required int fetchedAt,
     this.rowid = const Value.absent(),
   }) : counterpartyKey = Value(counterpartyKey),
@@ -4584,8 +5119,6 @@ class SuggestionCacheCompanion extends UpdateCompanion<SuggestionCacheRow> {
     Expression<String>? counterpartyKey,
     Expression<String>? type,
     Expression<String>? crowdJson,
-    Expression<String>? aiCategoryId,
-    Expression<double>? aiConfidence,
     Expression<int>? fetchedAt,
     Expression<int>? rowid,
   }) {
@@ -4593,8 +5126,6 @@ class SuggestionCacheCompanion extends UpdateCompanion<SuggestionCacheRow> {
       if (counterpartyKey != null) 'counterpartyKey': counterpartyKey,
       if (type != null) 'type': type,
       if (crowdJson != null) 'crowdJson': crowdJson,
-      if (aiCategoryId != null) 'aiCategoryId': aiCategoryId,
-      if (aiConfidence != null) 'aiConfidence': aiConfidence,
       if (fetchedAt != null) 'fetchedAt': fetchedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -4604,8 +5135,6 @@ class SuggestionCacheCompanion extends UpdateCompanion<SuggestionCacheRow> {
     Value<String>? counterpartyKey,
     Value<String>? type,
     Value<String?>? crowdJson,
-    Value<String?>? aiCategoryId,
-    Value<double?>? aiConfidence,
     Value<int>? fetchedAt,
     Value<int>? rowid,
   }) {
@@ -4613,8 +5142,6 @@ class SuggestionCacheCompanion extends UpdateCompanion<SuggestionCacheRow> {
       counterpartyKey: counterpartyKey ?? this.counterpartyKey,
       type: type ?? this.type,
       crowdJson: crowdJson ?? this.crowdJson,
-      aiCategoryId: aiCategoryId ?? this.aiCategoryId,
-      aiConfidence: aiConfidence ?? this.aiConfidence,
       fetchedAt: fetchedAt ?? this.fetchedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -4632,12 +5159,6 @@ class SuggestionCacheCompanion extends UpdateCompanion<SuggestionCacheRow> {
     if (crowdJson.present) {
       map['crowdJson'] = Variable<String>(crowdJson.value);
     }
-    if (aiCategoryId.present) {
-      map['aiCategoryId'] = Variable<String>(aiCategoryId.value);
-    }
-    if (aiConfidence.present) {
-      map['aiConfidence'] = Variable<double>(aiConfidence.value);
-    }
     if (fetchedAt.present) {
       map['fetchedAt'] = Variable<int>(fetchedAt.value);
     }
@@ -4653,8 +5174,6 @@ class SuggestionCacheCompanion extends UpdateCompanion<SuggestionCacheRow> {
           ..write('counterpartyKey: $counterpartyKey, ')
           ..write('type: $type, ')
           ..write('crowdJson: $crowdJson, ')
-          ..write('aiCategoryId: $aiCategoryId, ')
-          ..write('aiConfidence: $aiConfidence, ')
           ..write('fetchedAt: $fetchedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -7311,6 +7830,18 @@ typedef $PendingPaymentsCreateCompanionBuilder =
       Value<bool> ownTransfer,
       Value<String?> categoryHint,
       Value<String?> note,
+      Value<String?> notificationTitle,
+      Value<String> aiStatus,
+      Value<int> aiAttempts,
+      Value<int> aiNextAttemptAt,
+      Value<bool?> aiIsPayment,
+      Value<String?> aiType,
+      Value<int?> aiAmountSen,
+      Value<String?> aiCurrency,
+      Value<String?> aiCounterparty,
+      Value<String?> aiCounterpartyKind,
+      Value<String?> aiCategoryId,
+      Value<double?> aiConfidence,
       Value<int> rowid,
     });
 typedef $PendingPaymentsUpdateCompanionBuilder =
@@ -7336,6 +7867,18 @@ typedef $PendingPaymentsUpdateCompanionBuilder =
       Value<bool> ownTransfer,
       Value<String?> categoryHint,
       Value<String?> note,
+      Value<String?> notificationTitle,
+      Value<String> aiStatus,
+      Value<int> aiAttempts,
+      Value<int> aiNextAttemptAt,
+      Value<bool?> aiIsPayment,
+      Value<String?> aiType,
+      Value<int?> aiAmountSen,
+      Value<String?> aiCurrency,
+      Value<String?> aiCounterparty,
+      Value<String?> aiCounterpartyKind,
+      Value<String?> aiCategoryId,
+      Value<double?> aiConfidence,
       Value<int> rowid,
     });
 
@@ -7453,6 +7996,66 @@ class $PendingPaymentsFilterComposer
     column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get notificationTitle => $composableBuilder(
+    column: $table.notificationTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aiStatus => $composableBuilder(
+    column: $table.aiStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get aiAttempts => $composableBuilder(
+    column: $table.aiAttempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get aiNextAttemptAt => $composableBuilder(
+    column: $table.aiNextAttemptAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get aiIsPayment => $composableBuilder(
+    column: $table.aiIsPayment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aiType => $composableBuilder(
+    column: $table.aiType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get aiAmountSen => $composableBuilder(
+    column: $table.aiAmountSen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aiCurrency => $composableBuilder(
+    column: $table.aiCurrency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aiCounterparty => $composableBuilder(
+    column: $table.aiCounterparty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aiCounterpartyKind => $composableBuilder(
+    column: $table.aiCounterpartyKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aiCategoryId => $composableBuilder(
+    column: $table.aiCategoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get aiConfidence => $composableBuilder(
+    column: $table.aiConfidence,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $PendingPaymentsOrderingComposer
@@ -7568,6 +8171,66 @@ class $PendingPaymentsOrderingComposer
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get notificationTitle => $composableBuilder(
+    column: $table.notificationTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aiStatus => $composableBuilder(
+    column: $table.aiStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get aiAttempts => $composableBuilder(
+    column: $table.aiAttempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get aiNextAttemptAt => $composableBuilder(
+    column: $table.aiNextAttemptAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get aiIsPayment => $composableBuilder(
+    column: $table.aiIsPayment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aiType => $composableBuilder(
+    column: $table.aiType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get aiAmountSen => $composableBuilder(
+    column: $table.aiAmountSen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aiCurrency => $composableBuilder(
+    column: $table.aiCurrency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aiCounterparty => $composableBuilder(
+    column: $table.aiCounterparty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aiCounterpartyKind => $composableBuilder(
+    column: $table.aiCounterpartyKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aiCategoryId => $composableBuilder(
+    column: $table.aiCategoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get aiConfidence => $composableBuilder(
+    column: $table.aiConfidence,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $PendingPaymentsAnnotationComposer
@@ -7665,6 +8328,62 @@ class $PendingPaymentsAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get notificationTitle => $composableBuilder(
+    column: $table.notificationTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get aiStatus =>
+      $composableBuilder(column: $table.aiStatus, builder: (column) => column);
+
+  GeneratedColumn<int> get aiAttempts => $composableBuilder(
+    column: $table.aiAttempts,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get aiNextAttemptAt => $composableBuilder(
+    column: $table.aiNextAttemptAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get aiIsPayment => $composableBuilder(
+    column: $table.aiIsPayment,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get aiType =>
+      $composableBuilder(column: $table.aiType, builder: (column) => column);
+
+  GeneratedColumn<int> get aiAmountSen => $composableBuilder(
+    column: $table.aiAmountSen,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get aiCurrency => $composableBuilder(
+    column: $table.aiCurrency,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get aiCounterparty => $composableBuilder(
+    column: $table.aiCounterparty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get aiCounterpartyKind => $composableBuilder(
+    column: $table.aiCounterpartyKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get aiCategoryId => $composableBuilder(
+    column: $table.aiCategoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get aiConfidence => $composableBuilder(
+    column: $table.aiConfidence,
+    builder: (column) => column,
+  );
 }
 
 class $PendingPaymentsTableManager
@@ -7719,6 +8438,18 @@ class $PendingPaymentsTableManager
                 Value<bool> ownTransfer = const Value.absent(),
                 Value<String?> categoryHint = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> notificationTitle = const Value.absent(),
+                Value<String> aiStatus = const Value.absent(),
+                Value<int> aiAttempts = const Value.absent(),
+                Value<int> aiNextAttemptAt = const Value.absent(),
+                Value<bool?> aiIsPayment = const Value.absent(),
+                Value<String?> aiType = const Value.absent(),
+                Value<int?> aiAmountSen = const Value.absent(),
+                Value<String?> aiCurrency = const Value.absent(),
+                Value<String?> aiCounterparty = const Value.absent(),
+                Value<String?> aiCounterpartyKind = const Value.absent(),
+                Value<String?> aiCategoryId = const Value.absent(),
+                Value<double?> aiConfidence = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingPaymentsCompanion(
                 id: id,
@@ -7742,6 +8473,18 @@ class $PendingPaymentsTableManager
                 ownTransfer: ownTransfer,
                 categoryHint: categoryHint,
                 note: note,
+                notificationTitle: notificationTitle,
+                aiStatus: aiStatus,
+                aiAttempts: aiAttempts,
+                aiNextAttemptAt: aiNextAttemptAt,
+                aiIsPayment: aiIsPayment,
+                aiType: aiType,
+                aiAmountSen: aiAmountSen,
+                aiCurrency: aiCurrency,
+                aiCounterparty: aiCounterparty,
+                aiCounterpartyKind: aiCounterpartyKind,
+                aiCategoryId: aiCategoryId,
+                aiConfidence: aiConfidence,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7767,6 +8510,18 @@ class $PendingPaymentsTableManager
                 Value<bool> ownTransfer = const Value.absent(),
                 Value<String?> categoryHint = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> notificationTitle = const Value.absent(),
+                Value<String> aiStatus = const Value.absent(),
+                Value<int> aiAttempts = const Value.absent(),
+                Value<int> aiNextAttemptAt = const Value.absent(),
+                Value<bool?> aiIsPayment = const Value.absent(),
+                Value<String?> aiType = const Value.absent(),
+                Value<int?> aiAmountSen = const Value.absent(),
+                Value<String?> aiCurrency = const Value.absent(),
+                Value<String?> aiCounterparty = const Value.absent(),
+                Value<String?> aiCounterpartyKind = const Value.absent(),
+                Value<String?> aiCategoryId = const Value.absent(),
+                Value<double?> aiConfidence = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingPaymentsCompanion.insert(
                 id: id,
@@ -7790,6 +8545,18 @@ class $PendingPaymentsTableManager
                 ownTransfer: ownTransfer,
                 categoryHint: categoryHint,
                 note: note,
+                notificationTitle: notificationTitle,
+                aiStatus: aiStatus,
+                aiAttempts: aiAttempts,
+                aiNextAttemptAt: aiNextAttemptAt,
+                aiIsPayment: aiIsPayment,
+                aiType: aiType,
+                aiAmountSen: aiAmountSen,
+                aiCurrency: aiCurrency,
+                aiCounterparty: aiCounterparty,
+                aiCounterpartyKind: aiCounterpartyKind,
+                aiCategoryId: aiCategoryId,
+                aiConfidence: aiConfidence,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8376,8 +9143,6 @@ typedef $SuggestionCacheCreateCompanionBuilder =
       required String counterpartyKey,
       required String type,
       Value<String?> crowdJson,
-      Value<String?> aiCategoryId,
-      Value<double?> aiConfidence,
       required int fetchedAt,
       Value<int> rowid,
     });
@@ -8386,8 +9151,6 @@ typedef $SuggestionCacheUpdateCompanionBuilder =
       Value<String> counterpartyKey,
       Value<String> type,
       Value<String?> crowdJson,
-      Value<String?> aiCategoryId,
-      Value<double?> aiConfidence,
       Value<int> fetchedAt,
       Value<int> rowid,
     });
@@ -8413,16 +9176,6 @@ class $SuggestionCacheFilterComposer
 
   ColumnFilters<String> get crowdJson => $composableBuilder(
     column: $table.crowdJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get aiCategoryId => $composableBuilder(
-    column: $table.aiCategoryId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get aiConfidence => $composableBuilder(
-    column: $table.aiConfidence,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8456,16 +9209,6 @@ class $SuggestionCacheOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get aiCategoryId => $composableBuilder(
-    column: $table.aiCategoryId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get aiConfidence => $composableBuilder(
-    column: $table.aiConfidence,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get fetchedAt => $composableBuilder(
     column: $table.fetchedAt,
     builder: (column) => ColumnOrderings(column),
@@ -8491,16 +9234,6 @@ class $SuggestionCacheAnnotationComposer
 
   GeneratedColumn<String> get crowdJson =>
       $composableBuilder(column: $table.crowdJson, builder: (column) => column);
-
-  GeneratedColumn<String> get aiCategoryId => $composableBuilder(
-    column: $table.aiCategoryId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get aiConfidence => $composableBuilder(
-    column: $table.aiConfidence,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<int> get fetchedAt =>
       $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
@@ -8540,16 +9273,12 @@ class $SuggestionCacheTableManager
                 Value<String> counterpartyKey = const Value.absent(),
                 Value<String> type = const Value.absent(),
                 Value<String?> crowdJson = const Value.absent(),
-                Value<String?> aiCategoryId = const Value.absent(),
-                Value<double?> aiConfidence = const Value.absent(),
                 Value<int> fetchedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SuggestionCacheCompanion(
                 counterpartyKey: counterpartyKey,
                 type: type,
                 crowdJson: crowdJson,
-                aiCategoryId: aiCategoryId,
-                aiConfidence: aiConfidence,
                 fetchedAt: fetchedAt,
                 rowid: rowid,
               ),
@@ -8558,16 +9287,12 @@ class $SuggestionCacheTableManager
                 required String counterpartyKey,
                 required String type,
                 Value<String?> crowdJson = const Value.absent(),
-                Value<String?> aiCategoryId = const Value.absent(),
-                Value<double?> aiConfidence = const Value.absent(),
                 required int fetchedAt,
                 Value<int> rowid = const Value.absent(),
               }) => SuggestionCacheCompanion.insert(
                 counterpartyKey: counterpartyKey,
                 type: type,
                 crowdJson: crowdJson,
-                aiCategoryId: aiCategoryId,
-                aiConfidence: aiConfidence,
                 fetchedAt: fetchedAt,
                 rowid: rowid,
               ),

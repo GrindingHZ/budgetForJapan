@@ -1,6 +1,7 @@
 package my.bolui.app
 
 import android.content.Context
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -130,6 +131,7 @@ class BoLuiNativePlugin(private val executor: Executor = Executors.newSingleThre
             "setPaymentApps" -> work(result) {
                 PaymentAppsMirror.write(app, call.argument<List<String>>("apps")!!.toSet())
             }
+            "sdkInt" -> result.success(Build.VERSION.SDK_INT)
             else -> result.notImplemented()
         }
     }
