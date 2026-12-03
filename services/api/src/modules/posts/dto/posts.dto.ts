@@ -12,7 +12,14 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { UserSummaryDto } from '../../users/dto/me.dto';
-import { CAPTION_MAX, REACTION_KIND_LIST, ReactionKindName } from '../posts.rules';
+import { PageQueryDto } from '../../../common/pagination/cursor';
+import {
+  CAPTION_MAX,
+  MY_POST_STATES,
+  MyPostState,
+  REACTION_KIND_LIST,
+  ReactionKindName,
+} from '../posts.rules';
 
 export class PostAudienceDto {
   @ApiProperty({ description: 'Share with friends (checked each time the feed loads).' })
@@ -137,6 +144,13 @@ export class PostDto {
 
   @ApiProperty({ format: 'date-time' })
   createdAt!: string;
+
+  @ApiProperty({
+    format: 'date-time',
+    description:
+      'createdAt + 24 h: until then others see the post; after it only the author (archive).',
+  })
+  visibleUntil!: string;
 }
 
 export class FeedPageDto {
@@ -181,4 +195,15 @@ export class ReactorPageDto {
 
   @ApiProperty({ type: String, nullable: true })
   nextCursor!: string | null;
+}
+
+export class MyPostsQueryDto extends PageQueryDto {
+  @ApiPropertyOptional({
+    enum: MY_POST_STATES,
+    default: 'live',
+    description: 'live = under 24 hours (others still see them); archived = older.',
+  })
+  @IsOptional()
+  @IsIn(MY_POST_STATES)
+  state?: MyPostState;
 }

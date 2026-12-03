@@ -26,6 +26,8 @@ import { PostRow, PostsRepository } from './posts.repository';
 import {
   AudienceInput,
   audienceProblem,
+  liveSince,
+  MyPostState,
   normalizeAudience,
   normalizeCaption,
   othersCount,
@@ -36,6 +38,7 @@ import {
   sameCreateRequest,
   SnapshotCategory,
   snapshotOf,
+  visibleUntil,
 } from './posts.rules';
 
 export interface CreatePostResult {
@@ -120,7 +123,7 @@ export class PostsService {
     }
 
     await this.notifyNewPost(caller, dto.id, snapshot, audience);
-    const row = await this.repo.visiblePost(caller.id, dto.id);
+    const row = await this.repo.visiblePost(caller.id, dto.id, this.liveSince());
     if (!row) throw new Error('Created post is not visible to its author');
     return { post: (await this.toDtos(caller.id, [row]))[0], created: true };
   }
@@ -131,18 +134,33 @@ export class PostsService {
     cursor: string | undefined,
     limit = DEFAULT_PAGE_LIMIT,
   ): Promise<FeedPageDto> {
-    const rows = await this.repo.feedPage(viewerId, decodeTimeIdCursor(cursor), limit + 1);
+    const rows = await this.repo.feedPage(
+      viewerId,
+      this.liveSince(),
+      decodeTimeIdCursor(cursor),
+      limit + 1,
+    );
     const page = toPage(rows, limit, (r) => ({ t: r.cursor_ts, i: r.id }));
     return { items: await this.toDtos(viewerId, page.items), nextCursor: page.nextCursor };
   }
 
-  /** GET /v1/me/posts: my own posts, newest first, with their audience (author only). */
+  /**
+   * GET /v1/me/posts?state=live|archived: my own posts, newest first, with their audience
+   * (author only). Live = still seen by others (under 24 hours); archived = the rest.
+   */
   async myPosts(
     authorId: string,
+    state: MyPostState,
     cursor: string | undefined,
     limit = DEFAULT_PAGE_LIMIT,
   ): Promise<FeedPageDto> {
-    const rows = await this.repo.myPostsPage(authorId, decodeTimeIdCursor(cursor), limit + 1);
+    const rows = await this.repo.myPostsPage(
+      authorId,
+      state,
+      this.liveSince(),
+      decodeTimeIdCursor(cursor),
+      limit + 1,
+    );
     const page = toPage(rows, limit, (r) => ({ t: r.cursor_ts, i: r.id }));
     return { items: await this.toDtos(authorId, page.items), nextCursor: page.nextCursor };
   }
@@ -251,8 +269,13 @@ export class PostsService {
     return { post: await this.get(caller.id, existing.id), created: false };
   }
 
+  /** Posts made after this are live (POST_VISIBLE_HOURS), from the injected clock. */
+  private liveSince(): Date {
+    return liveSince(this.clock.now());
+  }
+
   private async visibleOr404(viewerId: string, postId: string): Promise<PostRow> {
-    const row = await this.repo.visiblePost(viewerId, postId);
+    const row = await this.repo.visiblePost(viewerId, postId, this.liveSince());
     if (!row) throw AppError.notFound('Post');
     return row;
   }
@@ -349,6 +372,7 @@ export class PostsService {
           myReaction:
             (mine.find((x) => x.post_id === r.id)?.kind as ReactionKindName | undefined) ?? null,
           createdAt: r.created_at.toISOString(),
+          visibleUntil: visibleUntil(r.created_at).toISOString(),
         };
       }),
     );
