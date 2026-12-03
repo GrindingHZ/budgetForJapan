@@ -73,6 +73,7 @@ class OnboardingController extends Notifier<OnboardingState> {
         await listener.ensureActive();
       } catch (_) {}
     }
+    if (!ref.mounted) return;
     state = state.copyWith(step: next, openedSettings: false);
     if (state.step == OnboardingStep.running) await _readBackground();
   }
