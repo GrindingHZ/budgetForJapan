@@ -24,7 +24,13 @@ void main() {
     expect(find.text('Tracking payments'), findsOneWidget);
     expect(find.text('2 payments to check'), findsOneWidget);
     expect(find.text('Jaya Grocer'), findsOneWidget);
-    expect(find.text('RM 12.50'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('payment-p1')),
+        matching: find.text('RM 12.50'),
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('Groceries'), findsOneWidget);
   });
 
@@ -35,7 +41,8 @@ void main() {
       app.listener.connected = false;
       await app.pump(tester, const HomeScreen());
       await tester.pumpAndSettle();
-      expect(find.text('Tracking stopped – Fix'), findsOneWidget);
+      expect(find.text('Tracking stopped'), findsOneWidget);
+      expect(find.text('Fix'), findsOneWidget);
       expect(find.byKey(const Key('waiting-card')), findsNothing);
       expect(
         find.text('No payments yet. They show up here after you check them.'),
@@ -65,6 +72,7 @@ void main() {
     tester,
     app,
   ) async {
+    await seedPayment(app.db, 'p1');
     await app.pump(
       tester,
       const HomeScreen(),

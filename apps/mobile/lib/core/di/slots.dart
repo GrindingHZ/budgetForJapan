@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/budget/presentation/widgets/home_plan_card.dart';
+import '../../features/insights/presentation/widgets/home_insight_card.dart';
 import '../../features/update/presentation/widgets/update_banner.dart';
 
 /// Slots other features fill without the host screen importing them (TR-ARC-04).
@@ -18,4 +19,11 @@ final homePlanCardSlotProvider = Provider<WidgetBuilder?>(
 final homeUpdateBannerSlotProvider = Provider<WidgetBuilder?>(
   (ref) =>
       (_) => const UpdateBanner(),
+);
+
+/// Home: "Your October summary is ready" (spec 9), from the insights feature.
+/// Null shows nothing.
+final homeInsightSlotProvider = Provider<WidgetBuilder?>(
+  (ref) =>
+      (_) => const HomeInsightCard(),
 );
