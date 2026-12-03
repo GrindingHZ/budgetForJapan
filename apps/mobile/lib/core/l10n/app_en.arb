@@ -864,5 +864,9 @@
   "paymentContextCountTotal": "{count} payments, {amount} in total",
   "@paymentContextCountTotal": {"placeholders": {"count": {"type": "int"}, "amount": {"type": "String"}}},
   "addPaymentDate": "Date",
-  "addPaymentNamePlaceholder": "Add a name"
+  "addPaymentNamePlaceholder": "Add a name",
+  "activityChartPeak": "Most on {day}: {amount}",
+  "@activityChartPeak": {"placeholders": {"day": {"type": "String"}, "amount": {"type": "String"}}},
+  "activityChartDay": "{day}: {amount}",
+  "@activityChartDay": {"placeholders": {"day": {"type": "String"}, "amount": {"type": "String"}}}
 }
