@@ -1,19 +1,24 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/periods.dart';
+import '../../../../core/widgets/category_icons.dart';
 import '../../../../core/widgets/social_errors.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../payments/domain/entities/payment_type.dart';
 import '../../../posts/domain/entities/post.dart';
 import '../providers/feed_providers.dart';
 
-/// A post card (ui-direction Feed): author row, amount + shop + category
-/// chip, optional 4:3 photo, caption, reaction pills (BR-PST-02, BR-REA-02).
+/// A post (ui-direction Feed): author and time, optional 4:3 photo, caption,
+/// the shared payment as a compact cell, reaction pills (BR-PST-02,
+/// BR-REA-02). Full-bleed on the screen gutter; the feed separates posts.
 class PostCard extends StatelessWidget {
   const PostCard({
     super.key,
@@ -40,85 +45,51 @@ class PostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final p = post;
-    final received = p.type == PaymentType.received;
-    final color = p.colorHex == null ? null : colorFromHex(p.colorHex!);
-    return Card(
+    return Material(
       key: Key('post-${p.id}'),
-      margin: const EdgeInsets.symmetric(
-        horizontal: BoLuiSpace.m,
-        vertical: BoLuiSpace.s,
-      ),
-      clipBehavior: Clip.antiAlias,
+      color: c.bg,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(BoLuiSpace.m),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.gutter,
+            AppSpace.s16,
+            AppSpace.gutter,
+            AppSpace.s16,
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
                   UserAvatar(name: p.author.name),
-                  const SizedBox(width: BoLuiSpace.s),
+                  const SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           p.isMine ? l.groupYou(p.author.name) : p.author.name,
-                          style: BoLuiType.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.headline.copyWith(color: c.fg),
                         ),
                         Text(
                           '@${p.author.username} · '
                           '${_ago.format(Myt.wall(p.createdAt))}',
-                          style: BoLuiType.caption.copyWith(color: c.muted),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.label2.copyWith(color: c.fgMuted),
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: BoLuiSpace.m),
-              Text(
-                Money.signed(p.amount, received: received),
-                key: Key('post-amount-${p.id}'),
-                style: BoLuiType.display.copyWith(
-                  fontSize: 28,
-                  color: received ? c.received : c.spent,
-                ),
-              ),
-              Text(
-                p.counterpartyName.isEmpty ? l.unknownShop : p.counterpartyName,
-                style: BoLuiType.title.copyWith(fontSize: 17),
-              ),
-              const SizedBox(height: BoLuiSpace.s),
-              Wrap(
-                spacing: BoLuiSpace.s,
-                runSpacing: BoLuiSpace.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Chip(
-                    visualDensity: VisualDensity.compact,
-                    avatar: CircleAvatar(
-                      radius: 5,
-                      backgroundColor: color ?? c.muted,
-                    ),
-                    label: Text(p.categoryName ?? l.uncategorized),
-                  ),
-                  Text(
-                    received ? l.received : l.spent,
-                    style: BoLuiType.caption.copyWith(color: c.muted),
-                  ),
-                  Text(
-                    paidOnLabel(p.paidOn),
-                    style: BoLuiType.caption.copyWith(color: c.muted),
-                  ),
-                ],
-              ),
               if (p.photoUrl != null) ...[
-                const SizedBox(height: BoLuiSpace.s),
+                const SizedBox(height: AppSpace.s12),
                 PostPhoto(
                   key: Key('post-photo-${p.id}'),
                   url: p.photoUrl!,
@@ -126,10 +97,21 @@ class PostCard extends StatelessWidget {
                 ),
               ],
               if ((p.caption ?? '').isNotEmpty) ...[
-                const SizedBox(height: BoLuiSpace.s),
-                Text(p.caption!, style: BoLuiType.body),
+                const SizedBox(height: AppSpace.s12),
+                Text(p.caption!, style: AppText.body.copyWith(color: c.fg)),
               ],
-              const SizedBox(height: BoLuiSpace.s),
+              const SizedBox(height: AppSpace.s12),
+              SharedPaymentCell(
+                amountKey: Key('post-amount-${p.id}'),
+                amount: p.amount,
+                received: p.type == PaymentType.received,
+                shop: p.counterpartyName,
+                category: p.categoryName,
+                canonicalId: p.categoryCanonicalId,
+                colorHex: p.colorHex,
+                date: paidOnLabel(p.paidOn),
+              ),
+              const SizedBox(height: AppSpace.s12),
               ReactionBar(post: p),
             ],
           ),
@@ -139,7 +121,108 @@ class PostCard extends StatelessWidget {
   }
 }
 
-/// The 4:3 photo with loading and error states.
+/// The shared payment snapshot: category icon, shop, category, amount, and
+/// Spent/Received with the date. Never the raw notification text.
+class SharedPaymentCell extends StatelessWidget {
+  const SharedPaymentCell({
+    super.key,
+    required this.amount,
+    required this.received,
+    required this.shop,
+    required this.category,
+    required this.canonicalId,
+    required this.colorHex,
+    required this.date,
+    this.amountKey,
+    this.dateKey,
+  });
+
+  final Decimal amount;
+  final bool received;
+  final String shop;
+  final String? category;
+  final String? canonicalId;
+  final String? colorHex;
+  final String date;
+  final Key? amountKey;
+  final Key? dateKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final tint = colorHex == null ? c.fgMuted : colorFromHex(colorHex!);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.bgAlternate,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.s12),
+        child: Row(
+          children: [
+            IconCircle.category(CategoryIcons.of(canonicalId), tint: tint),
+            const SizedBox(width: AppSpace.s12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    shop.isEmpty ? l.unknownShop : shop,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.headline.copyWith(color: c.fg),
+                  ),
+                  Text(
+                    category ?? l.uncategorized,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.label2.copyWith(color: c.fgMuted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpace.s12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  Money.signed(amount, received: received),
+                  key: amountKey,
+                  style: AppText.money(
+                    AppText.headline,
+                  ).copyWith(color: received ? c.fgPositive : c.fg),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      received ? l.received : l.spent,
+                      style: AppText.label2.copyWith(color: c.fgMuted),
+                    ),
+                    Text(
+                      ' · ',
+                      style: AppText.label2.copyWith(color: c.fgMuted),
+                    ),
+                    Text(
+                      date,
+                      key: dateKey,
+                      style: AppText.money(
+                        AppText.label2,
+                      ).copyWith(color: c.fgMuted),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The 4:3 photo (radius 16) with loading and error states.
 class PostPhoto extends StatelessWidget {
   const PostPhoto({super.key, required this.url, this.onRetry});
 
@@ -148,39 +231,40 @@ class PostPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final l = context.l10n;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(BoLuiSpace.chipRadius),
+      borderRadius: BorderRadius.circular(AppRadius.card),
       child: AspectRatio(
         aspectRatio: 4 / 3,
         child: ColoredBox(
-          color: c.surfaceVariant,
+          color: c.bgAlternate,
           child: Image.network(
             url,
             fit: BoxFit.cover,
-            loadingBuilder: (context, child, progress) => progress == null
-                ? child
-                : const Center(
-                    child: SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  ),
+            loadingBuilder: (context, child, progress) =>
+                progress == null ? child : const Skeleton(radius: 0),
             errorBuilder: (context, _, _) => InkWell(
               onTap: onRetry,
               child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.broken_image_outlined, color: c.muted),
-                    const SizedBox(height: BoLuiSpace.xs),
-                    Text(
-                      l.postPhotoFailed,
-                      style: BoLuiType.caption.copyWith(color: c.muted),
-                    ),
-                  ],
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpace.s16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        PhosphorIconsRegular.imageBroken,
+                        size: AppSize.iconL,
+                        color: c.fgMuted,
+                      ),
+                      const SizedBox(height: AppSpace.s8),
+                      Text(
+                        l.postPhotoFailed,
+                        textAlign: TextAlign.center,
+                        style: AppText.label2.copyWith(color: c.fgMuted),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -191,8 +275,8 @@ class PostPhoto extends StatelessWidget {
   }
 }
 
-/// like, wow, same, ouch, smart as text pills with counts; mine is
-/// highlighted. Tap sets, tap mine again removes (BR-REA-01).
+/// Like, Wow, Same, Ouch, Smart as pills with counts; mine is on the
+/// primary wash. Tap sets, tap mine again removes (BR-REA-01).
 class ReactionBar extends ConsumerWidget {
   const ReactionBar({super.key, required this.post});
 
@@ -209,40 +293,26 @@ class ReactionBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
     final overrides = ref.watch(reactionOverridesProvider);
     final r = overrides[post.id] ?? post.reactions;
     return Wrap(
-      spacing: BoLuiSpace.xs,
-      runSpacing: BoLuiSpace.xs,
+      spacing: AppSpace.s6,
       children: [
         for (final k in ReactionKind.values)
-          ChoiceChip(
+          ReactionPill(
             key: Key('reaction-${post.id}-${k.wire}'),
-            visualDensity: VisualDensity.compact,
-            showCheckmark: false,
+            label: label(l, k),
+            count: r.counts.of(k),
             selected: r.mine == k,
-            selectedColor: c.primary.withValues(alpha: 0.18),
-            label: Text(
-              r.counts.of(k) > 0
-                  ? '${label(l, k)} ${r.counts.of(k)}'
-                  : label(l, k),
-              style: BoLuiType.caption.copyWith(
-                color: r.mine == k ? c.primary : c.ink,
-                fontWeight: r.mine == k ? FontWeight.w700 : null,
-              ),
-            ),
-            onSelected: (_) async {
+            onTap: () async {
               try {
                 await ref.read(reactionOverridesProvider.notifier).tap(post, k);
               } catch (e) {
                 if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      SocialErrors.text(l, e, action: SocialAction.reaction),
-                    ),
-                  ),
+                showToast(
+                  context,
+                  SocialErrors.text(l, e, action: SocialAction.reaction),
+                  error: true,
                 );
               }
             },
@@ -250,4 +320,120 @@ class ReactionBar extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// One reaction: label and count in a pill; selected = primary wash. The pill
+/// is 36 tall inside a 48-tall tap area.
+class ReactionPill extends StatelessWidget {
+  const ReactionPill({
+    super.key,
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  /// "Wow 2", or "Wow" with no reactions: what the pill reads out.
+  String get text => count > 0 ? '$label $count' : label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final fg = selected ? c.fgPrimary : c.fg;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: text,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
+          child: Material(
+            color: selected ? c.bgPrimaryWash : Colors.transparent,
+            shape: StadiumBorder(
+              side: selected ? BorderSide.none : BorderSide(color: c.line),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Container(
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(label, style: AppText.label1.copyWith(color: fg)),
+                    if (count > 0) ...[
+                      const SizedBox(width: AppSpace.s4),
+                      Text(
+                        '$count',
+                        style: AppText.money(
+                          AppText.label1,
+                        ).copyWith(color: selected ? c.fgPrimary : c.fgMuted),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A loading post: author row, caption lines and the payment cell.
+class PostSkeleton extends StatelessWidget {
+  const PostSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.fromLTRB(
+      AppSpace.gutter,
+      AppSpace.s16,
+      AppSpace.gutter,
+      AppSpace.s16,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Skeleton.circle(),
+            SizedBox(width: AppSpace.s12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Skeleton(width: 120, height: 14),
+                SizedBox(height: AppSpace.s8),
+                Skeleton(width: 160, height: 12),
+              ],
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpace.s16),
+        Skeleton(width: 220, height: 14),
+        SizedBox(height: AppSpace.s16),
+        Skeleton(height: 64, radius: AppRadius.card),
+        SizedBox(height: AppSpace.s16),
+        Row(
+          children: [
+            Skeleton(width: 56, height: 32, radius: AppRadius.pill),
+            SizedBox(width: AppSpace.s8),
+            Skeleton(width: 56, height: 32, radius: AppRadius.pill),
+            SizedBox(width: AppSpace.s8),
+            Skeleton(width: 56, height: 32, radius: AppRadius.pill),
+          ],
+        ),
+      ],
+    ),
+  );
 }

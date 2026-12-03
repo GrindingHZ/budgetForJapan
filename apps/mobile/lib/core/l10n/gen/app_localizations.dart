@@ -1984,6 +1984,12 @@ abstract class AppLocalizations {
   /// **'Share payment'**
   String get sharePaymentTitle;
 
+  /// No description provided for @shareSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends see the amount, shop, category and date. Never the bank message.'**
+  String get shareSheetBody;
+
   /// No description provided for @socialSignInTitle.
   ///
   /// In en, this message translates to:
@@ -2025,6 +2031,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create'**
   String get socialCreate;
+
+  /// No description provided for @socialMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get socialMore;
 
   /// No description provided for @errOffline.
   ///
@@ -2206,6 +2218,24 @@ abstract class AppLocalizations {
   /// **'Add friend'**
   String get friendsAdd;
 
+  /// No description provided for @friendsAddDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'By username or friend code'**
+  String get friendsAddDesc;
+
+  /// No description provided for @friendsAddBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for their exact username, or type the friend code under their QR.'**
+  String get friendsAddBody;
+
+  /// No description provided for @friendsUsernameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get friendsUsernameLabel;
+
   /// No description provided for @friendsAddShort.
   ///
   /// In en, this message translates to:
@@ -2218,6 +2248,12 @@ abstract class AppLocalizations {
   /// **'My QR'**
   String get friendsMyQr;
 
+  /// No description provided for @friendsMyQrDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Let friends add you'**
+  String get friendsMyQrDesc;
+
   /// No description provided for @friendsMyQrHint.
   ///
   /// In en, this message translates to:
@@ -2229,6 +2265,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan QR'**
   String get friendsScan;
+
+  /// No description provided for @friendsScanDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add someone next to you'**
+  String get friendsScanDesc;
 
   /// No description provided for @friendsScanTitle.
   ///
@@ -2251,7 +2293,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendsBlockedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Blocked'**
+  /// **'Blocked people'**
   String get friendsBlockedTitle;
 
   /// No description provided for @friendsBlockedEmpty.
@@ -2407,7 +2449,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendsCodeHint.
   ///
   /// In en, this message translates to:
-  /// **'Friend code'**
+  /// **'e.g. K7Q2MZ9D'**
   String get friendsCodeHint;
 
   /// No description provided for @friendsSendShort.
@@ -2445,6 +2487,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create group'**
   String get groupsCreate;
+
+  /// No description provided for @groupsCreateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a name your friends will recognise. You can rename it later.'**
+  String get groupsCreateBody;
 
   /// No description provided for @groupsJoin.
   ///
@@ -2500,11 +2548,23 @@ abstract class AppLocalizations {
   /// **'{count} of {max} groups'**
   String groupsCount(int count, int max);
 
+  /// No description provided for @groupsYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your groups'**
+  String get groupsYours;
+
   /// No description provided for @groupsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'You are in no group yet. Create one, or ask to join with a code.'**
+  /// **'Create one, or ask to join with a code from a friend.'**
   String get groupsEmpty;
+
+  /// No description provided for @groupsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups yet'**
+  String get groupsEmptyTitle;
 
   /// No description provided for @groupNameLabel.
   ///
@@ -2725,8 +2785,20 @@ abstract class AppLocalizations {
   /// No description provided for @feedEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No posts yet. Share a payment from its screen, or add friends and join groups to see theirs.'**
+  /// **'Share a payment from its screen, or add friends and join groups to see theirs.'**
   String get feedEmpty;
+
+  /// No description provided for @feedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet'**
+  String get feedEmptyTitle;
+
+  /// No description provided for @feedLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load posts'**
+  String get feedLoadFailed;
 
   /// No description provided for @postTitle.
   ///
@@ -2835,6 +2907,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Caption (optional)'**
   String get shareCaption;
+
+  /// No description provided for @shareCaptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Say something about it'**
+  String get shareCaptionHint;
 
   /// No description provided for @shareCaptionTooLong.
   ///

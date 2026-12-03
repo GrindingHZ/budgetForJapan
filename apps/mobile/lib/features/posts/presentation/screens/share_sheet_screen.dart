@@ -2,17 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/app_state.dart';
+import '../../../../core/di/session.dart';
 import '../../../../core/di/social.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/periods.dart';
-import '../../../../core/widgets/category_widgets.dart';
+import '../../../../core/widgets/category_icons.dart';
 import '../../../../core/widgets/online_gate.dart';
 import '../../../../core/widgets/social_errors.dart';
+import '../../../../core/widgets/ui/ui.dart';
+import '../../../categories/domain/entities/category.dart';
 import '../../../payments/domain/entities/payment.dart';
 import '../../../payments/domain/entities/payment_type.dart';
 import '../../domain/rules/share_rules.dart';
@@ -30,16 +34,54 @@ class ShareSheetScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final payment = ref.watch(sharedPaymentProvider(paymentId));
+    // Only the share form scrolls its title; the other states keep it fixed.
+    Widget titled(Widget child) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.gutter,
+            AppSpace.s8,
+            AppSpace.gutter,
+            0,
+          ),
+          child: FlowHeader(title: l.sharePaymentTitle),
+        ),
+        Expanded(child: child),
+      ],
+    );
     return Scaffold(
-      appBar: AppBar(title: Text(l.sharePaymentTitle)),
-      body: OnlineGate(
-        child: switch (payment) {
-          AsyncData(value: final p?) => _ShareBody(payment: p),
-          AsyncData() => Center(child: Text(l.paymentNotFound)),
-          AsyncError() => Center(child: Text(l.loadFailed)),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
-      ),
+      appBar: const AppTopBar(nav: TopBarNav.close),
+      body: !ref.watch(onlineFeaturesEnabledProvider)
+          ? titled(const SignInPrompt())
+          : switch (payment) {
+              AsyncData(value: final p?) => _ShareBody(payment: p),
+              AsyncData() => titled(
+                EmptyState(
+                  icon: PhosphorIconsRegular.receipt,
+                  title: l.paymentNotFound,
+                ),
+              ),
+              AsyncValue(hasError: true) => titled(
+                EmptyState(
+                  icon: PhosphorIconsRegular.warningCircle,
+                  title: l.loadFailed,
+                ),
+              ),
+              _ => titled(
+                const Padding(
+                  padding: EdgeInsets.all(AppSpace.gutter),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Skeleton(width: 220, height: 16),
+                      SizedBox(height: AppSpace.s24),
+                      Skeleton(height: 64, radius: AppRadius.card),
+                    ],
+                  ),
+                ),
+              ),
+            },
     );
   }
 }
@@ -52,7 +94,7 @@ class _ShareBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final p = payment;
     final provider = shareControllerProvider(p.id);
     final draft = ref.watch(provider);
@@ -63,86 +105,113 @@ class _ShareBody extends ConsumerWidget {
     Future<void> post() async {
       final ok = await ctrl.post(p);
       if (!ok || !context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l.sharePosted)));
+      showToast(context, l.sharePosted, icon: PhosphorIconsFill.checkCircle);
       await Navigator.of(context).maybePop();
     }
 
+    Widget gutter(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+      child: child,
+    );
+    Widget label(String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.gutter,
+        AppSpace.s24,
+        AppSpace.gutter,
+        AppSpace.s8,
+      ),
+      child: Text(text, style: AppText.label1.copyWith(color: c.fg)),
+    );
+    Widget alert(String text, Key key) => gutter(
+      Padding(
+        padding: const EdgeInsets.only(top: AppSpace.s8),
+        child: Text(
+          text,
+          key: key,
+          style: AppText.label2.copyWith(color: c.fgNegative),
+        ),
+      ),
+    );
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(BoLuiSpace.m),
+            padding: const EdgeInsets.fromLTRB(0, AppSpace.s8, 0, AppSpace.s24),
             children: [
-              SnapshotPreview(payment: p),
+              gutter(
+                FlowHeader(title: l.sharePaymentTitle, body: l.shareSheetBody),
+              ),
+              const SizedBox(height: AppSpace.s24),
+              gutter(SnapshotPreview(payment: p)),
               if (p.ownTransfer)
-                Padding(
-                  padding: const EdgeInsets.only(top: BoLuiSpace.m),
-                  child: Text(
-                    l.shareOwnTransfer,
-                    key: const Key('share-own-transfer'),
-                    style: BoLuiType.body.copyWith(color: c.danger),
+                gutter(
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpace.s16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          PhosphorIconsFill.warningCircle,
+                          color: c.fgNegative,
+                          size: AppSize.iconM,
+                        ),
+                        const SizedBox(width: AppSpace.s8),
+                        Expanded(
+                          child: Text(
+                            l.shareOwnTransfer,
+                            key: const Key('share-own-transfer'),
+                            style: AppText.body.copyWith(color: c.fgNegative),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 )
               else ...[
-                const SizedBox(height: BoLuiSpace.m),
-                _PhotoPicker(paymentId: p.id),
-                const SizedBox(height: BoLuiSpace.m),
-                TextField(
-                  key: const Key('share-caption'),
-                  maxLines: 3,
-                  minLines: 1,
-                  maxLength: ShareRules.captionMax,
-                  maxLengthEnforcement: MaxLengthEnforcement.none,
-                  onChanged: ctrl.setCaption,
-                  decoration: InputDecoration(
-                    labelText: l.shareCaption,
-                    errorText: issues.contains(ShareIssue.captionTooLong)
-                        ? l.shareCaptionTooLong(ShareRules.captionMax)
-                        : null,
+                label(l.sharePhoto),
+                gutter(_PhotoPicker(paymentId: p.id)),
+                label(l.shareCaption),
+                gutter(
+                  TextField(
+                    key: const Key('share-caption'),
+                    maxLines: 4,
+                    minLines: 2,
+                    maxLength: ShareRules.captionMax,
+                    maxLengthEnforcement: MaxLengthEnforcement.none,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: ctrl.setCaption,
+                    style: AppText.body.copyWith(color: c.fg),
+                    decoration: InputDecoration(
+                      hintText: l.shareCaptionHint,
+                      errorText: issues.contains(ShareIssue.captionTooLong)
+                          ? l.shareCaptionTooLong(ShareRules.captionMax)
+                          : null,
+                    ),
                   ),
                 ),
-                const SizedBox(height: BoLuiSpace.m),
-                Text(l.shareAudience, style: BoLuiType.label),
-                const SizedBox(height: BoLuiSpace.s),
-                Wrap(
-                  spacing: BoLuiSpace.s,
-                  runSpacing: BoLuiSpace.s,
-                  children: [
-                    FilterChip(
-                      key: const Key('share-friends'),
-                      label: Text(l.socialFriends),
-                      selected: draft.friends,
-                      onSelected: (_) => ctrl.toggleFriends(),
-                    ),
-                    for (final g in groups.value ?? const [])
-                      FilterChip(
-                        key: Key('share-group-${g.id}'),
-                        label: Text(g.name),
-                        selected: draft.groupIds.contains(g.id),
-                        onSelected: (_) => ctrl.toggleGroup(g.id),
-                      ),
-                  ],
+                SectionHeader(title: l.shareAudience),
+                ListCell.toggle(
+                  key: const Key('share-friends'),
+                  media: const IconCircle(PhosphorIconsRegular.users),
+                  title: l.socialFriends,
+                  value: draft.friends,
+                  onChanged: (_) => ctrl.toggleFriends(),
                 ),
+                for (final g in groups.value ?? const [])
+                  ListCell.toggle(
+                    key: Key('share-group-${g.id}'),
+                    media: const IconCircle(PhosphorIconsRegular.usersThree),
+                    title: g.name,
+                    description: l.groupMembersCount(g.memberCount),
+                    value: draft.groupIds.contains(g.id),
+                    onChanged: (_) => ctrl.toggleGroup(g.id),
+                  ),
                 if (issues.contains(ShareIssue.noAudience))
-                  Padding(
-                    padding: const EdgeInsets.only(top: BoLuiSpace.s),
-                    child: Text(
-                      l.shareNoAudience,
-                      key: const Key('share-no-audience'),
-                      style: BoLuiType.caption.copyWith(color: c.danger),
-                    ),
-                  ),
+                  alert(l.shareNoAudience, const Key('share-no-audience')),
                 if (draft.error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: BoLuiSpace.m),
-                    child: Text(
-                      _errorText(l, draft.error!),
-                      key: const Key('share-error'),
-                      style: BoLuiType.body.copyWith(color: c.danger),
-                    ),
-                  ),
+                  alert(_errorText(l, draft.error!), const Key('share-error')),
               ],
             ],
           ),
@@ -151,22 +220,19 @@ class _ShareBody extends ConsumerWidget {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.all(BoLuiSpace.m),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  key: const Key('share-post'),
-                  onPressed: draft.canPost(ownTransfer: p.ownTransfer)
-                      ? post
-                      : null,
-                  child: draft.posting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(l.sharePost),
-                ),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.gutter,
+                AppSpace.s8,
+                AppSpace.gutter,
+                AppSpace.s16,
+              ),
+              child: PrimaryButton(
+                key: const Key('share-post'),
+                label: l.sharePost,
+                loading: draft.posting,
+                onPressed: draft.canPost(ownTransfer: p.ownTransfer)
+                    ? post
+                    : null,
               ),
             ),
           ),
@@ -182,7 +248,8 @@ class _ShareBody extends ConsumerWidget {
   }
 }
 
-/// The post preview: what friends will see (BR-PST-02). No raw text.
+/// The post preview: the payment cell friends will see (BR-PST-02). No raw
+/// text.
 class SnapshotPreview extends ConsumerWidget {
   const SnapshotPreview({super.key, required this.payment});
 
@@ -193,46 +260,70 @@ class SnapshotPreview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final p = payment;
     final category = ref.watch(categoryMapProvider)[p.categoryId];
     final received = p.type == PaymentType.received;
-    return Card(
+    final tint = colorFromHex(category?.colorHex ?? Uncategorized.colorHex);
+    final muted = AppText.label2.copyWith(color: c.fgMuted);
+    return DecoratedBox(
       key: const Key('share-preview'),
+      decoration: BoxDecoration(
+        color: c.bgAlternate,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(BoLuiSpace.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.all(AppSpace.s12),
+        child: Row(
           children: [
-            Text(
-              Money.signed(p.amount, received: received),
-              key: const Key('share-amount'),
-              style: BoLuiType.display.copyWith(
-                color: received ? c.received : c.spent,
+            IconCircle.category(
+              CategoryIcons.of(category?.canonicalId),
+              tint: tint,
+            ),
+            const SizedBox(width: AppSpace.s12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    p.counterpartyName.isEmpty
+                        ? l.unknownShop
+                        : p.counterpartyName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.headline.copyWith(color: c.fg),
+                  ),
+                  Text(
+                    category?.name ?? l.uncategorized,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: muted,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: BoLuiSpace.xs),
-            Text(
-              p.counterpartyName.isEmpty ? l.unknownShop : p.counterpartyName,
-              style: BoLuiType.title,
-            ),
-            const SizedBox(height: BoLuiSpace.s),
-            Wrap(
-              spacing: BoLuiSpace.s,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            const SizedBox(width: AppSpace.s12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Chip(
-                  avatar: CategoryDot(category: category),
-                  label: Text(category?.name ?? l.uncategorized),
-                ),
                 Text(
-                  received ? l.received : l.spent,
-                  style: BoLuiType.label.copyWith(color: c.muted),
+                  Money.signed(p.amount, received: received),
+                  key: const Key('share-amount'),
+                  style: AppText.money(
+                    AppText.headline,
+                  ).copyWith(color: received ? c.fgPositive : c.fg),
                 ),
-                Text(
-                  _date.format(Myt.wallOfMs(p.paidAt)),
-                  key: const Key('share-date'),
-                  style: BoLuiType.label.copyWith(color: c.muted),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(received ? l.received : l.spent, style: muted),
+                    Text(' · ', style: muted),
+                    Text(
+                      _date.format(Myt.wallOfMs(p.paidAt)),
+                      key: const Key('share-date'),
+                      style: AppText.money(muted),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -251,7 +342,7 @@ class _PhotoPicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final provider = shareControllerProvider(paymentId);
     final draft = ref.watch(provider);
     final ctrl = ref.read(provider.notifier);
@@ -259,14 +350,14 @@ class _PhotoPicker extends ConsumerWidget {
     if (draft.photoBusy) {
       return const AspectRatio(
         aspectRatio: 4 / 3,
-        child: Center(child: CircularProgressIndicator()),
+        child: Skeleton(radius: AppRadius.card),
       );
     }
     if (photo != null) {
       return Stack(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(BoLuiSpace.cardRadius),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             child: AspectRatio(
               aspectRatio: 4 / 3,
               child: Image.memory(
@@ -274,20 +365,27 @@ class _PhotoPicker extends ConsumerWidget {
                 key: const Key('share-photo'),
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => ColoredBox(
-                  color: c.surfaceVariant,
-                  child: Icon(Icons.broken_image_outlined, color: c.muted),
+                  color: c.bgAlternate,
+                  child: Icon(
+                    PhosphorIconsRegular.imageBroken,
+                    color: c.fgMuted,
+                  ),
                 ),
               ),
             ),
           ),
           Positioned(
-            top: BoLuiSpace.s,
-            right: BoLuiSpace.s,
-            child: IconButton.filledTonal(
+            top: AppSpace.s4,
+            right: AppSpace.s4,
+            child: IconButton(
               key: const Key('share-photo-remove'),
               tooltip: l.shareRemovePhoto,
               onPressed: ctrl.removePhoto,
-              icon: const Icon(Icons.close),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.black.withValues(alpha: 0.55),
+                foregroundColor: Colors.white,
+              ),
+              icon: const Icon(PhosphorIconsRegular.x, size: AppSize.iconS + 4),
             ),
           ),
         ],
@@ -295,37 +393,32 @@ class _PhotoPicker extends ConsumerWidget {
     }
     final err = draft.photoError;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l.sharePhoto, style: BoLuiType.label),
-        const SizedBox(height: BoLuiSpace.s),
-        Row(
-          children: [
-            OutlinedButton.icon(
-              key: const Key('share-camera'),
-              onPressed: () => ctrl.pickPhoto(camera: true),
-              icon: const Icon(Icons.photo_camera_outlined),
-              label: Text(l.shareCamera),
-            ),
-            const SizedBox(width: BoLuiSpace.s),
-            OutlinedButton.icon(
-              key: const Key('share-gallery'),
-              onPressed: () => ctrl.pickPhoto(camera: false),
-              icon: const Icon(Icons.photo_library_outlined),
-              label: Text(l.shareGallery),
-            ),
-          ],
+        ButtonPair(
+          primary: SecondaryButton(
+            key: const Key('share-camera'),
+            label: l.shareCamera,
+            icon: PhosphorIconsRegular.camera,
+            onPressed: () => ctrl.pickPhoto(camera: true),
+          ),
+          secondary: SecondaryButton(
+            key: const Key('share-gallery'),
+            label: l.shareGallery,
+            icon: PhosphorIconsRegular.image,
+            onPressed: () => ctrl.pickPhoto(camera: false),
+          ),
         ),
         if (err != null)
           Padding(
-            padding: const EdgeInsets.only(top: BoLuiSpace.s),
+            padding: const EdgeInsets.only(top: AppSpace.s8),
             child: Text(
               err is ValidationFailure &&
                       err.message == ShareIssue.photoTooLarge.name
                   ? l.errPhotoTooLarge
                   : l.sharePhotoFailed,
               key: const Key('share-photo-error'),
-              style: BoLuiType.caption.copyWith(color: c.danger),
+              style: AppText.label2.copyWith(color: c.fgNegative),
             ),
           ),
       ],
