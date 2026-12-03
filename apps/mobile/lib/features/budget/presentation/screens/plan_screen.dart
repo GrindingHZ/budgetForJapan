@@ -40,6 +40,8 @@ class PlanScreen extends ConsumerWidget {
     final label = MonthNav.label(month);
 
     return Scaffold(
+      // Text is typed in sheets, which lift themselves over the keyboard.
+      resizeToAvoidBottomInset: false,
       backgroundColor: c.bg,
       body: SafeArea(
         bottom: false,
@@ -167,6 +169,9 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
     const gutter = EdgeInsets.symmetric(horizontal: AppSpace.gutter);
 
     final income = s.hasIncome;
+    // Nothing spent yet: no Needs/Wants/Savings switch over an empty list.
+    final spend = ref.watch(planCategorySpendProvider(s.month));
+    final anyCategory = spend?.values.any((e) => e.isNotEmpty) ?? false;
 
     Widget bucket(
       Bucket b,
@@ -174,8 +179,9 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
       required String amount,
       String? name,
       Widget? footnote,
+      (String?, BucketStatus?)? status,
     }) {
-      final words = statusWords(l, line);
+      final (words, tone) = status ?? (statusWords(l, line), line.status);
       final target = line.targetAmount;
       // Without income there is no target: amounts only, no bar or status.
       return ProgressCell(
@@ -195,7 +201,7 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
             : StatusPill(
                 key: Key('status-${b.name}'),
                 label: sentenceCase(words),
-                tone: statusTone(line.status),
+                tone: statusTone(tone),
               ),
         footnote: footnote,
       );
@@ -330,27 +336,38 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
             s.savings,
             name: l.planLeftover,
             amount: leftoverText(l, s.leftover),
+            status: savingsStatus(l, s.savings, s.leftover),
             footnote: moved,
           )
         else
           // No leftover without income: show what was moved to savings.
           bucket(Bucket.savings, s.savings, amount: Money.rm(s.movedToSavings)),
         SectionHeader(title: l.planCategoriesTitle),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.gutter,
-            0,
-            AppSpace.gutter,
-            AppSpace.s8,
+        if (anyCategory) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              0,
+              AppSpace.gutter,
+              AppSpace.s8,
+            ),
+            child: SegmentedTabs<Bucket>(
+              key: const Key('plan-category-tabs'),
+              segments: {for (final b in Bucket.values) b: b.label(l)},
+              selected: _bucket,
+              onChanged: (b) => setState(() => _bucket = b),
+            ),
           ),
-          child: SegmentedTabs<Bucket>(
-            key: const Key('plan-category-tabs'),
-            segments: {for (final b in Bucket.values) b: b.label(l)},
-            selected: _bucket,
-            onChanged: (b) => setState(() => _bucket = b),
+          ..._categories(context, s.month),
+        ] else
+          Padding(
+            padding: gutter,
+            child: Text(
+              l.planNoCategoriesYet,
+              key: const Key('plan-no-categories-yet'),
+              style: AppText.body.copyWith(color: c.fgMuted),
+            ),
           ),
-        ),
-        ..._categories(context, s.month),
       ],
     );
   }

@@ -74,7 +74,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
         content: [
           _Overview(
             title: l.onbSetupTitle,
-            meta: l.uiApproxMinutes(2),
+            meta: l.uiApproxMinutes(OnboardingRules.stepCount),
             steps: _steps(l, 0),
           ),
         ],

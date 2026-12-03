@@ -294,10 +294,11 @@ class _Totals extends StatelessWidget {
           children: [
             stat(l.spent, Money.rm(spent), c.fg),
             const SizedBox(width: AppSpace.s16),
+            // Nothing received stays neutral: no sign, no green.
             stat(
               l.received,
-              Money.signed(received, received: true),
-              c.fgPositive,
+              Money.signed(received, received: received > Decimal.zero),
+              received > Decimal.zero ? c.fgPositive : c.fg,
             ),
           ],
         ),

@@ -13,6 +13,7 @@ class AppTextField extends StatelessWidget {
     this.focusNode,
     this.hint,
     this.helper,
+    this.helperPositive = false,
     this.error,
     this.prefix,
     this.suffix,
@@ -33,6 +34,9 @@ class AppTextField extends StatelessWidget {
   final FocusNode? focusNode;
   final String? hint;
   final String? helper;
+
+  /// Shows [helper] in the positive colour ("Available").
+  final bool helperPositive;
 
   /// Replaces [helper] and turns the border red.
   final String? error;
@@ -91,6 +95,12 @@ class AppTextField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hint,
             helperText: helper,
+            helperStyle: helperPositive
+                ? Theme.of(context).inputDecorationTheme.helperStyle?.copyWith(
+                        color: c.fgPositive,
+                      ) ??
+                      AppText.caption.copyWith(color: c.fgPositive)
+                : null,
             helperMaxLines: 3,
             errorText: error,
             errorMaxLines: 3,

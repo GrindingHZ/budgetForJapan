@@ -139,7 +139,7 @@ class BoLuiLaunchScreen extends StatelessWidget {
             Positioned(
               left: 0,
               right: 0,
-              bottom: 56,
+              bottom: 88,
               child: Center(child: _Wordmark(height: 22, color: Colors.white)),
             ),
           ],

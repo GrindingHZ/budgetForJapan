@@ -34,6 +34,7 @@ class AccountScreen extends ConsumerWidget {
         body: Center(child: CircularProgressIndicator()),
       ),
       SessionStage.signedIn when me != null => Scaffold(
+        resizeToAvoidBottomInset: false,
         appBar: AppTopBar(title: l.settingsAccount),
         body: _SignedIn(me: me),
       ),
@@ -208,7 +209,8 @@ class _SignedIn extends ConsumerWidget {
             description: me.email,
           ),
         const SizedBox(height: AppSpace.s24),
-        ListCell.destructive(
+        // Signing out keeps the phone's data: a plain row, not a red one.
+        ListCell(
           key: const Key('account-sign-out'),
           media: const IconCircle(PhosphorIconsRegular.signOut),
           title: l.accountSignOut,
@@ -271,10 +273,9 @@ class _ConfirmSheet extends StatelessWidget {
       children: [
         Text(body, style: AppText.body.copyWith(color: context.colors.fgMuted)),
         const SizedBox(height: AppSpace.s24),
-        SecondaryButton(
+        PrimaryButton(
           key: confirmKey,
           label: confirmLabel,
-          destructive: true,
           onPressed: () => Navigator.pop(context, true),
         ),
         const SizedBox(height: AppSpace.s4),

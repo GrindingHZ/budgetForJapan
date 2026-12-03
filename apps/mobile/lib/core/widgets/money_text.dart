@@ -24,11 +24,12 @@ class MoneyText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final plus = received && amount != Decimal.zero;
     return Text(
-      Money.signed(amount, received: received),
+      Money.signed(amount, received: plus),
       style: AppText.money(
         style ?? AppText.headline,
-      ).copyWith(color: muted ? c.fgMuted : (received ? c.fgPositive : c.fg)),
+      ).copyWith(color: muted ? c.fgMuted : (plus ? c.fgPositive : c.fg)),
     );
   }
 }

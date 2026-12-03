@@ -56,13 +56,18 @@ void main() {
     });
   });
 
-  testWidgets('BigAmount shows a muted 0 when empty and the currency', (
+  testWidgets('BigAmount shows a muted 0 when empty, the currency first', (
     tester,
   ) async {
     await pumpUi(tester, const BigAmount(amount: '', currency: 'RM'));
     expect(_shown(tester), '0');
     expect(find.text('RM'), findsOneWidget);
-    expect(find.bySemanticsLabel('0 RM'), findsOneWidget);
+    expect(find.bySemanticsLabel('RM 0'), findsOneWidget);
+    // "RM 12.50" like every other amount: the currency left of the number.
+    expect(
+      tester.getCenter(find.text('RM')).dx,
+      lessThan(tester.getCenter(find.text('0')).dx),
+    );
   });
 
   testWidgets('the pad follows the amount rules', (tester) async {

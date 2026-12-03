@@ -64,7 +64,7 @@ void main() {
     expect(find.text('RM 15.00'), findsWidgets);
     expect(find.text('RESTORAN CONTOH'), findsWidgets);
     expect(find.text('30 Nov, 12:00'), findsWidgets);
-    expect(find.text('Uncategorized'), findsWidgets);
+    expect(find.text('Uncategorised'), findsWidgets);
     expect(find.byKey(const Key('save-all')), findsNothing);
   });
 

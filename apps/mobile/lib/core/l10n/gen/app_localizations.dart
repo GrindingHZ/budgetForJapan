@@ -223,7 +223,7 @@ abstract class AppLocalizations {
   /// No description provided for @uncategorized.
   ///
   /// In en, this message translates to:
-  /// **'Uncategorized'**
+  /// **'Uncategorised'**
   String get uncategorized;
 
   /// No description provided for @unknownShop.
@@ -537,18 +537,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More…'**
   String get more;
-
-  /// No description provided for @myOwnMoney.
-  ///
-  /// In en, this message translates to:
-  /// **'My own money'**
-  String get myOwnMoney;
-
-  /// No description provided for @ownTransferHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Left out of income and spending'**
-  String get ownTransferHint;
 
   /// No description provided for @addToMyAccountsTitle.
   ///
@@ -928,17 +916,35 @@ abstract class AppLocalizations {
   /// **'Today, {time}'**
   String addPaymentToday(String time);
 
-  /// No description provided for @addPaymentCashOut.
+  /// No description provided for @addPaymentByHand.
   ///
   /// In en, this message translates to:
-  /// **'Cash payment'**
-  String get addPaymentCashOut;
+  /// **'Added by hand'**
+  String get addPaymentByHand;
 
-  /// No description provided for @addPaymentCashIn.
+  /// No description provided for @addPaymentDiscardTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cash received'**
-  String get addPaymentCashIn;
+  /// **'Discard this payment?'**
+  String get addPaymentDiscardTitle;
+
+  /// No description provided for @addPaymentDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount and details you typed are not saved.'**
+  String get addPaymentDiscardBody;
+
+  /// No description provided for @addPaymentDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get addPaymentDiscard;
+
+  /// No description provided for @addPaymentKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get addPaymentKeepEditing;
 
   /// No description provided for @notificationLogTitle.
   ///
@@ -997,7 +1003,7 @@ abstract class AppLocalizations {
   /// No description provided for @dispAllowlist.
   ///
   /// In en, this message translates to:
-  /// **'App not ticked'**
+  /// **'App not turned on'**
   String get dispAllowlist;
 
   /// No description provided for @dispNoRule.
@@ -1081,7 +1087,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentAppsBody.
   ///
   /// In en, this message translates to:
-  /// **'BoLui reads notifications only from the apps you tick.'**
+  /// **'BoLui reads notifications only from the apps you turn on.'**
   String get paymentAppsBody;
 
   /// No description provided for @paymentAppsSearch.
@@ -1099,7 +1105,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentAppsNone.
   ///
   /// In en, this message translates to:
-  /// **'No apps ticked: BoLui reads nothing.'**
+  /// **'No apps turned on: BoLui reads nothing.'**
   String get paymentAppsNone;
 
   /// No description provided for @paymentAppsSaved.
@@ -1522,6 +1528,36 @@ abstract class AppLocalizations {
   /// **'Payments, account and notifications'**
   String get meSettingsBody;
 
+  /// No description provided for @meYourMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Your money'**
+  String get meYourMoney;
+
+  /// No description provided for @meFriendsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'People who see the payments you share'**
+  String get meFriendsBody;
+
+  /// No description provided for @meGroupsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Group leaderboards and posts'**
+  String get meGroupsBody;
+
+  /// No description provided for @meHelpSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and about'**
+  String get meHelpSection;
+
+  /// No description provided for @meStatPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments this month'**
+  String get meStatPayments;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:
@@ -1597,7 +1633,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiResendCodeIn.
   ///
   /// In en, this message translates to:
-  /// **'Resend code in {seconds}'**
+  /// **'Resend code in {seconds}s'**
   String uiResendCodeIn(int seconds);
 
   /// No description provided for @uiApproxMinutes.
@@ -1951,7 +1987,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateInstalled.
   ///
   /// In en, this message translates to:
-  /// **'Installed: {version} ({code})'**
+  /// **'Version {version} ({code})'**
   String updateInstalled(String version, String code);
 
   /// No description provided for @updateCheckNow.
@@ -1959,6 +1995,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check now'**
   String get updateCheckNow;
+
+  /// No description provided for @updateStatusUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get updateStatusUpToDate;
+
+  /// No description provided for @updateStatusNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get updateStatusNotChecked;
+
+  /// No description provided for @updateStatusNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'No update source'**
+  String get updateStatusNoSource;
+
+  /// No description provided for @updateStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t finish'**
+  String get updateStatusFailed;
+
+  /// No description provided for @updateLastChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked'**
+  String get updateLastChecked;
+
+  /// No description provided for @updateNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get updateNever;
 
   /// No description provided for @updateChecking.
   ///
@@ -2059,7 +2131,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateNotConfigured.
   ///
   /// In en, this message translates to:
-  /// **'This build has no update source.'**
+  /// **'This build doesn\'t look for updates. Install new builds from your computer.'**
   String get updateNotConfigured;
 
   /// No description provided for @updateBanner.
@@ -3166,6 +3238,24 @@ abstract class AppLocalizations {
   /// **'Posted'**
   String get sharePosted;
 
+  /// No description provided for @shareAlreadyShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Already shared'**
+  String get shareAlreadyShared;
+
+  /// No description provided for @shareAlreadySharedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Posting again makes a second post.'**
+  String get shareAlreadySharedBody;
+
+  /// No description provided for @shareViewPost.
+  ///
+  /// In en, this message translates to:
+  /// **'View post'**
+  String get shareViewPost;
+
   /// No description provided for @deleteAlsoPostTitle.
   ///
   /// In en, this message translates to:
@@ -3472,6 +3562,24 @@ abstract class AppLocalizations {
   /// **'{pct}%'**
   String planUsedPct(int pct);
 
+  /// No description provided for @planUsedPctOver.
+  ///
+  /// In en, this message translates to:
+  /// **'>{pct}%'**
+  String planUsedPctOver(int pct);
+
+  /// No description provided for @planOverIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'spent more than income'**
+  String get planOverIncome;
+
+  /// No description provided for @planNoCategoriesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories show up here once this month has payments.'**
+  String get planNoCategoriesYet;
+
   /// No description provided for @planNoPercent.
   ///
   /// In en, this message translates to:
@@ -3481,7 +3589,7 @@ abstract class AppLocalizations {
   /// No description provided for @planUncategorized.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 uncategorized payment} other{{count} uncategorized payments}}'**
+  /// **'{count, plural, =1{1 uncategorised payment} other{{count} uncategorised payments}}'**
   String planUncategorized(int count);
 
   /// No description provided for @categorise.

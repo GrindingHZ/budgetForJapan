@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ branding: the wordmark lifted off the gesture handle. The system
+     puts the branding image 60dp above the bottom; this adds 28dp (88dp, like
+     launch_background.xml and BoLuiLaunchScreen). -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/launch_wordmark"
+    android:insetBottom="28dp" />

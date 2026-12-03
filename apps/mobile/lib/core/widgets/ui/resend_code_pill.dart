@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 
-/// Full-width grey pill: "Resend code in 19" counting down, then a tappable
+/// Full-width grey pill: "Resend code in 19s" counting down, then a tappable
 /// "Resend code" that restarts the countdown.
 class ResendCodePill extends StatefulWidget {
   const ResendCodePill({super.key, required this.onResend, this.seconds = 30});

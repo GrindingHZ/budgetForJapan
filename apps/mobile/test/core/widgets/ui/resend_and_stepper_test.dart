@@ -11,13 +11,13 @@ void main() {
   ) async {
     var sent = 0;
     await pumpUi(tester, ResendCodePill(seconds: 3, onResend: () => sent++));
-    expect(find.text('Resend code in 3'), findsOneWidget);
+    expect(find.text('Resend code in 3s'), findsOneWidget);
 
     await tester.tap(find.byType(ResendCodePill));
     expect(sent, 0);
 
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Resend code in 2'), findsOneWidget);
+    expect(find.text('Resend code in 2s'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('Resend code'), findsOneWidget);
@@ -27,7 +27,7 @@ void main() {
     await tester.tap(find.byType(ResendCodePill));
     await tester.pump();
     expect(sent, 1);
-    expect(find.text('Resend code in 3'), findsOneWidget);
+    expect(find.text('Resend code in 3s'), findsOneWidget);
   });
 
   testWidgets('AppStepper shows a check for done steps and numbers for the '

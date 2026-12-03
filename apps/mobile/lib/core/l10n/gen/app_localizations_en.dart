@@ -85,7 +85,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ownTransfer => 'Own transfer';
 
   @override
-  String get uncategorized => 'Uncategorized';
+  String get uncategorized => 'Uncategorised';
 
   @override
   String get unknownShop => 'Unknown shop';
@@ -264,12 +264,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get more => 'More…';
-
-  @override
-  String get myOwnMoney => 'My own money';
-
-  @override
-  String get ownTransferHint => 'Left out of income and spending';
 
   @override
   String addToMyAccountsTitle(String name) {
@@ -485,10 +479,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get addPaymentCashOut => 'Cash payment';
+  String get addPaymentByHand => 'Added by hand';
 
   @override
-  String get addPaymentCashIn => 'Cash received';
+  String get addPaymentDiscardTitle => 'Discard this payment?';
+
+  @override
+  String get addPaymentDiscardBody =>
+      'The amount and details you typed are not saved.';
+
+  @override
+  String get addPaymentDiscard => 'Discard';
+
+  @override
+  String get addPaymentKeepEditing => 'Keep editing';
 
   @override
   String get notificationLogTitle => 'Notification log';
@@ -519,7 +523,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dispPending => 'Processing';
 
   @override
-  String get dispAllowlist => 'App not ticked';
+  String get dispAllowlist => 'App not turned on';
 
   @override
   String get dispNoRule => 'No amount found';
@@ -562,7 +566,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentAppsBody =>
-      'BoLui reads notifications only from the apps you tick.';
+      'BoLui reads notifications only from the apps you turn on.';
 
   @override
   String get paymentAppsSearch => 'Search apps';
@@ -571,7 +575,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentAppsEmpty => 'No apps found.';
 
   @override
-  String get paymentAppsNone => 'No apps ticked: BoLui reads nothing.';
+  String get paymentAppsNone => 'No apps turned on: BoLui reads nothing.';
 
   @override
   String get paymentAppsSaved => 'Payment apps saved';
@@ -799,6 +803,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meSettingsBody => 'Payments, account and notifications';
 
   @override
+  String get meYourMoney => 'Your money';
+
+  @override
+  String get meFriendsBody => 'People who see the payments you share';
+
+  @override
+  String get meGroupsBody => 'Group leaderboards and posts';
+
+  @override
+  String get meHelpSection => 'Help and about';
+
+  @override
+  String get meStatPayments => 'Payments this month';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override
@@ -836,7 +855,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String uiResendCodeIn(int seconds) {
-    return 'Resend code in $seconds';
+    return 'Resend code in ${seconds}s';
   }
 
   @override
@@ -1030,11 +1049,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String updateInstalled(String version, String code) {
-    return 'Installed: $version ($code)';
+    return 'Version $version ($code)';
   }
 
   @override
   String get updateCheckNow => 'Check now';
+
+  @override
+  String get updateStatusUpToDate => 'Up to date';
+
+  @override
+  String get updateStatusNotChecked => 'Not checked yet';
+
+  @override
+  String get updateStatusNoSource => 'No update source';
+
+  @override
+  String get updateStatusFailed => 'Didn\'t finish';
+
+  @override
+  String get updateLastChecked => 'Last checked';
+
+  @override
+  String get updateNever => 'Never';
 
   @override
   String get updateChecking => 'Checking…';
@@ -1093,7 +1130,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allow BoLui to install apps on the Android screen, then tap Download again.';
 
   @override
-  String get updateNotConfigured => 'This build has no update source.';
+  String get updateNotConfigured =>
+      'This build doesn\'t look for updates. Install new builds from your computer.';
 
   @override
   String updateBanner(String version) {
@@ -1759,6 +1797,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharePosted => 'Posted';
 
   @override
+  String get shareAlreadyShared => 'Already shared';
+
+  @override
+  String get shareAlreadySharedBody => 'Posting again makes a second post.';
+
+  @override
+  String get shareViewPost => 'View post';
+
+  @override
   String get deleteAlsoPostTitle => 'Also delete the post?';
 
   @override
@@ -1950,6 +1997,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String planUsedPctOver(int pct) {
+    return '>$pct%';
+  }
+
+  @override
+  String get planOverIncome => 'spent more than income';
+
+  @override
+  String get planNoCategoriesYet =>
+      'Categories show up here once this month has payments.';
+
+  @override
   String get planNoPercent => '–';
 
   @override
@@ -1957,8 +2016,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count uncategorized payments',
-      one: '1 uncategorized payment',
+      other: '$count uncategorised payments',
+      one: '1 uncategorised payment',
     );
     return '$_temp0';
   }
