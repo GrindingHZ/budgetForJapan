@@ -108,7 +108,10 @@ void main() {
     expect(screens, findsNothing);
 
     await pullShade(tester);
-    await pullShade(tester);
+    expect(screens, findsNothing);
+
+    await background(tester);
+    await background(tester);
 
     expect(screens, findsOneWidget);
     router.pop();
