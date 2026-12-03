@@ -89,13 +89,13 @@ class _AppLifecycleGateState extends ConsumerState<AppLifecycleGate>
       );
       if (!mounted || target == null) return;
       final router = GoRouter.of(context);
-      final here = router.routerDelegate.currentConfiguration.uri.path;
       final path = switch (target) {
         AutoOpenTarget.onboarding => Routes.onboarding,
         AutoOpenTarget.paymentApps => Routes.paymentApps,
         AutoOpenTarget.checkPayments => Routes.checkPayments,
       };
-      if (here == path || here == Routes.onboarding) return;
+      final open = _openLocations(router.routerDelegate.currentConfiguration);
+      if (open.contains(path) || open.contains(Routes.onboarding)) return;
       if (target == AutoOpenTarget.onboarding) {
         router.go(path);
       } else {
@@ -110,4 +110,26 @@ class _AppLifecycleGateState extends ConsumerState<AppLifecycleGate>
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// The location of every page in the stack. The configuration's `uri` leaves
+/// out pages opened with `push`, so a pushed Check payments would be pushed
+/// again on each resume.
+Set<String> _openLocations(RouteMatchList stack) {
+  final out = <String>{};
+  void walk(List<RouteMatchBase> matches) {
+    for (final m in matches) {
+      switch (m) {
+        case ImperativeRouteMatch():
+          walk(m.matches.matches);
+        case ShellRouteMatch():
+          walk(m.matches);
+        case RouteMatch():
+          out.add(m.matchedLocation);
+      }
+    }
+  }
+
+  walk(stack.matches);
+  return out;
 }
