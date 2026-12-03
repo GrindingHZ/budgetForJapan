@@ -187,12 +187,16 @@ class SharedPaymentCell extends StatelessWidget {
                           style: AppText.label2.copyWith(color: c.fgMuted),
                         ),
                       ),
-                      Text(
-                        date,
-                        key: dateKey,
-                        style: AppText.money(
-                          AppText.label2,
-                        ).copyWith(color: c.fgMuted),
+                      Flexible(
+                        child: Text(
+                          date,
+                          key: dateKey,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.money(
+                            AppText.label2,
+                          ).copyWith(color: c.fgMuted),
+                        ),
                       ),
                     ],
                   ),

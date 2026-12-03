@@ -23,9 +23,11 @@ class MeScreen extends ConsumerWidget {
     final profile = ref.watch(signedInProfileProvider);
     final me = profile.value;
     return Scaffold(
-      appBar: const AppTopBar(nav: TopBarNav.none),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpace.s32),
+        padding: EdgeInsets.only(
+          top: MediaQuery.paddingOf(context).top + AppSpace.s16,
+          bottom: AppSpace.s32,
+        ),
         children: [
           if (profile.isLoading)
             const SkeletonListCell()
@@ -41,21 +43,22 @@ class MeScreen extends ConsumerWidget {
             route: Routes.insights,
           ),
           SettingsHeader(l.navSocial),
-          SettingsLink(
+          // The Social tab itself, not a copy pushed over Me.
+          ListCell.navigation(
             key: const Key('me-friends'),
-            icon: PhosphorIconsRegular.users,
+            media: const IconCircle(PhosphorIconsRegular.users),
             title: l.socialFriends,
             description: l.meFriendsBody,
-            route: Routes.socialTab('friends'),
+            onTap: () => context.go(Routes.socialTab('friends')),
           ),
-          SettingsLink(
+          ListCell.navigation(
             key: const Key('me-groups'),
-            icon: PhosphorIconsRegular.usersThree,
+            media: const IconCircle(PhosphorIconsRegular.usersThree),
             title: l.socialGroups,
             description: l.meGroupsBody,
-            route: Routes.socialTab('groups'),
+            onTap: () => context.go(Routes.socialTab('groups')),
           ),
-          SettingsHeader(l.settingsTitle),
+          SettingsHeader(l.meAppSection),
           SettingsLink(
             key: const Key('me-settings'),
             icon: PhosphorIconsRegular.gear,
@@ -63,7 +66,6 @@ class MeScreen extends ConsumerWidget {
             description: l.meSettingsBody,
             route: Routes.settings,
           ),
-          SettingsHeader(l.meHelpSection),
           SettingsLink(
             key: const Key('me-about'),
             icon: PhosphorIconsRegular.info,
