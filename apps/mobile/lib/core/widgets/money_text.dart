@@ -23,15 +23,12 @@ class MoneyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = BoLuiColors.of(context);
-    final base = style ?? Theme.of(context).textTheme.bodyLarge!;
+    final c = context.colors;
     return Text(
       Money.signed(amount, received: received),
-      style: base.copyWith(
-        color: muted ? c.muted : (received ? c.received : c.spent),
-        fontFeatures: BoLuiType.tabular,
-        fontWeight: base.fontWeight ?? FontWeight.w700,
-      ),
+      style: AppText.money(
+        style ?? AppText.headline,
+      ).copyWith(color: muted ? c.fgMuted : (received ? c.fgPositive : c.fg)),
     );
   }
 }

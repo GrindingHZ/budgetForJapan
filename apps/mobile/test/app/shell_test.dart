@@ -63,13 +63,18 @@ void main() {
     final router = await app.pumpRouter(tester);
     await tester.pumpAndSettle();
     router.push('/payments/add');
-    await tester.pumpAndSettle();
+    // Add payment's amount cursor blinks forever: pump time instead.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
     await seedCard(app.db, 'c1');
 
     // Pulling the shade down and back: inactive → resumed only.
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
     expect(find.byKey(const Key('save-payment')), findsNothing);
     expect(find.byKey(const Key('add-save')), findsOneWidget);
 

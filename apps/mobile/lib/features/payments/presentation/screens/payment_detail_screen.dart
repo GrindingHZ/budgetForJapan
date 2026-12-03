@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
@@ -15,12 +16,14 @@ import '../../../../core/utils/date_labels.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/category_widgets.dart';
 import '../../../../core/widgets/input_sheets.dart';
+import '../../../../core/widgets/ui/ui.dart';
 import '../../../capture/domain/rules/card_mask.dart';
 import '../../../capture/domain/rules/counterparty_class.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/payment.dart';
 import '../../domain/entities/payment_type.dart';
 import '../providers/payment_providers.dart';
+import '../widgets/choice_sheet.dart';
 
 /// Payment (spec 10.1): all fields, own transfer, hide from leaderboards,
 /// delete and Share.
@@ -33,25 +36,33 @@ class PaymentDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final async = ref.watch(paymentByIdProvider(paymentId));
+    final p = async.value;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.paymentTitle),
-        actions: [
-          IconButton(
-            key: const Key('payment-delete'),
-            tooltip: l.delete,
-            icon: const Icon(Icons.delete_outline),
-            onPressed: async.value == null
-                ? null
-                : () => _delete(context, ref, async.value!),
-          ),
-        ],
+      appBar: AppTopBar(
+        title: l.paymentTitle,
+        action: IconButton(
+          key: const Key('payment-delete'),
+          tooltip: l.delete,
+          icon: const Icon(PhosphorIconsRegular.trash),
+          onPressed: p == null ? null : () => _delete(context, ref, p),
+        ),
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(l.loadFailed)),
+        error: (_, _) => Center(
+          child: EmptyState(
+            icon: PhosphorIconsRegular.warningCircle,
+            title: l.activityLoadFailedTitle,
+            body: l.loadFailed,
+          ),
+        ),
         data: (p) => p == null
-            ? Center(child: Text(l.paymentNotFound))
+            ? Center(
+                child: EmptyState(
+                  icon: PhosphorIconsRegular.receipt,
+                  title: l.paymentNotFound,
+                ),
+              )
             : _Body(payment: p),
       ),
     );
@@ -59,23 +70,19 @@ class PaymentDetailScreen extends ConsumerWidget {
 
   Future<void> _delete(BuildContext context, WidgetRef ref, Payment p) async {
     final l = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.deletePaymentTitle),
-        content: Text(l.deletePaymentBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l.cancel),
-          ),
-          TextButton(
-            key: const Key('confirm-delete'),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l.delete),
-          ),
-        ],
-      ),
+    final ok = await showChoiceSheet<bool>(
+      context,
+      title: l.deletePaymentTitle,
+      body: l.deletePaymentBody,
+      choices: [
+        SheetChoice(
+          key: const Key('confirm-delete'),
+          label: l.delete,
+          value: true,
+          style: SheetChoiceStyle.destructive,
+        ),
+        SheetChoice(label: l.cancel, value: false),
+      ],
     );
     if (ok != true || !context.mounted) return;
     // BR-PST-05: a post is a snapshot; ask before deleting it too.
@@ -83,24 +90,23 @@ class PaymentDetailScreen extends ConsumerWidget {
     var deletePosts = false;
     if (postIds.isNotEmpty && context.mounted) {
       deletePosts =
-          await showDialog<bool>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: Text(l.deleteAlsoPostTitle),
-              content: Text(l.deleteAlsoPostBody),
-              actions: [
-                TextButton(
-                  key: const Key('keep-post'),
-                  onPressed: () => Navigator.pop(context, false),
-                  child: Text(l.deleteKeepPost),
-                ),
-                TextButton(
-                  key: const Key('delete-post-too'),
-                  onPressed: () => Navigator.pop(context, true),
-                  child: Text(l.deletePostToo),
-                ),
-              ],
-            ),
+          await showChoiceSheet<bool>(
+            context,
+            title: l.deleteAlsoPostTitle,
+            body: l.deleteAlsoPostBody,
+            choices: [
+              SheetChoice(
+                key: const Key('delete-post-too'),
+                label: l.deletePostToo,
+                value: true,
+                style: SheetChoiceStyle.destructive,
+              ),
+              SheetChoice(
+                key: const Key('keep-post'),
+                label: l.deleteKeepPost,
+                value: false,
+              ),
+            ],
           ) ??
           false;
     }
@@ -126,9 +132,7 @@ class PaymentDetailScreen extends ConsumerWidget {
         }
       }
       if (failed && context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.deletePostFailed)));
+        showToast(context, l.deletePostFailed, error: true);
       }
     }
     if (!context.mounted) return;
@@ -154,7 +158,7 @@ class _Body extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final p = payment;
     final repo = ref.read(paymentRepositoryProvider);
     final categories = ref.watch(categoryMapProvider);
@@ -164,59 +168,83 @@ class _Body extends ConsumerWidget {
     final app = p.sourcePackage == null
         ? null
         : ref.watch(appLabelsProvider(p.sourcePackage!)).value;
+    final note = p.note ?? '';
 
     Future<void> save(Payment edited) => repo.update(edited);
 
-    return ListView(
-      padding: const EdgeInsets.all(BoLuiSpace.m),
+    return Column(
       children: [
-        InkWell(
-          key: const Key('detail-amount'),
-          onTap: () async {
-            final v = await InputSheets.amount(context, initial: p.amount);
-            if (v != null) await save(p.copyWith(amount: v));
-          },
-          child: Text(
-            Money.signed(p.amount, received: received),
-            style: BoLuiType.display.copyWith(
-              color: p.ownTransfer
-                  ? c.muted
-                  : (received ? c.received : c.spent),
-            ),
-          ),
-        ),
-        if (p.ownTransfer)
-          Padding(
-            padding: const EdgeInsets.only(top: BoLuiSpace.xs),
-            child: Text(
-              l.ownTransfer,
-              style: BoLuiType.label.copyWith(color: c.muted),
-            ),
-          ),
-        const SizedBox(height: BoLuiSpace.m),
-        SegmentedButton<PaymentType>(
-          key: const Key('detail-type'),
-          segments: [
-            ButtonSegment(value: PaymentType.spent, label: Text(l.spent)),
-            ButtonSegment(value: PaymentType.received, label: Text(l.received)),
-          ],
-          selected: {p.type},
-          onSelectionChanged: (s) {
-            if (s.first == p.type) return;
-            // BR-CAT-01: a category is for one type only.
-            save(p.copyWith(type: s.first, categoryId: null));
-          },
-        ),
-        const SizedBox(height: BoLuiSpace.m),
-        Card(
-          child: Column(
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: AppSpace.s24),
             children: [
-              _Row(
+              const SizedBox(height: AppSpace.s16),
+              Center(
+                child: CategoryIcon(category: category, size: AppSpace.s56),
+              ),
+              const SizedBox(height: AppSpace.s16),
+              Center(
+                child: InkWell(
+                  key: const Key('detail-amount'),
+                  borderRadius: BorderRadius.circular(AppRadius.r8),
+                  onTap: () async {
+                    final v = await InputSheets.amount(
+                      context,
+                      initial: p.amount,
+                    );
+                    if (v != null) await save(p.copyWith(amount: v));
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.s8,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        Money.signed(p.amount, received: received),
+                        style: AppText.money(AppText.display3).copyWith(
+                          color: p.ownTransfer
+                              ? c.fgMuted
+                              : (received ? c.fgPositive : c.fg),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (p.ownTransfer) ...[
+                const SizedBox(height: AppSpace.s8),
+                Center(
+                  child: StatusPill(
+                    label: l.ownTransfer,
+                    icon: PhosphorIconsBold.arrowsLeftRight,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpace.s16),
+              Center(
+                child: SegmentedTabs<PaymentType>(
+                  key: const Key('detail-type'),
+                  segments: {
+                    PaymentType.spent: l.spent,
+                    PaymentType.received: l.received,
+                  },
+                  selected: p.type,
+                  onChanged: (t) {
+                    if (t == p.type) return;
+                    // BR-CAT-01: a category is for one type only.
+                    save(p.copyWith(type: t, categoryId: null));
+                  },
+                ),
+              ),
+              const SizedBox(height: AppSpace.s16),
+              ListCell.navigation(
                 key: const Key('detail-shop'),
-                label: l.fieldShop,
-                value: p.counterpartyName.isEmpty
+                media: const IconCircle(PhosphorIconsRegular.storefront),
+                title: p.counterpartyName.isEmpty
                     ? l.unknownShop
                     : p.counterpartyName,
+                description: l.fieldShop,
                 onTap: () async {
                   final v = await InputSheets.text(
                     context,
@@ -227,17 +255,18 @@ class _Body extends ConsumerWidget {
                   if (v != null) await save(p.copyWith(counterpartyName: v));
                 },
               ),
-              _Row(
+              ListCell.navigation(
                 key: const Key('detail-category'),
-                label: l.fieldCategory,
-                leading: CategoryDot(category: category),
-                value: category?.name ?? l.uncategorized,
+                media: CategoryIcon(category: category),
+                title: category?.name ?? l.uncategorized,
+                description: l.fieldCategory,
                 onTap: () => _changeCategory(context, ref, p),
               ),
-              _Row(
+              ListCell.navigation(
                 key: const Key('detail-datetime'),
-                label: l.fieldDateTime,
-                value: DateLabels.dayTime(p.paidAt, now: now),
+                media: const IconCircle(PhosphorIconsRegular.calendarBlank),
+                title: DateLabels.dayTime(p.paidAt, now: now),
+                description: l.fieldDateTime,
                 onTap: () async {
                   final ms = await InputSheets.dateTime(
                     context,
@@ -246,15 +275,16 @@ class _Body extends ConsumerWidget {
                   if (ms != null) await save(p.copyWith(paidAt: ms));
                 },
               ),
-              _Row(
+              ListCell.navigation(
                 key: const Key('detail-note'),
-                label: l.fieldNote,
-                value: (p.note ?? '').isEmpty ? l.noteHint : p.note!,
+                media: const IconCircle(PhosphorIconsRegular.notePencil),
+                title: note.isEmpty ? l.noteHint : note,
+                description: l.fieldNote,
                 onTap: () async {
                   final v = await InputSheets.text(
                     context,
                     title: l.fieldNote,
-                    initial: p.note ?? '',
+                    initial: note,
                     maxLength: 280,
                   );
                   if (v != null) {
@@ -262,72 +292,89 @@ class _Body extends ConsumerWidget {
                   }
                 },
               ),
-              _Row(
-                label: l.fieldSource,
-                value: p.source == PaymentSource.manual
+              ListCell(
+                media: IconCircle(
+                  p.source == PaymentSource.manual
+                      ? PhosphorIconsRegular.handCoins
+                      : PhosphorIconsRegular.bellSimple,
+                ),
+                title: p.source == PaymentSource.manual
                     ? l.sourceManual
                     : l.sourceNotification(app ?? p.sourcePackage ?? ''),
+                description: l.fieldSource,
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: BoLuiSpace.m),
-        Card(
-          child: Column(
-            children: [
-              SwitchListTile(
+              SectionHeader(title: l.paymentOptionsHeader),
+              ListCell.toggle(
                 key: const Key('detail-own-transfer'),
-                title: Text(l.ownTransfer),
-                subtitle: Text(l.ownTransferSwitchHint),
+                media: const IconCircle(PhosphorIconsRegular.arrowsLeftRight),
+                title: l.ownTransfer,
+                description: l.ownTransferSwitchHint,
                 value: p.ownTransfer,
                 onChanged: (v) => repo.setOwnTransfer(p.id, v),
               ),
-              SwitchListTile(
+              ListCell.toggle(
                 key: const Key('detail-hide'),
-                title: Text(l.hideFromLeaderboards),
-                subtitle: Text(l.hideFromLeaderboardsHint),
+                media: const IconCircle(PhosphorIconsRegular.eyeSlash),
+                title: l.hideFromLeaderboards,
+                description: l.hideFromLeaderboardsHint,
                 value: p.hiddenFromLeaderboards,
                 onChanged: (v) => repo.setHiddenFromLeaderboards(p.id, v),
               ),
+              if ((p.rawNotificationText ?? '').isNotEmpty) ...[
+                SectionHeader(title: l.rawNotification),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.gutter,
+                  ),
+                  child: AppCard(
+                    style: AppCardStyle.filled,
+                    child: Text(
+                      maskCardDigits(p.rawNotificationText!),
+                      key: const Key('detail-raw'),
+                      style: AppText.label2.copyWith(color: c.fg),
+                    ),
+                  ),
+                ),
+              ],
+              if (p.counterpartyKey.isNotEmpty) _CounterpartyKind(payment: p),
             ],
           ),
         ),
-        if ((p.rawNotificationText ?? '').isNotEmpty) ...[
-          const SizedBox(height: BoLuiSpace.m),
-          Text(
-            l.rawNotification,
-            style: BoLuiType.label.copyWith(color: c.muted),
-          ),
-          const SizedBox(height: BoLuiSpace.xs),
-          Text(
-            maskCardDigits(p.rawNotificationText!),
-            key: const Key('detail-raw'),
-            style: BoLuiType.caption,
-          ),
-        ],
-        const SizedBox(height: BoLuiSpace.l),
-        // BR-PST-01: own transfers are not shared.
-        FilledButton.icon(
-          key: const Key('detail-share'),
-          onPressed: p.ownTransfer
-              ? null
-              : () => context.pushOnce(Routes.share(p.id)),
-          icon: const Icon(Icons.ios_share),
-          label: Text(l.share),
-        ),
-        if (p.ownTransfer)
-          Padding(
-            padding: const EdgeInsets.only(top: BoLuiSpace.xs),
-            child: Text(
-              l.shareOwnTransfer,
-              key: const Key('detail-share-own-transfer'),
-              style: BoLuiType.caption.copyWith(color: c.muted),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              AppSpace.s12,
+              AppSpace.gutter,
+              AppSpace.s16,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // BR-PST-01: own transfers are not shared.
+                if (p.ownTransfer) ...[
+                  Text(
+                    l.shareOwnTransfer,
+                    key: const Key('detail-share-own-transfer'),
+                    textAlign: TextAlign.center,
+                    style: AppText.legal.copyWith(color: c.fgMuted),
+                  ),
+                  const SizedBox(height: AppSpace.s8),
+                ],
+                PrimaryButton(
+                  key: const Key('detail-share'),
+                  icon: PhosphorIconsBold.export,
+                  label: l.share,
+                  onPressed: p.ownTransfer
+                      ? null
+                      : () => context.pushOnce(Routes.share(p.id)),
+                ),
+              ],
             ),
           ),
-        if (p.counterpartyKey.isNotEmpty) ...[
-          const SizedBox(height: BoLuiSpace.m),
-          _CounterpartyKind(payment: p),
-        ],
+        ),
       ],
     );
   }
@@ -365,23 +412,22 @@ class _Body extends ConsumerWidget {
       );
       if (n > 0 && context.mounted) {
         applyToPast =
-            await showDialog<bool>(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: Text(l.changeAllTitle(n, p.counterpartyName)),
-                actions: [
-                  TextButton(
-                    key: const Key('only-this-one'),
-                    onPressed: () => Navigator.pop(context, false),
-                    child: Text(l.onlyThisOne),
-                  ),
-                  TextButton(
-                    key: const Key('change-all'),
-                    onPressed: () => Navigator.pop(context, true),
-                    child: Text(l.changeAll),
-                  ),
-                ],
-              ),
+            await showChoiceSheet<bool>(
+              context,
+              title: l.changeAllTitle(n, p.counterpartyName),
+              choices: [
+                SheetChoice(
+                  key: const Key('change-all'),
+                  label: l.changeAll,
+                  value: true,
+                  style: SheetChoiceStyle.primary,
+                ),
+                SheetChoice(
+                  key: const Key('only-this-one'),
+                  label: l.onlyThisOne,
+                  value: false,
+                ),
+              ],
             ) ??
             false;
       }
@@ -414,85 +460,65 @@ class _CounterpartyKind extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final p = payment;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(BoLuiSpace.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.counterpartyKind, style: BoLuiType.label),
-            const SizedBox(height: BoLuiSpace.s),
-            SegmentedButton<CounterpartyClass>(
-              key: const Key('detail-counterparty-kind'),
-              emptySelectionAllowed: true,
-              segments: [
-                ButtonSegment(
-                  value: CounterpartyClass.business,
-                  label: Text(l.thisIsAShop, key: const Key('kind-shop')),
-                ),
-                ButtonSegment(
-                  value: CounterpartyClass.person,
-                  label: Text(l.thisIsAPerson, key: const Key('kind-person')),
-                ),
-              ],
-              selected: p.counterpartyClass == CounterpartyClass.unknown
-                  ? const {}
-                  : {p.counterpartyClass},
-              onSelectionChanged: (s) {
-                if (s.isEmpty || s.first == p.counterpartyClass) return;
-                ref
-                    .read(paymentRepositoryProvider)
-                    .setCounterpartyClass(p.counterpartyKey, s.first);
-              },
-            ),
-            const SizedBox(height: BoLuiSpace.xs),
-            Text(
-              l.counterpartyKindHint,
-              style: BoLuiType.caption.copyWith(color: c.muted),
-            ),
-          ],
+    void pick(CounterpartyClass k) {
+      if (k == p.counterpartyClass) return;
+      ref
+          .read(paymentRepositoryProvider)
+          .setCounterpartyClass(p.counterpartyKey, k);
+    }
+
+    Widget option(Key key, CounterpartyClass k, IconData icon, String title) {
+      final on = p.counterpartyClass == k;
+      return Semantics(
+        selected: on,
+        child: ListCell(
+          key: key,
+          media: on ? IconCircle.primary(icon) : IconCircle(icon),
+          title: title,
+          end: on
+              ? Icon(
+                  PhosphorIconsBold.check,
+                  size: AppSize.iconM - 4,
+                  color: c.fgPrimary,
+                )
+              : null,
+          onTap: () => pick(k),
         ),
-      ),
-    );
-  }
-}
+      );
+    }
 
-class _Row extends StatelessWidget {
-  const _Row({
-    super.key,
-    required this.label,
-    required this.value,
-    this.onTap,
-    this.leading,
-  });
-
-  final String label;
-  final String value;
-  final VoidCallback? onTap;
-  final Widget? leading;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = BoLuiColors.of(context);
-    return ListTile(
-      onTap: onTap,
-      title: Text(label, style: BoLuiType.caption.copyWith(color: c.muted)),
-      subtitle: Row(
-        children: [
-          if (leading != null) ...[
-            leading!,
-            const SizedBox(width: BoLuiSpace.s),
-          ],
-          Expanded(
-            child: Text(value, style: BoLuiType.body.copyWith(color: c.ink)),
+    return Column(
+      key: const Key('detail-counterparty-kind'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(title: l.counterpartyKind),
+        option(
+          const Key('kind-shop'),
+          CounterpartyClass.business,
+          PhosphorIconsRegular.storefront,
+          l.thisIsAShop,
+        ),
+        option(
+          const Key('kind-person'),
+          CounterpartyClass.person,
+          PhosphorIconsRegular.user,
+          l.thisIsAPerson,
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.gutter,
+            AppSpace.s4,
+            AppSpace.gutter,
+            0,
           ),
-        ],
-      ),
-      trailing: onTap == null
-          ? null
-          : const Icon(Icons.edit_outlined, size: 18),
+          child: Text(
+            l.counterpartyKindHint,
+            style: AppText.legal.copyWith(color: c.fgMuted),
+          ),
+        ),
+      ],
     );
   }
 }

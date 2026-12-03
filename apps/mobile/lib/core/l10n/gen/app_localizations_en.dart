@@ -226,10 +226,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get directionUnclear => 'Spent or received? Pick one to save.';
 
   @override
-  String get allCaughtUp => 'All caught up';
+  String get allCaughtUp => 'You\'re all caught up';
 
   @override
-  String get allCaughtUpBody => 'No payments to check.';
+  String get allCaughtUpBody =>
+      'New payments show up here as soon as BoLui reads them.';
+
+  @override
+  String get checkSwipeHint =>
+      'Swipe right to save, left if it is not a payment';
 
   @override
   String get backHome => 'Back to Home';
@@ -381,6 +386,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get activityToday => 'Today';
+
+  @override
+  String get activityYesterday => 'Yesterday';
+
+  @override
+  String get activityPreviousMonth => 'Previous month';
+
+  @override
+  String get activityNextMonth => 'Next month';
+
+  @override
+  String get activityClearSearch => 'Clear search';
+
+  @override
+  String get activityEmptyTitle => 'No payments yet';
+
+  @override
+  String get activityLoadFailedTitle => 'Something went wrong';
+
+  @override
   String get paymentTitle => 'Payment';
 
   @override
@@ -393,6 +419,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rawNotification => 'Notification text';
+
+  @override
+  String get paymentOptionsHeader => 'Options';
 
   @override
   String get hideFromLeaderboards => 'Hide from leaderboards';
@@ -451,11 +480,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentAdded => 'Payment added';
 
   @override
+  String addPaymentToday(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String get addPaymentCashOut => 'Cash payment';
+
+  @override
+  String get addPaymentCashIn => 'Cash received';
+
+  @override
   String get notificationLogTitle => 'Notification log';
 
   @override
   String get logEmpty =>
       'No notifications yet. Notifications from your payment apps show here.';
+
+  @override
+  String get logEmptyTitle => 'Nothing logged yet';
 
   @override
   String get logFilterAll => 'All';

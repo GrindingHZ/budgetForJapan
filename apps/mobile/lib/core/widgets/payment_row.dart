@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../features/categories/domain/entities/category.dart';
 import '../../features/payments/domain/entities/payment.dart';
 import '../l10n/l10n.dart';
 import '../theme/tokens.dart';
 import '../utils/date_labels.dart';
+import '../utils/money.dart';
+import '../utils/periods.dart';
 import 'category_widgets.dart';
-import 'money_text.dart';
+import 'ui/ui.dart';
 
-/// One saved payment in a list: shop, category and time, amount on the right.
+/// One saved payment in a list: category icon, shop, category and time, the
+/// amount at the end (received green with "+", own transfers muted).
 class PaymentRow extends StatelessWidget {
   const PaymentRow({
     super.key,
@@ -16,6 +20,7 @@ class PaymentRow extends StatelessWidget {
     required this.category,
     required this.now,
     this.onTap,
+    this.timeOnly = false,
   });
 
   final Payment payment;
@@ -23,40 +28,36 @@ class PaymentRow extends StatelessWidget {
   final DateTime now;
   final VoidCallback? onTap;
 
+  /// "12:40" instead of "30 Nov, 12:40", for lists grouped by day.
+  final bool timeOnly;
+
+  static final _time = DateFormat('HH:mm', 'en_US');
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = BoLuiColors.of(context);
+    final c = context.colors;
     final shop = payment.counterpartyName.isEmpty
         ? l.unknownShop
         : payment.counterpartyName;
-    final subtitle = [
+    final description = [
       category?.name ?? l.uncategorized,
-      DateLabels.dayTime(payment.paidAt, now: now),
+      timeOnly
+          ? _time.format(Myt.wallOfMs(payment.paidAt))
+          : DateLabels.dayTime(payment.paidAt, now: now),
       if (payment.ownTransfer) l.ownTransfer,
     ].join(' · ');
-    return ListTile(
+    final received = payment.type.isReceived;
+    return ListCell(
       key: Key('payment-${payment.id}'),
       onTap: onTap,
-      leading: CircleAvatar(
-        radius: 18,
-        backgroundColor: colorFromHex(
-          category?.colorHex ?? Uncategorized.colorHex,
-        ).withValues(alpha: 0.15),
-        child: CategoryDot(category: category, size: 12),
-      ),
-      title: Text(shop, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        subtitle,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: BoLuiType.caption.copyWith(color: c.muted),
-      ),
-      trailing: MoneyText(
-        payment.amount,
-        received: payment.type.isReceived,
-        muted: payment.ownTransfer,
-      ),
+      media: CategoryIcon(category: category),
+      title: shop,
+      description: description,
+      value: Money.signed(payment.amount, received: received),
+      valueColor: payment.ownTransfer
+          ? c.fgMuted
+          : (received ? c.fgPositive : c.fg),
     );
   }
 }
