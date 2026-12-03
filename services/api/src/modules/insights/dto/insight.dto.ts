@@ -62,8 +62,9 @@ export class InsightDto extends InsightListItemDto {
 
   @ApiProperty({
     description:
-      'true when a live fact differs from the facts the summary was written from: show ' +
-      '"Written before later changes" (BR-INS-06).',
+      'true when the user changed payments (or categories, shop/person settings, targets) ' +
+      'after the summary was written and a live fact now differs from the facts it was ' +
+      'written from: show "Written before later changes" (BR-INS-06).',
   })
   changedSinceWritten!: boolean;
 
