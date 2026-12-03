@@ -54,6 +54,12 @@ class DeveloperOptionsScreen extends ConsumerWidget {
             title: l.settingsUpdates,
             route: Routes.updates,
           ),
+          SettingsLink(
+            key: const Key('dev-design-system'),
+            icon: Icons.palette_outlined,
+            title: l.developerDesignSystem,
+            route: Routes.designSystem,
+          ),
         ],
       ),
     );

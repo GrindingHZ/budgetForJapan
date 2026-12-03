@@ -43,6 +43,7 @@ abstract final class Routes {
   // Settings.
   static const settings = '/settings';
   static const developerOptions = '/settings/developer';
+  static const designSystem = '/settings/developer/design';
   static const paymentApps = '/settings/payment-apps';
   static const notificationLog = '/settings/notification-log';
   static const troubleshooting = '/settings/troubleshooting';
