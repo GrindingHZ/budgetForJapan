@@ -74,6 +74,41 @@ class InsightsListController extends AsyncNotifier<InsightsListState> {
     ref.invalidateSelf();
     await future;
   }
+
+  /// A month read on its own page is newer than the list: its line takes
+  /// the written time and source (a summary written again since the list
+  /// loaded). A month missing from a fully loaded list reloads it.
+  void showRead(Insight insight) {
+    final s = state.value;
+    if (s == null) return;
+    final i = s.items.indexWhere((m) => m.month == insight.month);
+    if (i < 0) {
+      if (!s.hasMore) ref.invalidateSelf();
+      return;
+    }
+    final old = s.items[i];
+    if (old.writtenAt == insight.writtenAt &&
+        old.summarySource == insight.summarySource) {
+      return;
+    }
+    state = AsyncData(
+      InsightsListState(
+        items: [
+          for (final m in s.items)
+            m.month == insight.month
+                ? InsightMonth(
+                    month: m.month,
+                    monthLabel: insight.monthLabel,
+                    summarySource: insight.summarySource,
+                    writtenAt: insight.writtenAt,
+                  )
+                : m,
+        ],
+        nextCursor: s.nextCursor,
+        loadingMore: s.loadingMore,
+      ),
+    );
+  }
 }
 
 final insightsListProvider =
@@ -83,6 +118,11 @@ final insightsListProvider =
 
 /// One month: the stored summary with the live facts (BR-INS-05/06). Read
 /// again on open, so edits made since are reflected (TC-INS-07).
-final insightProvider = FutureProvider.autoDispose.family<Insight, String>(
-  (ref, month) => ref.watch(insightsRepositoryProvider).month(month),
-);
+final insightProvider = FutureProvider.autoDispose.family<Insight, String>((
+  ref,
+  month,
+) async {
+  final insight = await ref.watch(insightsRepositoryProvider).month(month);
+  if (ref.mounted) ref.read(insightsListProvider.notifier).showRead(insight);
+  return insight;
+});
