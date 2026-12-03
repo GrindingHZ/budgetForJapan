@@ -35,7 +35,8 @@ class _SegmentedTabsState<T> extends State<SegmentedTabs<T>> {
     if (!mounted) return;
     final stack = _stack.currentContext?.findRenderObject() as RenderBox?;
     final box =
-        _keys[widget.selected]?.currentContext?.findRenderObject() as RenderBox?;
+        _keys[widget.selected]?.currentContext?.findRenderObject()
+            as RenderBox?;
     if (stack == null || box == null || !box.hasSize) return;
     final rect = box.localToGlobal(Offset.zero, ancestor: stack) & box.size;
     if (rect == _pill) return;

@@ -156,12 +156,7 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
       ),
       const SizedBox(height: AppSpace.s8),
       _pad(
-        MeterBar(
-          value: 1569,
-          max: 2250,
-          target: 2250 * 0.9,
-          color: c.needs,
-        ),
+        MeterBar(value: 1569, max: 2250, target: 2250 * 0.9, color: c.needs),
       ),
       const SizedBox(height: AppSpace.s24),
       _pad(
