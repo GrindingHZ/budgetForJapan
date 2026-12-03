@@ -19,6 +19,7 @@ import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/payment.dart';
 import '../../domain/usecases/filter_payments.dart';
 import '../providers/activity_controller.dart';
+import '../widgets/activity_daily_chart.dart';
 import '../widgets/filter_pill.dart';
 
 /// Activity (spec 10.1): month or all payments, search, category filter,
@@ -92,33 +93,43 @@ class ActivityScreen extends ConsumerWidget {
           ],
         ),
       ),
-      if (!state.allTime)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
-          child: Row(
-            children: [
-              IconButton(
-                key: const Key('month-prev'),
-                tooltip: l.activityPreviousMonth,
-                icon: const Icon(PhosphorIconsRegular.caretLeft),
-                onPressed: controller.previousMonth,
-              ),
-              Expanded(
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.gutter,
+          AppSpace.s12,
+          AppSpace.gutter - AppSpace.s4,
+          0,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
                 child: Text(
-                  MonthNav.label(state.month),
-                  textAlign: TextAlign.center,
-                  style: AppText.headline.copyWith(color: c.fg),
+                  state.allTime
+                      ? l.activityAllTime
+                      : MonthNav.label(state.month),
+                  style: AppText.title3.copyWith(color: c.fg),
                 ),
               ),
-              IconButton(
+            ),
+            if (!state.allTime) ...[
+              _MonthButton(
+                key: const Key('month-prev'),
+                tooltip: l.activityPreviousMonth,
+                icon: PhosphorIconsBold.caretLeft,
+                onPressed: controller.previousMonth,
+              ),
+              _MonthButton(
                 key: const Key('month-next'),
                 tooltip: l.activityNextMonth,
-                icon: const Icon(PhosphorIconsRegular.caretRight),
+                icon: PhosphorIconsBold.caretRight,
                 onPressed: canNext ? controller.nextMonth : null,
               ),
             ],
-          ),
+          ],
         ),
+      ),
     ];
 
     final body = shown.when<List<Widget>>(
@@ -129,7 +140,7 @@ class ActivityScreen extends ConsumerWidget {
       ],
       error: (_, _) => [
         EmptyState(
-          icon: PhosphorIconsRegular.warningCircle,
+          illustration: BoLuiIllustration.error,
           title: l.activityLoadFailedTitle,
           body: l.loadFailed,
         ),
@@ -139,38 +150,35 @@ class ActivityScreen extends ConsumerWidget {
           return [
             state.filter.isEmpty
                 ? EmptyState(
-                    icon: PhosphorIconsRegular.receipt,
+                    key: const Key('activity-empty'),
+                    illustration: BoLuiIllustration.history,
                     title: l.activityEmptyTitle,
-                    body: l.noPaymentsYet,
+                    body: l.activityEmptyBody,
+                    actionLabel: l.addPayment,
+                    onAction: () => context.pushOnce(Routes.addPayment),
                   )
                 : EmptyState(
+                    key: const Key('activity-no-results'),
                     icon: PhosphorIconsRegular.magnifyingGlass,
                     title: l.noResults,
+                    body: l.activityNoResultsBody,
+                    actionLabel: l.activityClearFilters,
+                    onAction: controller.clearFilter,
                   ),
           ];
         }
         final totals = totalsOf(payments);
+        final current = state.month == state.currentMonth;
         return [
           _Totals(spent: totals.spent, received: totals.received),
-          for (final (day, list) in _byDay(payments)) ...[
-            SectionHeader(
-              title: _dayLabel(l, day, now),
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.gutter,
-                AppSpace.s24,
-                AppSpace.gutter,
-                AppSpace.s4,
-              ),
+          if (!state.allTime)
+            ActivityDailyChart(
+              month: state.month,
+              spentByDay: dailySpent(payments, state.month),
+              today: current ? Myt.wall(now).day : null,
             ),
-            for (final p in list)
-              PaymentRow(
-                payment: p,
-                category: byId[p.categoryId],
-                now: now,
-                timeOnly: true,
-                onTap: () => context.pushOnce(Routes.payment(p.id)),
-              ),
-          ],
+          for (final (day, list) in _byDay(payments))
+            ..._day(context, _dayLabel(l, day, now), list, byId, now),
         ];
       },
     );
@@ -223,6 +231,59 @@ class ActivityScreen extends ConsumerWidget {
     );
   }
 
+  /// A day: its header with the day's spending on the right, then its rows.
+  static List<Widget> _day(
+    BuildContext context,
+    String label,
+    List<Payment> list,
+    Map<String, Category> byId,
+    DateTime now,
+  ) {
+    final c = context.colors;
+    final t = totalsOf(list);
+    final total = t.spent > Decimal.zero
+        ? (Money.rm(t.spent), c.fgMuted)
+        : t.received > Decimal.zero
+        ? (Money.signed(t.received, received: true), c.fgPositive)
+        : null;
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.gutter,
+          AppSpace.s24,
+          AppSpace.gutter,
+          AppSpace.s4,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  label,
+                  style: AppText.headline.copyWith(color: c.fg),
+                ),
+              ),
+            ),
+            if (total != null)
+              Text(
+                total.$1,
+                style: AppText.money(AppText.label1).copyWith(color: total.$2),
+              ),
+          ],
+        ),
+      ),
+      for (final p in list)
+        PaymentRow(
+          payment: p,
+          category: byId[p.categoryId],
+          now: now,
+          timeOnly: true,
+          onTap: () => context.pushOnce(Routes.payment(p.id)),
+        ),
+    ];
+  }
+
   static final _dayFormat = DateFormat('EEE, d MMM', 'en_US');
   static final _dayYearFormat = DateFormat('EEE, d MMM yyyy', 'en_US');
 
@@ -251,6 +312,39 @@ class ActivityScreen extends ConsumerWidget {
   }
 }
 
+/// A grey round month step that stays a faded circle when it cannot step.
+class _MonthButton extends StatelessWidget {
+  const _MonthButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      style: IconButton.styleFrom(
+        backgroundColor: c.bgSecondary,
+        foregroundColor: c.fg,
+        disabledBackgroundColor: c.bgSecondary.withValues(alpha: 0.5),
+        disabledForegroundColor: c.fgMuted.withValues(alpha: 0.5),
+        fixedSize: const Size.square(AppSize.controlCompact),
+        minimumSize: const Size.square(AppSize.controlCompact),
+      ),
+      iconSize: AppSize.iconS,
+      icon: Icon(icon),
+    );
+  }
+}
+
 /// Spent and received of what is shown, side by side.
 class _Totals extends StatelessWidget {
   const _Totals({required this.spent, required this.received});
@@ -267,13 +361,12 @@ class _Totals extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: AppText.label2.copyWith(color: c.fgMuted)),
-          const SizedBox(height: AppSpace.s2),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
               amount,
-              style: AppText.money(AppText.title3).copyWith(color: color),
+              style: AppText.money(AppText.title2).copyWith(color: color),
             ),
           ),
         ],
@@ -283,25 +376,22 @@ class _Totals extends StatelessWidget {
       key: const Key('activity-totals'),
       padding: const EdgeInsets.fromLTRB(
         AppSpace.gutter,
-        AppSpace.s12,
+        AppSpace.s8,
         AppSpace.gutter,
-        0,
+        AppSpace.s8,
       ),
-      child: AppCard(
-        style: AppCardStyle.filled,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            stat(l.spent, Money.rm(spent), c.fg),
-            const SizedBox(width: AppSpace.s16),
-            // Nothing received stays neutral: no sign, no green.
-            stat(
-              l.received,
-              Money.signed(received, received: received > Decimal.zero),
-              received > Decimal.zero ? c.fgPositive : c.fg,
-            ),
-          ],
-        ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          stat(l.spent, Money.rm(spent), c.fg),
+          const SizedBox(width: AppSpace.s16),
+          // Nothing received stays neutral: no sign, no green.
+          stat(
+            l.received,
+            Money.signed(received, received: received > Decimal.zero),
+            received > Decimal.zero ? c.fgPositive : c.fg,
+          ),
+        ],
       ),
     );
   }
