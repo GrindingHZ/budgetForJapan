@@ -540,6 +540,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dispInfo => 'Info';
 
   @override
+  String get dispSaved => 'Saved as a payment';
+
+  @override
   String get itIsAPayment => 'It\'s a payment';
 
   @override

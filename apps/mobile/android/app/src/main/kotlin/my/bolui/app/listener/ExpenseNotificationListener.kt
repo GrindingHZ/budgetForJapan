@@ -201,9 +201,10 @@ class ExpenseNotificationListener : NotificationListenerService() {
             detail = detail,
             key = sbn.key
         )
-        // Only watched apps go in the log, so other apps do not push payments out of its 200 rows.
-        // One row for each notification: a scan or a removal of a logged one adds no copy.
-        if (PaymentAppsMirror.read(this)?.contains(sbn.packageName) != false) RecentNotificationsStore.addUnlessSeen(captured)
+        // Only chosen apps go in the log (BR-CAP-03), so other apps do not push payments out of its
+        // 200 rows. Before the app sent its first copy nothing is chosen yet (BR-CAP-01), so nothing
+        // is logged. One row for each notification: a scan or a removal of a logged one adds no copy.
+        if (PaymentAppsMirror.read(this)?.contains(sbn.packageName) == true) RecentNotificationsStore.addUnlessSeen(captured)
         return captured.id
     }
 }

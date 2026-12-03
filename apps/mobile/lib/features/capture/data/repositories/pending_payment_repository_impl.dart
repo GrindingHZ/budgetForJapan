@@ -238,4 +238,24 @@ class PendingPaymentRepositoryImpl implements PendingPaymentRepository {
         );
     await delete(p.id);
   });
+
+  @override
+  Future<CardOutcome?> outcomeOf(String notificationKey, int postTime) async {
+    if (await _db
+            .findPendingByKeys('', notificationKey, postTime)
+            .getSingleOrNull() !=
+        null) {
+      return null;
+    }
+    if (await _db
+            .findPaymentByNotificationKey(notificationKey, postTime)
+            .getSingleOrNull() !=
+        null) {
+      return CardOutcome.saved;
+    }
+    final dropped = await _db
+        .findDropped('', dropKey(notificationKey, postTime))
+        .getSingleOrNull();
+    return dropped == null ? null : CardOutcome.notPayment;
+  }
 }

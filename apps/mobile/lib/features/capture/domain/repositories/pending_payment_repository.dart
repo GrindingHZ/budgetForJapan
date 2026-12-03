@@ -29,4 +29,12 @@ abstract interface class PendingPaymentRepository {
 
   /// "Not a payment": writes the 30-day drop marker and removes the card (BR-DUP-04).
   Future<void> drop(WaitingPayment p);
+
+  /// What became of the card of a notification (the Notification log,
+  /// BR-CAP-03): saved or "Not a payment". Null while it waits, or when
+  /// nothing on the phone tells.
+  Future<CardOutcome?> outcomeOf(String notificationKey, int postTime);
 }
+
+/// The end of a card that waited in Check payments.
+enum CardOutcome { saved, notPayment }

@@ -166,6 +166,7 @@ class BoLuiNativePlugin(private val executor: Executor = Executors.newSingleThre
                         "event" to it.event.name,
                         "disposition" to it.disposition.name,
                         "detail" to it.detail,
+                        "key" to it.key,
                     )
                 }
             }

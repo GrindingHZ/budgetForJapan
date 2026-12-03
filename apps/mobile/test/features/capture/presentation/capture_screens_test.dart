@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/database/dedup_checks.dart';
 import 'package:bolui/core/platform/capture_host.dart';
 import 'package:bolui/core/platform/listener_control.dart';
 import 'package:bolui/features/capture/data/services/payment_apps.dart';
+import 'package:bolui/features/capture/domain/repositories/pending_payment_repository.dart';
 import 'package:bolui/features/capture/presentation/notification_log/notification_log_controller.dart';
 import 'package:bolui/features/capture/domain/rules/payment_rules.dart';
 import 'package:bolui/features/capture/presentation/notification_log/notification_log_screen.dart';
@@ -11,6 +15,7 @@ import 'package:bolui/features/capture/presentation/payment_apps/payment_apps_sc
 import 'package:bolui/core/platform/device_control.dart';
 
 import '../../../support/harness.dart';
+import '../../../support/sync_phone.dart' show paymentRow;
 import '../../../support/test_db.dart';
 
 LoggedNotification logRow(
@@ -19,16 +24,19 @@ LoggedNotification logRow(
   String body =
       'Successful payment of RM 15.00 to RESTORAN CONTOH. REF: QR123456.',
   String pkg = 'com.maybank2u.life',
+  String? key,
+  int postTime = 1796011200000,
 }) => LoggedNotification(
   id: id,
   packageName: pkg,
   title: 'Maybank',
   body: body,
-  postTime: 1796011200000,
-  capturedAt: 1796011200500,
+  postTime: postTime,
+  capturedAt: postTime + 500,
   event: CaptureEvent.posted,
   disposition: d,
   detail: null,
+  key: key,
 );
 
 void main() {
@@ -69,6 +77,49 @@ void main() {
         expect(find.text('Duplicate'), findsNothing);
       },
     );
+
+    appTest('a card saved or dropped since no longer says waiting', (
+      tester,
+      app,
+    ) async {
+      final now = app.clock.now().millisecondsSinceEpoch;
+      final saved = paymentRow('p1', now: now); // key n-p1, paid now − 1 min
+      await app.db.into(app.db.payments).insert(saved.toCompanion(false));
+      await app.db
+          .into(app.db.droppedNotifications)
+          .insert(
+            DroppedNotificationRow(
+              dedupKey: 'd2',
+              notificationKey: dropKey('k2', 1000), // dropped
+              droppedAt: now,
+            ),
+          );
+      app.listener.log = [
+        logRow(
+          's',
+          NotificationDisposition.waiting,
+          key: 'n-p1',
+          postTime: saved.paidAt,
+        ),
+        logRow('x', NotificationDisposition.waiting, key: 'k2', postTime: 1000),
+        logRow('w', NotificationDisposition.waiting, key: 'k3'),
+      ];
+      await app.pump(tester, const NotificationLogScreen());
+      await tester.pumpAndSettle();
+      expect(find.text('Saved as a payment'), findsOneWidget);
+      expect(find.text('Waiting in Check payments'), findsOneWidget);
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(NotificationLogScreen)),
+      );
+      final state = c.read(notificationLogControllerProvider);
+      expect(state.outcomes, {
+        's': CardOutcome.saved,
+        'x': CardOutcome.notPayment,
+      });
+      expect(state.copyWith(filter: LogFilter.waiting).shown.map((r) => r.id), [
+        'w',
+      ]);
+    });
 
     appTest('an empty log says so', (tester, app) async {
       await app.pump(tester, const NotificationLogScreen());

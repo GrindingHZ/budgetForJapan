@@ -10,6 +10,7 @@ import '../../../../core/platform/listener_control.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../core/widgets/ui/ui.dart';
+import '../../domain/repositories/pending_payment_repository.dart';
 import '../../domain/rules/card_mask.dart';
 import 'notification_log_controller.dart';
 
@@ -187,8 +188,13 @@ class _LogRow extends ConsumerWidget {
     final c = context.colors;
     final app =
         ref.watch(appLabelsProvider(row.packageName)).value ?? row.packageName;
+    final outcome = ref.watch(
+      notificationLogControllerProvider.select((s) => s.outcomes[row.id]),
+    );
     final waiting =
-        row.disposition == NotificationDisposition.waiting || forced;
+        (row.disposition == NotificationDisposition.waiting &&
+            outcome == null) ||
+        forced;
     return Padding(
       key: Key('log-${row.id}'),
       padding: const EdgeInsets.symmetric(
@@ -239,7 +245,11 @@ class _LogRow extends ConsumerWidget {
                     StatusPill(
                       label: forced
                           ? l.madeCard
-                          : dispositionLabel(l, row.disposition),
+                          : switch (outcome) {
+                              CardOutcome.saved => l.dispSaved,
+                              CardOutcome.notPayment => l.notAPayment,
+                              null => dispositionLabel(l, row.disposition),
+                            },
                       tone: waiting ? StatusTone.positive : StatusTone.neutral,
                     ),
                     if (!forced && canForce(row))

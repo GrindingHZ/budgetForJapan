@@ -85,11 +85,12 @@ class ExpenseNotificationListenerTest {
         assertEquals(0, wakes)
     }
 
-    // Review Focus 3
-    @Test fun beforeTheFirstCopyEveryAppIsQueuedAndLogged() {
-        listener.onNotificationPosted(sbn("com.example.bank", key = "k1", postTime = 1000, text = payment))
+    // Review Focus 3: Dart decides with its own list; the log shows only chosen apps (BR-CAP-01/03).
+    @Test fun beforeTheFirstCopyEveryAppIsQueuedButNothingIsLogged() {
+        listener.onNotificationPosted(sbn("android", key = "k1", postTime = 1000, text = payment))
+        listener.onNotificationPosted(sbn("android", key = "k2", postTime = 1000, text = payment, groupSummary = true))
         assertEquals(1, queue.size())
-        assertEquals(1, RecentNotificationsStore.snapshot().size)
+        assertEquals(0, RecentNotificationsStore.snapshot().size)
         assertEquals(1, wakes)
     }
 

@@ -185,6 +185,7 @@
   "dispEmpty": "No text",
   "dispError": "Error",
   "dispInfo": "Info",
+  "dispSaved": "Saved as a payment",
   "itIsAPayment": "It's a payment",
   "madeCard": "Added to Check payments",
   "noAmountInText": "This text has no RM amount.",
