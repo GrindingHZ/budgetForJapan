@@ -55,6 +55,39 @@ void main() {
     },
   );
 
+  appTest(
+    'BR-CHK-07 the notification shade does not open Check payments; '
+    'coming back from the background does',
+    (tester, app) async {
+      await existingUser(app);
+      final router = await app.pumpRouter(tester);
+      await tester.pumpAndSettle();
+      router.push('/payments/add');
+      await tester.pumpAndSettle();
+      await seedCard(app.db, 'c1');
+
+      // Pulling the shade down and back: inactive → resumed only.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('save-payment')), findsNothing);
+      expect(find.byKey(const Key('add-save')), findsOneWidget);
+
+      for (final s in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+      }
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('save-payment')), findsOneWidget);
+    },
+  );
+
   appTest('a new user is sent to onboarding', (tester, app) async {
     app.listener.accessGranted = false;
     await app.pumpRouter(tester);

@@ -11,7 +11,7 @@ import 'routes.dart';
 
 /// App-level lifecycle work while the shell shows:
 /// - auto-open (BR-CHK-07): onboarding, then Payment apps, then Check payments
-///   when cards wait, at start and on each resume;
+///   when cards wait, at start and on each return from the background;
 /// - the capture isolate's writes show (ExternalWrites polls while in front);
 /// - the held swipe is written when the app goes to the background (BR-CHK-02);
 /// - the tracking pill reads the listener again on resume (BR-BG-04).
@@ -35,6 +35,11 @@ class _AppLifecycleGateState extends ConsumerState<AppLifecycleGate>
     with WidgetsBindingObserver {
   bool _deciding = false;
 
+  /// True after the app went to the background (hidden or paused). A resume
+  /// from inactive alone (notification shade, a system dialog) is not an
+  /// opening of the app and must not push a screen over the one in use.
+  bool _wasInBackground = false;
+
   @override
   void initState() {
     super.initState();
@@ -57,8 +62,12 @@ class _AppLifecycleGateState extends ConsumerState<AppLifecycleGate>
         ref.invalidate(trackingStatusProvider);
         // TR-SUG-03: keys the capture worker queued are asked on resume.
         ref.read(suggestionLookupsProvider).onResume().ignore();
-        _autoOpen();
+        if (_wasInBackground) {
+          _wasInBackground = false;
+          _autoOpen();
+        }
       case AppLifecycleState.paused || AppLifecycleState.hidden:
+        _wasInBackground = true;
         ref.read(paymentChecksProvider).flushHold();
         ref.read(externalWritesProvider).stop();
       case AppLifecycleState.inactive || AppLifecycleState.detached:
