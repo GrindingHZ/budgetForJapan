@@ -30,6 +30,7 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
   bool _toggle = true;
   bool _agree = false;
   int _nav = 0;
+  bool _navStatus = true;
   int? _scrub;
 
   static const _chart = <double>[
@@ -76,9 +77,17 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
                 ..._amounts(context),
                 ..._steps(context),
                 ..._feedback(context),
-                const SectionHeader(title: 'Navigation bar'),
+                ..._illustrations(context),
+                const SectionHeader(title: 'Navigation island'),
                 AppNavigationBar(
                   selectedIndex: _nav,
+                  status: _navStatus
+                      ? AppNavStatus(
+                          label: '2 payments to check',
+                          actionLabel: 'Check',
+                          onTap: () => setState(() => _navStatus = false),
+                        )
+                      : null,
                   onSelected: (i) => setState(() => _nav = i),
                   items: const [
                     AppNavItem(
@@ -114,6 +123,42 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
         ),
       ),
     );
+  }
+
+  List<Widget> _illustrations(BuildContext context) {
+    final c = context.colors;
+    return [
+      SectionHeader(
+        title: 'Illustrations',
+        actionLabel: _navStatus ? 'Hide status' : 'Show status',
+        onAction: () => setState(() => _navStatus = !_navStatus),
+      ),
+      _pad(
+        Wrap(
+          spacing: AppSpace.s12,
+          runSpacing: AppSpace.s12,
+          children: [
+            for (final i in BoLuiIllustration.values)
+              SizedBox(
+                width: i.isWide ? 152 : 72,
+                child: Column(
+                  children: [
+                    Illustration(i, size: 72),
+                    const SizedBox(height: AppSpace.s4),
+                    Text(
+                      i.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption.copyWith(color: c.fgMuted),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: AppSpace.s24),
+    ];
   }
 
   Widget _pad(Widget child) => Padding(
@@ -497,7 +542,7 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
       if (_promo)
         _pad(
           PromoCard(
-            media: const IconCircle.primary(PhosphorIconsRegular.usersThree),
+            illustration: BoLuiIllustration.invite,
             title: 'Invite a friend',
             body: 'Compare spending with friends you trust.',
             actionLabel: 'Invite',
@@ -664,7 +709,7 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
       ),
     ),
     EmptyState(
-      icon: PhosphorIconsRegular.receipt,
+      illustration: BoLuiIllustration.history,
       title: 'No payments yet',
       body: 'Payments you make with your bank or e-wallet show up here.',
       actionLabel: 'Add payment',
