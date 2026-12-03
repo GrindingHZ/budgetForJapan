@@ -1108,6 +1108,18 @@ abstract class AppLocalizations {
   /// **'Troubleshooting'**
   String get troubleshootingTitle;
 
+  /// No description provided for @tsTrackingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment tracking'**
+  String get tsTrackingSection;
+
+  /// No description provided for @tsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get tsOpen;
+
   /// No description provided for @restartTracking.
   ///
   /// In en, this message translates to:
@@ -1294,6 +1306,12 @@ abstract class AppLocalizations {
   /// **'Get started'**
   String get getStarted;
 
+  /// No description provided for @onbSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up BoLui'**
+  String get onbSetupTitle;
+
   /// No description provided for @onbStep.
   ///
   /// In en, this message translates to:
@@ -1341,6 +1359,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick your payment apps'**
   String get onbAppsTitle;
+
+  /// No description provided for @onbPickApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick payment apps'**
+  String get onbPickApps;
 
   /// No description provided for @onbRunningTitle.
   ///
@@ -1474,11 +1498,35 @@ abstract class AppLocalizations {
   /// **'Not signed in'**
   String get meSignedOut;
 
+  /// No description provided for @meSignedOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payments stay on this phone.'**
+  String get meSignedOutBody;
+
+  /// No description provided for @meInsightsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your monthly summaries'**
+  String get meInsightsBody;
+
+  /// No description provided for @meSettingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments, account and notifications'**
+  String get meSettingsBody;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:
   /// **'Version'**
   String get aboutVersion;
+
+  /// No description provided for @aboutServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get aboutServer;
 
   /// No description provided for @developerOptionsTitle.
   ///
@@ -1509,6 +1557,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Design system'**
   String get developerDesignSystem;
+
+  /// No description provided for @developerToolsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get developerToolsSection;
 
   /// No description provided for @designSystemDarkMode.
   ///
@@ -2025,12 +2079,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Account'**
   String get privacyOpenAccount;
-
-  /// No description provided for @aboutApi.
-  ///
-  /// In en, this message translates to:
-  /// **'API {host}'**
-  String aboutApi(String host);
 
   /// No description provided for @socialFeed.
   ///
@@ -3472,10 +3520,16 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get signInTitle;
 
+  /// No description provided for @signInHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to BoLui'**
+  String get signInHeading;
+
   /// No description provided for @signInIntro.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with your email to sync your payments and use friends, groups and AI suggestions. We\'ll email you a one-time code. Capture, Check payments and your plan work without an account.'**
+  /// **'Sync your payments and use friends, groups and AI suggestions. Capture, Check payments and your plan work without an account.'**
   String get signInIntro;
 
   /// No description provided for @signInEmailLabel.
@@ -3484,29 +3538,53 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get signInEmailLabel;
 
+  /// No description provided for @signInEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get signInEmailHint;
+
   /// No description provided for @signInSendCode.
   ///
   /// In en, this message translates to:
-  /// **'Send code'**
+  /// **'Continue'**
   String get signInSendCode;
+
+  /// No description provided for @signInLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll email you a one-time code. By continuing you agree to the {link}.'**
+  String signInLegal(String link);
+
+  /// No description provided for @signInVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email'**
+  String get signInVerifyTitle;
 
   /// No description provided for @signInCodeLabel.
   ///
   /// In en, this message translates to:
-  /// **'One-time code'**
+  /// **'Enter code'**
   String get signInCodeLabel;
 
   /// No description provided for @signInCodeSent.
   ///
   /// In en, this message translates to:
-  /// **'We sent a code to {email}.'**
+  /// **'Enter the 6-digit code we sent to {email}.'**
   String signInCodeSent(String email);
 
-  /// No description provided for @signInVerify.
+  /// No description provided for @signInGoBack.
   ///
   /// In en, this message translates to:
-  /// **'Sign in'**
-  String get signInVerify;
+  /// **'Go back'**
+  String get signInGoBack;
+
+  /// No description provided for @signInCodeResent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a new code.'**
+  String get signInCodeResent;
 
   /// No description provided for @signInClerkMissing.
   ///
@@ -3583,14 +3661,26 @@ abstract class AppLocalizations {
   /// No description provided for @diffAccountRemove.
   ///
   /// In en, this message translates to:
-  /// **'Remove'**
+  /// **'Remove this phone\'s data'**
   String get diffAccountRemove;
+
+  /// No description provided for @diffAccountRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments and settings from the other account are deleted from this phone. This account\'s data downloads.'**
+  String get diffAccountRemoveBody;
 
   /// No description provided for @diffAccountKeep.
   ///
   /// In en, this message translates to:
   /// **'Keep and merge'**
   String get diffAccountKeep;
+
+  /// No description provided for @diffAccountKeepBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments and settings on this phone are uploaded into this account, even though they came from another account.'**
+  String get diffAccountKeepBody;
 
   /// No description provided for @consentTitle.
   ///
@@ -3633,6 +3723,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only you can see the notification text. Signed out, nothing is sent for AI reading. You can delete your account at any time in Settings.'**
   String get consentPrivacy;
+
+  /// No description provided for @consentSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your setup'**
+  String get consentSetupTitle;
+
+  /// No description provided for @consentStepEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email'**
+  String get consentStepEmail;
+
+  /// No description provided for @consentStepAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree to upload'**
+  String get consentStepAgree;
+
+  /// No description provided for @consentStepAgreeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments, categories and settings sync to your account'**
+  String get consentStepAgreeBody;
+
+  /// No description provided for @consentStepProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a username'**
+  String get consentStepProfile;
 
   /// No description provided for @consentAgree.
   ///
@@ -3754,11 +3874,23 @@ abstract class AppLocalizations {
   /// **'You can change it again on {date}.'**
   String accountUsernameNextChange(String date);
 
+  /// No description provided for @accountProfileSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get accountProfileSection;
+
   /// No description provided for @accountSignOut.
   ///
   /// In en, this message translates to:
   /// **'Sign out'**
   String get accountSignOut;
+
+  /// No description provided for @accountSignOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of BoLui?'**
+  String get accountSignOutTitle;
 
   /// No description provided for @accountSignOutBody.
   ///
@@ -3837,6 +3969,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync issues'**
   String get syncIssues;
+
+  /// No description provided for @syncHistorySection.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get syncHistorySection;
 
   /// No description provided for @syncNow.
   ///
@@ -3951,12 +4089,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your phone\'s clock is off'**
   String get clockSkewBanner;
-
-  /// No description provided for @aboutLastSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Last successful sync: {when}'**
-  String aboutLastSync(String when);
 
   /// No description provided for @aboutAppVersion.
   ///
