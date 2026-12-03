@@ -1,5 +1,56 @@
 # Changelog
 
+## [0.3.0](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.2.0...mobile-v0.3.0) (2026-12-03)
+
+
+### Features
+
+* **insights:** compare months with six-month spending columns and stats rows ([4bbf6f0](https://github.com/GrindingHZ/budgetForJapan/commit/4bbf6f0deaff22daa436d3781933864e8666d071))
+* **mobile:** activity as a transaction history with month summary, day totals, solid filter chips and illustrated empty states ([f9f7fb8](https://github.com/GrindingHZ/budgetForJapan/commit/f9f7fb8703b1156746200443cf169904e4539dc3))
+* **mobile:** add a spend allowance rule and comparison and limit lines to the stepped chart ([e0f8718](https://github.com/GrindingHZ/budgetForJapan/commit/e0f8718c205cb7859828e941389172ccac87029d))
+* **mobile:** add CDS illustrations recoloured green for empty states and promo cards ([ca3d29d](https://github.com/GrindingHZ/budgetForJapan/commit/ca3d29dce2fc48c9b128c82460722d5b9d1d53df))
+* **mobile:** add column, meter and segmented bar charts and a change label ([9fec764](https://github.com/GrindingHZ/budgetForJapan/commit/9fec76480e43c650c8987e9b860b3e6b5684e980))
+* **mobile:** add payment as a send screen with rows for shop, category, note and date above the pad ([98e4c21](https://github.com/GrindingHZ/budgetForJapan/commit/98e4c21301fc014849a4f9b18f1964d3b33e3594))
+* **mobile:** check card hierarchy with an AI suggestion pill and an illustrated all caught up state ([4576f41](https://github.com/GrindingHZ/budgetForJapan/commit/4576f419b8e9d005731092e79783614e58a05ea5))
+* **mobile:** daily spending columns under the Activity month summary ([1a7c28d](https://github.com/GrindingHZ/budgetForJapan/commit/1a7c28da0f3478de6cf55639a78c024a49a6dc22))
+* **mobile:** draw Home spending as an honest step chart over the whole period ([2b88d49](https://github.com/GrindingHZ/budgetForJapan/commit/2b88d4998d1e068846f6e327ea2c7c9c7fbe4073))
+* **mobile:** glide the island's selected circle between tabs ([7074d4d](https://github.com/GrindingHZ/budgetForJapan/commit/7074d4d4bd9ddff320a862cf6445145d5412aa4a))
+* **mobile:** group notification settings and show the update illustration ([b1978ec](https://github.com/GrindingHZ/budgetForJapan/commit/b1978ec09cf3efa41e3cdeb037ba0b73ff8f50c1))
+* **mobile:** illustrate social and system empty and error states ([275dcec](https://github.com/GrindingHZ/budgetForJapan/commit/275dcec210a3ae2084d0e3a9c54591d6d744e31d))
+* **mobile:** illustrated onboarding, sign-in and consent flow screens ([e1b95db](https://github.com/GrindingHZ/budgetForJapan/commit/e1b95dbd68e676f14ba69650c371d2bebc8c1598))
+* **mobile:** lead Home with what's left to spend against last month and the limit, checks in the island ([ac86d12](https://github.com/GrindingHZ/budgetForJapan/commit/ac86d12571930286581bca8bdfaf7ae8d4305032))
+* **mobile:** lead Me with an Insights card, then Settings, with Sign out as a neutral row ([ee483fa](https://github.com/GrindingHZ/budgetForJapan/commit/ee483fa03a04b31cd93b39e429a543f8fd7213eb))
+* **mobile:** make Me a profile hub and give Check for updates a full layout ([3769d76](https://github.com/GrindingHZ/budgetForJapan/commit/3769d76462709f873bff9fe9ee3be5aa10f85d0d))
+* **mobile:** navigation as a floating island that grows a live waiting status ([4644cd9](https://github.com/GrindingHZ/budgetForJapan/commit/4644cd9193bb7eaef74595ace0c2dcf4f03d1ae6))
+* **mobile:** new BoLui mark, a lowercase b whose bowl is an empty coin ([145d1fa](https://github.com/GrindingHZ/budgetForJapan/commit/145d1fa78d40d92d9d5dea1bb707c55b421b1a0c))
+* **mobile:** payment detail with a hero amount, detail rows and how often you paid the shop this month ([dc0ac5c](https://github.com/GrindingHZ/budgetForJapan/commit/dc0ac5c8f59d46047a2d5336d01a1e7ba02cfdb6))
+* **mobile:** rank the leaderboard as bars with my gap to the person above ([73af0be](https://github.com/GrindingHZ/budgetForJapan/commit/73af0be7a5124348c3528e7757ac13b1afb2f550))
+* **mobile:** settings as plain rows with Sign out, the version and user id at the end ([38a8d1b](https://github.com/GrindingHZ/budgetForJapan/commit/38a8d1b96d129a7d66bc4afe1490c3741c3ea81f))
+* **mobile:** show off-scale plan percentages as more than your income and label people as From or Paid to ([56101b4](https://github.com/GrindingHZ/budgetForJapan/commit/56101b4ec17d21c6befc38386c12559d8006a23a))
+* **mobile:** show Plan as what's left, an income split bar, bucket meters and ranked category bars ([8828fc8](https://github.com/GrindingHZ/budgetForJapan/commit/8828fc817c6c10b0660352806740e63069555b3f))
+* **mobile:** show the column, meter and segmented bar charts in the design system gallery ([1d714e8](https://github.com/GrindingHZ/budgetForJapan/commit/1d714e859d41cc248aa87562aaa57ff810ae2d8a))
+* **mobile:** show the illustrations and the island's live status in the design system gallery ([dad8ac2](https://github.com/GrindingHZ/budgetForJapan/commit/dad8ac2297c3f0c77e37714a13b651b760020915))
+* **mobile:** slide pages in with parallax and swipe back from anywhere on the page ([07285e6](https://github.com/GrindingHZ/budgetForJapan/commit/07285e6144d7106ad786e2264de0c3725cd2ff40))
+* **mobile:** slide the Home and Plan hero figures when they switch and fade the chart between ranges ([a354823](https://github.com/GrindingHZ/budgetForJapan/commit/a35482338d52bb40b63c7a5ffd3dfadd619bec1c))
+* **mobile:** slide the segmented pill between tabs and ease sheets open and closed ([f966ef5](https://github.com/GrindingHZ/budgetForJapan/commit/f966ef5f181b3443f8f3dec1e97adbeedce9dde3))
+
+
+### Bug fixes
+
+* **capture:** log only chosen apps and show saved or dropped cards in the notification log ([4ae69e1](https://github.com/GrindingHZ/budgetForJapan/commit/4ae69e1bf9783b4ddd77b6e4c4129cd45816039a))
+* **insights:** refresh the insights list when a month is read again and on resume ([d13ac82](https://github.com/GrindingHZ/budgetForJapan/commit/d13ac82764dced4962df9ec1a9b113ba9497464e))
+* **mobile:** base the Home limit on last month's income until this month's passes it ([1ed3966](https://github.com/GrindingHZ/budgetForJapan/commit/1ed3966ca4d8690aec7182168da02e485e42707d))
+* **mobile:** end an abandoned sign-in and start each code request on a clean Clerk client ([276d5ec](https://github.com/GrindingHZ/budgetForJapan/commit/276d5ec4ef1516d9b865888a3e4f0ba5d441e6e6))
+* **mobile:** go Home on Back, confirm discarding a typed payment and keep sheets and toasts off the actions ([ff629c6](https://github.com/GrindingHZ/budgetForJapan/commit/ff629c66ae2325a0bd7617bc2dfe73acb2e369b1))
+* **mobile:** measure Home's buckets against the same income as the Home limit ([a9237ae](https://github.com/GrindingHZ/budgetForJapan/commit/a9237aee4833518db946aa0da5417c5bb7a230cd))
+* **mobile:** polish Me sections, share preview, month chips and chart scrubbing from the device pass ([5f511f6](https://github.com/GrindingHZ/budgetForJapan/commit/5f511f6ea5913519523c8da82df37b93d9ee4b8a))
+* **mobile:** polish money format, wording, plan display and layout from the device pass ([c0b40b3](https://github.com/GrindingHZ/budgetForJapan/commit/c0b40b34ace8f506f0893d7ce0c12e748fe72ac8))
+* **mobile:** read tracking status again on resume and when the shell returns after onboarding ([907910d](https://github.com/GrindingHZ/budgetForJapan/commit/907910d80be993563aef78d249a5cf9eb0b5f875))
+* **mobile:** remember every own post's payment from the feed, not only the last ([4577f66](https://github.com/GrindingHZ/budgetForJapan/commit/4577f66056079c1b2e42b6bb0349920ddd30968c))
+* **mobile:** show a negative plan leftover as over by the same amount and flag off-scale percentages ([edc0e36](https://github.com/GrindingHZ/budgetForJapan/commit/edc0e3611defb777119193cfa0d5e83ff54a60d6))
+* **social:** offer leaderboard months only from the month the group was made ([14b22b5](https://github.com/GrindingHZ/budgetForJapan/commit/14b22b5f9a9173030934683593705cf1d4b6433f))
+* **sync:** reset sync cursors when the signed-in account changes ([83bfbfe](https://github.com/GrindingHZ/budgetForJapan/commit/83bfbfe3841a2812072ae5cfd5cba9c5ebafe997))
+
 ## [0.2.0](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.1.2...mobile-v0.2.0) (2026-12-03)
 
 
