@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:bolui/core/di/session.dart';
 import 'package:bolui/core/di/social.dart';
@@ -335,9 +337,15 @@ class FakePostsRepository with _Failing implements PostsRepository {
     return fx.post(id, isMine: true, paymentId: paymentId);
   });
 
+  /// A page whose answer waits until its completer completes.
+  final feedGates = <String?, Completer<void>>{};
+
   @override
-  Future<FeedPage> feed({String? cursor, int limit = 20}) =>
-      run('feed', () => feedPages[cursor] ?? const FeedPage([], null));
+  Future<FeedPage> feed({String? cursor, int limit = 20}) async {
+    final gate = feedGates[cursor];
+    if (gate != null) await gate.future;
+    return run('feed', () => feedPages[cursor] ?? const FeedPage([], null));
+  }
 
   @override
   Future<Post> post(String id) => run('post', () {

@@ -41,8 +41,13 @@ class FeedState {
 class FeedController extends AsyncNotifier<FeedState> {
   static const pageSize = 20;
 
+  /// Bumped when the list is replaced (build, refresh), so a page that was
+  /// loading for the old list is dropped instead of appended to the new one.
+  int _generation = 0;
+
   @override
   Future<FeedState> build() async {
+    _generation++;
     if (!ref.watch(onlineFeaturesEnabledProvider)) return const FeedState();
     final page = await ref.read(postsRepositoryProvider).feed(limit: pageSize);
     _remember(page.items);
@@ -63,7 +68,19 @@ class FeedController extends AsyncNotifier<FeedState> {
 
   /// Pull to refresh. Fresh counts replace the optimistic reactions.
   Future<void> refresh() async {
-    final page = await ref.read(postsRepositoryProvider).feed(limit: pageSize);
+    final generation = ++_generation;
+    final FeedPage page;
+    try {
+      page = await ref.read(postsRepositoryProvider).feed(limit: pageSize);
+    } catch (_) {
+      // A next page that was loading was dropped above: unblock paging.
+      final cur = ref.mounted && generation == _generation ? state.value : null;
+      if (cur != null && cur.loadingMore) {
+        state = AsyncData(cur.copyWith(loadingMore: false));
+      }
+      rethrow;
+    }
+    if (!ref.mounted || generation != _generation) return;
     _remember(page.items);
     ref.read(reactionOverridesProvider.notifier).clear();
     state = AsyncData(
@@ -74,26 +91,29 @@ class FeedController extends AsyncNotifier<FeedState> {
   Future<void> loadMore() async {
     final s = state.value;
     if (s == null || !s.hasMore || s.loadingMore) return;
+    final generation = _generation;
     state = AsyncData(s.copyWith(loadingMore: true, moreError: null));
     try {
       final page = await ref
           .read(postsRepositoryProvider)
           .feed(cursor: s.nextCursor, limit: pageSize);
+      if (!ref.mounted || generation != _generation) return;
       _remember(page.items);
-      final seen = {for (final p in s.posts) p.id};
       final cur = state.value ?? s;
+      final seen = {for (final p in cur.posts) p.id};
       state = AsyncData(
         cur.copyWith(
           posts: [
             ...cur.posts,
             for (final p in page.items)
-              if (!seen.contains(p.id)) p,
+              if (seen.add(p.id)) p,
           ],
           nextCursor: page.nextCursor,
           loadingMore: false,
         ),
       );
     } catch (e) {
+      if (!ref.mounted || generation != _generation) return;
       final cur = state.value ?? s;
       state = AsyncData(cur.copyWith(loadingMore: false, moreError: e));
     }
