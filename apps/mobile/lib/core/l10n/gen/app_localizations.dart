@@ -4845,6 +4845,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{start} – Now'**
   String monthToNow(String start);
+
+  /// No description provided for @homeFeedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From friends'**
+  String get homeFeedTitle;
 }
 
 class _AppLocalizationsDelegate

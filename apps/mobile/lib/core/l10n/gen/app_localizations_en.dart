@@ -2778,4 +2778,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String monthToNow(String start) {
     return '$start – Now';
   }
+
+  @override
+  String get homeFeedTitle => 'From friends';
 }
