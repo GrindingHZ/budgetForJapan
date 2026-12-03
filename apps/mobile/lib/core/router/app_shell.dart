@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../l10n/l10n.dart';
+import '../widgets/ui/ui.dart';
 import 'app_lifecycle.dart';
 
-/// The bottom NavigationBar with the 5 destinations (ui-direction.md):
-/// Home, Activity, Plan, Social, Me.
+/// The icons-only bottom navigation with the 5 destinations
+/// (ui-direction.md): Home, Activity, Plan, Social, Me.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
 
@@ -18,35 +20,40 @@ class AppShell extends ConsumerWidget {
     return AppLifecycleGate(
       child: Scaffold(
         body: shell,
-        bottomNavigationBar: NavigationBar(
+        bottomNavigationBar: AppNavigationBar(
           key: const Key('nav-bar'),
           selectedIndex: shell.currentIndex,
-          onDestinationSelected: (i) =>
+          onSelected: (i) =>
               shell.goBranch(i, initialLocation: i == shell.currentIndex),
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(Icons.home),
+          items: [
+            AppNavItem(
+              key: const Key('nav-home'),
+              icon: PhosphorIconsRegular.house,
+              selectedIcon: PhosphorIconsFill.house,
               label: l.navHome,
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.receipt_long_outlined),
-              selectedIcon: const Icon(Icons.receipt_long),
+            AppNavItem(
+              key: const Key('nav-activity'),
+              icon: PhosphorIconsRegular.receipt,
+              selectedIcon: PhosphorIconsFill.receipt,
               label: l.navActivity,
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.pie_chart_outline),
-              selectedIcon: const Icon(Icons.pie_chart),
+            AppNavItem(
+              key: const Key('nav-plan'),
+              icon: PhosphorIconsRegular.chartPieSlice,
+              selectedIcon: PhosphorIconsFill.chartPieSlice,
               label: l.navPlan,
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.people_outline),
-              selectedIcon: const Icon(Icons.people),
+            AppNavItem(
+              key: const Key('nav-social'),
+              icon: PhosphorIconsRegular.usersThree,
+              selectedIcon: PhosphorIconsFill.usersThree,
               label: l.navSocial,
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.person_outline),
-              selectedIcon: const Icon(Icons.person),
+            AppNavItem(
+              key: const Key('nav-me'),
+              icon: PhosphorIconsRegular.userCircle,
+              selectedIcon: PhosphorIconsFill.userCircle,
               label: l.navMe,
             ),
           ],
