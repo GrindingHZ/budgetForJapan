@@ -28,6 +28,7 @@ class CheckPaymentsScreen extends ConsumerStatefulWidget {
 class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
     with WidgetsBindingObserver {
   int _total = 0;
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _undoSnack;
 
   @override
   void initState() {
@@ -48,6 +49,10 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
         s == AppLifecycleState.inactive ||
         s == AppLifecycleState.hidden) {
       ref.read(checkPaymentsControllerProvider.notifier).flushHold();
+      // The swipe is written, so its Undo can no longer bring the card back.
+      if (_undoSnack != null) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      }
     }
   }
 
@@ -57,7 +62,7 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
   void _showUndo(String text) {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
+    final snack = _undoSnack = messenger.showSnackBar(
       SnackBar(
         persist: false,
         key: const Key('undo-snack'),
@@ -65,10 +70,16 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
         duration: ref.read(paymentChecksProvider).holdWindow,
         action: SnackBarAction(
           label: context.l10n.undo,
-          onPressed: () => _controller.undo(),
+          // The bar can outlive the screen: it moves to the next Scaffold.
+          onPressed: () {
+            if (mounted) _controller.undo();
+          },
         ),
       ),
     );
+    snack.closed.whenComplete(() {
+      if (identical(_undoSnack, snack)) _undoSnack = null;
+    });
   }
 
   void _swipe(CheckCardView card, {required bool save}) {
@@ -99,7 +110,7 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
       mostUsedIds: used,
       selectedId: card.pickedCategoryId,
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     await _controller.pickCategory(
       card.payment.id,
       picked == CategorySheet.none ? null : picked,
@@ -130,7 +141,10 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
         ],
       ),
     );
-    if (add == true && await _controller.addToMyAccounts(name) && mounted) {
+    if (add == true &&
+        mounted &&
+        await _controller.addToMyAccounts(name) &&
+        mounted) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(l.addedToMyAccounts)));
@@ -144,7 +158,7 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
       onType: (t) => _controller.setType(p.id, t),
       onAmount: () async {
         final v = await InputSheets.amount(context, initial: p.amount);
-        if (v != null) await _controller.edit(p.copyWith(amount: v));
+        if (v != null && mounted) await _controller.edit(p.copyWith(amount: v));
       },
       onShop: () async {
         final v = await InputSheets.text(
@@ -153,7 +167,7 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
           initial: p.merchant ?? '',
           hint: l.shopHint,
         );
-        if (v != null) {
+        if (v != null && mounted) {
           await _controller.edit(p.copyWith(merchant: v.isEmpty ? null : v));
         }
       },
@@ -161,7 +175,9 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
       onMoreCategories: () => _more(card),
       onDateTime: () async {
         final ms = await InputSheets.dateTime(context, initialMs: p.postTime);
-        if (ms != null) await _controller.edit(p.copyWith(postTime: ms));
+        if (ms != null && mounted) {
+          await _controller.edit(p.copyWith(postTime: ms));
+        }
       },
       onOwnTransfer: (v) => _ownTransfer(card, v),
       onNote: () async {
@@ -172,7 +188,7 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
           hint: l.noteHint,
           maxLength: 280,
         );
-        if (v != null) {
+        if (v != null && mounted) {
           await _controller.edit(p.copyWith(note: v.isEmpty ? null : v));
         }
       },

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bolui/core/di/providers.dart';
 import 'package:bolui/core/di/repositories.dart';
 import 'package:bolui/features/check_payments/presentation/providers/check_payments_controller.dart';
 import 'package:bolui/features/payments/domain/entities/payment_type.dart';
@@ -173,6 +174,41 @@ void main() {
       );
       final acc = await app.db.select(app.db.myAccounts).getSingle();
       expect((acc.counterpartyKey, acc.syncState), ('ahmad bin ali', 'dirty'));
+    },
+  );
+
+  test(
+    'the rows read again (resume, capture isolate) keep one card per payment',
+    () async {
+      await seedCard(app.db, 'a', createdAt: 1);
+      final container = app.container();
+      final sub = container.listen(checkPaymentsControllerProvider, (_, _) {});
+      addTearDown(sub.close);
+      await pumpEventQueue();
+      final writes = container.read(externalWritesProvider);
+
+      for (var i = 0; i < 3; i++) {
+        app.db.markTablesUpdated({app.db.pendingPayments});
+        await writes.checkNow();
+        await pumpEventQueue();
+      }
+      await seedCard(
+        app.db,
+        'b',
+        merchant: 'KOPI',
+        key: 'kopi',
+        amount: '8.00',
+        createdAt: 2,
+        postTime: 1796007600000,
+      );
+      app.db.markTablesUpdated({app.db.pendingPayments});
+      await pumpEventQueue();
+
+      final ids = [
+        for (final c in container.read(checkPaymentsControllerProvider).cards!)
+          c.payment.id,
+      ];
+      expect(ids, ['a', 'b']);
     },
   );
 }
