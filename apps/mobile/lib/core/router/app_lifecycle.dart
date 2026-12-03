@@ -17,7 +17,8 @@ import 'routes.dart';
 ///   when cards wait, at start and on each return from the background;
 /// - the capture isolate's writes show (ExternalWrites polls while in front);
 /// - the held swipe is written when the app goes to the background (BR-CHK-02);
-/// - the tracking pill reads the listener again on resume (BR-BG-04);
+/// - the tracking pill reads the listener again when the shell shows again
+///   (after onboarding, BR-BG-04; trackingStatusProvider reads it on resume);
 /// - waiting payments without an AI reading are sent at start, on resume and
 ///   at sign-in (BR-AIX-06).
 class AppLifecycleGate extends ConsumerStatefulWidget {
@@ -54,7 +55,12 @@ class _AppLifecycleGateState extends ConsumerState<AppLifecycleGate>
       if (next && previous != true) _readAi();
     });
     _readAi();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _autoOpen());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // The shell shows again after onboarding: access may have been granted
+      // while it was away.
+      if (mounted) ref.invalidate(trackingStatusProvider);
+      _autoOpen();
+    });
   }
 
   void _readAi() => ref.read(aiReadingDrainProvider).run().ignore();
@@ -70,7 +76,6 @@ class _AppLifecycleGateState extends ConsumerState<AppLifecycleGate>
     switch (s) {
       case AppLifecycleState.resumed:
         ref.read(externalWritesProvider).start();
-        ref.invalidate(trackingStatusProvider);
         // A summary may have been written while away (BR-INS-01).
         ref.invalidate(insightsListProvider);
         ref.read(calendarMonthProvider.notifier).refresh();
