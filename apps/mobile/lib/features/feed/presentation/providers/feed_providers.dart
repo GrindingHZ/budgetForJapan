@@ -200,14 +200,17 @@ final reactorsProvider = FutureProvider.autoDispose
       (ref, id) => ref.watch(postsRepositoryProvider).reactors(id),
     );
 
-/// Deletes my post everywhere: the server, the feed, My posts (when open)
-/// and the local links.
+/// Deletes my post everywhere: the server, the feed, my live posts and
+/// archive (when loaded) and the local links.
 Future<void> deletePost(Ref ref, String postId) async {
   await ref.read(postsRepositoryProvider).delete(postId);
   await ref.read(postLinksRepositoryProvider).removePost(postId);
   ref.read(feedControllerProvider.notifier).remove(postId);
-  if (ref.exists(myPostsControllerProvider)) {
-    ref.read(myPostsControllerProvider.notifier).remove(postId);
+  if (ref.exists(archiveControllerProvider)) {
+    ref.read(archiveControllerProvider.notifier).remove(postId);
+  }
+  if (ref.exists(livePostsProvider)) {
+    ref.read(livePostsProvider.notifier).remove(postId);
   }
 }
 

@@ -33,18 +33,22 @@ class PostsRemote {
     );
   });
 
-  /// GET /v1/me/posts: my own posts, newest first, same paging as the feed.
-  Future<FeedPage> myPosts({String? cursor, int limit = 20}) =>
-      guardApi(() async {
-        final r = await _dio.get<Map<String, Object?>>(
-          SocialEndpoints.myPosts.path(),
-          queryParameters: {'limit': limit, 'cursor': ?cursor},
-        );
-        return FeedPage(
-          SocialJson.items(r.data!).map(PostsDto.post).toList(),
-          SocialJson.nextCursor(r.data!),
-        );
-      });
+  /// GET /v1/me/posts?state=: my own posts, newest first, same paging as
+  /// the feed.
+  Future<FeedPage> myPosts(
+    MyPostsState state, {
+    String? cursor,
+    int limit = 20,
+  }) => guardApi(() async {
+    final r = await _dio.get<Map<String, Object?>>(
+      SocialEndpoints.myPosts.path(),
+      queryParameters: {'state': state.wire, 'limit': limit, 'cursor': ?cursor},
+    );
+    return FeedPage(
+      SocialJson.items(r.data!).map(PostsDto.post).toList(),
+      SocialJson.nextCursor(r.data!),
+    );
+  });
 
   Future<Post> get(String id) => guardApi(() async {
     final r = await _dio.get<Map<String, Object?>>(

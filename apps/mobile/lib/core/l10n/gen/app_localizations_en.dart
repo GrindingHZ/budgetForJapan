@@ -1716,10 +1716,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedEmpty =>
-      'Share a payment from its screen, or add friends and join groups to see theirs.';
+      'Posts from friends and groups show here for 24 hours. Share a payment from its screen to post yours.';
 
   @override
-  String get feedEmptyTitle => 'No posts yet';
+  String get feedEmptyTitle => 'No posts in the last 24 hours';
 
   @override
   String get feedLoadFailed => 'Couldn\'t load posts';
@@ -2792,22 +2792,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meSocialSection => 'Social';
 
   @override
-  String get myPostsTitle => 'My posts';
-
-  @override
-  String get myPostsRowBody => 'Payments you\'ve shared';
-
-  @override
-  String get myPostsEmptyTitle => 'Nothing shared yet';
-
-  @override
-  String get myPostsEmptyBody =>
-      'Open a payment and tap Share to post it to your friends or a group.';
-
-  @override
-  String get myPostsLoadFailed => 'Couldn\'t load your posts';
-
-  @override
   String myPostsGroupsLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2866,4 +2850,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profilePhotoUploadFailed =>
       'The photo couldn\'t be uploaded. Try again.';
+
+  @override
+  String get yourPostsTitle => 'Your posts';
+
+  @override
+  String postHoursLeft(int hours) {
+    return '${hours}h left';
+  }
+
+  @override
+  String postMinutesLeft(int minutes) {
+    return '${minutes}m left';
+  }
+
+  @override
+  String get archiveTitle => 'Archive';
+
+  @override
+  String get archiveRowBody => 'Your posts after their 24 hours';
+
+  @override
+  String get archiveEmptyTitle => 'Nothing in your archive';
+
+  @override
+  String get archiveEmptyBody =>
+      'Your posts move here after 24 hours, when friends and groups no longer see them.';
+
+  @override
+  String get archiveLoadFailed => 'Couldn\'t load your archive';
+
+  @override
+  String get shareVisibleFor =>
+      'Friends and groups see it for 24 hours. Then it moves to your archive.';
 }

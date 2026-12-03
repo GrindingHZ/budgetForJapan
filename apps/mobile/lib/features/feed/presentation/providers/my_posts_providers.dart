@@ -5,9 +5,10 @@ import '../../../../core/di/social.dart';
 import '../../../posts/domain/entities/post.dart';
 import 'feed_providers.dart';
 
-/// My posts (GET /v1/me/posts): my own posts, newest first, cursor paging.
-/// Same page shape as the feed, so it reuses [FeedState].
-class MyPostsController extends AsyncNotifier<FeedState> {
+/// My archive (GET /v1/me/posts?state=archived): my posts older than 24
+/// hours, newest first, cursor paging. Same page shape as the feed, so it
+/// reuses [FeedState].
+class ArchiveController extends AsyncNotifier<FeedState> {
   static const pageSize = 20;
 
   /// Bumped when the list is replaced, so a page loading for the old list is
@@ -20,7 +21,7 @@ class MyPostsController extends AsyncNotifier<FeedState> {
     if (!ref.watch(onlineFeaturesEnabledProvider)) return const FeedState();
     final page = await ref
         .read(postsRepositoryProvider)
-        .myPosts(limit: pageSize);
+        .myPosts(MyPostsState.archived, limit: pageSize);
     _remember(page.items);
     return FeedState(posts: page.items, nextCursor: page.nextCursor);
   }
@@ -44,7 +45,9 @@ class MyPostsController extends AsyncNotifier<FeedState> {
     final generation = ++_generation;
     final FeedPage page;
     try {
-      page = await ref.read(postsRepositoryProvider).myPosts(limit: pageSize);
+      page = await ref
+          .read(postsRepositoryProvider)
+          .myPosts(MyPostsState.archived, limit: pageSize);
     } catch (_) {
       final cur = ref.mounted && generation == _generation ? state.value : null;
       if (cur != null && cur.loadingMore) {
@@ -67,7 +70,11 @@ class MyPostsController extends AsyncNotifier<FeedState> {
     try {
       final page = await ref
           .read(postsRepositoryProvider)
-          .myPosts(cursor: s.nextCursor, limit: pageSize);
+          .myPosts(
+            MyPostsState.archived,
+            cursor: s.nextCursor,
+            limit: pageSize,
+          );
       if (!ref.mounted || generation != _generation) return;
       _remember(page.items);
       final cur = state.value ?? s;
@@ -105,9 +112,40 @@ class MyPostsController extends AsyncNotifier<FeedState> {
   }
 }
 
-/// Alive while My posts is open; deleting a post anywhere (the row's menu or
-/// the post screen) takes it out of the list.
-final myPostsControllerProvider =
-    AsyncNotifierProvider.autoDispose<MyPostsController, FeedState>(
-      MyPostsController.new,
+/// Alive while the archive is open; deleting a post anywhere (the row's
+/// menu or the post screen) takes it out of the list.
+final archiveControllerProvider =
+    AsyncNotifierProvider.autoDispose<ArchiveController, FeedState>(
+      ArchiveController.new,
+    );
+
+/// My live posts (under 24 hours) for the "Your posts" strip on the feed:
+/// one page is plenty for a day. Refreshed with the feed; a deleted post
+/// leaves at once.
+class LivePostsController extends AsyncNotifier<List<Post>> {
+  static const limit = 50;
+
+  @override
+  Future<List<Post>> build() async {
+    ref.watch(sessionUserIdProvider);
+    if (!ref.watch(onlineFeaturesEnabledProvider)) return const [];
+    final page = await ref
+        .read(postsRepositoryProvider)
+        .myPosts(MyPostsState.live, limit: limit);
+    return page.items;
+  }
+
+  void remove(String postId) {
+    final posts = state.value;
+    if (posts == null) return;
+    state = AsyncData([
+      for (final p in posts)
+        if (p.id != postId) p,
+    ]);
+  }
+}
+
+final livePostsProvider =
+    AsyncNotifierProvider<LivePostsController, List<Post>>(
+      LivePostsController.new,
     );

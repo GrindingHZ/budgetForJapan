@@ -15,8 +15,12 @@ abstract interface class PostsRepository {
   Future<FeedPage> feed({String? cursor, int limit = 20});
 
   /// My own posts, newest first, each with its audience (same paging as the
-  /// feed).
-  Future<FeedPage> myPosts({String? cursor, int limit = 20});
+  /// feed): [MyPostsState.live] (under 24 hours) or the archive.
+  Future<FeedPage> myPosts(
+    MyPostsState state, {
+    String? cursor,
+    int limit = 20,
+  });
 
   /// 404 NOT_FOUND when the viewer may not see it (TR-FED-03).
   Future<Post> post(String id);

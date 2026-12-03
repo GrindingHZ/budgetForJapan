@@ -100,7 +100,8 @@ class Post {
     this.audience,
     required this.reactions,
     required this.createdAt,
-  });
+    DateTime? visibleUntil,
+  }) : _visibleUntil = visibleUntil;
 
   final String id;
   final UserSummary author;
@@ -127,6 +128,12 @@ class Post {
   final PostAudience? audience;
   final ReactionState reactions;
   final DateTime createdAt;
+  final DateTime? _visibleUntil;
+
+  /// Others see the post until then (24 hours, then the author's archive).
+  DateTime get visibleUntil =>
+      _visibleUntil ??
+      createdAt.add(const Duration(hours: PostRules.visibleHours));
 
   Post withReactions(ReactionState r) => Post(
     id: id,
@@ -146,6 +153,7 @@ class Post {
     audience: audience,
     reactions: r,
     createdAt: createdAt,
+    visibleUntil: _visibleUntil,
   );
 }
 
@@ -160,6 +168,25 @@ class Reactor {
   final UserSummary user;
   final ReactionKind kind;
   final DateTime reactedAt;
+}
+
+/// My posts: live (others see them, under 24 hours) or archived (older).
+enum MyPostsState {
+  live,
+  archived;
+
+  String get wire => name;
+}
+
+/// The 24-hour life of a post (like a story).
+abstract final class PostRules {
+  static const visibleHours = 24;
+
+  /// What is left of [visibleUntil] at [now]; zero once it has passed.
+  static Duration timeLeft(DateTime now, DateTime visibleUntil) {
+    final d = visibleUntil.difference(now);
+    return d.isNegative ? Duration.zero : d;
+  }
 }
 
 /// One page of the feed (TR-FED-01).

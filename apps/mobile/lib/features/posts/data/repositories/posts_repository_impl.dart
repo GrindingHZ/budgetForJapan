@@ -30,8 +30,11 @@ class PostsRepositoryImpl implements PostsRepository {
       _remote.feed(cursor: cursor, limit: limit);
 
   @override
-  Future<FeedPage> myPosts({String? cursor, int limit = 20}) =>
-      _remote.myPosts(cursor: cursor, limit: limit);
+  Future<FeedPage> myPosts(
+    MyPostsState state, {
+    String? cursor,
+    int limit = 20,
+  }) => _remote.myPosts(state, cursor: cursor, limit: limit);
 
   @override
   Future<Post> post(String id) => _remote.get(id);

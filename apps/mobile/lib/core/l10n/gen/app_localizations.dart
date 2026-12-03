@@ -3085,13 +3085,13 @@ abstract class AppLocalizations {
   /// No description provided for @feedEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Share a payment from its screen, or add friends and join groups to see theirs.'**
+  /// **'Posts from friends and groups show here for 24 hours. Share a payment from its screen to post yours.'**
   String get feedEmpty;
 
   /// No description provided for @feedEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No posts yet'**
+  /// **'No posts in the last 24 hours'**
   String get feedEmptyTitle;
 
   /// No description provided for @feedLoadFailed.
@@ -4870,36 +4870,6 @@ abstract class AppLocalizations {
   /// **'Social'**
   String get meSocialSection;
 
-  /// No description provided for @myPostsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'My posts'**
-  String get myPostsTitle;
-
-  /// No description provided for @myPostsRowBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Payments you\'ve shared'**
-  String get myPostsRowBody;
-
-  /// No description provided for @myPostsEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing shared yet'**
-  String get myPostsEmptyTitle;
-
-  /// No description provided for @myPostsEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Open a payment and tap Share to post it to your friends or a group.'**
-  String get myPostsEmptyBody;
-
-  /// No description provided for @myPostsLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load your posts'**
-  String get myPostsLoadFailed;
-
   /// No description provided for @myPostsGroupsLeft.
   ///
   /// In en, this message translates to:
@@ -4995,6 +4965,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The photo couldn\'t be uploaded. Try again.'**
   String get profilePhotoUploadFailed;
+
+  /// No description provided for @yourPostsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your posts'**
+  String get yourPostsTitle;
+
+  /// No description provided for @postHoursLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h left'**
+  String postHoursLeft(int hours);
+
+  /// No description provided for @postMinutesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m left'**
+  String postMinutesLeft(int minutes);
+
+  /// No description provided for @archiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archiveTitle;
+
+  /// No description provided for @archiveRowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your posts after their 24 hours'**
+  String get archiveRowBody;
+
+  /// No description provided for @archiveEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in your archive'**
+  String get archiveEmptyTitle;
+
+  /// No description provided for @archiveEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your posts move here after 24 hours, when friends and groups no longer see them.'**
+  String get archiveEmptyBody;
+
+  /// No description provided for @archiveLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your archive'**
+  String get archiveLoadFailed;
+
+  /// No description provided for @shareVisibleFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends and groups see it for 24 hours. Then it moves to your archive.'**
+  String get shareVisibleFor;
 }
 
 class _AppLocalizationsDelegate
