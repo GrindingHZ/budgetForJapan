@@ -31,6 +31,7 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
   bool _agree = false;
   int _nav = 0;
   bool _navStatus = true;
+  int? _column;
   int? _scrub;
 
   static const _chart = <double>[
@@ -77,6 +78,7 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
                 ..._amounts(context),
                 ..._steps(context),
                 ..._feedback(context),
+                ..._charts(context),
                 ..._illustrations(context),
                 const SectionHeader(title: 'Navigation island'),
                 AppNavigationBar(
@@ -123,6 +125,58 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
         ),
       ),
     );
+  }
+
+  List<Widget> _charts(BuildContext context) {
+    final c = context.colors;
+    const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+    const spent = [2133.8, 1971.4, 2255.6, 2052.6, 2772.2, 2410.0];
+    return [
+      const SectionHeader(title: 'Charts'),
+      _pad(
+        ColumnChart(
+          values: spent,
+          labels: months,
+          valueLabel: (i) => 'RM ${spent[i].toStringAsFixed(2)}',
+          emphasis: months.length - 1,
+          selected: _column,
+          onSelected: (i) => setState(() => _column = i),
+        ),
+      ),
+      const SizedBox(height: AppSpace.s24),
+      _pad(
+        Row(
+          children: [
+            Expanded(
+              child: Text('Needs', style: AppText.label1.copyWith(color: c.fg)),
+            ),
+            const ChangeLabel(percent: 12, up: true),
+          ],
+        ),
+      ),
+      const SizedBox(height: AppSpace.s8),
+      _pad(
+        MeterBar(
+          value: 1569,
+          max: 2250,
+          target: 2250 * 0.9,
+          color: c.needs,
+        ),
+      ),
+      const SizedBox(height: AppSpace.s24),
+      _pad(
+        SegmentedBar(
+          total: 4500,
+          targets: const [2250, 3600],
+          segments: [
+            BarSegment(value: 1569, color: c.needs, label: 'Needs'),
+            BarSegment(value: 734, color: c.wants, label: 'Wants'),
+            BarSegment(value: 600, color: c.savings, label: 'Saved'),
+          ],
+        ),
+      ),
+      const SizedBox(height: AppSpace.s24),
+    ];
   }
 
   List<Widget> _illustrations(BuildContext context) {
