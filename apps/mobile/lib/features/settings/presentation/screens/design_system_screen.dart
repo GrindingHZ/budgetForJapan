@@ -757,6 +757,58 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
         ),
       ),
     ),
+    const SizedBox(height: AppSpace.s16),
+    for (final status in const [
+      ProgressStatus('Deleting your data', detail: 'Deleting from the server'),
+      ProgressStatus(
+        'Adding sample payments',
+        detail: 'Adding payments… 420 of 1,380',
+        fraction: 420 / 1380,
+      ),
+    ]) ...[
+      _pad(
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.r16),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: context.colors.line),
+              borderRadius: BorderRadius.circular(AppRadius.r16),
+            ),
+            child: SizedBox(
+              height: 200,
+              child: BlockingProgressView(status: status),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: AppSpace.s12),
+    ],
+    const SizedBox(height: AppSpace.s8),
+    _pad(
+      SecondaryButton(
+        key: const Key('ds-blocking-progress'),
+        label: 'Blocking progress',
+        compact: true,
+        onPressed: () {
+          final status = ValueNotifier(
+            const ProgressStatus('Working', detail: 'Step 1 of 2'),
+          );
+          runWithBlockingProgress<void>(
+            context,
+            status: status,
+            task: () async {
+              await Future<void>.delayed(const Duration(seconds: 1));
+              status.value = const ProgressStatus(
+                'Working',
+                detail: 'Step 2 of 2',
+                fraction: 0.6,
+              );
+              await Future<void>.delayed(const Duration(seconds: 1));
+            },
+          ).whenComplete(status.dispose);
+        },
+      ),
+    ),
     EmptyState(
       illustration: BoLuiIllustration.history,
       title: 'No payments yet',

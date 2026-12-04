@@ -9,6 +9,7 @@ export 'app_stepper.dart';
 export 'app_text_field.dart';
 export 'app_top_bar.dart';
 export 'big_amount.dart';
+export 'blocking_progress.dart';
 export 'bolui_mark.dart';
 export 'buttons.dart';
 export 'change_label.dart';
