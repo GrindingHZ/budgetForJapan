@@ -11,6 +11,7 @@ class PrimaryButton extends _AppButton {
     required super.label,
     required super.onPressed,
     super.loading,
+    super.loadingLabel,
     super.icon,
     super.expand,
     super.compact,
@@ -24,6 +25,7 @@ class SecondaryButton extends _AppButton {
     required super.label,
     required super.onPressed,
     super.loading,
+    super.loadingLabel,
     super.icon,
     super.expand,
     super.compact,
@@ -38,6 +40,7 @@ class TertiaryButton extends _AppButton {
     required super.label,
     required super.onPressed,
     super.loading,
+    super.loadingLabel,
     super.icon,
     super.expand = false,
     super.compact,
@@ -69,6 +72,7 @@ class _AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.loading = false,
+    this.loadingLabel,
     this.icon,
     this.expand = true,
     this.compact = false,
@@ -83,6 +87,10 @@ class _AppButton extends StatelessWidget {
 
   /// Shows a spinner in place of the label and ignores taps.
   final bool loading;
+
+  /// Shown beside the spinner while [loading] ("Deleting…"), so a long task
+  /// says what it is doing; without it the spinner stands alone.
+  final String? loadingLabel;
   final IconData? icon;
 
   /// Fills the available width (needs a bounded parent).
@@ -162,7 +170,29 @@ class _AppButton extends StatelessWidget {
       child: FilledButton(
         onPressed: onPressed,
         style: style,
-        child: loading
+        child: loading && loadingLabel != null
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: fg,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.s12),
+                  Flexible(
+                    child: Text(
+                      loadingLabel!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              )
+            : loading
             ? Stack(
                 alignment: Alignment.center,
                 children: [

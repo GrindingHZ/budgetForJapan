@@ -186,6 +186,11 @@ void main() {
       ),
       findsOneWidget,
     );
+    // The pill says what it is doing, not just a spinner.
+    expect(
+      _inButton(const Key('dev-reset-confirm'), find.text('Deleting…')),
+      findsOneWidget,
+    );
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('blocking-progress-spinner')), findsOneWidget);
     expect(find.text('Deleting your data'), findsOneWidget);
