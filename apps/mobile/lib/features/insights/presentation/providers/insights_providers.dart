@@ -36,6 +36,7 @@ class InsightsListController extends AsyncNotifier<InsightsListState> {
 
   @override
   Future<InsightsListState> build() async {
+    ref.watch(accountDataGenerationProvider);
     // BR-ACC-01: insights need an account with consent.
     if (!ref.watch(onlineFeaturesEnabledProvider)) {
       return const InsightsListState();

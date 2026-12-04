@@ -115,6 +115,20 @@ final sessionUserIdProvider = NotifierProvider<SessionUserId, String?>(
   SessionUserId.new,
 );
 
+/// Goes up each time the account's data is wiped (Developer options →
+/// Delete all data) while the same account stays signed in. Providers that
+/// keep server data (feed, my posts, insights) watch it to load again, like
+/// they watch [sessionUserIdProvider].
+class AccountDataGeneration extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final accountDataGenerationProvider =
+    NotifierProvider<AccountDataGeneration, int>(AccountDataGeneration.new);
+
 /// The Me tab header: loading while the session restores, then the signed-in
 /// profile (null when not signed in).
 final signedInProfileProvider = Provider<AsyncValue<Me?>>((ref) {

@@ -2880,4 +2880,108 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shareVisibleFor =>
       'Friends and groups see it for 24 hours. Then it moves to your archive.';
+
+  @override
+  String get devDataSection => 'Data';
+
+  @override
+  String get devResetTitle => 'Delete all data';
+
+  @override
+  String get devResetDescription =>
+      'On this phone and the server. Your account stays.';
+
+  @override
+  String get devResetSheetTitle => 'Delete all data?';
+
+  @override
+  String get devResetSheetBody =>
+      'Your payments, waiting payments, posts and their photos, profile photo, friends, groups, insights, inbox, categories and plan are deleted from this phone and the server. Your account, username and consent stay, as if you had just signed up. This can\'t be undone.';
+
+  @override
+  String get devResetSheetBodyOffline =>
+      'You\'re not signed in, so only this phone\'s data is deleted: payments, waiting payments, categories and plan. This can\'t be undone.';
+
+  @override
+  String get devResetConfirm => 'Delete all data';
+
+  @override
+  String get devResetDeleting => 'Deleting…';
+
+  @override
+  String get devResetProgressTitle => 'Deleting your data';
+
+  @override
+  String get devResetStepServer => 'Deleting from the server';
+
+  @override
+  String get devResetStepPhone => 'Clearing this phone';
+
+  @override
+  String get devResetStepSync => 'Syncing';
+
+  @override
+  String get devResetDone => 'All data deleted';
+
+  @override
+  String get devFillTitle => 'Fill 2026 with sample data';
+
+  @override
+  String get devFillDescription => 'A year of payments for a student in Sunway';
+
+  @override
+  String get devFillSheetTitle => 'Fill 2026 with sample data?';
+
+  @override
+  String get devFillSheetBody =>
+      'Adds about 1,400 payments from 1 January 2026 to today: salary, rent, food, groceries, Grab, bills, shopping, savings, and meals split with friends. They sync to your account. Delete all data removes them.';
+
+  @override
+  String get devFillConfirm => 'Add sample data';
+
+  @override
+  String get devFillProgressTitle => 'Adding sample payments';
+
+  @override
+  String devFillAdding(String done, String total) {
+    return 'Adding payments… $done of $total';
+  }
+
+  @override
+  String devFillSyncing(String done, String total) {
+    return 'Syncing… $done of $total';
+  }
+
+  @override
+  String devFillDone(String count) {
+    return '$count payments added';
+  }
+
+  @override
+  String devFillDoneNotSynced(String count) {
+    return '$count payments added. They sync next time you\'re online.';
+  }
+
+  @override
+  String get devFillExists =>
+      'The 2026 sample data is already here. Delete all data first to add it again.';
+
+  @override
+  String get devWaitingTitle => 'Add 3–5 waiting payments';
+
+  @override
+  String get devWaitingDescription =>
+      'Cards to check, read like real notifications';
+
+  @override
+  String devWaitingDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments to check',
+      one: '1 payment to check',
+      zero: 'No new payments to check',
+    );
+    return '$_temp0';
+  }
 }

@@ -29,6 +29,12 @@ abstract interface class AccountRepository {
   /// Back to initials; the photo is deleted.
   Future<Me> removeAvatar();
 
+  /// Developer options → Delete all data (POST /v1/me/reset): payments,
+  /// posts, photos, friends, groups, insights and settings go on the server;
+  /// the account (username, display name, consent) stays. Returns the
+  /// profile as it is now.
+  Future<Me> resetMyData();
+
   /// DELETE /v1/me (BR-ACC-08). The server deletes within 24 hours.
   Future<void> deleteAccount();
 }

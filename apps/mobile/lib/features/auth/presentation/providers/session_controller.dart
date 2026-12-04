@@ -282,6 +282,10 @@ class SessionController extends Notifier<SessionState> {
     _set(SessionState(state.stage, auth: state.auth, me: me));
   }
 
+  /// The profile the server sent after a change made elsewhere (Developer
+  /// options → Delete all data drops the photo).
+  Future<void> useProfile(Me me) => _updateMe(() async => me);
+
   /// BR-ACC-04.
   Future<void> changeDisplayName(String name) => _updateMe(
     () => ref.read(accountRepositoryProvider).update(displayName: name.trim()),

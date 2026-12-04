@@ -5013,6 +5013,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Friends and groups see it for 24 hours. Then it moves to your archive.'**
   String get shareVisibleFor;
+
+  /// No description provided for @devDataSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get devDataSection;
+
+  /// No description provided for @devResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all data'**
+  String get devResetTitle;
+
+  /// No description provided for @devResetDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone and the server. Your account stays.'**
+  String get devResetDescription;
+
+  /// No description provided for @devResetSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all data?'**
+  String get devResetSheetTitle;
+
+  /// No description provided for @devResetSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payments, waiting payments, posts and their photos, profile photo, friends, groups, insights, inbox, categories and plan are deleted from this phone and the server. Your account, username and consent stay, as if you had just signed up. This can\'t be undone.'**
+  String get devResetSheetBody;
+
+  /// No description provided for @devResetSheetBodyOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not signed in, so only this phone\'s data is deleted: payments, waiting payments, categories and plan. This can\'t be undone.'**
+  String get devResetSheetBodyOffline;
+
+  /// No description provided for @devResetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all data'**
+  String get devResetConfirm;
+
+  /// No description provided for @devResetDeleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting…'**
+  String get devResetDeleting;
+
+  /// No description provided for @devResetProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your data'**
+  String get devResetProgressTitle;
+
+  /// No description provided for @devResetStepServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting from the server'**
+  String get devResetStepServer;
+
+  /// No description provided for @devResetStepPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearing this phone'**
+  String get devResetStepPhone;
+
+  /// No description provided for @devResetStepSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing'**
+  String get devResetStepSync;
+
+  /// No description provided for @devResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All data deleted'**
+  String get devResetDone;
+
+  /// No description provided for @devFillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill 2026 with sample data'**
+  String get devFillTitle;
+
+  /// No description provided for @devFillDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A year of payments for a student in Sunway'**
+  String get devFillDescription;
+
+  /// No description provided for @devFillSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill 2026 with sample data?'**
+  String get devFillSheetTitle;
+
+  /// No description provided for @devFillSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds about 1,400 payments from 1 January 2026 to today: salary, rent, food, groceries, Grab, bills, shopping, savings, and meals split with friends. They sync to your account. Delete all data removes them.'**
+  String get devFillSheetBody;
+
+  /// No description provided for @devFillConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sample data'**
+  String get devFillConfirm;
+
+  /// No description provided for @devFillProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding sample payments'**
+  String get devFillProgressTitle;
+
+  /// No description provided for @devFillAdding.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding payments… {done} of {total}'**
+  String devFillAdding(String done, String total);
+
+  /// No description provided for @devFillSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing… {done} of {total}'**
+  String devFillSyncing(String done, String total);
+
+  /// No description provided for @devFillDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payments added'**
+  String devFillDone(String count);
+
+  /// No description provided for @devFillDoneNotSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payments added. They sync next time you\'re online.'**
+  String devFillDoneNotSynced(String count);
+
+  /// No description provided for @devFillExists.
+  ///
+  /// In en, this message translates to:
+  /// **'The 2026 sample data is already here. Delete all data first to add it again.'**
+  String get devFillExists;
+
+  /// No description provided for @devWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add 3–5 waiting payments'**
+  String get devWaitingTitle;
+
+  /// No description provided for @devWaitingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards to check, read like real notifications'**
+  String get devWaitingDescription;
+
+  /// No description provided for @devWaitingDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No new payments to check} =1{1 payment to check} other{{count} payments to check}}'**
+  String devWaitingDone(int count);
 }
 
 class _AppLocalizationsDelegate
