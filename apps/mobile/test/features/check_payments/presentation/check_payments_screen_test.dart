@@ -93,7 +93,9 @@ void main() {
     await open(tester);
     await tester.tap(find.byKey(const Key('save-payment')));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+    // One Undo, at the top right; the bar only says what happened.
+    expect(find.widgetWithText(SnackBarAction, 'Undo'), findsNothing);
+    await tester.tap(find.byKey(const Key('undo-top')));
     await tester.pumpAndSettle();
     expect(find.text('3 left'), findsOneWidget);
     await endHold(tester);

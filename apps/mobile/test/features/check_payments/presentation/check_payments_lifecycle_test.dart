@@ -172,7 +172,7 @@ void main() {
     expect(find.text("You're all caught up"), findsOneWidget);
   });
 
-  appTest('Undo after Back is a no-op: the swipe was written on leaving', (
+  appTest('after Back there is no Undo: the swipe was written on leaving', (
     tester,
     app,
   ) async {
@@ -186,7 +186,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(screens, findsNothing);
 
-    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+    // Undo is on the screen that was left; nothing outside it can undo.
+    expect(find.widgetWithText(SnackBarAction, 'Undo'), findsNothing);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(await countRows(app.db, 'payments'), 1);
