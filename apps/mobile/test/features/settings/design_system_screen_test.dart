@@ -48,6 +48,7 @@ void main() {
         EmptyState,
         Skeleton,
         AppNavigationBar,
+        BlockingProgressView,
       ]) {
         expect(find.byType(type, skipOffstage: false), findsWidgets);
       }
