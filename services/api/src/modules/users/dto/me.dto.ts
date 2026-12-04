@@ -161,3 +161,23 @@ export class AccountDeletionDto {
   @ApiProperty({ format: 'date-time' })
   deletionRequestedAt!: string;
 }
+
+export class AccountResetDto {
+  @ApiProperty({
+    type: () => MeDto,
+    description: 'The account after the reset: same username, display name and consent; no photo.',
+  })
+  me!: MeDto;
+
+  @ApiProperty({ description: 'Stored photos deleted (post photos and profile photos).' })
+  objectsDeleted!: number;
+
+  @ApiProperty({ description: 'Owned groups handed over to the longest-standing member.' })
+  groupsTransferred!: number;
+
+  @ApiProperty({ description: 'Owned groups deleted because no one else was in them.' })
+  groupsDeleted!: number;
+
+  @ApiProperty({ format: 'date-time' })
+  resetAt!: string;
+}

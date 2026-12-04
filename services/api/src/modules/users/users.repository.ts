@@ -4,6 +4,26 @@ import { NotificationSetting } from './entities/notification-setting.entity';
 import { User } from './entities/user.entity';
 import { USERNAME_CHANGE_DAYS } from './users.rules';
 
+/** Table and the condition ($1 = user id) of each kind of row a reset deletes, in order. */
+const USER_DATA_TABLES: [string, string][] = [
+  ['reactions', 'user_id = $1'],
+  ['posts', 'author_id = $1'],
+  ['friendships', 'user_a_id = $1 OR user_b_id = $1'],
+  ['friend_requests', 'from_user_id = $1 OR to_user_id = $1'],
+  ['blocks', 'blocker_id = $1 OR blocked_id = $1'],
+  ['join_requests', 'user_id = $1'],
+  ['group_members', 'user_id = $1'],
+  ['removed_notices', 'user_id = $1'],
+  ['user_notifications', 'user_id = $1'],
+  ['insights', 'user_id = $1'],
+  ['notification_settings', 'user_id = $1'],
+  ['payments', 'user_id = $1'],
+  ['categories', 'user_id = $1'],
+  ['plan_targets', 'user_id = $1'],
+  ['my_accounts', 'user_id = $1'],
+  ['counterparty_overrides', 'user_id = $1'],
+];
+
 @Injectable()
 export class UsersRepository {
   constructor(private readonly dataSource: DataSource) {}
@@ -99,6 +119,45 @@ export class UsersRepository {
 
   async deleteUser(id: string, manager: EntityManager): Promise<void> {
     await manager.delete(User, { id });
+  }
+
+  /**
+   * The per-user lock sync push takes (SyncRepository.lockUser, same key), so a reset and a
+   * push of the same user never interleave.
+   */
+  async lockUserData(userId: string, manager: EntityManager): Promise<void> {
+    await manager.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 42))`, [userId]);
+  }
+
+  /**
+   * Developer options → Delete all data: every row the user owns except the users row itself.
+   * Posts cascade to their audiences and to everyone's reactions on them. Owned groups must be
+   * handed over first (groups.owner_id is RESTRICT). Returns rows deleted per table.
+   */
+  async deleteUserData(userId: string, manager: EntityManager): Promise<Record<string, number>> {
+    const out: Record<string, number> = {};
+    for (const [table, where] of USER_DATA_TABLES) {
+      const res: [unknown[], number] = await manager.query(`DELETE FROM ${table} WHERE ${where}`, [
+        userId,
+      ]);
+      out[table] = res[1];
+    }
+    await manager.update(User, { id: userId }, { avatarKey: null });
+    return out;
+  }
+
+  /**
+   * Raises the user's tombstone watermark past every change made so far, so a device whose
+   * cursor predates the reset must do a full re-pull (TR-SYN-06) and drops what it holds.
+   */
+  async raiseSyncWatermark(userId: string, manager: EntityManager): Promise<void> {
+    await manager.query(
+      `INSERT INTO sync_watermarks (user_id, purged_through_seq)
+         VALUES ($1, nextval('sync_change_seq'))
+       ON CONFLICT (user_id) DO UPDATE
+         SET purged_through_seq = EXCLUDED.purged_through_seq, updated_at = now()`,
+      [userId],
+    );
   }
 
   listNotificationSettings(userId: string): Promise<NotificationSetting[]> {
