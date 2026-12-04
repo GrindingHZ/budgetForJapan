@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.5.0](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.4.0...mobile-v0.5.0) (2026-12-04)
+
+
+### Features
+
+* **mobile:** add a blocking progress screen with a spinner or bar to the design system ([d017ba5](https://github.com/GrindingHZ/budgetForJapan/commit/d017ba52870150d72045b9746a4afa2906b8633f))
+* **mobile:** add Delete all data, Fill 2026 and Add waiting payments to Developer options ([25a8288](https://github.com/GrindingHZ/budgetForJapan/commit/25a82883e563ca4355281723011dec17bd636eec))
+* **mobile:** fill sample data for the whole of 2026, the last 3 months or the last month ([2605a67](https://github.com/GrindingHZ/budgetForJapan/commit/2605a67e78223d85f8fbb274470cdbbc6e732763))
+* **mobile:** sample data of a Sunway student: a 2026 of payments and 100 waiting notifications ([1f3e207](https://github.com/GrindingHZ/budgetForJapan/commit/1f3e207dfa5e00bc7d4124a984254d748d7e402f))
+* **mobile:** say what a busy button is doing beside its spinner ([ea49ecc](https://github.com/GrindingHZ/budgetForJapan/commit/ea49ecc9e3d7e7d1ea3a448243c6cbf1d4ab55e1))
+* **mobile:** swipe Check payments like Slack Catch up, the action showing on a tilting card ([0f9249c](https://github.com/GrindingHZ/budgetForJapan/commit/0f9249ce510282060309d61f12e5ce68c7d3260f))
+* **sync:** hold sync runs while a task runs alone, then sync once after it ([011db93](https://github.com/GrindingHZ/budgetForJapan/commit/011db93b4b3a1e3b4dcf47dff60d68cfed7c2efd))
+
+
+### Bug fixes
+
+* **capture:** read card-app amounts written as 42.00 MYR and the shop right after them ([63a635e](https://github.com/GrindingHZ/budgetForJapan/commit/63a635e49d6818fd3f8871a18df36a0676007336))
+* **mobile:** keep one Undo in Check payments, at the top right ([78661d7](https://github.com/GrindingHZ/budgetForJapan/commit/78661d7d60d2feb9b05eb8ab99401d2546129304))
+
 ## [0.4.0](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.3.0...mobile-v0.4.0) (2026-12-03)
 
 
