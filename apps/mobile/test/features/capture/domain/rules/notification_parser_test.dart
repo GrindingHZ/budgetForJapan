@@ -142,4 +142,26 @@ void main() {
     // The desktop JVM gives null (its \s is ASCII only). Android ICU \s matches U+00A0 like Dart, so 12.50 is the Android result.
     expect(r?.amount, d('12.50'));
   });
+
+  test(
+    'a card app writes the currency after the amount: 42.00 MYR at a shop',
+    () {
+      final r = NotificationParser.parse(
+        '42.00 MYR at MANNA DOSIRAK. \$10.27 from your balance, '
+        '\$0.21 cashback. Tap to see more',
+      );
+      expect(r, isNotNull);
+      expect(r!.amount, d('42.00'));
+      expect(r.merchant, 'MANNA DOSIRAK');
+      expect(r.transactionType, TransactionType.withdraw);
+    },
+  );
+
+  test('a trailing RM after a number counts too, but not inside a word', () {
+    expect(
+      NotificationParser.parse('Paid 1,250.50 RM to ALI')?.amount,
+      d('1250.50'),
+    );
+    expect(NotificationParser.parse('Order X42 RMB 10'), isNull);
+  });
 }
