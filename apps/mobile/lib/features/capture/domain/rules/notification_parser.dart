@@ -18,6 +18,13 @@ abstract final class NotificationParser {
     r'(?:MYR|RM)\s*([\d,]+(?:\.\d{1,2})?)',
     caseSensitive: false,
   );
+
+  /// Card apps that write the currency after the number: "42.00 MYR at …".
+  /// The number must stand alone, not end a word or a longer number.
+  static final RegExp _trailingPattern = RegExp(
+    r'(?<![\w.,])(\d[\d,]*(?:\.\d{1,2})?)\s*(?:MYR|RM)\b',
+    caseSensitive: false,
+  );
   static final RegExp _debitKeywords = RegExp(
     r'\b(spent|paid|debited|payment|purchase|charged|withdrawn|withdrawal|transferred)\b',
     caseSensitive: false,
@@ -39,6 +46,13 @@ abstract final class NotificationParser {
       r'(?:\s+with\s+your\b|\s+using\s+your\b|\s+via\s+your\b|\s+from\s+your\b|\.|$)';
 
   static final List<RegExp> _merchantPatterns = [
+    // "at" or "to" right after the amount names the shop or person, before
+    // any later "to" (as in "Tap to see more").
+    RegExp(
+      r'(?:(?:MYR|RM)\s*)?\d[\d,]*(?:\.\d{1,2})?(?:\s*(?:MYR|RM))?\s+(?:at|to)\s+(.+?)' +
+          _merchantStop,
+      caseSensitive: false,
+    ),
     RegExp(r'\bto\s+"([^"]+)', caseSensitive: false),
     RegExp(r"\bto\s+'([^']+)'", caseSensitive: false),
     RegExp(r'\btransferred\s+to\s+(.+?)' + _merchantStop, caseSensitive: false),
@@ -99,7 +113,7 @@ abstract final class NotificationParser {
     final matches = <Decimal>[];
     final seen = <String>{};
 
-    for (final pattern in [_rmPattern, _genericPattern]) {
+    for (final pattern in [_rmPattern, _genericPattern, _trailingPattern]) {
       for (final match in pattern.allMatches(text)) {
         final normalized = normalizeAmount(match.group(1)!);
         if (normalized == null) continue;
@@ -143,6 +157,7 @@ abstract final class NotificationParser {
     text
         .replaceAll(_rmAmountText, '')
         .replaceAll(_anyAmountText, '')
+        .replaceAll(_trailingPattern, '')
         .replaceAll(amountStr, '')
         .trim(),
     '-:·•"\'',

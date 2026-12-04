@@ -377,6 +377,38 @@ void main() {
       expect(card.directionUnclear, false);
     });
 
+    test('one tap announced by Google Wallet and by the card app is one '
+        'card, whichever arrives first', () async {
+      const walletPkg = 'com.google.android.apps.walletnfcrel';
+      const walletText = 'MYR 42.00 with my little mushy cuty';
+      const cardPkg = 'com.example.cardapp';
+      const cardText =
+          '42.00 MYR at MANNA DOSIRAK. \$10.27 from your balance, '
+          '\$0.21 cashback. Tap to see more';
+      CaptureInput from(String pkg, String text, String? title, int at) =>
+          buildCaptureInput(
+            match: PaymentRules.match(pkg, text, title: title) as Matched,
+            rawText: text,
+            sourcePackage: pkg,
+            postTime: at,
+            notificationKey: '$pkg@$at',
+            overrideFor: (_) => null,
+            myAccountKeys: const {},
+            signedIn: false,
+            title: title,
+          );
+      final first = await repo.capture(
+        from(cardPkg, cardText, 'Card payment', P),
+      );
+      final second = await repo.capture(
+        from(walletPkg, walletText, 'MANNA DOSIRAK', P + 2000),
+      );
+      expect(first, isNotNull);
+      expect(second, isNull);
+      final card = (await repo.watchWaiting().first).single;
+      expect(card.amount, Decimal.parse('42.00'));
+    });
+
     test('waiting cards come oldest first', () async {
       await addCard('new', dedupKey: 'a', createdAt: T + 2);
       await addCard('old', dedupKey: 'b', createdAt: T);
