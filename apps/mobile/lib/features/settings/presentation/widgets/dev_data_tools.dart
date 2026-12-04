@@ -4,16 +4,19 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/dev_tools.dart';
+import '../../../../core/di/providers.dart';
 import '../../../../core/di/session.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/utils/periods.dart';
 import '../../../../core/widgets/social_errors.dart';
 import '../../../../core/widgets/ui/ui.dart';
 import '../../domain/dev_tools/dev_tools.dart';
 import 'settings_tiles.dart';
 
 final _count = NumberFormat.decimalPattern('en_US');
+final _dayMonth = DateFormat('d MMM', 'en_US');
 
 /// Developer options → Data: Delete all data, Fill 2026 with sample data and
 /// Add 3–5 waiting payments. Long work runs behind a blocking progress
@@ -87,22 +90,44 @@ class _DevDataToolsState extends ConsumerState<DevDataTools> {
   Future<void> _fill() async {
     final l = context.l10n;
     final fill = ref.read(fillSampleYearProvider);
-    if (await fill.exists()) {
-      if (mounted) showToast(context, l.devFillExists, error: true);
-      return;
-    }
-    if (!mounted) return;
-    final ok = await showAppBottomSheet<bool>(
+    final now = ref.read(clockProvider).now();
+    String from(SampleRange r) =>
+        l.devFillRange(_dayMonth.format(Myt.wall(sampleRangeStart(r, now))));
+    final range = await showAppBottomSheet<SampleRange>(
       context: context,
       title: l.devFillSheetTitle,
-      builder: (context) => _ConfirmSheet(
-        body: l.devFillSheetBody,
-        confirm: l.devFillConfirm,
-        confirmKey: const Key('dev-fill-confirm'),
-        onConfirm: () async => Navigator.pop(context, true),
+      builder: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              0,
+              AppSpace.gutter,
+              AppSpace.s8,
+            ),
+            child: Text(
+              l.devFillSheetBody,
+              style: AppText.body.copyWith(color: context.colors.fgMuted),
+            ),
+          ),
+          for (final (r, title) in [
+            (SampleRange.year, l.devFillYear),
+            (SampleRange.threeMonths, l.devFillThreeMonths),
+            (SampleRange.month, l.devFillMonth),
+          ])
+            ListCell(
+              key: Key('dev-fill-${r.name}'),
+              title: title,
+              description: from(r),
+              chevron: true,
+              onTap: () => Navigator.pop(context, r),
+            ),
+        ],
       ),
     );
-    if (ok != true || !mounted) return;
+    if (range == null || !mounted) return;
 
     final status = ValueNotifier(ProgressStatus(l.devFillProgressTitle));
     void show(FillProgress p) {
@@ -121,7 +146,7 @@ class _DevDataToolsState extends ConsumerState<DevDataTools> {
       final result = await runWithBlockingProgress(
         context,
         status: status,
-        task: () => fill(onProgress: show),
+        task: () => fill(range: range, onProgress: show),
       );
       if (!mounted) return;
       final count = _count.format(result.added);

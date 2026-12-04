@@ -42,6 +42,7 @@ class _FakeFill implements FillSampleYear {
   final gate = Completer<FillResult>();
   void Function(FillProgress)? progress;
   var calls = 0;
+  SampleRange? range;
 
   @override
   int get batchSize => 200;
@@ -50,8 +51,13 @@ class _FakeFill implements FillSampleYear {
   Future<bool> exists() async => already;
 
   @override
-  Future<FillResult> call({void Function(FillProgress p)? onProgress}) {
+  Future<FillResult> call({
+    SampleRange range = SampleRange.year,
+    void Function(FillProgress p)? onProgress,
+  }) {
     calls++;
+    this.range = range;
+    if (already) return Future.error(const SampleYearExists());
     progress = onProgress;
     onProgress?.call(const FillProgress.adding(0, 1380));
     return gate.future;
@@ -82,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
     for (final t in [
       'Add 3–5 waiting payments',
-      'Fill 2026 with sample data',
+      'Fill with sample data',
       'Delete all data',
     ]) {
       await tester.scrollUntilVisible(
@@ -243,8 +249,8 @@ void main() {
     expect(find.byKey(const Key('dev-reset')), findsOneWidget);
   });
 
-  appTest('Fill 2026: a bar with the count while adding, then syncing, then '
-      'a toast', (tester, app) async {
+  appTest('Fill: pick a range, then a bar with the count while adding, '
+      'then syncing, then a toast', (tester, app) async {
     await _existingUser(app);
     final fake = _FakeFill();
     await app.pumpRouter(
@@ -255,8 +261,14 @@ void main() {
     await tester.pumpAndSettle();
     await _open(tester, const Key('dev-fill'));
     await tester.pumpAndSettle();
-    expect(find.text('Fill 2026 with sample data?'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('dev-fill-confirm')));
+    // 30 Nov 2026 in the harness.
+    expect(find.text('Whole 2026'), findsOneWidget);
+    expect(find.text('1 Jan – Now'), findsOneWidget);
+    expect(find.text('Last 3 months'), findsOneWidget);
+    expect(find.text('30 Aug – Now'), findsOneWidget);
+    expect(find.text('Last month'), findsOneWidget);
+    expect(find.text('30 Oct – Now'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('dev-fill-threeMonths')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Adding sample payments'), findsOneWidget);
@@ -274,9 +286,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('blocking-progress-bar')), findsNothing);
     expect(find.text('1,380 payments added'), findsOneWidget);
+    expect(fake.range, SampleRange.threeMonths);
   });
 
-  appTest('Fill 2026 says so when the sample data is already here', (
+  appTest('Fill says so when the range already has its sample data', (
     tester,
     app,
   ) async {
@@ -290,14 +303,12 @@ void main() {
     await tester.pumpAndSettle();
     await _open(tester, const Key('dev-fill'));
     await tester.pumpAndSettle();
-    expect(find.text('Fill 2026 with sample data?'), findsNothing);
+    await tester.tap(find.byKey(const Key('dev-fill-month')));
+    await tester.pumpAndSettle();
     expect(
-      find.text(
-        'The 2026 sample data is already here. Delete all data first to add '
-        'it again.',
-      ),
+      find.text('This range already has its sample data.'),
       findsOneWidget,
     );
-    expect(fake.calls, 0);
+    expect(fake.range, SampleRange.month);
   });
 }

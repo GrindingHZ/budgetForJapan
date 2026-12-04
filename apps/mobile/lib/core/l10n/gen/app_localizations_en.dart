@@ -2924,17 +2924,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devResetDone => 'All data deleted';
 
   @override
-  String get devFillTitle => 'Fill 2026 with sample data';
+  String get devFillTitle => 'Fill with sample data';
 
   @override
-  String get devFillDescription => 'A year of payments for a student in Sunway';
+  String get devFillDescription =>
+      'Payments of a student in Sunway, for a range of 2026';
 
   @override
-  String get devFillSheetTitle => 'Fill 2026 with sample data?';
+  String get devFillSheetTitle => 'Fill with sample data';
 
   @override
   String get devFillSheetBody =>
-      'Adds about 1,400 payments from 1 January 2026 to today: salary, rent, food, groceries, Grab, bills, shopping, savings, and meals split with friends. They sync to your account. Delete all data removes them.';
+      'Salary, rent, food, groceries, Grab, bills, shopping, savings, and meals split with friends. Only payments not here yet are added, and they sync to your account. Delete all data removes them.';
 
   @override
   String get devFillConfirm => 'Add sample data';
@@ -2963,8 +2964,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get devFillExists =>
-      'The 2026 sample data is already here. Delete all data first to add it again.';
+  String get devFillExists => 'This range already has its sample data.';
 
   @override
   String get devWaitingTitle => 'Add 3–5 waiting payments';
@@ -2983,5 +2983,19 @@ class AppLocalizationsEn extends AppLocalizations {
       zero: 'No new payments to check',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get devFillYear => 'Whole 2026';
+
+  @override
+  String get devFillThreeMonths => 'Last 3 months';
+
+  @override
+  String get devFillMonth => 'Last month';
+
+  @override
+  String devFillRange(String start) {
+    return '$start – Now';
   }
 }

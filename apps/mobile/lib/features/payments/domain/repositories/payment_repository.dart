@@ -37,6 +37,10 @@ abstract interface class PaymentRepository {
   /// with [prefix].
   Future<bool> hasDedupKeyPrefix(String prefix);
 
+  /// The dedup keys of saved payments, deleted or not, that start with
+  /// [prefix].
+  Future<Set<String>> dedupKeysWithPrefix(String prefix);
+
   /// Saves an edit of [edited] (amount, shop, type, date, note, category…).
   /// With [applyToPast] and a new category, the other saved payments of the
   /// same counterparty key and type get it too (BR-CAT-06); the result is the
