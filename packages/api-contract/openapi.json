@@ -20,6 +20,42 @@
         ],
         "type": "object"
       },
+      "AccountResetDto": {
+        "properties": {
+          "groupsDeleted": {
+            "description": "Owned groups deleted because no one else was in them.",
+            "type": "number"
+          },
+          "groupsTransferred": {
+            "description": "Owned groups handed over to the longest-standing member.",
+            "type": "number"
+          },
+          "me": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MeDto"
+              }
+            ],
+            "description": "The account after the reset: same username, display name and consent; no photo."
+          },
+          "objectsDeleted": {
+            "description": "Stored photos deleted (post photos and profile photos).",
+            "type": "number"
+          },
+          "resetAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "me",
+          "objectsDeleted",
+          "groupsTransferred",
+          "groupsDeleted",
+          "resetAt"
+        ],
+        "type": "object"
+      },
       "BlockDto": {
         "properties": {
           "blockedAt": {
@@ -6571,6 +6607,92 @@
         "summary": "Your own posts, newest first, with their audience: live (under 24 h) or archived; paged like the feed",
         "tags": [
           "posts"
+        ]
+      }
+    },
+    "/v1/me/reset": {
+      "post": {
+        "operationId": "resetMyData",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResetDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          }
+        ],
+        "summary": "Developer options: delete all my data (payments, posts, photos, friends, groups, insights, inbox, categories, plan) but keep the account (username, display name, consent)",
+        "tags": [
+          "users"
         ]
       }
     },
