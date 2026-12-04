@@ -234,7 +234,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final label = _busy ? (widget.busyLabel ?? widget.confirm) : widget.confirm;
+    final label = widget.confirm;
     return PopScope(
       canPop: !_busy,
       child: AbsorbPointer(
@@ -256,6 +256,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                   label: label,
                   destructive: true,
                   loading: _busy,
+                  loadingLabel: widget.busyLabel,
                   onPressed: _confirm,
                 )
               else
@@ -263,6 +264,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                   key: widget.confirmKey,
                   label: label,
                   loading: _busy,
+                  loadingLabel: widget.busyLabel,
                   onPressed: _confirm,
                 ),
               const SizedBox(height: AppSpace.s4),
