@@ -118,14 +118,9 @@ class _CheckPaymentsScreenState extends ConsumerState<CheckPaymentsScreen>
             Expanded(child: Text(text)),
           ],
         ),
+        // Undo lives at the top right (as in Slack's Catch up); the bar only
+        // says what happened.
         duration: ref.read(paymentChecksProvider).holdWindow,
-        action: SnackBarAction(
-          label: context.l10n.undo,
-          // The bar can outlive the screen: it moves to the next Scaffold.
-          onPressed: () {
-            if (mounted) _undo();
-          },
-        ),
       ),
     );
     snack.closed.whenComplete(() {
