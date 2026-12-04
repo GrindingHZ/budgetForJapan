@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../../core/config/constants.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/utils/clock.dart';
@@ -71,6 +73,28 @@ class SyncEngine {
       return running;
     }
     return _running = _loop().whenComplete(() => _running = null);
+  }
+
+  /// Runs [body] with no sync run alongside it: waits for a run that is
+  /// going, and holds back the runs asked for meanwhile until [body] ends;
+  /// then one run follows (their callers get its report). Developer options
+  /// → Delete all data runs in here, so a push cannot bring back what it
+  /// deletes.
+  Future<T> exclusive<T>(Future<T> Function() body) async {
+    for (var running = _running; running != null; running = _running) {
+      await running;
+    }
+    final hold = Completer<SyncReport>();
+    _running = hold.future;
+    _again = false;
+    try {
+      return await body();
+    } finally {
+      _running = null;
+      final again = _again;
+      _again = false;
+      hold.complete(again ? run() : const SyncReport(SyncOutcome.ok));
+    }
   }
 
   Future<SyncReport> _loop() async {
