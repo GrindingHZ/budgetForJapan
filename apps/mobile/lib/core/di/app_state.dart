@@ -8,7 +8,7 @@ import 'providers.dart';
 import 'repositories.dart';
 import 'session.dart' show appResumesProvider;
 
-export 'session.dart' show sessionUserIdProvider;
+export 'session.dart' show accountDataGenerationProvider, sessionUserIdProvider;
 
 /// Shared read state that several screens show.
 

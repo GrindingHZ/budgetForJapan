@@ -42,5 +42,8 @@ class AccountRepositoryImpl implements AccountRepository {
   Future<Me> removeAvatar() => _remote.removeAvatar();
 
   @override
+  Future<Me> resetMyData() => _remote.resetMyData();
+
+  @override
   Future<void> deleteAccount() => _remote.deleteMe();
 }

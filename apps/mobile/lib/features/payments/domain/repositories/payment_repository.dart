@@ -28,6 +28,15 @@ abstract interface class PaymentRepository {
   /// A payment typed in by hand (BR-CHK-08). Returns its id.
   Future<String> addManual(ManualPaymentInput input);
 
+  /// Saves [payments] as they are (Developer options sample data), each
+  /// through the outbox, in one transaction. Their ids and dedup keys must be
+  /// new.
+  Future<void> importAll(List<Payment> payments);
+
+  /// True when a saved payment, deleted or not, has a dedup key that starts
+  /// with [prefix].
+  Future<bool> hasDedupKeyPrefix(String prefix);
+
   /// Saves an edit of [edited] (amount, shop, type, date, note, category…).
   /// With [applyToPast] and a new category, the other saved payments of the
   /// same counterparty key and type get it too (BR-CAT-06); the result is the

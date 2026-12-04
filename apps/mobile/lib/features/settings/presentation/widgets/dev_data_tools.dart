@@ -1,0 +1,280 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/di/dev_tools.dart';
+import '../../../../core/di/session.dart';
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/routes.dart';
+import '../../../../core/theme/tokens.dart';
+import '../../../../core/widgets/social_errors.dart';
+import '../../../../core/widgets/ui/ui.dart';
+import '../../domain/dev_tools/dev_tools.dart';
+import 'settings_tiles.dart';
+
+final _count = NumberFormat.decimalPattern('en_US');
+
+/// Developer options → Data: Delete all data, Fill 2026 with sample data and
+/// Add 3–5 waiting payments. Long work runs behind a blocking progress
+/// screen; the waiting payments row shows a spinner at its end.
+class DevDataTools extends ConsumerStatefulWidget {
+  const DevDataTools({super.key});
+
+  @override
+  ConsumerState<DevDataTools> createState() => _DevDataToolsState();
+}
+
+class _DevDataToolsState extends ConsumerState<DevDataTools> {
+  bool _addingWaiting = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsHeader(l.devDataSection),
+        ListCell(
+          key: const Key('dev-waiting'),
+          title: l.devWaitingTitle,
+          description: l.devWaitingDescription,
+          onTap: _addingWaiting ? null : _addWaiting,
+          end: _addingWaiting
+              ? SizedBox.square(
+                  key: const Key('dev-waiting-spinner'),
+                  dimension: AppSize.iconM - 4,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: context.colors.bgPrimary,
+                  ),
+                )
+              : null,
+        ),
+        ListCell(
+          key: const Key('dev-fill'),
+          title: l.devFillTitle,
+          description: l.devFillDescription,
+          onTap: _fill,
+        ),
+        ListCell.destructive(
+          key: const Key('dev-reset'),
+          title: l.devResetTitle,
+          description: l.devResetDescription,
+          onTap: _reset,
+        ),
+      ],
+    );
+  }
+
+  // ------------------------------------------------------- waiting payments
+
+  Future<void> _addWaiting() async {
+    final l = context.l10n;
+    setState(() => _addingWaiting = true);
+    try {
+      final added = await ref.read(addWaitingPaymentsProvider)();
+      if (mounted) showToast(context, l.devWaitingDone(added));
+    } catch (e) {
+      if (mounted) showToast(context, SocialErrors.text(l, e), error: true);
+    } finally {
+      if (mounted) setState(() => _addingWaiting = false);
+    }
+  }
+
+  // ------------------------------------------------------------ sample year
+
+  Future<void> _fill() async {
+    final l = context.l10n;
+    final fill = ref.read(fillSampleYearProvider);
+    if (await fill.exists()) {
+      if (mounted) showToast(context, l.devFillExists, error: true);
+      return;
+    }
+    if (!mounted) return;
+    final ok = await showAppBottomSheet<bool>(
+      context: context,
+      title: l.devFillSheetTitle,
+      builder: (context) => _ConfirmSheet(
+        body: l.devFillSheetBody,
+        confirm: l.devFillConfirm,
+        confirmKey: const Key('dev-fill-confirm'),
+        onConfirm: () async => Navigator.pop(context, true),
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    final status = ValueNotifier(ProgressStatus(l.devFillProgressTitle));
+    void show(FillProgress p) {
+      final done = _count.format(p.done);
+      final total = _count.format(p.total);
+      status.value = ProgressStatus(
+        l.devFillProgressTitle,
+        detail: p.syncing
+            ? l.devFillSyncing(done, total)
+            : l.devFillAdding(done, total),
+        fraction: p.total == 0 ? null : p.done / p.total,
+      );
+    }
+
+    try {
+      final result = await runWithBlockingProgress(
+        context,
+        status: status,
+        task: () => fill(onProgress: show),
+      );
+      if (!mounted) return;
+      final count = _count.format(result.added);
+      showToast(
+        context,
+        result.synced ? l.devFillDone(count) : l.devFillDoneNotSynced(count),
+      );
+    } on SampleYearExists {
+      if (mounted) showToast(context, l.devFillExists, error: true);
+    } catch (e) {
+      if (mounted) showToast(context, SocialErrors.text(l, e), error: true);
+    }
+  }
+
+  // --------------------------------------------------------------- reset
+
+  Future<void> _reset() async {
+    final l = context.l10n;
+    final online = ref.read(onlineFeaturesEnabledProvider);
+    final done = await showAppBottomSheet<bool>(
+      context: context,
+      title: l.devResetSheetTitle,
+      builder: (sheet) => _ConfirmSheet(
+        body: online ? l.devResetSheetBody : l.devResetSheetBodyOffline,
+        confirm: l.devResetConfirm,
+        busyLabel: l.devResetDeleting,
+        confirmKey: const Key('dev-reset-confirm'),
+        destructive: true,
+        onConfirm: () async {
+          final ok = await _runReset(online);
+          if (sheet.mounted) Navigator.pop(sheet, ok);
+        },
+      ),
+    );
+    if (done != true || !mounted) return;
+    showToast(context, l.devResetDone);
+    context.go(Routes.home);
+  }
+
+  /// True when everything was deleted; an error shows as a toast.
+  Future<bool> _runReset(bool online) async {
+    final l = context.l10n;
+    String step(ResetStep s) => switch (s) {
+      ResetStep.server => l.devResetStepServer,
+      ResetStep.phone => l.devResetStepPhone,
+      ResetStep.sync => l.devResetStepSync,
+    };
+    final status = ValueNotifier(
+      ProgressStatus(
+        l.devResetProgressTitle,
+        detail: step(online ? ResetStep.server : ResetStep.phone),
+      ),
+    );
+    try {
+      await runWithBlockingProgress<void>(
+        context,
+        status: status,
+        task: () => ref
+            .read(resetAllDataProvider)
+            .call(
+              onStep: (s) => status.value = ProgressStatus(
+                l.devResetProgressTitle,
+                detail: step(s),
+              ),
+            ),
+      );
+      return true;
+    } catch (e) {
+      if (mounted) showToast(context, SocialErrors.text(l, e), error: true);
+      return false;
+    }
+  }
+}
+
+/// A confirm sheet: muted body, the action pill and Cancel. While
+/// [onConfirm] runs, the pill shows its spinner and the sheet stays.
+class _ConfirmSheet extends StatefulWidget {
+  const _ConfirmSheet({
+    required this.body,
+    required this.confirm,
+    required this.confirmKey,
+    required this.onConfirm,
+    this.busyLabel,
+    this.destructive = false,
+  });
+
+  final String body;
+  final String confirm;
+  final String? busyLabel;
+  final Key confirmKey;
+  final bool destructive;
+  final Future<void> Function() onConfirm;
+
+  @override
+  State<_ConfirmSheet> createState() => _ConfirmSheetState();
+}
+
+class _ConfirmSheetState extends State<_ConfirmSheet> {
+  bool _busy = false;
+
+  Future<void> _confirm() async {
+    setState(() => _busy = true);
+    try {
+      await widget.onConfirm();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final label = _busy ? (widget.busyLabel ?? widget.confirm) : widget.confirm;
+    return PopScope(
+      canPop: !_busy,
+      child: AbsorbPointer(
+        absorbing: _busy,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                widget.body,
+                style: AppText.body.copyWith(color: context.colors.fgMuted),
+              ),
+              const SizedBox(height: AppSpace.s24),
+              if (widget.destructive)
+                SecondaryButton(
+                  key: widget.confirmKey,
+                  label: label,
+                  destructive: true,
+                  loading: _busy,
+                  onPressed: _confirm,
+                )
+              else
+                PrimaryButton(
+                  key: widget.confirmKey,
+                  label: label,
+                  loading: _busy,
+                  onPressed: _confirm,
+                ),
+              const SizedBox(height: AppSpace.s4),
+              TertiaryButton(
+                label: l.cancel,
+                expand: true,
+                onPressed: _busy ? null : () => Navigator.pop(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

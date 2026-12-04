@@ -49,6 +49,7 @@ class FeedController extends AsyncNotifier<FeedState> {
   @override
   Future<FeedState> build() async {
     _generation++;
+    ref.watch(accountDataGenerationProvider);
     if (!ref.watch(onlineFeaturesEnabledProvider)) return const FeedState();
     final page = await ref.read(postsRepositoryProvider).feed(limit: pageSize);
     _remember(page.items);
@@ -150,6 +151,7 @@ class ReactionOverrides extends Notifier<Map<String, ReactionState>> {
   @override
   Map<String, ReactionState> build() {
     ref.watch(sessionUserIdProvider);
+    ref.watch(accountDataGenerationProvider);
     return const {};
   }
 

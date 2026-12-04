@@ -34,6 +34,9 @@ abstract final class ApiEndpoints {
   static const getMe = ApiEndpoint('GET', '/v1/me');
   static const updateMe = ApiEndpoint('PATCH', '/v1/me');
   static const deleteMe = ApiEndpoint('DELETE', '/v1/me');
+
+  /// Developer options → Delete all data: everything but the account goes.
+  static const resetMyData = ApiEndpoint('POST', '/v1/me/reset');
   static const usernameAvailable = ApiEndpoint(
     'GET',
     '/v1/users/username-available',
@@ -77,6 +80,7 @@ abstract final class ApiEndpoints {
     getMe,
     updateMe,
     deleteMe,
+    resetMyData,
     usernameAvailable,
     avatarUpload,
     setAvatar,

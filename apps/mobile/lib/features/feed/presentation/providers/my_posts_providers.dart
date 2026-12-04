@@ -128,6 +128,7 @@ class LivePostsController extends AsyncNotifier<List<Post>> {
   @override
   Future<List<Post>> build() async {
     ref.watch(sessionUserIdProvider);
+    ref.watch(accountDataGenerationProvider);
     if (!ref.watch(onlineFeaturesEnabledProvider)) return const [];
     final page = await ref
         .read(postsRepositoryProvider)

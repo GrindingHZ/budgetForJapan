@@ -7,11 +7,13 @@ import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/ui/ui.dart';
 import '../providers/developer_options_provider.dart';
+import '../widgets/dev_data_tools.dart';
 import '../widgets/settings_tiles.dart';
 import '../../../../core/widgets/page_parts.dart';
 
 /// Settings → Developer options: sync status, the notification log,
-/// troubleshooting and the manual update check.
+/// troubleshooting, the manual update check and the data tools (waiting
+/// payments, a sample year, delete all data).
 class DeveloperOptionsScreen extends ConsumerWidget {
   const DeveloperOptionsScreen({super.key});
 
@@ -61,6 +63,7 @@ class DeveloperOptionsScreen extends ConsumerWidget {
             title: l.developerDesignSystem,
             route: Routes.designSystem,
           ),
+          const DevDataTools(),
         ],
       ),
     );

@@ -89,12 +89,17 @@ class TestApp {
   Future<GoRouter> pumpRouter(
     WidgetTester tester, {
     String location = '/home',
+    List<Override> extra = const [],
   }) async {
     final router = buildRouter(initialLocation: location);
     addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [...overrides, routerProvider.overrideWithValue(router)],
+        overrides: [
+          ...overrides,
+          routerProvider.overrideWithValue(router),
+          ...extra,
+        ],
         retry: (_, _) => null,
         child: MaterialApp.router(
           theme: AppTheme.light(),

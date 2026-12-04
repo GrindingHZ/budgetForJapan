@@ -160,6 +160,17 @@ class FakeAccountRepository implements AccountRepository {
 
   @override
   Future<void> deleteAccount() async => deletes++;
+
+  int resets = 0;
+  Failure? resetFails;
+
+  @override
+  Future<Me> resetMyData() async {
+    resets++;
+    final f = resetFails;
+    if (f != null) throw f;
+    return current = withAvatar(current, null);
+  }
 }
 
 /// [me] with another profile photo link.

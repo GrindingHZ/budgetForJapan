@@ -170,6 +170,21 @@ class PaymentRepositoryImpl implements PaymentRepository {
       });
 
   @override
+  Future<void> importAll(List<Payment> payments) => _db.transaction(() async {
+    for (final p in payments) {
+      await _outbox.savePayment(rowFromPayment(p));
+    }
+  });
+
+  @override
+  Future<bool> hasDedupKeyPrefix(String prefix) async =>
+      await (_db.select(_db.payments)
+            ..where((t) => t.dedupKey.like('$prefix%'))
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
+
+  @override
   Future<Undoable?> update(Payment edited, {bool applyToPast = false}) =>
       _db.transaction(() async {
         final existing = await byId(edited.id);

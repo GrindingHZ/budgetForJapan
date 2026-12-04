@@ -17,6 +17,7 @@ class NotificationSettingsController
     extends AsyncNotifier<NotificationSettings?> {
   @override
   Future<NotificationSettings?> build() async {
+    ref.watch(accountDataGenerationProvider);
     if (!ref.watch(onlineFeaturesEnabledProvider)) return null;
     return ref.read(notificationSettingsRepositoryProvider).get();
   }

@@ -61,6 +61,17 @@ class AccountRemote {
     return MeDto.fromJson(r.data!).toEntity();
   });
 
+  /// POST /v1/me/reset: the server deletes all my data but the account and
+  /// returns the profile as it is now (no photo).
+  Future<Me> resetMyData() => guardApi(() async {
+    final r = await _dio.post<Map<String, Object?>>(
+      ApiEndpoints.resetMyData.path(),
+    );
+    return MeDto.fromJson(
+      (r.data!['me']! as Map).cast<String, Object?>(),
+    ).toEntity();
+  });
+
   Future<void> deleteMe() => guardApi(() async {
     await _dio.delete<Object?>(ApiEndpoints.deleteMe.path());
   });
