@@ -3,6 +3,7 @@ import 'dart:math';
 
 import '../../../../core/utils/clock.dart';
 import '../../../../core/utils/ids.dart';
+import '../../../../core/utils/periods.dart';
 import '../../../auth/domain/entities/me.dart';
 import '../../../capture/domain/repositories/my_accounts_repository.dart';
 import '../../../capture/domain/repositories/pending_payment_repository.dart';
@@ -96,7 +97,21 @@ class FillProgress {
   final int total;
 }
 
-/// What Fill 2026 did.
+/// How much of 2026 to fill.
+enum SampleRange { year, threeMonths, month }
+
+/// The first instant of [range] ending at [now]: 1 January 2026, or the same
+/// day of the month one or three months back, at midnight MYT.
+DateTime sampleRangeStart(SampleRange range, DateTime now) {
+  final w = Myt.wall(now);
+  return switch (range) {
+    SampleRange.year => Myt.instant(SampleYear.year, 1, 1),
+    SampleRange.threeMonths => Myt.instant(w.year, w.month - 3, w.day),
+    SampleRange.month => Myt.instant(w.year, w.month - 1, w.day),
+  };
+}
+
+/// What Fill with sample data did.
 class FillResult {
   const FillResult({required this.added, required this.synced});
 
@@ -108,8 +123,9 @@ class FillResult {
 
 /// Developer options → Fill 2026 with sample data: saves [SampleYear] the
 /// normal way (each payment through the outbox), in batches of [batchSize]
-/// per transaction, then syncs. Refuses with [SampleYearExists] when the
-/// sample set is already here, so pressing twice adds nothing.
+/// per transaction, then syncs. Only the payments of the range that are not
+/// here yet are added, so ranges can overlap; [SampleYearExists] when the
+/// whole range is already here.
 class FillSampleYear {
   FillSampleYear({
     required PaymentRepository payments,
@@ -140,11 +156,21 @@ class FillSampleYear {
   /// True when the sample set is already on this phone.
   Future<bool> exists() => _payments.hasDedupKeyPrefix(SampleYear.dedupPrefix);
 
-  Future<FillResult> call({void Function(FillProgress p)? onProgress}) async {
-    if (await exists()) {
-      throw const SampleYearExists();
-    }
-    final all = _generator.generate(nowMs: _clock.nowMs(), ids: _ids);
+  Future<FillResult> call({
+    SampleRange range = SampleRange.year,
+    void Function(FillProgress p)? onProgress,
+  }) async {
+    final from = sampleRangeStart(range, _clock.now()).millisecondsSinceEpoch;
+    final here = await _payments.dedupKeysWithPrefix(SampleYear.dedupPrefix);
+    final all = [
+      for (final p in _generator.generate(
+        nowMs: _clock.nowMs(),
+        ids: _ids,
+        fromMs: from,
+      ))
+        if (!here.contains(p.dedupKey)) p,
+    ];
+    if (all.isEmpty) throw const SampleYearExists();
     onProgress?.call(FillProgress.adding(0, all.length));
     for (var i = 0; i < all.length; i += batchSize) {
       final end = min(i + batchSize, all.length);

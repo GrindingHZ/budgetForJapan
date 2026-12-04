@@ -5095,25 +5095,25 @@ abstract class AppLocalizations {
   /// No description provided for @devFillTitle.
   ///
   /// In en, this message translates to:
-  /// **'Fill 2026 with sample data'**
+  /// **'Fill with sample data'**
   String get devFillTitle;
 
   /// No description provided for @devFillDescription.
   ///
   /// In en, this message translates to:
-  /// **'A year of payments for a student in Sunway'**
+  /// **'Payments of a student in Sunway, for a range of 2026'**
   String get devFillDescription;
 
   /// No description provided for @devFillSheetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Fill 2026 with sample data?'**
+  /// **'Fill with sample data'**
   String get devFillSheetTitle;
 
   /// No description provided for @devFillSheetBody.
   ///
   /// In en, this message translates to:
-  /// **'Adds about 1,400 payments from 1 January 2026 to today: salary, rent, food, groceries, Grab, bills, shopping, savings, and meals split with friends. They sync to your account. Delete all data removes them.'**
+  /// **'Salary, rent, food, groceries, Grab, bills, shopping, savings, and meals split with friends. Only payments not here yet are added, and they sync to your account. Delete all data removes them.'**
   String get devFillSheetBody;
 
   /// No description provided for @devFillConfirm.
@@ -5155,7 +5155,7 @@ abstract class AppLocalizations {
   /// No description provided for @devFillExists.
   ///
   /// In en, this message translates to:
-  /// **'The 2026 sample data is already here. Delete all data first to add it again.'**
+  /// **'This range already has its sample data.'**
   String get devFillExists;
 
   /// No description provided for @devWaitingTitle.
@@ -5175,6 +5175,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No new payments to check} =1{1 payment to check} other{{count} payments to check}}'**
   String devWaitingDone(int count);
+
+  /// No description provided for @devFillYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole 2026'**
+  String get devFillYear;
+
+  /// No description provided for @devFillThreeMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 3 months'**
+  String get devFillThreeMonths;
+
+  /// No description provided for @devFillMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get devFillMonth;
+
+  /// No description provided for @devFillRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – Now'**
+  String devFillRange(String start);
 }
 
 class _AppLocalizationsDelegate

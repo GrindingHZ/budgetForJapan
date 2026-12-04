@@ -11,6 +11,7 @@ import 'package:bolui/features/settings/domain/dev_tools/sample_year.dart';
 import 'package:bolui/features/settings/domain/dev_tools/waiting_pool.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bolui/core/utils/periods.dart';
 
 import '../../../support/fake_auth.dart';
 import '../../../support/fake_sync_server.dart';
@@ -146,6 +147,60 @@ void main() {
       await expectLater(fill(), throwsA(isA<SampleYearExists>()));
       expect(await countRows(phone.db, 'payments'), result.added);
       expect(await phone.outboxCount(), result.added);
+    });
+
+    test('a shorter range adds only its own months', () async {
+      final fill = build(online: false);
+      final month = await fill(range: SampleRange.month);
+      final three = sampleRangeStart(
+        SampleRange.threeMonths,
+        phone.clock.now(),
+      ).millisecondsSinceEpoch;
+      final all = SampleYear().generate(
+        nowMs: phone.clock.nowMs(),
+        ids: phone.ids,
+      );
+      final start = sampleRangeStart(
+        SampleRange.month,
+        phone.clock.now(),
+      ).millisecondsSinceEpoch;
+      expect(month.added, all.where((p) => p.paidAt >= start).length);
+      expect(month.added, lessThan(all.where((p) => p.paidAt >= three).length));
+      final rows = await phone.db.select(phone.db.payments).get();
+      expect(rows.every((r) => r.paidAt >= start), isTrue);
+    });
+
+    test('ranges overlap without duplicates: the year after a month adds the '
+        'rest, and the same range again adds nothing', () async {
+      final fill = build(online: false);
+      final month = await fill(range: SampleRange.month);
+      await expectLater(
+        fill(range: SampleRange.month),
+        throwsA(isA<SampleYearExists>()),
+      );
+      final year = await fill(range: SampleRange.year);
+      final all = SampleYear()
+          .generate(nowMs: phone.clock.nowMs(), ids: phone.ids)
+          .length;
+      expect(month.added + year.added, all);
+      expect(await countRows(phone.db, 'payments'), all);
+      await expectLater(
+        fill(range: SampleRange.threeMonths),
+        throwsA(isA<SampleYearExists>()),
+      );
+    });
+
+    test('the ranges start on 1 January, and the same day 3 months or 1 '
+        'month back', () {
+      final now = Myt.instant(2026, 12, 4, 15);
+      String day(SampleRange r) {
+        final w = Myt.wall(sampleRangeStart(r, now));
+        return '${w.year}-${w.month}-${w.day} ${w.hour}:${w.minute}';
+      }
+
+      expect(day(SampleRange.year), '2026-1-1 0:0');
+      expect(day(SampleRange.threeMonths), '2026-9-4 0:0');
+      expect(day(SampleRange.month), '2026-11-4 0:0');
     });
   });
 

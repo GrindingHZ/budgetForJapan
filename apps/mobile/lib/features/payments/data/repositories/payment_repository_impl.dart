@@ -185,6 +185,14 @@ class PaymentRepositoryImpl implements PaymentRepository {
       null;
 
   @override
+  Future<Set<String>> dedupKeysWithPrefix(String prefix) async {
+    final q = _db.selectOnly(_db.payments)
+      ..addColumns([_db.payments.dedupKey])
+      ..where(_db.payments.dedupKey.like('$prefix%'));
+    return {for (final row in await q.get()) ?row.read(_db.payments.dedupKey)};
+  }
+
+  @override
   Future<Undoable?> update(Payment edited, {bool applyToPast = false}) =>
       _db.transaction(() async {
         final existing = await byId(edited.id);

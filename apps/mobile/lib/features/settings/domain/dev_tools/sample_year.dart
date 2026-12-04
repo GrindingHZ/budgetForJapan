@@ -105,9 +105,16 @@ class SampleYear {
     'DEC',
   ];
 
-  /// The payments from 1 January 2026 (MYT) up to [nowMs], oldest first.
-  List<Payment> generate({required int nowMs, required IdGenerator ids}) {
-    final start = Myt.instant(year, 1, 1).millisecondsSinceEpoch;
+  /// The payments from 1 January 2026 (MYT), or [fromMs] if later, up to
+  /// [nowMs], oldest first. A payment's key comes from its place in its whole
+  /// month, so any range gives the same key for the same payment.
+  List<Payment> generate({
+    required int nowMs,
+    required IdGenerator ids,
+    int? fromMs,
+  }) {
+    final yearStart = Myt.instant(year, 1, 1).millisecondsSinceEpoch;
+    final start = fromMs == null || fromMs < yearStart ? yearStart : fromMs;
     final out = <(int, String, _Draft)>[];
     for (var month = 1; month <= 12; month++) {
       if (Myt.instant(year, month, 1).millisecondsSinceEpoch > nowMs) break;
