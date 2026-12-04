@@ -59,8 +59,8 @@
   "homeInsightAction": "Read summary",
 
   "checkPaymentsTitle": "Check payments",
-  "checkCounter": "{index} of {total}",
-  "@checkCounter": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+  "checkLeft": "{count} left",
+  "@checkLeft": {"placeholders": {"count": {"type": "int"}}},
   "spent": "Spent",
   "received": "Received",
   "notAPayment": "Not a payment",
@@ -78,7 +78,6 @@
   "allCaughtUp": "You're all caught up",
   "allCaughtUpBody": "New payments show up here as soon as BoLui reads them.",
   "checkSwipeHint": "Swipe right to save, left if it is not a payment",
-  "backHome": "Back to Home",
   "youUsuallyPick": "You usually pick",
   "mostPeoplePick": "Most people pick this",
   "youPicked": "You picked",

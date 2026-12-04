@@ -58,8 +58,7 @@ void main() {
   ) async {
     await threeCards();
     await open(tester);
-    expect(find.text('Check payments'), findsOneWidget);
-    expect(find.text('1 of 3'), findsOneWidget);
+    expect(find.text('3 left'), findsOneWidget);
     expect(find.text('From MAE'), findsWidgets);
     expect(find.text('RM 15.00'), findsWidgets);
     expect(find.text('RESTORAN CONTOH'), findsWidgets);
@@ -76,7 +75,7 @@ void main() {
     await tester.tap(find.byKey(const Key('save-payment')));
     await tester.pump();
     expect(find.text('Payment saved: RESTORAN CONTOH'), findsOneWidget);
-    expect(find.text('2 of 3'), findsOneWidget);
+    expect(find.text('2 left'), findsOneWidget);
     expect(await savedShops(), isEmpty);
     await tester.pump(const Duration(seconds: 5));
     expect(await savedShops(), isEmpty);
@@ -96,7 +95,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
     await tester.pumpAndSettle();
-    expect(find.text('1 of 3'), findsOneWidget);
+    expect(find.text('3 left'), findsOneWidget);
     await endHold(tester);
     expect(await savedShops(), isEmpty);
     expect(await countRows(app.db, 'pending_payments'), 3);

@@ -182,8 +182,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkPaymentsTitle => 'Check payments';
 
   @override
-  String checkCounter(int index, int total) {
-    return '$index of $total';
+  String checkLeft(int count) {
+    return '$count left';
   }
 
   @override
@@ -235,9 +235,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkSwipeHint =>
       'Swipe right to save, left if it is not a payment';
-
-  @override
-  String get backHome => 'Back to Home';
 
   @override
   String get youUsuallyPick => 'You usually pick';
