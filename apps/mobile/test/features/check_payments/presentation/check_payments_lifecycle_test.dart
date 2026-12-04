@@ -90,7 +90,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(screens, findsOneWidget);
-    expect(find.text('1 of 2'), findsOneWidget);
+    expect(find.text('2 left'), findsOneWidget);
     expect(find.byKey(const ValueKey('dismiss-c1')), findsOneWidget);
     expect(find.byKey(const ValueKey('behind-c2')), findsOneWidget);
   });

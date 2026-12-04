@@ -67,7 +67,7 @@ void main() {
       await seedCard(app.db, 'c1');
       await app.pumpRouter(tester);
       await tester.pumpAndSettle();
-      expect(find.text('Check payments'), findsOneWidget);
+      expect(find.text('1 left'), findsOneWidget);
       expect(find.byKey(const Key('save-payment')), findsOneWidget);
     },
   );

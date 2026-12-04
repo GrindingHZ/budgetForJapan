@@ -394,11 +394,11 @@ abstract class AppLocalizations {
   /// **'Check payments'**
   String get checkPaymentsTitle;
 
-  /// No description provided for @checkCounter.
+  /// No description provided for @checkLeft.
   ///
   /// In en, this message translates to:
-  /// **'{index} of {total}'**
-  String checkCounter(int index, int total);
+  /// **'{count} left'**
+  String checkLeft(int count);
 
   /// No description provided for @spent.
   ///
@@ -483,12 +483,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swipe right to save, left if it is not a payment'**
   String get checkSwipeHint;
-
-  /// No description provided for @backHome.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to Home'**
-  String get backHome;
 
   /// No description provided for @youUsuallyPick.
   ///
