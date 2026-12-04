@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, Patch, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiAcceptedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, RequiresProfile } from '../../common/auth/auth.decorators';
 import { ApiAuthed, ApiErrors } from '../../common/dto/api-docs.decorators';
 import {
   AccountDeletionDto,
+  AccountResetDto,
   FriendCodeDto,
   MeDto,
   SetAvatarDto,
@@ -18,6 +19,7 @@ import {
   UpdateNotificationSettingsDto,
 } from './dto/notification-settings.dto';
 import { User } from './entities/user.entity';
+import { AccountResetService } from './account-reset.service';
 import { NotificationSettingsService } from './notification-settings.service';
 import { UsersService } from './users.service';
 
@@ -28,6 +30,7 @@ export class UsersController {
   constructor(
     private readonly users: UsersService,
     private readonly settings: NotificationSettingsService,
+    private readonly resets: AccountResetService,
   ) {}
 
   @Get('me')
@@ -83,6 +86,19 @@ export class UsersController {
   @ApiAcceptedResponse({ type: AccountDeletionDto })
   deleteMe(@CurrentUser() user: User): Promise<AccountDeletionDto> {
     return this.users.requestDeletion(user);
+  }
+
+  @Post('me/reset')
+  @HttpCode(200)
+  @ApiOperation({
+    operationId: 'resetMyData',
+    summary:
+      'Developer options: delete all my data (payments, posts, photos, friends, groups, insights, ' +
+      'inbox, categories, plan) but keep the account (username, display name, consent)',
+  })
+  @ApiOkResponse({ type: AccountResetDto })
+  resetMyData(@CurrentUser() user: User): Promise<AccountResetDto> {
+    return this.resets.reset(user);
   }
 
   @Get('users/username-available')
