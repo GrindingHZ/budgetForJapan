@@ -11,6 +11,7 @@ import '../../../../core/di/social.dart';
 import '../../../../core/error/failure.dart';
 import '../../domain/usecases/share_payment.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/media/photo_cropper.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/money.dart';
@@ -374,9 +375,9 @@ class _PhotoPicker extends ConsumerWidget {
     final ctrl = ref.read(provider.notifier);
     final photo = draft.photo;
     if (draft.photoBusy) {
-      return const AspectRatio(
-        aspectRatio: 4 / 3,
-        child: Skeleton(radius: AppRadius.card),
+      return AspectRatio(
+        aspectRatio: CropShape.portrait.aspect,
+        child: const Skeleton(radius: AppRadius.card),
       );
     }
     if (photo != null) {
@@ -385,7 +386,9 @@ class _PhotoPicker extends ConsumerWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.card),
             child: AspectRatio(
-              aspectRatio: 4 / 3,
+              aspectRatio: photo.height == 0
+                  ? CropShape.portrait.aspect
+                  : photo.width / photo.height,
               child: Image.memory(
                 Uint8List.fromList(photo.bytes),
                 key: const Key('share-photo'),
@@ -417,6 +420,11 @@ class _PhotoPicker extends ConsumerWidget {
         ],
       );
     }
+    final cropper = ref.read(photoCropProvider);
+    void pick({required bool camera}) => ctrl.pickPhoto(
+      camera: camera,
+      crop: (bytes) => cropper(context, bytes, CropShape.post),
+    );
     final err = draft.photoError;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -426,13 +434,13 @@ class _PhotoPicker extends ConsumerWidget {
             key: const Key('share-camera'),
             label: l.shareCamera,
             icon: PhosphorIconsRegular.camera,
-            onPressed: () => ctrl.pickPhoto(camera: true),
+            onPressed: () => pick(camera: true),
           ),
           secondary: SecondaryButton(
             key: const Key('share-gallery'),
             label: l.shareGallery,
             icon: PhosphorIconsRegular.image,
-            onPressed: () => ctrl.pickPhoto(camera: false),
+            onPressed: () => pick(camera: false),
           ),
         ),
         if (err != null)

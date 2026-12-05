@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
@@ -20,9 +23,12 @@ import '../../features/posts/data/datasources/remote/photo_upload_remote.dart';
 import '../../features/posts/data/datasources/remote/posts_remote.dart';
 import '../../features/posts/data/repositories/posts_repository_impl.dart';
 import '../../features/posts/data/services/photo_processor_impl.dart';
+import '../../features/posts/domain/entities/post.dart';
 import '../../features/posts/domain/repositories/posts_repository.dart';
+import '../../features/posts/domain/rules/share_rules.dart';
 import '../../features/posts/domain/usecases/share_payment.dart';
 import '../../features/sync/domain/usecases/sync_engine.dart';
+import '../media/photo_cropper.dart';
 import '../network/api_client.dart';
 import 'providers.dart';
 import 'repositories.dart';
@@ -121,12 +127,35 @@ typedef PhotoPick = Future<String?> Function({required bool camera});
 
 final photoPickProvider = Provider<PhotoPick>(
   (ref) => ({required bool camera}) async {
+    // Room for the cropper to zoom before the 1080 px output goes soft.
     final f = await ImagePicker().pickImage(
       source: camera ? ImageSource.camera : ImageSource.gallery,
-      maxWidth: 1600,
-      maxHeight: 1600,
+      maxWidth: 2400,
+      maxHeight: 2400,
     );
     return f?.path;
+  },
+);
+
+/// Lets the user crop [bytes] (a loaded photo) to one of [shapes]. Returns
+/// the crop as PNG at the shape's size, or null when cancelled.
+typedef PhotoCrop =
+    Future<PreparedPhoto?> Function(
+      BuildContext context,
+      Uint8List bytes,
+      List<CropShape> shapes,
+    );
+
+final photoCropProvider = Provider<PhotoCrop>(
+  (ref) => (context, bytes, shapes) async {
+    final out = await showPhotoCropper(context, bytes: bytes, shapes: shapes);
+    if (out == null) return null;
+    return PreparedPhoto(
+      bytes: out.png,
+      contentType: ShareRules.png,
+      width: out.width,
+      height: out.height,
+    );
   },
 );
 

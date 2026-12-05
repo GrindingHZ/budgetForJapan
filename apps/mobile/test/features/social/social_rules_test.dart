@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bolui/core/media/photo_cropper.dart';
 import 'package:bolui/features/friends/domain/rules/friend_code_rules.dart';
 import 'package:bolui/features/groups/domain/rules/group_rules.dart';
 import 'package:bolui/features/posts/domain/entities/post.dart';
@@ -104,11 +105,10 @@ void main() {
       );
     });
 
-    test('BR-PST-03 the long side shrinks to 1600 px, aspect kept', () {
-      expect(ShareRules.targetSize(4000, 3000), (1600, 1200));
-      expect(ShareRules.targetSize(3000, 4000), (1200, 1600));
-      expect(ShareRules.targetSize(4000, 99), (1600, 39));
-      expect(ShareRules.targetSize(1200, 800), (1200, 800));
+    test('BR-PST-03 no side over 1600 px; every crop fits', () {
+      for (final s in CropShape.values) {
+        expect(ShareRules.fitsEdge(s.width, s.height), isTrue);
+      }
       expect(ShareRules.fitsEdge(1600, 1600), isTrue);
       expect(ShareRules.fitsEdge(1601, 10), isFalse);
     });

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/providers.dart';
@@ -105,8 +107,11 @@ class ShareController extends Notifier<ShareDraft> {
 
   void setCaption(String v) => state = state.copyWith(caption: v);
 
-  /// Camera or gallery, then shrink (BR-PST-03).
-  Future<void> pickPhoto({required bool camera}) async {
+  /// Camera or gallery, then [crop] to a post shape and shrink (BR-PST-03).
+  Future<void> pickPhoto({
+    required bool camera,
+    required Future<PreparedPhoto?> Function(Uint8List bytes) crop,
+  }) async {
     state = state.copyWith(photoBusy: true, photoError: null);
     try {
       final path = await ref.read(photoPickProvider)(camera: camera);
@@ -115,7 +120,14 @@ class ShareController extends Notifier<ShareDraft> {
         state = state.copyWith(photoBusy: false);
         return;
       }
-      final photo = await ref.read(photoProcessorProvider).prepare(path);
+      final processor = ref.read(photoProcessorProvider);
+      final cropped = await crop(await processor.load(path));
+      if (!ref.mounted) return;
+      if (cropped == null) {
+        state = state.copyWith(photoBusy: false);
+        return;
+      }
+      final photo = await processor.encode(cropped);
       if (!ref.mounted) return;
       state = state.copyWith(
         photo: photo,

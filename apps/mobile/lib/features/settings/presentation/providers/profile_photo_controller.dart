@@ -1,25 +1,33 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/session.dart';
 import '../../../../core/di/social.dart';
+import '../../../posts/domain/entities/post.dart';
 
-/// Me → profile photo: pick, square and shrink, upload, save; or remove.
-/// The state is true while a photo is being prepared, uploaded or removed,
-/// so the header shows progress and ignores more taps.
+/// Me → profile photo: pick, crop to a square, shrink, upload, save; or
+/// remove. The state is true while a photo is being prepared, uploaded or
+/// removed, so the header shows progress and ignores more taps.
 class ProfilePhotoController extends Notifier<bool> {
   @override
   bool build() => false;
 
-  /// Camera or gallery. Returns true when a new photo was saved, false when
-  /// the pick was cancelled or another change is running. Errors are
-  /// rethrown for the screen to show.
-  Future<bool> change({required bool camera}) async {
+  /// Camera or gallery, then [crop]. Returns true when a new photo was
+  /// saved, false when the pick or the crop was cancelled or another change
+  /// is running. Errors are rethrown for the screen to show.
+  Future<bool> change({
+    required bool camera,
+    required Future<PreparedPhoto?> Function(Uint8List bytes) crop,
+  }) async {
     if (state) return false;
     final path = await ref.read(photoPickProvider)(camera: camera);
     if (path == null || !ref.mounted) return false;
+    final processor = ref.read(photoProcessorProvider);
+    final cropped = await crop(await processor.load(path));
+    if (cropped == null || !ref.mounted || state) return false;
     return _busy(() async {
-      final photo = await ref.read(photoProcessorProvider).prepareAvatar(path);
-      await ref.read(saveProfilePhotoProvider)(photo);
+      await ref.read(saveProfilePhotoProvider)(await processor.encode(cropped));
     });
   }
 

@@ -1,15 +1,20 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/session.dart';
+import '../../../../core/di/social.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/media/photo_cropper.dart';
+import '../../../../core/media/photo_viewer.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/social_errors.dart';
 import '../../../../core/widgets/ui/ui.dart';
+import '../../../posts/domain/entities/post.dart';
 import '../../../posts/domain/rules/share_rules.dart';
 import '../../../posts/domain/usecases/share_payment.dart';
 import '../providers/me_providers.dart';
@@ -385,12 +390,23 @@ class _EditableAvatar extends ConsumerWidget {
     final hasPhoto = photoUrl != null;
     final choice = await showProfilePhotoSheet(context, hasPhoto: hasPhoto);
     if (choice == null || !context.mounted) return;
+    if (choice == ProfilePhotoChoice.view) {
+      await showPhotoViewer(context, image: NetworkImage(photoUrl!));
+      return;
+    }
     final ctrl = ref.read(profilePhotoControllerProvider.notifier);
+    final cropper = ref.read(photoCropProvider);
+    Future<PreparedPhoto?> crop(Uint8List bytes) =>
+        cropper(context, bytes, const [CropShape.avatar]);
     try {
       final done = switch (choice) {
-        ProfilePhotoChoice.choose => await ctrl.change(camera: false),
-        ProfilePhotoChoice.take => await ctrl.change(camera: true),
+        ProfilePhotoChoice.choose => await ctrl.change(
+          camera: false,
+          crop: crop,
+        ),
+        ProfilePhotoChoice.take => await ctrl.change(camera: true, crop: crop),
         ProfilePhotoChoice.remove => await ctrl.remove(),
+        ProfilePhotoChoice.view => false,
       };
       if (!done || !context.mounted) return;
       showToast(
@@ -406,9 +422,10 @@ class _EditableAvatar extends ConsumerWidget {
   }
 }
 
-enum ProfilePhotoChoice { choose, take, remove }
+enum ProfilePhotoChoice { view, choose, take, remove }
 
-/// Profile photo: Choose photo, Take photo, and Remove photo when one is set.
+/// Profile photo: View photo (when one is set), Choose photo, Take photo,
+/// and Remove photo (when one is set).
 Future<ProfilePhotoChoice?> showProfilePhotoSheet(
   BuildContext context, {
   required bool hasPhoto,
@@ -433,6 +450,13 @@ Future<ProfilePhotoChoice?> showProfilePhotoSheet(
             style: AppText.body.copyWith(color: sheet.colors.fgMuted),
           ),
         ),
+        if (hasPhoto)
+          ListCell(
+            key: const Key('profile-photo-view'),
+            media: const IconCircle(PhosphorIconsRegular.userFocus),
+            title: l.profilePhotoView,
+            onTap: () => Navigator.pop(sheet, ProfilePhotoChoice.view),
+          ),
         ListCell(
           key: const Key('profile-photo-choose'),
           media: const IconCircle(PhosphorIconsRegular.image),

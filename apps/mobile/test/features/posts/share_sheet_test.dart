@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bolui/core/di/social.dart';
 import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/core/media/photo_cropper.dart';
 import 'package:bolui/core/widgets/ui/ui.dart';
 import 'package:bolui/features/posts/domain/entities/post.dart';
 import 'package:bolui/features/posts/domain/repositories/posts_repository.dart';
@@ -89,27 +92,21 @@ class FakeProcessor implements PhotoProcessor {
   final paths = <String>[];
 
   @override
-  Future<PreparedPhoto> prepare(String path) async {
+  Future<Uint8List> load(String path) async {
     paths.add(path);
+    return Uint8List.fromList(_png);
+  }
+
+  @override
+  Future<PreparedPhoto> encode(PreparedPhoto crop) async {
     if (size > 5 * 1024 * 1024) {
       throw const ValidationFailure('photoTooLarge');
     }
     return PreparedPhoto(
       bytes: _png,
       contentType: 'image/jpeg',
-      width: 1600,
-      height: 1200,
-    );
-  }
-
-  @override
-  Future<PreparedPhoto> prepareAvatar(String path) async {
-    paths.add(path);
-    return PreparedPhoto(
-      bytes: _png,
-      contentType: 'image/jpeg',
-      width: 512,
-      height: 512,
+      width: crop.width,
+      height: crop.height,
     );
   }
 }
@@ -118,10 +115,12 @@ void main() {
   late SocialFakes s;
   late FakeProcessor processor;
   final picks = <bool>[];
+  final crops = <List<CropShape>>[];
   setUp(() {
     s = SocialFakes();
     processor = FakeProcessor(1000);
     picks.clear();
+    crops.clear();
   });
 
   List<Object> overrides() => [
@@ -130,6 +129,15 @@ void main() {
     photoPickProvider.overrideWithValue(({required bool camera}) async {
       picks.add(camera);
       return '/tmp/picked.jpg';
+    }),
+    photoCropProvider.overrideWithValue((context, bytes, shapes) async {
+      crops.add(shapes);
+      return const PreparedPhoto(
+        bytes: _png,
+        contentType: 'image/png',
+        width: 1080,
+        height: 1350,
+      );
     }),
   ];
 
@@ -249,6 +257,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(picks, [false]);
     expect(processor.paths, ['/tmp/picked.jpg']);
+    expect(crops, [CropShape.post]);
     expect(find.byKey(const Key('share-photo')), findsOneWidget);
     await tester.tap(find.byKey(const Key('share-post')));
     await tester.pumpAndSettle();

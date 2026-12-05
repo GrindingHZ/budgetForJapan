@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:bolui/core/di/session.dart';
 import 'package:bolui/core/di/social.dart';
 import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/core/media/photo_cropper.dart';
 import 'package:bolui/core/widgets/page_parts.dart';
 import 'package:bolui/features/auth/presentation/providers/session_controller.dart';
 import 'package:bolui/features/posts/domain/entities/post.dart';
@@ -17,26 +19,28 @@ import '../../support/fake_auth.dart';
 import '../../support/fake_social.dart';
 import '../../support/harness.dart';
 
-/// Squares and shrinks nothing: records the path and can be held or fail.
+/// Loads and encodes nothing: records the path and can be held or fail.
 class _Processor implements PhotoProcessor {
   final avatars = <String>[];
   Completer<void>? gate;
   Failure? fail;
 
   @override
-  Future<PreparedPhoto> prepare(String path) => throw UnimplementedError();
+  Future<Uint8List> load(String path) async {
+    avatars.add(path);
+    return Uint8List.fromList([9]);
+  }
 
   @override
-  Future<PreparedPhoto> prepareAvatar(String path) async {
-    avatars.add(path);
+  Future<PreparedPhoto> encode(PreparedPhoto crop) async {
     await gate?.future;
     final f = fail;
     if (f != null) throw f;
-    return const PreparedPhoto(
-      bytes: [1, 2, 3],
+    return PreparedPhoto(
+      bytes: crop.bytes,
       contentType: 'image/jpeg',
-      width: 512,
-      height: 512,
+      width: crop.width,
+      height: crop.height,
     );
   }
 }
@@ -46,7 +50,9 @@ void main() {
   late SocialFakes social;
   late _Processor processor;
   final picks = <bool>[];
+  final crops = <List<CropShape>>[];
   String? picked;
+  var cancelCrop = false;
 
   setUp(() {
     account = FakeAccountRepository(
@@ -55,7 +61,9 @@ void main() {
     social = SocialFakes();
     processor = _Processor();
     picks.clear();
+    crops.clear();
     picked = '/tmp/picked.jpg';
+    cancelCrop = false;
   });
 
   List<Override> overrides() => [
@@ -67,6 +75,16 @@ void main() {
     photoPickProvider.overrideWithValue(({required bool camera}) async {
       picks.add(camera);
       return picked;
+    }),
+    photoCropProvider.overrideWithValue((context, bytes, shapes) async {
+      crops.add(shapes);
+      if (cancelCrop) return null;
+      return const PreparedPhoto(
+        bytes: [1, 2, 3],
+        contentType: 'image/png',
+        width: 512,
+        height: 512,
+      );
     }),
   ];
 
@@ -126,13 +144,25 @@ void main() {
 
     expect(picks, [false]);
     expect(processor.avatars, ['/tmp/picked.jpg']);
+    expect(crops, [
+      [CropShape.avatar],
+    ]);
     expect(account.avatarCalls, ['ticket', 'set:avatars/user-1/a1.jpg']);
     expect(social.uploader.uploads, ['avatars/user-1/a1.jpg']);
     expect(headerPhoto(tester), 'https://storage.test/avatars/user-1/a1.jpg');
     expect(find.text('Profile photo updated'), findsOneWidget);
 
-    // With a photo, the sheet offers Remove; it goes back to initials.
+    // With a photo, the sheet offers View, which opens it full screen.
     await tester.pump(const Duration(seconds: 5));
+    await openSheet(tester);
+    await tester.tap(find.byKey(const Key('profile-photo-view')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('photo-viewer')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('photo-viewer-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('photo-viewer')), findsNothing);
+
+    // And Remove; it goes back to initials.
     await openSheet(tester);
     await tester.tap(find.byKey(const Key('profile-photo-remove')));
     await tester.pumpAndSettle();
@@ -153,6 +183,18 @@ void main() {
     expect(picks, [true]);
     expect(processor.avatars, isEmpty);
     expect(account.avatarCalls, isEmpty);
+  });
+
+  appTest('a cancelled crop changes nothing', (tester, app) async {
+    cancelCrop = true;
+    await pumpMe(tester, app);
+    await openSheet(tester);
+    await tester.tap(find.byKey(const Key('profile-photo-choose')));
+    await tester.pumpAndSettle();
+    expect(crops, hasLength(1));
+    expect(account.avatarCalls, isEmpty);
+    expect(find.byKey(const Key('me-avatar-busy')), findsNothing);
+    expect(find.text('Profile photo updated'), findsNothing);
   });
 
   appTest('progress shows on the avatar while the photo uploads', (

@@ -1,6 +1,4 @@
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bolui/core/error/failure.dart';
@@ -10,9 +8,7 @@ import 'package:bolui/features/auth/data/datasources/remote/account_remote.dart'
 import 'package:bolui/features/auth/data/models/me_dto.dart';
 import 'package:bolui/features/auth/data/repositories/account_repository_impl.dart';
 import 'package:bolui/features/auth/domain/usecases/change_profile_photo.dart';
-import 'package:bolui/features/posts/data/services/photo_processor_impl.dart';
 import 'package:bolui/features/posts/domain/entities/post.dart';
-import 'package:bolui/features/posts/domain/rules/share_rules.dart';
 import 'package:bolui/features/posts/domain/usecases/share_payment.dart';
 
 import '../../support/api_spy.dart';
@@ -41,23 +37,6 @@ const _photo = PreparedPhoto(
   width: 512,
   height: 512,
 );
-
-/// A [w] x [h] PNG: left half red, right half blue.
-Future<Uint8List> _png(int w, int h) async {
-  final recorder = ui.PictureRecorder();
-  ui.Canvas(recorder)
-    ..drawRect(
-      ui.Rect.fromLTWH(0, 0, w / 2, h.toDouble()),
-      ui.Paint()..color = const ui.Color(0xFFFF0000),
-    )
-    ..drawRect(
-      ui.Rect.fromLTWH(w / 2, 0, w / 2, h.toDouble()),
-      ui.Paint()..color = const ui.Color(0xFF0000FF),
-    );
-  final image = await recorder.endRecording().toImage(w, h);
-  final data = await image.toByteData(format: ui.ImageByteFormat.png);
-  return data!.buffer.asUint8List();
-}
 
 void main() {
   group('the profile photo routes', () {
@@ -176,51 +155,6 @@ void main() {
     );
   });
 
-  group('square avatar rules', () {
-    test('the centre square of a photo, never scaled up, at most 512', () {
-      expect(ShareRules.centreSquare(1600, 1200), (
-        left: 200,
-        top: 0,
-        side: 1200,
-      ));
-      expect(ShareRules.centreSquare(900, 1600), (
-        left: 0,
-        top: 350,
-        side: 900,
-      ));
-      expect(ShareRules.centreSquare(300, 300), (left: 0, top: 0, side: 300));
-      expect(ShareRules.avatarSide(1200), ShareRules.avatarEdge);
-      expect(ShareRules.avatarSide(300), 300);
-      expect(ShareRules.avatarSide(0), 1);
-      expect(ShareRules.avatarEdge, lessThanOrEqualTo(ShareRules.photoMaxEdge));
-    });
-
-    testWidgets('cropSquare keeps the centre and shrinks to 512', (
-      tester,
-    ) async {
-      await tester.runAsync(() async {
-        final wide = await CompressPhotoProcessor.cropSquare(
-          await _png(1600, 800),
-        );
-        expect(wide.side, 512);
-        final small = await CompressPhotoProcessor.cropSquare(
-          await _png(300, 200),
-        );
-        expect(small.side, 200);
-        final codec = await ui.instantiateImageCodec(wide.png);
-        final image = (await codec.getNextFrame()).image;
-        expect((image.width, image.height), (512, 512));
-        // The centre of a half red, half blue photo: red on the left edge,
-        // blue on the right.
-        final px = (await image.toByteData())!;
-        int red(int x) => px.getUint8((256 * 512 + x) * 4);
-        int blue(int x) => px.getUint8((256 * 512 + x) * 4 + 2);
-        expect(red(5), greaterThan(200));
-        expect(blue(506), greaterThan(200));
-      });
-    });
-  });
-
   group('UserAvatar', () {
     appTest('initials without a photo; initials stay when it fails', (
       tester,
@@ -246,6 +180,45 @@ void main() {
       expect(find.text('AH'), findsOneWidget);
       expect(find.byType(Image), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    appTest('holding a photo shows it big; letting go hides it', (
+      tester,
+      app,
+    ) async {
+      await app.pump(
+        tester,
+        const Scaffold(
+          body: Center(
+            child: UserAvatar(
+              name: 'Aiman Hakim',
+              photoUrl: 'https://storage.test/avatars/a.jpg',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(UserAvatar)),
+      );
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('avatar-peek')), findsOneWidget);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('avatar-peek')), findsNothing);
+    });
+
+    appTest('initials have nothing to show big', (tester, app) async {
+      await app.pump(
+        tester,
+        const Scaffold(
+          body: Center(child: UserAvatar(name: 'Mei Ling')),
+        ),
+      );
+      await tester.longPress(find.byType(UserAvatar));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('avatar-peek')), findsNothing);
     });
   });
 }

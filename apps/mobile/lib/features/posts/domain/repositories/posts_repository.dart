@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../entities/post.dart';
 
 /// The posts, feed, reactions and photo routes (spec 13.4). Every call throws
@@ -48,16 +50,16 @@ abstract interface class PhotoUploader {
   Future<void> upload(PhotoUploadTicket ticket, PreparedPhoto photo);
 }
 
-/// Shrinks a picked photo (BR-PST-03): at most 1600 px on the long side,
-/// JPEG, at most 5 MB.
+/// Readies a picked photo (BR-PST-03): upright for the cropper, then the
+/// crop as JPEG of at most 5 MB.
 abstract interface class PhotoProcessor {
-  /// [path] is the picked file. Throws a ValidationFailure when it cannot be
-  /// made small enough or is not an image.
-  Future<PreparedPhoto> prepare(String path);
+  /// The file at [path] with its EXIF rotation applied, encoded. Throws a
+  /// ValidationFailure when it is not an image.
+  Future<Uint8List> load(String path);
 
-  /// A profile photo: the centre square of [path], at most
-  /// `ShareRules.avatarEdge` px, JPEG, at most 5 MB. Throws like [prepare].
-  Future<PreparedPhoto> prepareAvatar(String path);
+  /// [crop] (a PNG at its fixed size) as JPEG of the same size, at most
+  /// 5 MB. Throws a ValidationFailure (`photoTooLarge`) when it is not.
+  Future<PreparedPhoto> encode(PreparedPhoto crop);
 }
 
 /// The posts made from each payment on this phone, for BR-PST-05 ("Also
