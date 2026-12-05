@@ -896,6 +896,46 @@
         ],
         "type": "object"
       },
+      "GenerateInsightsResultDto": {
+        "properties": {
+          "ai": {
+            "description": "Summaries written by AI that passed validation.",
+            "type": "number"
+          },
+          "failed": {
+            "type": "number"
+          },
+          "month": {
+            "example": "2026-11",
+            "type": "string"
+          },
+          "skipped": {
+            "description": "Users that already had an insight (not regenerated).",
+            "type": "number"
+          },
+          "template": {
+            "description": "Template summaries (AI failed twice, BR-INS-04).",
+            "type": "number"
+          },
+          "users": {
+            "description": "Users with at least one counted payment in the month.",
+            "type": "number"
+          },
+          "written": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "month",
+          "users",
+          "skipped",
+          "written",
+          "ai",
+          "template",
+          "failed"
+        ],
+        "type": "object"
+      },
       "GroupDto": {
         "properties": {
           "code": {
@@ -5558,6 +5598,122 @@
           }
         ],
         "summary": "One month: stored summary and live recalculated facts (BR-INS-05/06)",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/v1/insights/{month}/generate": {
+      "post": {
+        "operationId": "generateMyInsight",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM (MYT).",
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "example": "2026-11",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateInsightsResultDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED (bad or future month)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "CONSENT_REQUIRED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "AI_UNAVAILABLE (the AI gave no valid summary; the stored insight is kept)"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          }
+        ],
+        "summary": "Write the caller's insight for a past or the current month again now, replacing the stored one (15 calls per hour). A month without counted payments writes nothing.",
         "tags": [
           "insights"
         ]
