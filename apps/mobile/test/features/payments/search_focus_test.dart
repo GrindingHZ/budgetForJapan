@@ -28,6 +28,38 @@ void main() {
     expect(searchFocused(tester), isTrue);
   });
 
+  appTest('Home search focuses Activity search when Activity was open before', (
+    tester,
+    app,
+  ) async {
+    await existingUser(app);
+    await seedPayment(app.db, 'p1');
+    await app.pumpRouter(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('nav-activity')));
+    await tester.pumpAndSettle();
+    expect(searchFocused(tester), isFalse);
+    await tester.tap(find.byKey(const Key('nav-home')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Search shop or note'));
+    await tester.pumpAndSettle();
+    expect(searchFocused(tester), isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+  });
+
+  appTest('a normal visit to Activity does not focus search', (
+    tester,
+    app,
+  ) async {
+    await existingUser(app);
+    await app.pumpRouter(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('nav-activity')));
+    await tester.pumpAndSettle();
+    expect(searchFocused(tester), isFalse);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
   appTest('a tap outside the search field drops focus', (tester, app) async {
     await existingUser(app);
     await seedPayment(app.db, 'p1');

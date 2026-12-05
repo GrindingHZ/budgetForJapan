@@ -441,17 +441,21 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
   final _focus = FocusNode();
 
   @override
-  void initState() {
-    super.initState();
-    // Opened from Home's search pill: start typing at once.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && ref.read(activitySearchFocusProvider)) _takeFocus();
-    });
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The tab shows (its ticker turns on): Home may have asked for focus.
+    if (TickerMode.valuesOf(context).enabled) _takeFocusSoon();
   }
 
-  void _takeFocus() {
-    ref.read(activitySearchFocusProvider.notifier).done();
-    _focus.requestFocus();
+  /// Opened from Home's search pill: start typing at once. Waits a frame,
+  /// since a hidden tab cannot take focus.
+  void _takeFocusSoon() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !ref.read(activitySearchFocusProvider)) return;
+      if (!TickerMode.valuesOf(context).enabled) return;
+      ref.read(activitySearchFocusProvider.notifier).done();
+      _focus.requestFocus();
+    });
   }
 
   @override
@@ -466,7 +470,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
     final c = context.colors;
     final setQuery = ref.read(activityControllerProvider.notifier).setQuery;
     ref.listen(activitySearchFocusProvider, (_, requested) {
-      if (requested) _takeFocus();
+      if (requested) _takeFocusSoon();
     });
     ref.listen(activityControllerProvider.select((s) => s.filter.query), (
       _,
