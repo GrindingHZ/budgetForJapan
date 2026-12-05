@@ -25,6 +25,7 @@ String dispositionLabel(AppLocalizations l, NotificationDisposition d) =>
       NotificationDisposition.skippedGroupSummary => l.dispSummary,
       NotificationDisposition.skippedEmpty => l.dispEmpty,
       NotificationDisposition.skippedError => l.dispError,
+      NotificationDisposition.skippedNotPayment => l.dispNotPayment,
       NotificationDisposition.infoOnly => l.dispInfo,
     };
 

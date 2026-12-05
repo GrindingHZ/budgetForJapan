@@ -15,21 +15,27 @@ data class QueuedNotification(
     val postTime: Long,
     val notificationKey: String?,
     val attempts: Int = 0,
+    /** The notification channel id (ADR 0025). */
+    val channelId: String? = null,
 )
 
 /** Persistent queue. A row stays on disk until the engine commits it or a final skip is decided. */
 class CaptureQueue internal constructor(context: Context, name: String = "capture_queue.db") :
-    SQLiteOpenHelper(context.applicationContext, name, null, 1) {
+    SQLiteOpenHelper(context.applicationContext, name, null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE queue(id INTEGER PRIMARY KEY AUTOINCREMENT, logId TEXT NOT NULL, " +
                 "packageName TEXT NOT NULL, title TEXT, text TEXT NOT NULL, postTime INTEGER NOT NULL, " +
-                "notificationKey TEXT, uniqueKey TEXT NOT NULL UNIQUE, attempts INTEGER NOT NULL DEFAULT 0)",
+                "notificationKey TEXT, uniqueKey TEXT NOT NULL UNIQUE, attempts INTEGER NOT NULL DEFAULT 0, " +
+                "channelId TEXT)",
         )
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    /** Version 2 (ADR 0025): the channel id. */
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) db.execSQL("ALTER TABLE queue ADD COLUMN channelId TEXT")
+    }
 
     /** Returns false when the same post is already in the queue. */
     fun add(item: QueuedNotification): Boolean {
@@ -42,6 +48,7 @@ class CaptureQueue internal constructor(context: Context, name: String = "captur
             put("notificationKey", item.notificationKey)
             put("uniqueKey", "${item.notificationKey ?: item.packageName}|${item.postTime}|${item.text.hashCode()}")
             put("attempts", item.attempts)
+            put("channelId", item.channelId)
         }
         return writableDatabase.insertWithOnConflict("queue", null, values, SQLiteDatabase.CONFLICT_IGNORE) != -1L
     }
@@ -64,6 +71,7 @@ class CaptureQueue internal constructor(context: Context, name: String = "captur
                         postTime = c.getLong(c.getColumnIndexOrThrow("postTime")),
                         notificationKey = c.getString(c.getColumnIndexOrThrow("notificationKey")),
                         attempts = c.getInt(c.getColumnIndexOrThrow("attempts")) + 1,
+                        channelId = c.getString(c.getColumnIndexOrThrow("channelId")),
                     )
                 }
             }
@@ -94,6 +102,7 @@ class CaptureQueue internal constructor(context: Context, name: String = "captur
                         postTime = c.getLong(c.getColumnIndexOrThrow("postTime")),
                         notificationKey = c.getString(c.getColumnIndexOrThrow("notificationKey")),
                         attempts = c.getInt(c.getColumnIndexOrThrow("attempts")),
+                        channelId = c.getString(c.getColumnIndexOrThrow("channelId")),
                     )
                 }
             }

@@ -260,6 +260,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiMightNotBePayment => 'Might not be a payment';
 
   @override
+  String get unchecked => 'Unchecked';
+
+  @override
   String get more => 'More…';
 
   @override
@@ -542,6 +545,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dispError => 'Error';
+
+  @override
+  String get dispNotPayment => 'Not a payment';
 
   @override
   String get dispInfo => 'Info';

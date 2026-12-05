@@ -44,10 +44,12 @@ List<LoggedNotification> filterLog(
   ],
 };
 
-/// True when the row can become a card by hand: skipped as no rule, duplicate
-/// or error (BR-CAP-08 keeps every amount; this covers a wrong duplicate).
+/// True when the row can become a card by hand: skipped as no rule, duplicate,
+/// error or not a payment (BR-CAP-08 keeps every amount; this covers a wrong
+/// duplicate or a wrong template, ADR 0025).
 bool canForce(LoggedNotification n) =>
     n.disposition == NotificationDisposition.skippedDuplicate ||
+    n.disposition == NotificationDisposition.skippedNotPayment ||
     n.disposition == NotificationDisposition.skippedNoRule ||
     n.disposition == NotificationDisposition.skippedError;
 

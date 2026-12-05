@@ -215,6 +215,7 @@ class BoLuiNativePlugin(private val executor: Executor = Executors.newSingleThre
         "text" to text,
         "postTime" to postTime,
         "notificationKey" to notificationKey,
+        "channelId" to channelId,
     )
 
     companion object {

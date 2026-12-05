@@ -102,6 +102,7 @@ class BoLuiNativePluginTest {
                 text = text,
                 postTime = 1000L,
                 notificationKey = "0|com.maybank2u.life|1|null|10001",
+                channelId = "transactions",
             ),
         )
     }
@@ -121,6 +122,7 @@ class BoLuiNativePluginTest {
         assertEquals("com.maybank2u.life", row["packageName"])
         assertEquals("L", row["logId"])
         assertEquals(text, row["text"])
+        assertEquals("transactions", row["channelId"])
         messenger.call(
             capture,
             "finish",

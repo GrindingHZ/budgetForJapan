@@ -146,7 +146,8 @@ class ExpenseNotificationListener : NotificationListenerService() {
                     title = textBundle.title,
                     text = parseText,
                     postTime = sbn.postTime,
-                    notificationKey = sbn.key
+                    notificationKey = sbn.key,
+                    channelId = sbn.notification.channelId
                 )
             )
             if (!added) {

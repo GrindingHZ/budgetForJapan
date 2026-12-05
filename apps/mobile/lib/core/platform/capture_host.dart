@@ -10,6 +10,7 @@ enum NotificationDisposition {
   skippedGroupSummary('SKIPPED_GROUP_SUMMARY'),
   skippedEmpty('SKIPPED_EMPTY'),
   skippedError('SKIPPED_ERROR'),
+  skippedNotPayment('SKIPPED_NOT_PAYMENT'),
   infoOnly('INFO_ONLY');
 
   const NotificationDisposition(this.dbName);
@@ -24,7 +25,7 @@ enum NotificationDisposition {
 }
 
 /// One row of the native capture queue. [title] is the notification title
-/// (Google Wallet puts the shop there).
+/// (Google Wallet puts the shop there); [channel] its channel id (ADR 0025).
 class QueuedNotification {
   const QueuedNotification({
     required this.id,
@@ -34,6 +35,7 @@ class QueuedNotification {
     required this.text,
     required this.postTime,
     required this.notificationKey,
+    this.channel,
   });
 
   factory QueuedNotification.fromMap(Map<Object?, Object?> m) =>
@@ -45,6 +47,7 @@ class QueuedNotification {
         text: m['text']! as String,
         postTime: (m['postTime']! as num).toInt(),
         notificationKey: m['notificationKey'] as String?,
+        channel: m['channelId'] as String?,
       );
 
   final int id;
@@ -54,6 +57,7 @@ class QueuedNotification {
   final String text;
   final int postTime;
   final String? notificationKey;
+  final String? channel;
 }
 
 /// The Dart side of the native capture queue.

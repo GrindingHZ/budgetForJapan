@@ -34,6 +34,7 @@ void main() {
             'Successful payment of RM 15.00 to RESTORAN CONTOH. REF: QR123456.',
         'postTime': 1761999940000,
         'notificationKey': 'k1',
+        'channelId': 'transactions',
       },
       {
         'id': 8,
@@ -61,6 +62,8 @@ void main() {
     expect(rows[0].notificationKey, 'k1');
     expect(rows[1].title, isNull);
     expect(rows[1].notificationKey, isNull);
+    expect(rows[0].channel, 'transactions');
+    expect(rows[1].channel, isNull);
   });
 
   test(

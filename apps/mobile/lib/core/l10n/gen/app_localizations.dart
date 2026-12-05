@@ -526,6 +526,12 @@ abstract class AppLocalizations {
   /// **'Might not be a payment'**
   String get aiMightNotBePayment;
 
+  /// No description provided for @unchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unchecked'**
+  String get unchecked;
+
   /// No description provided for @more.
   ///
   /// In en, this message translates to:
@@ -1041,6 +1047,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error'**
   String get dispError;
+
+  /// No description provided for @dispNotPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a payment'**
+  String get dispNotPayment;
 
   /// No description provided for @dispInfo.
   ///

@@ -1,10 +1,12 @@
 package my.bolui.app.listener
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -83,5 +85,36 @@ class CaptureQueueTest {
         repeat(5) { q.take(0) }
         assertEquals(listOf("a"), q.giveUp().map { it.logId })
         assertEquals(listOf(1, 1), q.take(0, limit = 20).map { it.attempts })
+    }
+
+    @Test fun theChannelIdComesBack() {
+        q.add(row(key = "a", logId = "a").copy(channelId = "promo"))
+        q.add(row(key = "b", postTime = 2, logId = "b"))
+        assertEquals(listOf("promo", null), q.take(0, limit = 20).map { it.channelId })
+    }
+
+    // ADR 0025: a version 1 file gains the column and keeps its rows.
+    @Test fun version1GainsTheChannelColumn() {
+        q.close()
+        context.deleteDatabase("test_queue.db")
+        val file = context.getDatabasePath("test_queue.db").apply { parentFile?.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            db.execSQL(
+                "CREATE TABLE queue(id INTEGER PRIMARY KEY AUTOINCREMENT, logId TEXT NOT NULL, " +
+                    "packageName TEXT NOT NULL, title TEXT, text TEXT NOT NULL, postTime INTEGER NOT NULL, " +
+                    "notificationKey TEXT, uniqueKey TEXT NOT NULL UNIQUE, attempts INTEGER NOT NULL DEFAULT 0)",
+            )
+            db.execSQL(
+                "INSERT INTO queue(logId, packageName, text, postTime, uniqueKey) " +
+                    "VALUES ('old', 'com.maybank2u.life', 't', 1, 'u')",
+            )
+            db.version = 1
+        }
+        q = CaptureQueue(context, "test_queue.db")
+        val old = q.take(0).single()
+        assertEquals("old", old.logId)
+        assertNull(old.channelId)
+        q.add(row(key = "n", postTime = 5, logId = "n").copy(channelId = "c"))
+        assertEquals("c", q.take(old.id).single().channelId)
     }
 }

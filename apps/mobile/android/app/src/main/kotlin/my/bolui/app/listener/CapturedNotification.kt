@@ -17,6 +17,7 @@ enum class NotificationDisposition {
     SKIPPED_GROUP_SUMMARY,
     SKIPPED_EMPTY,
     SKIPPED_ERROR,
+    SKIPPED_NOT_PAYMENT,
     INFO_ONLY
 }
 
