@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
+import '../../../../core/di/session.dart';
 import '../../../../core/di/slots.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
@@ -66,7 +67,12 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(trackingStatusProvider),
+        onRefresh: () async {
+          ref.invalidate(trackingStatusProvider);
+          if (ref.read(onlineFeaturesEnabledProvider)) {
+            await ref.read(syncSchedulerProvider).requestNow();
+          }
+        },
         child: ListView(
           padding: const EdgeInsets.only(
             top: AppSpace.s8,
