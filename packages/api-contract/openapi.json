@@ -91,6 +91,135 @@
         ],
         "type": "object"
       },
+      "CaptureTemplateDto": {
+        "properties": {
+          "amountIndex": {
+            "description": "Which {AMT} is the payment: those of the text first, then of the title.",
+            "example": 0,
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "app": {
+            "example": "my.com.tngdigital.ewallet",
+            "type": "string"
+          },
+          "body": {
+            "description": "Text skeleton.",
+            "example": "{AMT} received from {CP} for [me]",
+            "type": "string"
+          },
+          "categoryId": {
+            "enum": [
+              "food",
+              "groceries",
+              "transport",
+              "bills",
+              "shopping",
+              "savings",
+              "other",
+              "income",
+              "refund"
+            ],
+            "example": null,
+            "nullable": true,
+            "type": "string"
+          },
+          "counterpartyKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CounterpartyKind"
+              }
+            ]
+          },
+          "id": {
+            "description": "sha256 hex (ADR 0025).",
+            "example": "3f0c9a7d1b2e4c5f8a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f",
+            "type": "string"
+          },
+          "isPayment": {
+            "type": "boolean"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaptureTemplateStatus"
+              }
+            ],
+            "description": "rejected: drop the template on the phone.",
+            "example": "trusted"
+          },
+          "title": {
+            "description": "Title skeleton: lower case, {CP}, {AMT} and {N} tokens.",
+            "example": "touch 'n go ewallet",
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentType"
+              }
+            ],
+            "nullable": true
+          },
+          "updatedAt": {
+            "example": "2026-12-05T04:12:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "app",
+          "title",
+          "body",
+          "status",
+          "isPayment",
+          "type",
+          "counterpartyKind",
+          "categoryId",
+          "amountIndex",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "CaptureTemplateStatus": {
+        "description": "rejected: drop the template on the phone.",
+        "enum": [
+          "trusted",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "CaptureTemplatesResponseDto": {
+        "properties": {
+          "promoChannels": {
+            "description": "The full list every call: 5 or more non-payment templates and no payment one.",
+            "items": {
+              "$ref": "#/components/schemas/PromoChannelDto"
+            },
+            "type": "array"
+          },
+          "serverTime": {
+            "description": "Send as `since` next time.",
+            "example": "2026-12-05T04:15:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/CaptureTemplateDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "serverTime",
+          "templates",
+          "promoChannels"
+        ],
+        "type": "object"
+      },
       "CategorySyncDataDto": {
         "properties": {
           "archived": {
@@ -408,6 +537,13 @@
             "maxLength": 200,
             "type": "string"
           },
+          "channel": {
+            "description": "The notification's Android channel id; counts toward promotion channels (ADR 0025).",
+            "example": "promotions",
+            "maxLength": 200,
+            "nullable": true,
+            "type": "string"
+          },
           "id": {
             "description": "The waiting payment id on the phone; echoed in the result.",
             "example": "01938f2e-7c1a-7b3e-9d2f-1a2b3c4d5e6f",
@@ -441,7 +577,7 @@
       "ExtractRequestDto": {
         "properties": {
           "items": {
-            "description": "Notifications captured while signed in (BR-AIX-01). Not stored, not logged.",
+            "description": "Notifications captured while signed in (BR-AIX-01). Not logged; only masked skeletons are kept (ADR 0025).",
             "items": {
               "$ref": "#/components/schemas/ExtractItemDto"
             },
@@ -462,7 +598,7 @@
             "type": "string"
           },
           "results": {
-            "description": "At most one per sent id. A missing id got no answer; the phone retries it.",
+            "description": "At most one per sent id. A missing id got no answer (AI unavailable or over the daily quota); the phone retries it.",
             "items": {
               "$ref": "#/components/schemas/ExtractionDto"
             },
@@ -519,6 +655,7 @@
             ]
           },
           "currency": {
+            "description": "MYR when there is an amount, else null.",
             "example": "MYR",
             "nullable": true,
             "type": "string"
@@ -529,6 +666,21 @@
           "isPayment": {
             "description": "False for promotions, OTPs, balance and other non-payments.",
             "type": "boolean"
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExtractionSource"
+              }
+            ],
+            "description": "template: answered by a learned template without an AI call (ADR 0025).",
+            "example": "ai"
+          },
+          "templateId": {
+            "description": "The template that answered or was learned from this reading, for POST /v1/capture/feedback; null when none.",
+            "example": "3f0c9a7d1b2e4c5f8a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f",
+            "nullable": true,
+            "type": "string"
           },
           "type": {
             "allOf": [
@@ -548,9 +700,19 @@
           "counterparty",
           "counterpartyKind",
           "categoryId",
-          "confidence"
+          "confidence",
+          "source",
+          "templateId"
         ],
         "type": "object"
+      },
+      "ExtractionSource": {
+        "description": "template: answered by a learned template without an AI call (ADR 0025).",
+        "enum": [
+          "template",
+          "ai"
+        ],
+        "type": "string"
       },
       "FeedPageDto": {
         "properties": {
@@ -569,6 +731,42 @@
         "required": [
           "items",
           "nextCursor"
+        ],
+        "type": "object"
+      },
+      "FeedbackItemDto": {
+        "properties": {
+          "isPayment": {
+            "description": "true: the user saved the card; false: \"Not a payment\".",
+            "example": false,
+            "type": "boolean"
+          },
+          "templateId": {
+            "description": "A templateId from extract.",
+            "example": "3f0c9a7d1b2e4c5f8a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f",
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateId",
+          "isPayment"
+        ],
+        "type": "object"
+      },
+      "FeedbackRequestDto": {
+        "properties": {
+          "items": {
+            "description": "Unknown template ids are ignored; the latest vote of a user counts.",
+            "items": {
+              "$ref": "#/components/schemas/FeedbackItemDto"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -1938,6 +2136,23 @@
         ],
         "type": "object"
       },
+      "PromoChannelDto": {
+        "properties": {
+          "app": {
+            "example": "my.com.tngdigital.ewallet",
+            "type": "string"
+          },
+          "channel": {
+            "example": "promotions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "app",
+          "channel"
+        ],
+        "type": "object"
+      },
       "PutReactionDto": {
         "properties": {
           "kind": {
@@ -2986,7 +3201,7 @@
                 }
               }
             },
-            "description": "AI_UNAVAILABLE (no AI key, or the AI gave no answer; the app keeps its own reading)"
+            "description": "AI_UNAVAILABLE (no AI key, or the AI gave no answer, and no template answered; the app keeps its own reading)"
           }
         },
         "security": [
@@ -2994,7 +3209,213 @@
             "clerk": []
           }
         ],
-        "summary": "Read up to 20 masked payment notifications with one AI call (BR-AIX-01..04, TR-AI-14)",
+        "summary": "Read up to 20 masked payment notifications: learned templates first, the rest with one AI call (BR-AIX-01..04, TR-AI-14, ADR 0025)",
+        "tags": [
+          "capture"
+        ]
+      }
+    },
+    "/v1/capture/feedback": {
+      "post": {
+        "operationId": "sendCaptureFeedback",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "CONSENT_REQUIRED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          }
+        ],
+        "summary": "Votes on templates: the card was saved or swiped \"Not a payment\" (ADR 0025)",
+        "tags": [
+          "capture"
+        ]
+      }
+    },
+    "/v1/capture/templates": {
+      "get": {
+        "operationId": "listCaptureTemplates",
+        "parameters": [
+          {
+            "description": "App versionCode (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "App ENV_NAME (TR-NET-08).",
+            "in": "header",
+            "name": "X-App-Env",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The serverTime of the previous call. Without it: every trusted template and no rejected ones.",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "example": "2026-12-05T04:00:00.000Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptureTemplatesResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED, WRONG_ENVIRONMENT"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "CONSENT_REQUIRED"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "UPGRADE_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "clerk": []
+          }
+        ],
+        "summary": "Trusted and rejected notification templates changed since a time (ADR 0025)",
         "tags": [
           "capture"
         ]
