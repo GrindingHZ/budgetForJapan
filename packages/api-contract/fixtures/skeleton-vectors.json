@@ -1,0 +1,365 @@
+{
+  "version": "v1",
+  "cases": [
+    {
+      "name": "paid for a shop",
+      "app": "my.com.tngdigital.ewallet",
+      "title": "Payment",
+      "text": "You have paid RM4.23 for KOPI KITA (M) SDN BHD.",
+      "counterparty": "KOPI KITA (M) SDN BHD",
+      "amountSen": 423,
+      "reads": [
+        {
+          "title": "Payment",
+          "text": "You have paid RM4.23 for KOPI KITA (M) SDN BHD.",
+          "expect": {
+            "counterparty": "KOPI KITA (M) SDN BHD",
+            "amountSen": 423
+          }
+        },
+        {
+          "title": "Payment",
+          "text": "You have paid RM12.00 for ZUS COFFEE SDN BHD.",
+          "expect": {
+            "counterparty": "ZUS COFFEE SDN BHD",
+            "amountSen": 1200
+          }
+        },
+        {
+          "title": "Payment",
+          "text": "You have paid RM1,050.90 for A.",
+          "expect": {
+            "counterparty": "A",
+            "amountSen": 105090
+          }
+        },
+        {
+          "title": "Payment",
+          "text": "You have received RM12.00 from ZUS.",
+          "expect": null
+        },
+        {
+          "title": "Payments",
+          "text": "You have paid RM12.00 for ZUS.",
+          "expect": null
+        }
+      ],
+      "expect": {
+        "counterpartyOccurs": true,
+        "title": "payment",
+        "body": "you have paid {AMT} for {CP}.",
+        "id": "9b7663ec879be39e938d0e3d0089ebf1d1a799500b581b82eb6f0f666966b559",
+        "amountIndex": 0
+      }
+    },
+    {
+      "name": "shop in title and text with a reference",
+      "app": "my.com.tngdigital.ewallet",
+      "title": "Payment To: Mee Station - SS",
+      "text": "Mee Station - SS: RM20.15 has been deducted from your TNG eWallet. Merchant Reference No. tdw00526412964",
+      "counterparty": "Mee Station - SS",
+      "amountSen": 2015,
+      "reads": [
+        {
+          "title": "Payment To: Mee Station - SS",
+          "text": "Mee Station - SS: RM20.15 has been deducted from your TNG eWallet. Merchant Reference No. tdw00526412964",
+          "expect": {
+            "counterparty": "Mee Station - SS",
+            "amountSen": 2015
+          }
+        },
+        {
+          "title": "Payment To: Bakery 88",
+          "text": "Bakery 88: RM7.50 has been deducted from your TNG eWallet. Merchant Reference No. tdw0099",
+          "expect": {
+            "counterparty": "Bakery 88",
+            "amountSen": 750
+          }
+        },
+        {
+          "title": "Payment To: X",
+          "text": "Y: RM7.50 has been deducted from your TNG eWallet.",
+          "expect": null
+        }
+      ],
+      "expect": {
+        "counterpartyOccurs": true,
+        "title": "payment to: {CP}",
+        "body": "{CP}: {AMT} has been deducted from your tng ewallet. merchant reference no. tdw{N}",
+        "id": "26ecd9c7c45f052dd2c35c8d2f99c9af97bb0175a7caf4ced7e8dcec91548eaa",
+        "amountIndex": 0
+      }
+    },
+    {
+      "name": "received from a person",
+      "app": "my.com.tngdigital.ewallet",
+      "title": "Ka-ching! Incoming Money.",
+      "text": "RM 0.10 received from TANING MARIO for [ME].",
+      "counterparty": "TANING MARIO",
+      "amountSen": 10,
+      "reads": [
+        {
+          "title": "Ka-ching! Incoming Money.",
+          "text": "RM 0.10 received from TANING MARIO for [ME].",
+          "expect": {
+            "counterparty": "TANING MARIO",
+            "amountSen": 10
+          }
+        },
+        {
+          "title": "Ka-ching!  Incoming Money.",
+          "text": "RM 25.00 received from LIM JIA WEI for [ME].",
+          "expect": {
+            "counterparty": "LIM JIA WEI",
+            "amountSen": 2500
+          }
+        },
+        {
+          "title": null,
+          "text": "RM 25.00 received from LIM JIA WEI for [ME].",
+          "expect": null
+        }
+      ],
+      "expect": {
+        "counterpartyOccurs": true,
+        "title": "ka-ching! incoming money.",
+        "body": "{AMT} received from {CP} for [me].",
+        "id": "1d3e54f74b08da55ec3e22f5f3aea430e15b36f67f1b6aa99abb4c81f9b61f2f",
+        "amountIndex": 0
+      }
+    },
+    {
+      "name": "promotion",
+      "app": "my.com.tngdigital.ewallet",
+      "title": "Weekend treat!",
+      "text": "Get up to RM50 cashback with GOpayLater. T&C apply.",
+      "counterparty": null,
+      "amountSen": null,
+      "reads": [
+        {
+          "title": "Weekend treat!",
+          "text": "Get up to RM50 cashback with GOpayLater. T&C apply.",
+          "expect": {
+            "counterparty": null,
+            "amountSen": null
+          }
+        },
+        {
+          "title": "Weekend treat!",
+          "text": "Get up to RM30 cashback with GOpayLater. T&C apply.",
+          "expect": {
+            "counterparty": null,
+            "amountSen": null
+          }
+        },
+        {
+          "title": "Weekend treat!",
+          "text": "Get up to RM30 cashback with GOpayLater today. T&C apply.",
+          "expect": null
+        }
+      ],
+      "expect": {
+        "counterpartyOccurs": false,
+        "title": "weekend treat!",
+        "body": "get up to {AMT} cashback with gopaylater. t&c apply.",
+        "id": "b4223915f2824b89c1d00579ef56e3e28841cee840b0a111755ee8cd7e0005af",
+        "amountIndex": null
+      }
+    },
+    {
+      "name": "two amounts, the first",
+      "app": "com.maybank2u.life",
+      "title": null,
+      "text": "You paid RM10.00 to ALI BIN ABU. Balance: RM 50.00",
+      "counterparty": "ALI BIN ABU",
+      "amountSen": 1000,
+      "reads": [
+        {
+          "title": null,
+          "text": "You paid RM10.00 to ALI BIN ABU. Balance: RM 50.00",
+          "expect": {
+            "counterparty": "ALI BIN ABU",
+            "amountSen": 1000
+          }
+        },
+        {
+          "title": null,
+          "text": "You paid RM3.00 to SITI. Balance: RM 47.00",
+          "expect": {
+            "counterparty": "SITI",
+            "amountSen": 300
+          }
+        }
+      ],
+      "expect": {
+        "counterpartyOccurs": true,
+        "title": "",
+        "body": "you paid {AMT} to {CP}. balance: {AMT}",
+        "id": "320ae12dab2793ba429cc0b37b23fda32f945b625fcbf1603e3a74da41179020",
+        "amountIndex": 0
+      }
+    },
+    {
+      "name": "two amounts, the second",
+      "app": "com.maybank2u.life",
+      "title": null,
+      "text": "Balance RM 50.00 after you paid RM10.00 to ALI.",
+      "counterparty": "ALI",
+      "amountSen": 1000,
+      "reads": [
+        {
+          "title": null,
+          "text": "Balance RM 50.00 after you paid RM10.00 to ALI.",
+          "expect": {
+            "counterparty": "ALI",
+            "amountSen": 1000
+          }
+        },
+        {
+          "title": null,
+          "text": "Balance RM 47.00 after you paid RM3.00 to SITI.",
+          "expect": {
+            "counterparty": "SITI",
+            "amountSen": 300
+          }
+        }
+      ],
+      "expect": {
+        "counterpartyOccurs": true,
+        "title": "",
+        "body": "balance {AMT} after you paid {AMT} to {CP}.",
+        "id": "a8a59436661c86237b6a858205e380eab7bd681c1858e52ba723e9fa090708a0",
+        "amountIndex": 1
+      }
+    },
+    {
+      "name": "currency after the number and a date",
+      "app": "com.google.android.apps.walletnfcrel",
+      "title": "SHELL BANGSAR",
+      "text": "42.00 MYR at SHELL BANGSAR on 03/12 with Visa 1234",
+      "counterparty": "SHELL BANGSAR",
+      "amountSen": 4200,
+      "reads": [
+        {
+          "title": "SHELL BANGSAR",
+          "text": "42.00 MYR at SHELL BANGSAR on 03/12 with Visa 1234",
+          "expect": {
+            "counterparty": "SHELL BANGSAR",
+            "amountSen": 4200
+          }
+        },
+        {
+          "title": "PETRONAS TTDI",
+          "text": "15.5 MYR at PETRONAS TTDI on 4/12 with Visa 1234",
+          "expect": {
+            "counterparty": "PETRONAS TTDI",
+            "amountSen": 1550
+          }
+        }
+      ],
+      "expect": {
+        "counterpartyOccurs": true,
+        "title": "{CP}",
+        "body": "{AMT} at {CP} on {N}/{N} with visa {N}",
+        "id": "0d80c853091b072fe28084a24c4768380225ffff41069bd447795689aee86e99",
+        "amountIndex": 0
+      }
+    },
+    {
+      "name": "short name inside a word stays",
+      "app": "com.maybank2u.life",
+      "title": null,
+      "text": "Paid RM5 to AL for a valid order",
+      "counterparty": "AL",
+      "amountSen": 500,
+      "reads": [
+        {
+          "title": null,
+          "text": "Paid RM5 to AL for a valid order",
+          "expect": {
+            "counterparty": "AL",
+            "amountSen": 500
+          }
+        },
+        {
+          "title": null,
+          "text": "Paid RM6 to BOB for a valid order",
+          "expect": {
+            "counterparty": "BOB",
+            "amountSen": 600
+          }
+        },
+        {
+          "title": null,
+          "text": "Paid RM6 to BOB for a vbobid order",
+          "expect": null
+        }
+      ],
+      "expect": {
+        "counterpartyOccurs": true,
+        "title": "",
+        "body": "paid {AMT} to {CP} for a valid order",
+        "id": "f76cdb8195848297349d2861a68b722f5387e5414fb11ecfb5fa84dd1a38570a",
+        "amountIndex": 0
+      }
+    },
+    {
+      "name": "braces and spacing",
+      "app": "com.maybank2u.life",
+      "title": "  Alert ",
+      "text": "Paid  RM 1,234.50 to {SHOP}\n ref 0012",
+      "counterparty": "{SHOP}",
+      "amountSen": 123450,
+      "reads": [
+        {
+          "title": "  Alert ",
+          "text": "Paid  RM 1,234.50 to {SHOP}\n ref 0012",
+          "expect": {
+            "counterparty": "(SHOP)",
+            "amountSen": 123450
+          }
+        },
+        {
+          "title": "Alert",
+          "text": "Paid RM 9.99 to {CAFE} ref 7",
+          "expect": {
+            "counterparty": "(CAFE)",
+            "amountSen": 999
+          }
+        }
+      ],
+      "expect": {
+        "counterpartyOccurs": true,
+        "title": "alert",
+        "body": "paid {AMT} to {CP} ref {N}",
+        "id": "85f478ef938fdc77e8f82894ea13a39cc0d5247406b0657eab930ed015958c4b",
+        "amountIndex": 0
+      }
+    },
+    {
+      "name": "name not in the text",
+      "app": "com.maybank2u.life",
+      "title": null,
+      "text": "Paid RM5 to ALI",
+      "counterparty": "ABU",
+      "amountSen": 500,
+      "reads": [
+        {
+          "title": null,
+          "text": "Paid RM5 to ALI",
+          "expect": {
+            "counterparty": null,
+            "amountSen": 500
+          }
+        }
+      ],
+      "expect": {
+        "counterpartyOccurs": false,
+        "title": "",
+        "body": "paid {AMT} to ali",
+        "id": "e56f6ea4208e5d83169bee0fc76871d3f5d0c1bd737902aae38be1777186ecb8",
+        "amountIndex": 0
+      }
+    }
+  ]
+}
