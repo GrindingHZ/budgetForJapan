@@ -426,6 +426,33 @@ void main() {
     expect(find.text('Jaya Grocer'), findsNothing);
   });
 
+  appTest('Activity opens already filtered: no unfiltered frame first', (
+    tester,
+    app,
+  ) async {
+    await app.prefs.setBool(OnboardingKeys.done, true);
+    await app.prefs.setBool(PaymentApps.chosenKey, true);
+    await workedExample(app);
+    // Activity seen once, so its list is loaded with every payment.
+    final router = await app.pumpRouter(tester, location: '/activity');
+    await tester.pumpAndSettle();
+    expect(find.text('Jaya Grocer'), findsOneWidget);
+    router.go('/plan');
+    await tester.pumpAndSettle();
+    final row = find.byKey(const Key('plan-category-food'));
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(row);
+    // The very next frame.
+    await tester.pump();
+    expect(find.text('Kopi'), findsOneWidget);
+    expect(find.text('Jaya Grocer'), findsNothing);
+    await tester.pumpAndSettle();
+  });
+
   test('the category link carries the category and the month', () {
     expect(
       Routes.activityCategory('food', 2026, 3, 7),

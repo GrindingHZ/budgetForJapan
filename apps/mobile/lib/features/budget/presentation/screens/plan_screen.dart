@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -11,6 +10,7 @@ import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
+import '../../../../core/router/activity_request.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/utils/clock.dart';
 import '../../../../core/utils/date_labels.dart';
@@ -160,10 +160,12 @@ class PlanScreen extends ConsumerWidget {
   }
 }
 
-/// Opens Activity with the uncategorized payments of [month] (TR-ARC-04: only
-/// through the router).
+/// Opens Activity with the uncategorized payments of [month], filtered before
+/// it shows (TR-ARC-04: only through the router).
 void openUncategorized(BuildContext context, WidgetRef ref, YearMonth month) {
-  context.go(
+  goActivity(
+    context,
+    ref,
     Routes.activityUncategorized(
       month.year,
       month.month,
@@ -179,7 +181,9 @@ void openCategory(
   YearMonth month,
   String categoryId,
 ) {
-  context.go(
+  goActivity(
+    context,
+    ref,
     Routes.activityCategory(
       categoryId,
       month.year,

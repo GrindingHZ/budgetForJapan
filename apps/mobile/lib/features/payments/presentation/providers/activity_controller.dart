@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/app_state.dart';
 import '../../../../core/di/repositories.dart';
+import '../../../../core/router/activity_request.dart';
 import '../../../../core/utils/periods.dart';
 import '../../domain/entities/payment.dart';
 import '../../domain/usecases/filter_payments.dart';
@@ -38,8 +39,33 @@ class ActivityController extends Notifier<ActivityState> {
   ActivityState build() {
     ref.watch(sessionUserIdProvider);
     final current = ref.watch(calendarMonthProvider);
-    return ActivityState(month: current, currentMonth: current);
+    // A link opened before Activity was first shown applies from the start;
+    // later ones as they come.
+    ref.listen(activityRequestProvider, (_, r) {
+      if (r != null) _request(r);
+    });
+    final initial = ActivityState(month: current, currentMonth: current);
+    final pending = ref.read(activityRequestProvider);
+    if (pending == null || pending.key == _applied) return initial;
+    _applied = pending.key;
+    return _with(initial, pending);
   }
+
+  /// The link already applied, so a rebuild does not apply it again.
+  String? _applied;
+
+  void _request(ActivityRequest r) {
+    _applied = r.key;
+    state = _with(state, r);
+  }
+
+  static ActivityState _with(ActivityState s, ActivityRequest r) => _shown(
+    s,
+    r.month,
+    r.uncategorized
+        ? const PaymentFilter(uncategorized: true)
+        : PaymentFilter(categoryId: r.categoryId),
+  );
 
   void previousMonth() =>
       state = state.copyWith(month: MonthNav.previous(state.month));
@@ -86,12 +112,18 @@ class ActivityController extends Notifier<ActivityState> {
   void showCategory(YearMonth month, String categoryId) =>
       _show(month, PaymentFilter(categoryId: categoryId));
 
-  void _show(YearMonth month, PaymentFilter filter) {
-    final m = month.compareTo(state.currentMonth) > 0
-        ? state.currentMonth
-        : month;
-    state = state.copyWith(month: m, allTime: false, filter: filter);
-  }
+  void _show(YearMonth month, PaymentFilter filter) =>
+      state = _shown(state, month, filter);
+
+  static ActivityState _shown(
+    ActivityState s,
+    YearMonth month,
+    PaymentFilter filter,
+  ) => s.copyWith(
+    month: month.compareTo(s.currentMonth) > 0 ? s.currentMonth : month,
+    allTime: false,
+    filter: filter,
+  );
 }
 
 final activityControllerProvider =
