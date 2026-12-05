@@ -2,7 +2,7 @@ name: bolui
 description: "BoLui – every ringgit, one swipe. Android money app for Malaysia."
 publish_to: 'none'
 
-version: 0.6.0+8
+version: 0.7.0+9
 
 environment:
   sdk: ^3.11.0
