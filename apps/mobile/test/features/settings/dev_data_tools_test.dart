@@ -7,6 +7,7 @@ import 'package:bolui/core/di/providers.dart';
 import 'package:bolui/core/di/repositories.dart';
 import 'package:bolui/core/di/session.dart';
 import 'package:bolui/core/error/failure.dart';
+import 'package:bolui/core/utils/periods.dart';
 import 'package:bolui/features/capture/data/services/payment_apps.dart';
 import 'package:bolui/features/onboarding/domain/onboarding_rules.dart';
 import 'package:bolui/features/settings/domain/dev_tools/dev_tools.dart';
@@ -60,6 +61,23 @@ class _FakeFill implements FillSampleYear {
     if (already) return Future.error(const SampleYearExists());
     progress = onProgress;
     onProgress?.call(const FillProgress.adding(0, 1380));
+    return gate.future;
+  }
+}
+
+class _FakeGenerate implements GenerateInsights {
+  final gate = Completer<int>();
+  List<YearMonth>? months;
+  void Function(InsightsProgress)? progress;
+
+  @override
+  Future<int> call(
+    List<YearMonth> months, {
+    void Function(InsightsProgress p)? onProgress,
+  }) {
+    this.months = months;
+    progress = onProgress;
+    onProgress?.call(const InsightsProgress.syncing());
     return gate.future;
   }
 }
@@ -253,10 +271,14 @@ void main() {
       'then syncing, then a toast', (tester, app) async {
     await _existingUser(app);
     final fake = _FakeFill();
+    final insights = _FakeGenerate();
     await app.pumpRouter(
       tester,
       location: '/settings/developer',
-      extra: [fillSampleYearProvider.overrideWithValue(fake)],
+      extra: [
+        fillSampleYearProvider.overrideWithValue(fake),
+        generateInsightsProvider.overrideWithValue(insights),
+      ],
     );
     await tester.pumpAndSettle();
     await _open(tester, const Key('dev-fill'));
@@ -283,10 +305,142 @@ void main() {
     expect(find.text('Syncing… 600 of 1,380'), findsOneWidget);
 
     fake.gate.complete(const FillResult(added: 1380, synced: true));
+    await tester.pump();
+    // Then the insights of each month of the range, one by one.
+    expect(find.text('Syncing payments…'), findsOneWidget);
+    expect(insights.months!.map((m) => '$m'), [
+      '2026-08',
+      '2026-09',
+      '2026-10',
+      '2026-11',
+    ]);
+    insights.progress!(const InsightsProgress.writing(3, 4));
+    await tester.pump();
+    expect(find.text('Generating insights 3/4…'), findsOneWidget);
+    expect(find.byKey(const Key('blocking-progress-bar')), findsOneWidget);
+
+    insights.gate.complete(4);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('blocking-progress-bar')), findsNothing);
-    expect(find.text('1,380 payments added'), findsOneWidget);
+    expect(
+      find.text('1,380 payments added, 4 insights written'),
+      findsOneWidget,
+    );
     expect(fake.range, SampleRange.threeMonths);
+  });
+
+  appTest('Fill: an insight failure is a toast with the reason; the '
+      'payments stay', (tester, app) async {
+    await _existingUser(app);
+    final fake = _FakeFill();
+    final insights = _FakeGenerate();
+    await app.pumpRouter(
+      tester,
+      location: '/settings/developer',
+      extra: [
+        fillSampleYearProvider.overrideWithValue(fake),
+        generateInsightsProvider.overrideWithValue(insights),
+      ],
+    );
+    await tester.pumpAndSettle();
+    await _open(tester, const Key('dev-fill'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('dev-fill-year')));
+    await tester.pump(const Duration(milliseconds: 300));
+    fake.gate.complete(const FillResult(added: 2400, synced: true));
+    await tester.pump();
+    expect(insights.months, hasLength(11));
+    insights.gate.completeError(
+      const ApiFailure('AI_UNAVAILABLE', statusCode: 503),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        '2,400 payments added, but insights stopped: The AI could not write '
+        'the summary. Try again later.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  appTest('Fill signed out: no insights, and a message saying so', (
+    tester,
+    app,
+  ) async {
+    await _existingUser(app);
+    final fake = _FakeFill();
+    final insights = _FakeGenerate();
+    await app.pumpRouter(
+      tester,
+      location: '/settings/developer',
+      extra: [
+        fillSampleYearProvider.overrideWithValue(fake),
+        generateInsightsProvider.overrideWithValue(insights),
+        onlineFeaturesEnabledProvider.overrideWithValue(false),
+      ],
+    );
+    await tester.pumpAndSettle();
+    await _open(tester, const Key('dev-fill'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('dev-fill-month')));
+    await tester.pump(const Duration(milliseconds: 300));
+    fake.gate.complete(const FillResult(added: 200, synced: false));
+    await tester.pumpAndSettle();
+    expect(insights.months, isNull);
+    expect(
+      find.text('200 payments added. Sign in to sync them and get insights.'),
+      findsOneWidget,
+    );
+  });
+
+  appTest('Generate insights: last month and this month, with progress, '
+      'then a toast', (tester, app) async {
+    await _existingUser(app);
+    final insights = _FakeGenerate();
+    await app.pumpRouter(
+      tester,
+      location: '/settings/developer',
+      extra: [
+        generateInsightsProvider.overrideWithValue(insights),
+        onlineFeaturesEnabledProvider.overrideWithValue(true),
+      ],
+    );
+    await tester.pumpAndSettle();
+    await _open(tester, const Key('dev-insights'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('AI insights'), findsOneWidget);
+    expect(insights.months!.map((m) => '$m'), ['2026-10', '2026-11']);
+    insights.progress!(const InsightsProgress.writing(1, 2));
+    await tester.pump();
+    expect(find.text('Generating insights 1/2…'), findsOneWidget);
+    insights.gate.complete(2);
+    await tester.pumpAndSettle();
+    expect(find.text('2 insights written'), findsOneWidget);
+  });
+
+  appTest('Generate insights: the hourly limit says why', (tester, app) async {
+    await _existingUser(app);
+    final insights = _FakeGenerate();
+    await app.pumpRouter(
+      tester,
+      location: '/settings/developer',
+      extra: [
+        generateInsightsProvider.overrideWithValue(insights),
+        onlineFeaturesEnabledProvider.overrideWithValue(true),
+      ],
+    );
+    await tester.pumpAndSettle();
+    await _open(tester, const Key('dev-insights'));
+    await tester.pump(const Duration(milliseconds: 300));
+    insights.gate.completeError(
+      const ApiFailure('RATE_LIMITED', statusCode: 429),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Insights can be generated 15 times an hour. Try again later.'),
+      findsOneWidget,
+    );
   });
 
   appTest('Fill says so when the range already has its sample data', (
@@ -310,5 +464,26 @@ void main() {
       findsOneWidget,
     );
     expect(fake.range, SampleRange.month);
+  });
+
+  appTest('Generate insights signed out: a message, nothing runs', (
+    tester,
+    app,
+  ) async {
+    await _existingUser(app);
+    final insights = _FakeGenerate();
+    await app.pumpRouter(
+      tester,
+      location: '/settings/developer',
+      extra: [
+        generateInsightsProvider.overrideWithValue(insights),
+        onlineFeaturesEnabledProvider.overrideWithValue(false),
+      ],
+    );
+    await tester.pumpAndSettle();
+    await _open(tester, const Key('dev-insights'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to generate insights.'), findsOneWidget);
+    expect(insights.months, isNull);
   });
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import '../../../../core/error/failure.dart';
 import '../../../../core/utils/clock.dart';
 import '../../../../core/utils/ids.dart';
 import '../../../../core/utils/periods.dart';
@@ -9,6 +10,7 @@ import '../../../capture/domain/repositories/my_accounts_repository.dart';
 import '../../../capture/domain/repositories/pending_payment_repository.dart';
 import '../../../capture/domain/rules/payment_rules.dart';
 import '../../../capture/domain/usecases/build_capture_input.dart';
+import '../../../insights/domain/entities/insight.dart';
 import '../../../payments/domain/repositories/payment_repository.dart';
 import '../../../sync/domain/repositories/sync_repositories.dart';
 import '../../../sync/domain/usecases/sync_engine.dart';
@@ -111,6 +113,19 @@ DateTime sampleRangeStart(SampleRange range, DateTime now) {
   };
 }
 
+/// The MYT months from [from] to [now], oldest first.
+List<YearMonth> monthsFrom(DateTime from, DateTime now) {
+  final last = YearMonth.ofInstant(now);
+  return [
+    for (
+      var m = YearMonth.ofInstant(from);
+      m.compareTo(last) <= 0;
+      m = m.plusMonths(1)
+    )
+      m,
+  ];
+}
+
 /// What Fill with sample data did.
 class FillResult {
   const FillResult({required this.added, required this.synced});
@@ -195,6 +210,75 @@ class FillSampleYear {
     } finally {
       await sub.cancel();
     }
+  }
+}
+
+/// Generate insights was asked while signed out.
+class InsightsSignedOut implements Exception {
+  const InsightsSignedOut();
+}
+
+/// The sync before Generate insights did not finish, so the server may not
+/// have the payments yet.
+class InsightsNotSynced implements Exception {
+  const InsightsNotSynced([this.failure]);
+
+  final Failure? failure;
+}
+
+/// Where Generate insights is: syncing, or writing month [current] of
+/// [total] (1-based).
+class InsightsProgress {
+  const InsightsProgress.syncing() : syncing = true, current = 0, total = 0;
+  const InsightsProgress.writing(this.current, this.total) : syncing = false;
+
+  final bool syncing;
+  final int current;
+  final int total;
+}
+
+/// Developer options → insights now: syncs so the server has the payments,
+/// then writes each month's insight with AI, one at a time, oldest first.
+/// The first error stops it and is thrown; months already written stay, and
+/// [onWritten] runs whenever at least one was written.
+class GenerateInsights {
+  GenerateInsights({
+    required bool Function() online,
+    required SyncEngine engine,
+    required Future<GeneratedInsight> Function(String month) generate,
+    void Function()? onWritten,
+  }) : _online = online,
+       _engine = engine,
+       _generate = generate,
+       _onWritten = onWritten;
+
+  final bool Function() _online;
+  final SyncEngine _engine;
+  final Future<GeneratedInsight> Function(String month) _generate;
+  final void Function()? _onWritten;
+
+  /// Returns how many months got an insight (a month without payments gets
+  /// none).
+  Future<int> call(
+    List<YearMonth> months, {
+    void Function(InsightsProgress p)? onProgress,
+  }) async {
+    if (!_online()) throw const InsightsSignedOut();
+    onProgress?.call(const InsightsProgress.syncing());
+    final report = await _engine.run();
+    if (report.outcome != SyncOutcome.ok) {
+      throw InsightsNotSynced(report.failure);
+    }
+    var written = 0;
+    try {
+      for (var i = 0; i < months.length; i++) {
+        onProgress?.call(InsightsProgress.writing(i + 1, months.length));
+        if ((await _generate(months[i].toString())).written) written++;
+      }
+    } finally {
+      if (written > 0) _onWritten?.call();
+    }
+    return written;
   }
 }
 

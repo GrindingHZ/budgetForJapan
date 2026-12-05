@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/presentation/providers/session_controller.dart';
+import '../../features/insights/presentation/providers/insights_providers.dart';
 import '../../features/settings/domain/dev_tools/dev_tools.dart';
 import 'ai_reading.dart';
 import 'notifications.dart';
@@ -9,7 +10,7 @@ import 'repositories.dart';
 import 'session.dart';
 
 /// Composition root of the Developer options data tools: Delete all data,
-/// Fill 2026 with sample data and Add 3–5 waiting payments.
+/// Fill 2026 with sample data, Add 3–5 waiting payments and Generate insights.
 
 final resetAllDataProvider = Provider<ResetAllData>(
   (ref) => ResetAllData(
@@ -46,5 +47,17 @@ final addWaitingPaymentsProvider = Provider<AddWaitingPayments>(
     signedIn: () async => ref.read(onlineFeaturesEnabledProvider),
     readWithAi: () => ref.read(aiReadingDrainProvider).run(),
     clock: ref.watch(clockProvider),
+  ),
+);
+
+final generateInsightsProvider = Provider<GenerateInsights>(
+  (ref) => GenerateInsights(
+    online: () => ref.read(onlineFeaturesEnabledProvider),
+    engine: ref.watch(syncEngineProvider),
+    generate: (month) => ref.read(insightsRepositoryProvider).generate(month),
+    onWritten: () {
+      ref.invalidate(insightsListProvider);
+      ref.invalidate(insightProvider);
+    },
   ),
 );

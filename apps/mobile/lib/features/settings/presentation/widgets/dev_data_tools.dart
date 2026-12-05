@@ -6,7 +6,9 @@ import 'package:intl/intl.dart';
 import '../../../../core/di/dev_tools.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/di/session.dart';
+import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/network/api_error.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/periods.dart';
@@ -18,9 +20,10 @@ import 'settings_tiles.dart';
 final _count = NumberFormat.decimalPattern('en_US');
 final _dayMonth = DateFormat('d MMM', 'en_US');
 
-/// Developer options → Data: Delete all data, Fill 2026 with sample data and
-/// Add 3–5 waiting payments. Long work runs behind a blocking progress
-/// screen; the waiting payments row shows a spinner at its end.
+/// Developer options → Data: Delete all data, Fill 2026 with sample data
+/// (then the insights of its months), Generate insights and Add 3–5 waiting
+/// payments. Long work runs behind a blocking progress screen; the waiting
+/// payments row shows a spinner at its end.
 class DevDataTools extends ConsumerStatefulWidget {
   const DevDataTools({super.key});
 
@@ -60,6 +63,12 @@ class _DevDataToolsState extends ConsumerState<DevDataTools> {
           description: l.devFillDescription,
           onTap: _fill,
         ),
+        ListCell(
+          key: const Key('dev-insights'),
+          title: l.devInsightsTitle,
+          description: l.devInsightsDescription,
+          onTap: _generateInsights,
+        ),
         ListCell.destructive(
           key: const Key('dev-reset'),
           title: l.devResetTitle,
@@ -90,6 +99,8 @@ class _DevDataToolsState extends ConsumerState<DevDataTools> {
   Future<void> _fill() async {
     final l = context.l10n;
     final fill = ref.read(fillSampleYearProvider);
+    final generate = ref.read(generateInsightsProvider);
+    final online = ref.read(onlineFeaturesEnabledProvider);
     final now = ref.read(clockProvider).now();
     String from(SampleRange r) =>
         l.devFillRange(_dayMonth.format(Myt.wall(sampleRangeStart(r, now))));
@@ -142,24 +153,101 @@ class _DevDataToolsState extends ConsumerState<DevDataTools> {
       );
     }
 
+    int? insights;
+    Object? insightsError;
     try {
       final result = await runWithBlockingProgress(
         context,
         status: status,
-        task: () => fill(range: range, onProgress: show),
+        task: () async {
+          final r = await fill(range: range, onProgress: show);
+          if (!r.synced) return r;
+          // The fill stays whatever happens to the insights.
+          try {
+            insights = await generate(
+              monthsFrom(sampleRangeStart(range, now), now),
+              onProgress: (p) => status.value = _insightsStatus(l, p),
+            );
+          } catch (e) {
+            insightsError = e;
+          }
+          return r;
+        },
       );
       if (!mounted) return;
       final count = _count.format(result.added);
-      showToast(
-        context,
-        result.synced ? l.devFillDone(count) : l.devFillDoneNotSynced(count),
-      );
+      final error = insightsError;
+      if (error != null) {
+        showToast(
+          context,
+          l.devFillInsightsFailed(count, _insightsError(l, error)),
+          error: true,
+        );
+      } else if (insights != null) {
+        showToast(context, l.devFillDoneInsights(count, insights!));
+      } else {
+        showToast(
+          context,
+          online
+              ? l.devFillDoneNotSynced(count)
+              : l.devFillDoneSignedOut(count),
+        );
+      }
     } on SampleYearExists {
       if (mounted) showToast(context, l.devFillExists, error: true);
     } catch (e) {
       if (mounted) showToast(context, SocialErrors.text(l, e), error: true);
     }
   }
+
+  // ------------------------------------------------------------- insights
+
+  /// Last month and this month, written now.
+  Future<void> _generateInsights() async {
+    final l = context.l10n;
+    if (!ref.read(onlineFeaturesEnabledProvider)) {
+      showToast(context, l.devInsightsSignedOut, error: true);
+      return;
+    }
+    final current = YearMonth.ofInstant(ref.read(clockProvider).now());
+    final status = ValueNotifier(
+      ProgressStatus(l.devInsightsProgressTitle, detail: l.devInsightsSyncing),
+    );
+    try {
+      final written = await runWithBlockingProgress(
+        context,
+        status: status,
+        task: () => ref.read(generateInsightsProvider).call([
+          current.plusMonths(-1),
+          current,
+        ], onProgress: (p) => status.value = _insightsStatus(l, p)),
+      );
+      if (mounted) showToast(context, l.devInsightsDone(written));
+    } catch (e) {
+      if (mounted) showToast(context, _insightsError(l, e), error: true);
+    }
+  }
+
+  static ProgressStatus _insightsStatus(
+    AppLocalizations l,
+    InsightsProgress p,
+  ) => p.syncing
+      ? ProgressStatus(l.devInsightsProgressTitle, detail: l.devInsightsSyncing)
+      : ProgressStatus(
+          l.devInsightsProgressTitle,
+          detail: l.devInsightsWriting(p.current, p.total),
+          fraction: (p.current - 1) / p.total,
+        );
+
+  static String _insightsError(AppLocalizations l, Object e) => switch (e) {
+    InsightsSignedOut() => l.devInsightsSignedOut,
+    InsightsNotSynced(:final failure) => l.devInsightsNotSynced(
+      failure == null ? l.errGeneric('SYNC') : SocialErrors.text(l, failure),
+    ),
+    ApiFailure(code: ApiErrorCode.aiUnavailable) => l.devInsightsAiUnavailable,
+    ApiFailure(code: ApiErrorCode.rateLimited) => l.devInsightsRateLimited,
+    _ => SocialErrors.text(l, e),
+  };
 
   // --------------------------------------------------------------- reset
 

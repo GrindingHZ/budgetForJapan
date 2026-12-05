@@ -2,9 +2,11 @@ import 'dart:math';
 
 import 'package:bolui/core/database/app_database.dart';
 import 'package:bolui/core/database/outbox_writer.dart';
+import 'package:bolui/core/error/failure.dart';
 import 'package:bolui/core/utils/clock.dart';
 import 'package:bolui/features/capture/data/repositories/my_accounts_repository_impl.dart';
 import 'package:bolui/features/capture/data/repositories/pending_payment_repository_impl.dart';
+import 'package:bolui/features/insights/domain/entities/insight.dart';
 import 'package:bolui/features/payments/data/repositories/payment_repository_impl.dart';
 import 'package:bolui/features/settings/domain/dev_tools/dev_tools.dart';
 import 'package:bolui/features/settings/domain/dev_tools/sample_year.dart';
@@ -201,6 +203,126 @@ void main() {
       expect(day(SampleRange.year), '2026-1-1 0:0');
       expect(day(SampleRange.threeMonths), '2026-9-4 0:0');
       expect(day(SampleRange.month), '2026-11-4 0:0');
+    });
+  });
+
+  group('Generate insights', () {
+    GenerateInsights build({
+      bool online = true,
+      required Future<GeneratedInsight> Function(String month) generate,
+      void Function()? onWritten,
+    }) => GenerateInsights(
+      online: () => online,
+      engine: phone.engine,
+      generate: generate,
+      onWritten: onWritten,
+    );
+
+    Future<GeneratedInsight> ok(String m) async =>
+        GeneratedInsight(month: m, written: true, template: false);
+
+    test('syncs first, then each month in order with its progress', () async {
+      await phone.savePayment('pay-1');
+      final asked = <String>[];
+      final events = <InsightsProgress>[];
+      var refreshed = 0;
+      final written =
+          await build(
+            generate: (m) async {
+              // The payment is on the server before the first month.
+              expect(await phone.outboxCount(), 0);
+              asked.add(m);
+              return GeneratedInsight(
+                month: m,
+                written: m != '2026-10',
+                template: false,
+              );
+            },
+            onWritten: () => refreshed++,
+          )(const [
+            YearMonth(2026, 10),
+            YearMonth(2026, 11),
+          ], onProgress: events.add);
+      expect(asked, ['2026-10', '2026-11']);
+      expect(written, 1);
+      expect(refreshed, 1);
+      expect(events.first.syncing, isTrue);
+      expect(
+        [for (final e in events.skip(1)) '${e.current}/${e.total}'],
+        ['1/2', '2/2'],
+      );
+    });
+
+    test('signed out it stops before syncing', () async {
+      var asked = 0;
+      await expectLater(
+        build(online: false, generate: (m) async => (asked++, await ok(m)).$2)(
+          const [YearMonth(2026, 11)],
+        ),
+        throwsA(isA<InsightsSignedOut>()),
+      );
+      expect(asked, 0);
+      expect(phone.api.pushes + phone.api.pulls, 0);
+    });
+
+    test('a failed sync writes nothing and says why', () async {
+      await phone.savePayment('pay-1');
+      phone.api.offline = true;
+      var asked = 0;
+      await expectLater(
+        build(generate: (m) async => (asked++, await ok(m)).$2)(const [
+          YearMonth(2026, 11),
+        ]),
+        throwsA(
+          isA<InsightsNotSynced>().having(
+            (e) => e.failure,
+            'failure',
+            isA<NetworkFailure>(),
+          ),
+        ),
+      );
+      expect(asked, 0);
+    });
+
+    test('the first error stops it; months before it are kept', () async {
+      var refreshed = 0;
+      final asked = <String>[];
+      await expectLater(
+        build(
+          generate: (m) async {
+            asked.add(m);
+            if (m == '2026-11') {
+              throw const ApiFailure('AI_UNAVAILABLE', statusCode: 503);
+            }
+            return ok(m);
+          },
+          onWritten: () => refreshed++,
+        )(const [
+          YearMonth(2026, 10),
+          YearMonth(2026, 11),
+          YearMonth(2026, 12),
+        ]),
+        throwsA(isA<ApiFailure>()),
+      );
+      expect(asked, ['2026-10', '2026-11']);
+      expect(refreshed, 1);
+    });
+
+    test('the months of each fill range, oldest first', () {
+      final now = Myt.instant(2026, 12, 4, 15);
+      List<String> months(SampleRange r) => [
+        for (final m in monthsFrom(sampleRangeStart(r, now), now)) '$m',
+      ];
+      expect(months(SampleRange.year), [
+        for (var m = 1; m <= 12; m++) '2026-${'$m'.padLeft(2, '0')}',
+      ]);
+      expect(months(SampleRange.threeMonths), [
+        '2026-09',
+        '2026-10',
+        '2026-11',
+        '2026-12',
+      ]);
+      expect(months(SampleRange.month), ['2026-11', '2026-12']);
     });
   });
 

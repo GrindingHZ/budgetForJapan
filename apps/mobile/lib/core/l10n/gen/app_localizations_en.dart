@@ -2886,11 +2886,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String devFillDone(String count) {
-    return '$count payments added';
-  }
-
-  @override
   String devFillDoneNotSynced(String count) {
     return '$count payments added. They sync next time you\'re online.';
   }
@@ -2930,4 +2925,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String devFillRange(String start) {
     return '$start – Now';
   }
+
+  @override
+  String devFillDoneSignedOut(String count) {
+    return '$count payments added. Sign in to sync them and get insights.';
+  }
+
+  @override
+  String devFillDoneInsights(String count, int insights) {
+    String _temp0 = intl.Intl.pluralLogic(
+      insights,
+      locale: localeName,
+      other: '$insights insights written',
+      one: '1 insight written',
+      zero: 'no insights written',
+    );
+    return '$count payments added, $_temp0';
+  }
+
+  @override
+  String devFillInsightsFailed(String count, String reason) {
+    return '$count payments added, but insights stopped: $reason';
+  }
+
+  @override
+  String get devInsightsTitle => 'Generate insights';
+
+  @override
+  String get devInsightsDescription =>
+      'Last month and this month, written by AI now';
+
+  @override
+  String get devInsightsProgressTitle => 'AI insights';
+
+  @override
+  String get devInsightsSyncing => 'Syncing payments…';
+
+  @override
+  String devInsightsWriting(int current, int total) {
+    return 'Generating insights $current/$total…';
+  }
+
+  @override
+  String devInsightsDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count insights written',
+      one: '1 insight written',
+      zero: 'No payments to write insights from',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get devInsightsSignedOut => 'Sign in to generate insights.';
+
+  @override
+  String devInsightsNotSynced(String reason) {
+    return 'Payments did not sync, so no insights were written. $reason';
+  }
+
+  @override
+  String devInsightsFailed(String reason) {
+    return 'Insights stopped: $reason';
+  }
+
+  @override
+  String get devInsightsAiUnavailable =>
+      'The AI could not write the summary. Try again later.';
+
+  @override
+  String get devInsightsRateLimited =>
+      'Insights can be generated 15 times an hour. Try again later.';
 }

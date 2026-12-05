@@ -5050,12 +5050,6 @@ abstract class AppLocalizations {
   /// **'Syncing… {done} of {total}'**
   String devFillSyncing(String done, String total);
 
-  /// No description provided for @devFillDone.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} payments added'**
-  String devFillDone(String count);
-
   /// No description provided for @devFillDoneNotSynced.
   ///
   /// In en, this message translates to:
@@ -5109,6 +5103,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{start} – Now'**
   String devFillRange(String start);
+
+  /// No description provided for @devFillDoneSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payments added. Sign in to sync them and get insights.'**
+  String devFillDoneSignedOut(String count);
+
+  /// No description provided for @devFillDoneInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payments added, {insights, plural, =0{no insights written} =1{1 insight written} other{{insights} insights written}}'**
+  String devFillDoneInsights(String count, int insights);
+
+  /// No description provided for @devFillInsightsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payments added, but insights stopped: {reason}'**
+  String devFillInsightsFailed(String count, String reason);
+
+  /// No description provided for @devInsightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate insights'**
+  String get devInsightsTitle;
+
+  /// No description provided for @devInsightsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month and this month, written by AI now'**
+  String get devInsightsDescription;
+
+  /// No description provided for @devInsightsProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI insights'**
+  String get devInsightsProgressTitle;
+
+  /// No description provided for @devInsightsSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing payments…'**
+  String get devInsightsSyncing;
+
+  /// No description provided for @devInsightsWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating insights {current}/{total}…'**
+  String devInsightsWriting(int current, int total);
+
+  /// No description provided for @devInsightsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No payments to write insights from} =1{1 insight written} other{{count} insights written}}'**
+  String devInsightsDone(int count);
+
+  /// No description provided for @devInsightsSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to generate insights.'**
+  String get devInsightsSignedOut;
+
+  /// No description provided for @devInsightsNotSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments did not sync, so no insights were written. {reason}'**
+  String devInsightsNotSynced(String reason);
+
+  /// No description provided for @devInsightsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights stopped: {reason}'**
+  String devInsightsFailed(String reason);
+
+  /// No description provided for @devInsightsAiUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI could not write the summary. Try again later.'**
+  String get devInsightsAiUnavailable;
+
+  /// No description provided for @devInsightsRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights can be generated 15 times an hour. Try again later.'**
+  String get devInsightsRateLimited;
 }
 
 class _AppLocalizationsDelegate
