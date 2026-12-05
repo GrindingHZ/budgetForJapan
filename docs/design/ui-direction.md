@@ -135,6 +135,8 @@ CDS scale (`AppText`), size/line-height/weight:
 | `BigAmount`, `NumberPad` | "5 RM" huge number + muted currency + blinking cursor; 4×3 keypad using `AmountInput` rules |
 | `AmountHeader`, `CircleIconButton` | Label, 32-px balance, coloured delta; grey round button |
 | `LineChart`, `Sparkline` | Smooth monotone line, dotted fading area fill, drag to scrub |
+| `DonutRing`, `SplitDonut` | Progress ring (closes red over its max) with a centre; a whole split around a ring with target marks |
+| `TapHint` | One-off hand tapping a control, ripple per press; still with reduced motion |
 | `AppStepper`, `MetaLine` | Check / numbered steps with connector; green clock "Approx. 2 min" |
 | `EmptyState`, `IconCircle` | Icon in tinted circle, title, body, action |
 | `StatusPill`, `NotificationBadge` | Tone pills; red count badge |

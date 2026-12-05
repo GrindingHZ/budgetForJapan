@@ -49,6 +49,9 @@ void main() {
         Skeleton,
         AppNavigationBar,
         BlockingProgressView,
+        DonutRing,
+        SplitDonut,
+        TapHint,
       ]) {
         expect(find.byType(type, skipOffstage: false), findsWidgets);
       }
@@ -58,7 +61,7 @@ void main() {
       );
       expect(
         find.byWidgetPredicate((w) => w is SegmentedTabs, skipOffstage: false),
-        findsOneWidget,
+        findsNWidgets(2),
       );
       final scaffold = tester.element(find.byType(Scaffold).first);
       expect(

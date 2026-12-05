@@ -33,6 +33,7 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
   bool _navStatus = true;
   int? _column;
   int? _scrub;
+  int _hint = 0;
 
   static const _chart = <double>[
     12, 14, 13, 17, 16, 19, 18, 22, 21, 20, 24, 23, 27, 26, 25, 29, 31, //
@@ -171,6 +172,64 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
         ),
       ),
       const SizedBox(height: AppSpace.s24),
+      _pad(
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            for (final (value, max, color) in [
+              (1569.0, 2250.0, c.needs),
+              (1500.0, 1350.0, c.wants),
+              (600.0, null, c.savings),
+            ])
+              DonutRing(
+                value: value,
+                max: max,
+                color: color,
+                size: 52,
+                center: max == null
+                    ? null
+                    : Text(
+                        '${(value / max * 100).floor()}%',
+                        style: AppText.money(
+                          AppText.caption,
+                        ).copyWith(color: c.fg),
+                      ),
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: AppSpace.s24),
+      Center(
+        child: SplitDonut(
+          size: 160,
+          stroke: 16,
+          total: 4500,
+          targets: const [2250, 3600],
+          segments: [
+            BarSegment(value: 1569, color: c.needs, label: 'Needs'),
+            BarSegment(value: 734, color: c.wants, label: 'Wants'),
+            BarSegment(value: 600, color: c.savings, label: 'Saved'),
+          ],
+          center: Text(
+            'RM 4,500',
+            style: AppText.money(AppText.headline).copyWith(color: c.fg),
+          ),
+        ),
+      ),
+      const SizedBox(height: AppSpace.s24),
+      _pad(
+        TapHint(
+          key: ValueKey(_hint),
+          active: true,
+          child: SegmentedTabs<int>(
+            compact: true,
+            segments: const {0: 'Left to spend', 1: 'Spent this month'},
+            selected: 0,
+            onChanged: (_) => setState(() => _hint++),
+          ),
+        ),
+      ),
+      const SizedBox(height: AppSpace.s32),
     ];
   }
 
