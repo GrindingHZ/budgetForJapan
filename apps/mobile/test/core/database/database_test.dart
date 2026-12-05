@@ -26,6 +26,10 @@ const tables12_4 = [
   'suggestion_lookup_queue',
   'sync_outbox',
   'sync_state',
+  // ADR 0025.
+  'capture_templates',
+  'promo_channels',
+  'template_feedback',
 ];
 
 void main() {
@@ -34,8 +38,8 @@ void main() {
     setUp(() => db = memoryDb());
     tearDown(() => db.close());
 
-    test('version 3 has every table of 12.4', () async {
-      expect(db.schemaVersion, 3);
+    test('version 4 has every table of 12.4', () async {
+      expect(db.schemaVersion, 4);
       final rows = await db
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
@@ -175,7 +179,7 @@ void main() {
         await db.close();
         db = AppDatabase(NativeDatabase(file, setup: configureConnection));
         final v = await db.customSelect('PRAGMA user_version').getSingle();
-        expect(v.data.values.single, 3);
+        expect(v.data.values.single, 4);
         expect(await countRows(db, 'categories'), defaultCategories.length);
         expect(await countRows(db, 'sync_state'), 1);
         await db.close();
@@ -451,7 +455,7 @@ void main() {
       final db = open();
       try {
         final v = await db.customSelect('PRAGMA user_version').getSingle();
-        expect(v.data.values.single, 3);
+        expect(v.data.values.single, 4);
 
         final pays = {
           for (final p in await db.select(db.payments).get()) p.id: p,
@@ -574,7 +578,7 @@ void main() {
         final db = open();
         try {
           final v = await db.customSelect('PRAGMA user_version').getSingle();
-          expect(v.data.values.single, 3);
+          expect(v.data.values.single, 4);
           expect(await columns(db, 'pending_payments'), containsAll(aiColumns));
           expect(await columns(db, 'suggestion_cache'), {
             'counterpartyKey',
@@ -603,7 +607,98 @@ void main() {
       final again = open();
       try {
         final v = await again.customSelect('PRAGMA user_version').getSingle();
-        expect(v.data.values.single, 3);
+        expect(v.data.values.single, 4);
+        expect(await countRows(again, 'pending_payments'), 1);
+      } finally {
+        await again.close();
+      }
+    });
+  });
+
+  group('version 3 → 4: learned templates (ADR 0025)', () {
+    late Directory dir;
+    late File file;
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('bolui_db');
+      file = File('${dir.path}/s.db');
+    });
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    AppDatabase open() =>
+        AppDatabase(NativeDatabase(file, setup: configureConnection));
+
+    const newTables = [
+      'capture_templates',
+      'promo_channels',
+      'template_feedback',
+    ];
+
+    Future<Set<String>> tables(AppDatabase db) async => {
+      for (final r
+          in await db
+              .customSelect(
+                "SELECT name FROM sqlite_master WHERE type = 'table'",
+              )
+              .get())
+        r.read<String>('name'),
+    };
+
+    /// A version 3 file as the old app left it, with a waiting card.
+    Future<void> writeVersion3() async {
+      final db = open();
+      for (final c in const ['channel', 'templateId']) {
+        await db.customStatement('ALTER TABLE pending_payments DROP COLUMN $c');
+      }
+      for (final t in newTables) {
+        await db.customStatement('DROP TABLE $t');
+      }
+      await db.customStatement(
+        'INSERT INTO pending_payments (id, amount, currency, transactionType, '
+        'sourcePackage, rawNotificationText, notificationPostTime, dedupKey, '
+        "format, createdAt) VALUES ('w1', '5.00', 'MYR', 'spent', "
+        "'my.com.tngdigital.ewallet', 'x', 1, 'd-w1', 'known', 1)",
+      );
+      await db.customStatement('PRAGMA user_version = 3');
+      await db.close();
+    }
+
+    test('adds the tables and the card columns; the card stays', () async {
+      await writeVersion3();
+      final db = open();
+      try {
+        final v = await db.customSelect('PRAGMA user_version').getSingle();
+        expect(v.data.values.single, 4);
+        expect(await tables(db), containsAll(newTables));
+        final w = await db.select(db.pendingPayments).getSingle();
+        expect((w.id, w.channel, w.templateId), ('w1', null, null));
+        await db
+            .into(db.captureTemplates)
+            .insert(
+              CaptureTemplatesCompanion.insert(
+                id: 't1',
+                app: 'a',
+                title: 'payment',
+                body: 'you have paid {AMT} for {CP}.',
+                isPayment: true,
+                updatedAt: 1,
+              ),
+            );
+        expect(await countRows(db, 'capture_templates'), 1);
+      } finally {
+        await db.close();
+      }
+    });
+
+    test('a half-run step runs again without an error', () async {
+      await writeVersion3();
+      await open().close();
+      final db = open();
+      await db.customStatement('PRAGMA user_version = 3');
+      await db.close();
+      final again = open();
+      try {
+        final v = await again.customSelect('PRAGMA user_version').getSingle();
+        expect(v.data.values.single, 4);
         expect(await countRows(again, 'pending_payments'), 1);
       } finally {
         await again.close();

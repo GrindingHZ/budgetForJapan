@@ -13,6 +13,30 @@ import '../default_categories.dart';
 Future<void> runMigrations(AppDatabase db, Migrator m, int from, int to) async {
   if (from < 2) await mergeRetiredCategories(db);
   if (from < 3) await addAiReading(db, m);
+  if (from < 4) await addTemplates(db, m);
+}
+
+/// Version 4 (ADR 0025): learned templates, promotion channels, template
+/// feedback, and the channel and template id of waiting payments. Like
+/// version 3, a half-run step can run again.
+Future<void> addTemplates(AppDatabase db, Migrator m) async {
+  final have = {
+    for (final r
+        in await db.customSelect('PRAGMA table_info(pending_payments)').get())
+      r.read<String>('name'),
+  };
+  for (final column in [
+    db.pendingPayments.channel,
+    db.pendingPayments.templateId,
+  ]) {
+    if (!have.contains(column.name)) {
+      await m.addColumn(db.pendingPayments, column);
+    }
+  }
+  await m.createTable(db.captureTemplates);
+  await m.createIndex(db.idxCaptureTemplatesApp);
+  await m.createTable(db.promoChannels);
+  await m.createTable(db.templateFeedback);
 }
 
 /// Version 3 (ADR 0024): the AI reading columns of waiting payments, and the

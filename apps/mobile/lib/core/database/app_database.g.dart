@@ -2393,6 +2393,28 @@ class PendingPayments extends Table
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  static const VerificationMeta _channelMeta = const VerificationMeta(
+    'channel',
+  );
+  late final GeneratedColumn<String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _templateIdMeta = const VerificationMeta(
+    'templateId',
+  );
+  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
+    'templateId',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2428,6 +2450,8 @@ class PendingPayments extends Table
     aiCounterpartyKind,
     aiCategoryId,
     aiConfidence,
+    channel,
+    templateId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2705,6 +2729,18 @@ class PendingPayments extends Table
         ),
       );
     }
+    if (data.containsKey('channel')) {
+      context.handle(
+        _channelMeta,
+        channel.isAcceptableOrUnknown(data['channel']!, _channelMeta),
+      );
+    }
+    if (data.containsKey('templateId')) {
+      context.handle(
+        _templateIdMeta,
+        templateId.isAcceptableOrUnknown(data['templateId']!, _templateIdMeta),
+      );
+    }
     return context;
   }
 
@@ -2848,6 +2884,14 @@ class PendingPayments extends Table
         DriftSqlType.double,
         data['${effectivePrefix}aiConfidence'],
       ),
+      channel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel'],
+      ),
+      templateId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}templateId'],
+      ),
     );
   }
 
@@ -2897,6 +2941,8 @@ class PendingPaymentRow extends DataClass
   final String? aiCounterpartyKind;
   final String? aiCategoryId;
   final double? aiConfidence;
+  final String? channel;
+  final String? templateId;
   const PendingPaymentRow({
     required this.id,
     required this.amount,
@@ -2931,6 +2977,8 @@ class PendingPaymentRow extends DataClass
     this.aiCounterpartyKind,
     this.aiCategoryId,
     this.aiConfidence,
+    this.channel,
+    this.templateId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3000,6 +3048,12 @@ class PendingPaymentRow extends DataClass
     if (!nullToAbsent || aiConfidence != null) {
       map['aiConfidence'] = Variable<double>(aiConfidence);
     }
+    if (!nullToAbsent || channel != null) {
+      map['channel'] = Variable<String>(channel);
+    }
+    if (!nullToAbsent || templateId != null) {
+      map['templateId'] = Variable<String>(templateId);
+    }
     return map;
   }
 
@@ -3064,6 +3118,12 @@ class PendingPaymentRow extends DataClass
       aiConfidence: aiConfidence == null && nullToAbsent
           ? const Value.absent()
           : Value(aiConfidence),
+      channel: channel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(channel),
+      templateId: templateId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(templateId),
     );
   }
 
@@ -3114,6 +3174,8 @@ class PendingPaymentRow extends DataClass
       ),
       aiCategoryId: serializer.fromJson<String?>(json['aiCategoryId']),
       aiConfidence: serializer.fromJson<double?>(json['aiConfidence']),
+      channel: serializer.fromJson<String?>(json['channel']),
+      templateId: serializer.fromJson<String?>(json['templateId']),
     );
   }
   @override
@@ -3153,6 +3215,8 @@ class PendingPaymentRow extends DataClass
       'aiCounterpartyKind': serializer.toJson<String?>(aiCounterpartyKind),
       'aiCategoryId': serializer.toJson<String?>(aiCategoryId),
       'aiConfidence': serializer.toJson<double?>(aiConfidence),
+      'channel': serializer.toJson<String?>(channel),
+      'templateId': serializer.toJson<String?>(templateId),
     };
   }
 
@@ -3190,6 +3254,8 @@ class PendingPaymentRow extends DataClass
     Value<String?> aiCounterpartyKind = const Value.absent(),
     Value<String?> aiCategoryId = const Value.absent(),
     Value<double?> aiConfidence = const Value.absent(),
+    Value<String?> channel = const Value.absent(),
+    Value<String?> templateId = const Value.absent(),
   }) => PendingPaymentRow(
     id: id ?? this.id,
     amount: amount ?? this.amount,
@@ -3232,6 +3298,8 @@ class PendingPaymentRow extends DataClass
         : this.aiCounterpartyKind,
     aiCategoryId: aiCategoryId.present ? aiCategoryId.value : this.aiCategoryId,
     aiConfidence: aiConfidence.present ? aiConfidence.value : this.aiConfidence,
+    channel: channel.present ? channel.value : this.channel,
+    templateId: templateId.present ? templateId.value : this.templateId,
   );
   PendingPaymentRow copyWithCompanion(PendingPaymentsCompanion data) {
     return PendingPaymentRow(
@@ -3312,6 +3380,10 @@ class PendingPaymentRow extends DataClass
       aiConfidence: data.aiConfidence.present
           ? data.aiConfidence.value
           : this.aiConfidence,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      templateId: data.templateId.present
+          ? data.templateId.value
+          : this.templateId,
     );
   }
 
@@ -3350,7 +3422,9 @@ class PendingPaymentRow extends DataClass
           ..write('aiCounterparty: $aiCounterparty, ')
           ..write('aiCounterpartyKind: $aiCounterpartyKind, ')
           ..write('aiCategoryId: $aiCategoryId, ')
-          ..write('aiConfidence: $aiConfidence')
+          ..write('aiConfidence: $aiConfidence, ')
+          ..write('channel: $channel, ')
+          ..write('templateId: $templateId')
           ..write(')'))
         .toString();
   }
@@ -3390,6 +3464,8 @@ class PendingPaymentRow extends DataClass
     aiCounterpartyKind,
     aiCategoryId,
     aiConfidence,
+    channel,
+    templateId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -3427,7 +3503,9 @@ class PendingPaymentRow extends DataClass
           other.aiCounterparty == this.aiCounterparty &&
           other.aiCounterpartyKind == this.aiCounterpartyKind &&
           other.aiCategoryId == this.aiCategoryId &&
-          other.aiConfidence == this.aiConfidence);
+          other.aiConfidence == this.aiConfidence &&
+          other.channel == this.channel &&
+          other.templateId == this.templateId);
 }
 
 class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
@@ -3464,6 +3542,8 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
   final Value<String?> aiCounterpartyKind;
   final Value<String?> aiCategoryId;
   final Value<double?> aiConfidence;
+  final Value<String?> channel;
+  final Value<String?> templateId;
   final Value<int> rowid;
   const PendingPaymentsCompanion({
     this.id = const Value.absent(),
@@ -3499,6 +3579,8 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
     this.aiCounterpartyKind = const Value.absent(),
     this.aiCategoryId = const Value.absent(),
     this.aiConfidence = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.templateId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PendingPaymentsCompanion.insert({
@@ -3535,6 +3617,8 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
     this.aiCounterpartyKind = const Value.absent(),
     this.aiCategoryId = const Value.absent(),
     this.aiConfidence = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.templateId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        amount = Value(amount),
@@ -3580,6 +3664,8 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
     Expression<String>? aiCounterpartyKind,
     Expression<String>? aiCategoryId,
     Expression<double>? aiConfidence,
+    Expression<String>? channel,
+    Expression<String>? templateId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3618,6 +3704,8 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
       if (aiCounterpartyKind != null) 'aiCounterpartyKind': aiCounterpartyKind,
       if (aiCategoryId != null) 'aiCategoryId': aiCategoryId,
       if (aiConfidence != null) 'aiConfidence': aiConfidence,
+      if (channel != null) 'channel': channel,
+      if (templateId != null) 'templateId': templateId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3656,6 +3744,8 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
     Value<String?>? aiCounterpartyKind,
     Value<String?>? aiCategoryId,
     Value<double?>? aiConfidence,
+    Value<String?>? channel,
+    Value<String?>? templateId,
     Value<int>? rowid,
   }) {
     return PendingPaymentsCompanion(
@@ -3692,6 +3782,8 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
       aiCounterpartyKind: aiCounterpartyKind ?? this.aiCounterpartyKind,
       aiCategoryId: aiCategoryId ?? this.aiCategoryId,
       aiConfidence: aiConfidence ?? this.aiConfidence,
+      channel: channel ?? this.channel,
+      templateId: templateId ?? this.templateId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3800,6 +3892,12 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
     if (aiConfidence.present) {
       map['aiConfidence'] = Variable<double>(aiConfidence.value);
     }
+    if (channel.present) {
+      map['channel'] = Variable<String>(channel.value);
+    }
+    if (templateId.present) {
+      map['templateId'] = Variable<String>(templateId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3842,6 +3940,8 @@ class PendingPaymentsCompanion extends UpdateCompanion<PendingPaymentRow> {
           ..write('aiCounterpartyKind: $aiCounterpartyKind, ')
           ..write('aiCategoryId: $aiCategoryId, ')
           ..write('aiConfidence: $aiConfidence, ')
+          ..write('channel: $channel, ')
+          ..write('templateId: $templateId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4124,6 +4224,1111 @@ class DroppedNotificationsCompanion
           ..write('dedupKey: $dedupKey, ')
           ..write('notificationKey: $notificationKey, ')
           ..write('droppedAt: $droppedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class CaptureTemplates extends Table
+    with TableInfo<CaptureTemplates, CaptureTemplateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  CaptureTemplates(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _appMeta = const VerificationMeta('app');
+  late final GeneratedColumn<String> app = GeneratedColumn<String>(
+    'app',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _isPaymentMeta = const VerificationMeta(
+    'isPayment',
+  );
+  late final GeneratedColumn<bool> isPayment = GeneratedColumn<bool>(
+    'isPayment',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _counterpartyKindMeta = const VerificationMeta(
+    'counterpartyKind',
+  );
+  late final GeneratedColumn<String> counterpartyKind = GeneratedColumn<String>(
+    'counterpartyKind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'unknown\'',
+    defaultValue: const CustomExpression('\'unknown\''),
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'categoryId',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _amountIndexMeta = const VerificationMeta(
+    'amountIndex',
+  );
+  late final GeneratedColumn<int> amountIndex = GeneratedColumn<int>(
+    'amountIndex',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updatedAt',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    app,
+    title,
+    body,
+    isPayment,
+    type,
+    counterpartyKind,
+    categoryId,
+    amountIndex,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'capture_templates';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CaptureTemplateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('app')) {
+      context.handle(
+        _appMeta,
+        app.isAcceptableOrUnknown(data['app']!, _appMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_appMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('isPayment')) {
+      context.handle(
+        _isPaymentMeta,
+        isPayment.isAcceptableOrUnknown(data['isPayment']!, _isPaymentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isPaymentMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    }
+    if (data.containsKey('counterpartyKind')) {
+      context.handle(
+        _counterpartyKindMeta,
+        counterpartyKind.isAcceptableOrUnknown(
+          data['counterpartyKind']!,
+          _counterpartyKindMeta,
+        ),
+      );
+    }
+    if (data.containsKey('categoryId')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['categoryId']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('amountIndex')) {
+      context.handle(
+        _amountIndexMeta,
+        amountIndex.isAcceptableOrUnknown(
+          data['amountIndex']!,
+          _amountIndexMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updatedAt')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updatedAt']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CaptureTemplateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CaptureTemplateRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      app: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}app'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      isPayment: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}isPayment'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      ),
+      counterpartyKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}counterpartyKind'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}categoryId'],
+      ),
+      amountIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amountIndex'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updatedAt'],
+      )!,
+    );
+  }
+
+  @override
+  CaptureTemplates createAlias(String alias) {
+    return CaptureTemplates(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class CaptureTemplateRow extends DataClass
+    implements Insertable<CaptureTemplateRow> {
+  final String id;
+  final String app;
+  final String title;
+  final String body;
+  final bool isPayment;
+  final String? type;
+  final String counterpartyKind;
+  final String? categoryId;
+  final int? amountIndex;
+  final int updatedAt;
+  const CaptureTemplateRow({
+    required this.id,
+    required this.app,
+    required this.title,
+    required this.body,
+    required this.isPayment,
+    this.type,
+    required this.counterpartyKind,
+    this.categoryId,
+    this.amountIndex,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['app'] = Variable<String>(app);
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    map['isPayment'] = Variable<bool>(isPayment);
+    if (!nullToAbsent || type != null) {
+      map['type'] = Variable<String>(type);
+    }
+    map['counterpartyKind'] = Variable<String>(counterpartyKind);
+    if (!nullToAbsent || categoryId != null) {
+      map['categoryId'] = Variable<String>(categoryId);
+    }
+    if (!nullToAbsent || amountIndex != null) {
+      map['amountIndex'] = Variable<int>(amountIndex);
+    }
+    map['updatedAt'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  CaptureTemplatesCompanion toCompanion(bool nullToAbsent) {
+    return CaptureTemplatesCompanion(
+      id: Value(id),
+      app: Value(app),
+      title: Value(title),
+      body: Value(body),
+      isPayment: Value(isPayment),
+      type: type == null && nullToAbsent ? const Value.absent() : Value(type),
+      counterpartyKind: Value(counterpartyKind),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      amountIndex: amountIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amountIndex),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CaptureTemplateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CaptureTemplateRow(
+      id: serializer.fromJson<String>(json['id']),
+      app: serializer.fromJson<String>(json['app']),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      isPayment: serializer.fromJson<bool>(json['isPayment']),
+      type: serializer.fromJson<String?>(json['type']),
+      counterpartyKind: serializer.fromJson<String>(json['counterpartyKind']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      amountIndex: serializer.fromJson<int?>(json['amountIndex']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'app': serializer.toJson<String>(app),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+      'isPayment': serializer.toJson<bool>(isPayment),
+      'type': serializer.toJson<String?>(type),
+      'counterpartyKind': serializer.toJson<String>(counterpartyKind),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'amountIndex': serializer.toJson<int?>(amountIndex),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  CaptureTemplateRow copyWith({
+    String? id,
+    String? app,
+    String? title,
+    String? body,
+    bool? isPayment,
+    Value<String?> type = const Value.absent(),
+    String? counterpartyKind,
+    Value<String?> categoryId = const Value.absent(),
+    Value<int?> amountIndex = const Value.absent(),
+    int? updatedAt,
+  }) => CaptureTemplateRow(
+    id: id ?? this.id,
+    app: app ?? this.app,
+    title: title ?? this.title,
+    body: body ?? this.body,
+    isPayment: isPayment ?? this.isPayment,
+    type: type.present ? type.value : this.type,
+    counterpartyKind: counterpartyKind ?? this.counterpartyKind,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    amountIndex: amountIndex.present ? amountIndex.value : this.amountIndex,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  CaptureTemplateRow copyWithCompanion(CaptureTemplatesCompanion data) {
+    return CaptureTemplateRow(
+      id: data.id.present ? data.id.value : this.id,
+      app: data.app.present ? data.app.value : this.app,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      isPayment: data.isPayment.present ? data.isPayment.value : this.isPayment,
+      type: data.type.present ? data.type.value : this.type,
+      counterpartyKind: data.counterpartyKind.present
+          ? data.counterpartyKind.value
+          : this.counterpartyKind,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      amountIndex: data.amountIndex.present
+          ? data.amountIndex.value
+          : this.amountIndex,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CaptureTemplateRow(')
+          ..write('id: $id, ')
+          ..write('app: $app, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('isPayment: $isPayment, ')
+          ..write('type: $type, ')
+          ..write('counterpartyKind: $counterpartyKind, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('amountIndex: $amountIndex, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    app,
+    title,
+    body,
+    isPayment,
+    type,
+    counterpartyKind,
+    categoryId,
+    amountIndex,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CaptureTemplateRow &&
+          other.id == this.id &&
+          other.app == this.app &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.isPayment == this.isPayment &&
+          other.type == this.type &&
+          other.counterpartyKind == this.counterpartyKind &&
+          other.categoryId == this.categoryId &&
+          other.amountIndex == this.amountIndex &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CaptureTemplatesCompanion extends UpdateCompanion<CaptureTemplateRow> {
+  final Value<String> id;
+  final Value<String> app;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<bool> isPayment;
+  final Value<String?> type;
+  final Value<String> counterpartyKind;
+  final Value<String?> categoryId;
+  final Value<int?> amountIndex;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const CaptureTemplatesCompanion({
+    this.id = const Value.absent(),
+    this.app = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.isPayment = const Value.absent(),
+    this.type = const Value.absent(),
+    this.counterpartyKind = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.amountIndex = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CaptureTemplatesCompanion.insert({
+    required String id,
+    required String app,
+    required String title,
+    required String body,
+    required bool isPayment,
+    this.type = const Value.absent(),
+    this.counterpartyKind = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.amountIndex = const Value.absent(),
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       app = Value(app),
+       title = Value(title),
+       body = Value(body),
+       isPayment = Value(isPayment),
+       updatedAt = Value(updatedAt);
+  static Insertable<CaptureTemplateRow> custom({
+    Expression<String>? id,
+    Expression<String>? app,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<bool>? isPayment,
+    Expression<String>? type,
+    Expression<String>? counterpartyKind,
+    Expression<String>? categoryId,
+    Expression<int>? amountIndex,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (app != null) 'app': app,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (isPayment != null) 'isPayment': isPayment,
+      if (type != null) 'type': type,
+      if (counterpartyKind != null) 'counterpartyKind': counterpartyKind,
+      if (categoryId != null) 'categoryId': categoryId,
+      if (amountIndex != null) 'amountIndex': amountIndex,
+      if (updatedAt != null) 'updatedAt': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CaptureTemplatesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? app,
+    Value<String>? title,
+    Value<String>? body,
+    Value<bool>? isPayment,
+    Value<String?>? type,
+    Value<String>? counterpartyKind,
+    Value<String?>? categoryId,
+    Value<int?>? amountIndex,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return CaptureTemplatesCompanion(
+      id: id ?? this.id,
+      app: app ?? this.app,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      isPayment: isPayment ?? this.isPayment,
+      type: type ?? this.type,
+      counterpartyKind: counterpartyKind ?? this.counterpartyKind,
+      categoryId: categoryId ?? this.categoryId,
+      amountIndex: amountIndex ?? this.amountIndex,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (app.present) {
+      map['app'] = Variable<String>(app.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (isPayment.present) {
+      map['isPayment'] = Variable<bool>(isPayment.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (counterpartyKind.present) {
+      map['counterpartyKind'] = Variable<String>(counterpartyKind.value);
+    }
+    if (categoryId.present) {
+      map['categoryId'] = Variable<String>(categoryId.value);
+    }
+    if (amountIndex.present) {
+      map['amountIndex'] = Variable<int>(amountIndex.value);
+    }
+    if (updatedAt.present) {
+      map['updatedAt'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CaptureTemplatesCompanion(')
+          ..write('id: $id, ')
+          ..write('app: $app, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('isPayment: $isPayment, ')
+          ..write('type: $type, ')
+          ..write('counterpartyKind: $counterpartyKind, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('amountIndex: $amountIndex, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class PromoChannels extends Table
+    with TableInfo<PromoChannels, PromoChannelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  PromoChannels(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _appMeta = const VerificationMeta('app');
+  late final GeneratedColumn<String> app = GeneratedColumn<String>(
+    'app',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _channelMeta = const VerificationMeta(
+    'channel',
+  );
+  late final GeneratedColumn<String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [app, channel];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'promo_channels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PromoChannelRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('app')) {
+      context.handle(
+        _appMeta,
+        app.isAcceptableOrUnknown(data['app']!, _appMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_appMeta);
+    }
+    if (data.containsKey('channel')) {
+      context.handle(
+        _channelMeta,
+        channel.isAcceptableOrUnknown(data['channel']!, _channelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_channelMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {app, channel};
+  @override
+  PromoChannelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PromoChannelRow(
+      app: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}app'],
+      )!,
+      channel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel'],
+      )!,
+    );
+  }
+
+  @override
+  PromoChannels createAlias(String alias) {
+    return PromoChannels(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY(app, channel)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class PromoChannelRow extends DataClass implements Insertable<PromoChannelRow> {
+  final String app;
+  final String channel;
+  const PromoChannelRow({required this.app, required this.channel});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['app'] = Variable<String>(app);
+    map['channel'] = Variable<String>(channel);
+    return map;
+  }
+
+  PromoChannelsCompanion toCompanion(bool nullToAbsent) {
+    return PromoChannelsCompanion(app: Value(app), channel: Value(channel));
+  }
+
+  factory PromoChannelRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PromoChannelRow(
+      app: serializer.fromJson<String>(json['app']),
+      channel: serializer.fromJson<String>(json['channel']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'app': serializer.toJson<String>(app),
+      'channel': serializer.toJson<String>(channel),
+    };
+  }
+
+  PromoChannelRow copyWith({String? app, String? channel}) =>
+      PromoChannelRow(app: app ?? this.app, channel: channel ?? this.channel);
+  PromoChannelRow copyWithCompanion(PromoChannelsCompanion data) {
+    return PromoChannelRow(
+      app: data.app.present ? data.app.value : this.app,
+      channel: data.channel.present ? data.channel.value : this.channel,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PromoChannelRow(')
+          ..write('app: $app, ')
+          ..write('channel: $channel')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(app, channel);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PromoChannelRow &&
+          other.app == this.app &&
+          other.channel == this.channel);
+}
+
+class PromoChannelsCompanion extends UpdateCompanion<PromoChannelRow> {
+  final Value<String> app;
+  final Value<String> channel;
+  final Value<int> rowid;
+  const PromoChannelsCompanion({
+    this.app = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PromoChannelsCompanion.insert({
+    required String app,
+    required String channel,
+    this.rowid = const Value.absent(),
+  }) : app = Value(app),
+       channel = Value(channel);
+  static Insertable<PromoChannelRow> custom({
+    Expression<String>? app,
+    Expression<String>? channel,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (app != null) 'app': app,
+      if (channel != null) 'channel': channel,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PromoChannelsCompanion copyWith({
+    Value<String>? app,
+    Value<String>? channel,
+    Value<int>? rowid,
+  }) {
+    return PromoChannelsCompanion(
+      app: app ?? this.app,
+      channel: channel ?? this.channel,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (app.present) {
+      map['app'] = Variable<String>(app.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>(channel.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PromoChannelsCompanion(')
+          ..write('app: $app, ')
+          ..write('channel: $channel, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class TemplateFeedback extends Table
+    with TableInfo<TemplateFeedback, TemplateFeedbackRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  TemplateFeedback(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _templateIdMeta = const VerificationMeta(
+    'templateId',
+  );
+  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
+    'templateId',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _isPaymentMeta = const VerificationMeta(
+    'isPayment',
+  );
+  late final GeneratedColumn<bool> isPayment = GeneratedColumn<bool>(
+    'isPayment',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'createdAt',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [templateId, isPayment, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'template_feedback';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TemplateFeedbackRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('templateId')) {
+      context.handle(
+        _templateIdMeta,
+        templateId.isAcceptableOrUnknown(data['templateId']!, _templateIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_templateIdMeta);
+    }
+    if (data.containsKey('isPayment')) {
+      context.handle(
+        _isPaymentMeta,
+        isPayment.isAcceptableOrUnknown(data['isPayment']!, _isPaymentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isPaymentMeta);
+    }
+    if (data.containsKey('createdAt')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['createdAt']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {templateId};
+  @override
+  TemplateFeedbackRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TemplateFeedbackRow(
+      templateId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}templateId'],
+      )!,
+      isPayment: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}isPayment'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}createdAt'],
+      )!,
+    );
+  }
+
+  @override
+  TemplateFeedback createAlias(String alias) {
+    return TemplateFeedback(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class TemplateFeedbackRow extends DataClass
+    implements Insertable<TemplateFeedbackRow> {
+  final String templateId;
+  final bool isPayment;
+  final int createdAt;
+  const TemplateFeedbackRow({
+    required this.templateId,
+    required this.isPayment,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['templateId'] = Variable<String>(templateId);
+    map['isPayment'] = Variable<bool>(isPayment);
+    map['createdAt'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  TemplateFeedbackCompanion toCompanion(bool nullToAbsent) {
+    return TemplateFeedbackCompanion(
+      templateId: Value(templateId),
+      isPayment: Value(isPayment),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory TemplateFeedbackRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TemplateFeedbackRow(
+      templateId: serializer.fromJson<String>(json['templateId']),
+      isPayment: serializer.fromJson<bool>(json['isPayment']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'templateId': serializer.toJson<String>(templateId),
+      'isPayment': serializer.toJson<bool>(isPayment),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  TemplateFeedbackRow copyWith({
+    String? templateId,
+    bool? isPayment,
+    int? createdAt,
+  }) => TemplateFeedbackRow(
+    templateId: templateId ?? this.templateId,
+    isPayment: isPayment ?? this.isPayment,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  TemplateFeedbackRow copyWithCompanion(TemplateFeedbackCompanion data) {
+    return TemplateFeedbackRow(
+      templateId: data.templateId.present
+          ? data.templateId.value
+          : this.templateId,
+      isPayment: data.isPayment.present ? data.isPayment.value : this.isPayment,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TemplateFeedbackRow(')
+          ..write('templateId: $templateId, ')
+          ..write('isPayment: $isPayment, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(templateId, isPayment, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TemplateFeedbackRow &&
+          other.templateId == this.templateId &&
+          other.isPayment == this.isPayment &&
+          other.createdAt == this.createdAt);
+}
+
+class TemplateFeedbackCompanion extends UpdateCompanion<TemplateFeedbackRow> {
+  final Value<String> templateId;
+  final Value<bool> isPayment;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const TemplateFeedbackCompanion({
+    this.templateId = const Value.absent(),
+    this.isPayment = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TemplateFeedbackCompanion.insert({
+    required String templateId,
+    required bool isPayment,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : templateId = Value(templateId),
+       isPayment = Value(isPayment),
+       createdAt = Value(createdAt);
+  static Insertable<TemplateFeedbackRow> custom({
+    Expression<String>? templateId,
+    Expression<bool>? isPayment,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (templateId != null) 'templateId': templateId,
+      if (isPayment != null) 'isPayment': isPayment,
+      if (createdAt != null) 'createdAt': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TemplateFeedbackCompanion copyWith({
+    Value<String>? templateId,
+    Value<bool>? isPayment,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return TemplateFeedbackCompanion(
+      templateId: templateId ?? this.templateId,
+      isPayment: isPayment ?? this.isPayment,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (templateId.present) {
+      map['templateId'] = Variable<String>(templateId.value);
+    }
+    if (isPayment.present) {
+      map['isPayment'] = Variable<bool>(isPayment.value);
+    }
+    if (createdAt.present) {
+      map['createdAt'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TemplateFeedbackCompanion(')
+          ..write('templateId: $templateId, ')
+          ..write('isPayment: $isPayment, ')
+          ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6639,6 +7844,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final DroppedNotifications droppedNotifications = DroppedNotifications(
     this,
   );
+  late final CaptureTemplates captureTemplates = CaptureTemplates(this);
+  late final Index idxCaptureTemplatesApp = Index(
+    'idx_capture_templates_app',
+    'CREATE INDEX IF NOT EXISTS idx_capture_templates_app ON capture_templates (app)',
+  );
+  late final PromoChannels promoChannels = PromoChannels(this);
+  late final TemplateFeedback templateFeedback = TemplateFeedback(this);
   late final SyncOutbox syncOutbox = SyncOutbox(this);
   late final SyncState syncState = SyncState(this);
   late final SuggestionCache suggestionCache = SuggestionCache(this);
@@ -6888,6 +8100,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     categories,
     pendingPayments,
     droppedNotifications,
+    captureTemplates,
+    idxCaptureTemplatesApp,
+    promoChannels,
+    templateFeedback,
     syncOutbox,
     syncState,
     suggestionCache,
@@ -7842,6 +9058,8 @@ typedef $PendingPaymentsCreateCompanionBuilder =
       Value<String?> aiCounterpartyKind,
       Value<String?> aiCategoryId,
       Value<double?> aiConfidence,
+      Value<String?> channel,
+      Value<String?> templateId,
       Value<int> rowid,
     });
 typedef $PendingPaymentsUpdateCompanionBuilder =
@@ -7879,6 +9097,8 @@ typedef $PendingPaymentsUpdateCompanionBuilder =
       Value<String?> aiCounterpartyKind,
       Value<String?> aiCategoryId,
       Value<double?> aiConfidence,
+      Value<String?> channel,
+      Value<String?> templateId,
       Value<int> rowid,
     });
 
@@ -8056,6 +9276,16 @@ class $PendingPaymentsFilterComposer
     column: $table.aiConfidence,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $PendingPaymentsOrderingComposer
@@ -8231,6 +9461,16 @@ class $PendingPaymentsOrderingComposer
     column: $table.aiConfidence,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $PendingPaymentsAnnotationComposer
@@ -8384,6 +9624,14 @@ class $PendingPaymentsAnnotationComposer
     column: $table.aiConfidence,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => column,
+  );
 }
 
 class $PendingPaymentsTableManager
@@ -8450,6 +9698,8 @@ class $PendingPaymentsTableManager
                 Value<String?> aiCounterpartyKind = const Value.absent(),
                 Value<String?> aiCategoryId = const Value.absent(),
                 Value<double?> aiConfidence = const Value.absent(),
+                Value<String?> channel = const Value.absent(),
+                Value<String?> templateId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingPaymentsCompanion(
                 id: id,
@@ -8485,6 +9735,8 @@ class $PendingPaymentsTableManager
                 aiCounterpartyKind: aiCounterpartyKind,
                 aiCategoryId: aiCategoryId,
                 aiConfidence: aiConfidence,
+                channel: channel,
+                templateId: templateId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8522,6 +9774,8 @@ class $PendingPaymentsTableManager
                 Value<String?> aiCounterpartyKind = const Value.absent(),
                 Value<String?> aiCategoryId = const Value.absent(),
                 Value<double?> aiConfidence = const Value.absent(),
+                Value<String?> channel = const Value.absent(),
+                Value<String?> templateId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingPaymentsCompanion.insert(
                 id: id,
@@ -8557,6 +9811,8 @@ class $PendingPaymentsTableManager
                 aiCounterpartyKind: aiCounterpartyKind,
                 aiCategoryId: aiCategoryId,
                 aiConfidence: aiConfidence,
+                channel: channel,
+                templateId: templateId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8756,6 +10012,618 @@ typedef $DroppedNotificationsProcessedTableManager =
         >,
       ),
       DroppedNotificationRow,
+      PrefetchHooks Function()
+    >;
+typedef $CaptureTemplatesCreateCompanionBuilder =
+    CaptureTemplatesCompanion Function({
+      required String id,
+      required String app,
+      required String title,
+      required String body,
+      required bool isPayment,
+      Value<String?> type,
+      Value<String> counterpartyKind,
+      Value<String?> categoryId,
+      Value<int?> amountIndex,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $CaptureTemplatesUpdateCompanionBuilder =
+    CaptureTemplatesCompanion Function({
+      Value<String> id,
+      Value<String> app,
+      Value<String> title,
+      Value<String> body,
+      Value<bool> isPayment,
+      Value<String?> type,
+      Value<String> counterpartyKind,
+      Value<String?> categoryId,
+      Value<int?> amountIndex,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $CaptureTemplatesFilterComposer
+    extends Composer<_$AppDatabase, CaptureTemplates> {
+  $CaptureTemplatesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get app => $composableBuilder(
+    column: $table.app,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPayment => $composableBuilder(
+    column: $table.isPayment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get counterpartyKind => $composableBuilder(
+    column: $table.counterpartyKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountIndex => $composableBuilder(
+    column: $table.amountIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $CaptureTemplatesOrderingComposer
+    extends Composer<_$AppDatabase, CaptureTemplates> {
+  $CaptureTemplatesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get app => $composableBuilder(
+    column: $table.app,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPayment => $composableBuilder(
+    column: $table.isPayment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get counterpartyKind => $composableBuilder(
+    column: $table.counterpartyKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountIndex => $composableBuilder(
+    column: $table.amountIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $CaptureTemplatesAnnotationComposer
+    extends Composer<_$AppDatabase, CaptureTemplates> {
+  $CaptureTemplatesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get app =>
+      $composableBuilder(column: $table.app, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPayment =>
+      $composableBuilder(column: $table.isPayment, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get counterpartyKind => $composableBuilder(
+    column: $table.counterpartyKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get amountIndex => $composableBuilder(
+    column: $table.amountIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $CaptureTemplatesTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          CaptureTemplates,
+          CaptureTemplateRow,
+          $CaptureTemplatesFilterComposer,
+          $CaptureTemplatesOrderingComposer,
+          $CaptureTemplatesAnnotationComposer,
+          $CaptureTemplatesCreateCompanionBuilder,
+          $CaptureTemplatesUpdateCompanionBuilder,
+          (
+            CaptureTemplateRow,
+            BaseReferences<_$AppDatabase, CaptureTemplates, CaptureTemplateRow>,
+          ),
+          CaptureTemplateRow,
+          PrefetchHooks Function()
+        > {
+  $CaptureTemplatesTableManager(_$AppDatabase db, CaptureTemplates table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $CaptureTemplatesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $CaptureTemplatesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $CaptureTemplatesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> app = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<bool> isPayment = const Value.absent(),
+                Value<String?> type = const Value.absent(),
+                Value<String> counterpartyKind = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<int?> amountIndex = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CaptureTemplatesCompanion(
+                id: id,
+                app: app,
+                title: title,
+                body: body,
+                isPayment: isPayment,
+                type: type,
+                counterpartyKind: counterpartyKind,
+                categoryId: categoryId,
+                amountIndex: amountIndex,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String app,
+                required String title,
+                required String body,
+                required bool isPayment,
+                Value<String?> type = const Value.absent(),
+                Value<String> counterpartyKind = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<int?> amountIndex = const Value.absent(),
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CaptureTemplatesCompanion.insert(
+                id: id,
+                app: app,
+                title: title,
+                body: body,
+                isPayment: isPayment,
+                type: type,
+                counterpartyKind: counterpartyKind,
+                categoryId: categoryId,
+                amountIndex: amountIndex,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $CaptureTemplatesProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      CaptureTemplates,
+      CaptureTemplateRow,
+      $CaptureTemplatesFilterComposer,
+      $CaptureTemplatesOrderingComposer,
+      $CaptureTemplatesAnnotationComposer,
+      $CaptureTemplatesCreateCompanionBuilder,
+      $CaptureTemplatesUpdateCompanionBuilder,
+      (
+        CaptureTemplateRow,
+        BaseReferences<_$AppDatabase, CaptureTemplates, CaptureTemplateRow>,
+      ),
+      CaptureTemplateRow,
+      PrefetchHooks Function()
+    >;
+typedef $PromoChannelsCreateCompanionBuilder =
+    PromoChannelsCompanion Function({
+      required String app,
+      required String channel,
+      Value<int> rowid,
+    });
+typedef $PromoChannelsUpdateCompanionBuilder =
+    PromoChannelsCompanion Function({
+      Value<String> app,
+      Value<String> channel,
+      Value<int> rowid,
+    });
+
+class $PromoChannelsFilterComposer
+    extends Composer<_$AppDatabase, PromoChannels> {
+  $PromoChannelsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get app => $composableBuilder(
+    column: $table.app,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $PromoChannelsOrderingComposer
+    extends Composer<_$AppDatabase, PromoChannels> {
+  $PromoChannelsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get app => $composableBuilder(
+    column: $table.app,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $PromoChannelsAnnotationComposer
+    extends Composer<_$AppDatabase, PromoChannels> {
+  $PromoChannelsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get app =>
+      $composableBuilder(column: $table.app, builder: (column) => column);
+
+  GeneratedColumn<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+}
+
+class $PromoChannelsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          PromoChannels,
+          PromoChannelRow,
+          $PromoChannelsFilterComposer,
+          $PromoChannelsOrderingComposer,
+          $PromoChannelsAnnotationComposer,
+          $PromoChannelsCreateCompanionBuilder,
+          $PromoChannelsUpdateCompanionBuilder,
+          (
+            PromoChannelRow,
+            BaseReferences<_$AppDatabase, PromoChannels, PromoChannelRow>,
+          ),
+          PromoChannelRow,
+          PrefetchHooks Function()
+        > {
+  $PromoChannelsTableManager(_$AppDatabase db, PromoChannels table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $PromoChannelsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $PromoChannelsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $PromoChannelsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> app = const Value.absent(),
+                Value<String> channel = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PromoChannelsCompanion(
+                app: app,
+                channel: channel,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String app,
+                required String channel,
+                Value<int> rowid = const Value.absent(),
+              }) => PromoChannelsCompanion.insert(
+                app: app,
+                channel: channel,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $PromoChannelsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      PromoChannels,
+      PromoChannelRow,
+      $PromoChannelsFilterComposer,
+      $PromoChannelsOrderingComposer,
+      $PromoChannelsAnnotationComposer,
+      $PromoChannelsCreateCompanionBuilder,
+      $PromoChannelsUpdateCompanionBuilder,
+      (
+        PromoChannelRow,
+        BaseReferences<_$AppDatabase, PromoChannels, PromoChannelRow>,
+      ),
+      PromoChannelRow,
+      PrefetchHooks Function()
+    >;
+typedef $TemplateFeedbackCreateCompanionBuilder =
+    TemplateFeedbackCompanion Function({
+      required String templateId,
+      required bool isPayment,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $TemplateFeedbackUpdateCompanionBuilder =
+    TemplateFeedbackCompanion Function({
+      Value<String> templateId,
+      Value<bool> isPayment,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+class $TemplateFeedbackFilterComposer
+    extends Composer<_$AppDatabase, TemplateFeedback> {
+  $TemplateFeedbackFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPayment => $composableBuilder(
+    column: $table.isPayment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $TemplateFeedbackOrderingComposer
+    extends Composer<_$AppDatabase, TemplateFeedback> {
+  $TemplateFeedbackOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPayment => $composableBuilder(
+    column: $table.isPayment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $TemplateFeedbackAnnotationComposer
+    extends Composer<_$AppDatabase, TemplateFeedback> {
+  $TemplateFeedbackAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isPayment =>
+      $composableBuilder(column: $table.isPayment, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $TemplateFeedbackTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          TemplateFeedback,
+          TemplateFeedbackRow,
+          $TemplateFeedbackFilterComposer,
+          $TemplateFeedbackOrderingComposer,
+          $TemplateFeedbackAnnotationComposer,
+          $TemplateFeedbackCreateCompanionBuilder,
+          $TemplateFeedbackUpdateCompanionBuilder,
+          (
+            TemplateFeedbackRow,
+            BaseReferences<
+              _$AppDatabase,
+              TemplateFeedback,
+              TemplateFeedbackRow
+            >,
+          ),
+          TemplateFeedbackRow,
+          PrefetchHooks Function()
+        > {
+  $TemplateFeedbackTableManager(_$AppDatabase db, TemplateFeedback table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $TemplateFeedbackFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $TemplateFeedbackOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $TemplateFeedbackAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> templateId = const Value.absent(),
+                Value<bool> isPayment = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TemplateFeedbackCompanion(
+                templateId: templateId,
+                isPayment: isPayment,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String templateId,
+                required bool isPayment,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => TemplateFeedbackCompanion.insert(
+                templateId: templateId,
+                isPayment: isPayment,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $TemplateFeedbackProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      TemplateFeedback,
+      TemplateFeedbackRow,
+      $TemplateFeedbackFilterComposer,
+      $TemplateFeedbackOrderingComposer,
+      $TemplateFeedbackAnnotationComposer,
+      $TemplateFeedbackCreateCompanionBuilder,
+      $TemplateFeedbackUpdateCompanionBuilder,
+      (
+        TemplateFeedbackRow,
+        BaseReferences<_$AppDatabase, TemplateFeedback, TemplateFeedbackRow>,
+      ),
+      TemplateFeedbackRow,
       PrefetchHooks Function()
     >;
 typedef $SyncOutboxCreateCompanionBuilder =
@@ -10140,6 +12008,12 @@ class $AppDatabaseManager {
       $PendingPaymentsTableManager(_db, _db.pendingPayments);
   $DroppedNotificationsTableManager get droppedNotifications =>
       $DroppedNotificationsTableManager(_db, _db.droppedNotifications);
+  $CaptureTemplatesTableManager get captureTemplates =>
+      $CaptureTemplatesTableManager(_db, _db.captureTemplates);
+  $PromoChannelsTableManager get promoChannels =>
+      $PromoChannelsTableManager(_db, _db.promoChannels);
+  $TemplateFeedbackTableManager get templateFeedback =>
+      $TemplateFeedbackTableManager(_db, _db.templateFeedback);
   $SyncOutboxTableManager get syncOutbox =>
       $SyncOutboxTableManager(_db, _db.syncOutbox);
   $SyncStateTableManager get syncState =>

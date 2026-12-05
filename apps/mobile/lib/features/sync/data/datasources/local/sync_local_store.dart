@@ -541,6 +541,7 @@ class DriftLocalAccountData implements LocalAccountData {
       await _db.delete(_db.syncOutbox).go();
       await _db.delete(_db.suggestionCache).go();
       await _db.delete(_db.suggestionLookupQueue).go();
+      await _db.delete(_db.templateFeedback).go();
       await _resetSyncState();
       await seedDefaults(_db);
     });

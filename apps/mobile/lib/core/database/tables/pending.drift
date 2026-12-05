@@ -5,6 +5,8 @@ import '../converters.dart';
 -- categoryHint: a canonical category an exact rule suggests (Grab ride → transport).
 -- ai*: the AI reading of the notification (BR-AIX). aiStatus pending|done|failed|skipped;
 -- aiType spent|received; aiCounterpartyKind business|person|own_account|unknown.
+-- channel: the notification channel id; templateId: the learned template that
+-- read it (ADR 0025).
 CREATE TABLE pending_payments (
     id TEXT NOT NULL PRIMARY KEY,
     amount TEXT NOT NULL MAPPED BY `const MoneyConverter()`,
@@ -38,7 +40,9 @@ CREATE TABLE pending_payments (
     aiCounterparty TEXT,
     aiCounterpartyKind TEXT,
     aiCategoryId TEXT,
-    aiConfidence REAL
+    aiConfidence REAL,
+    channel TEXT,
+    templateId TEXT
 ) AS PendingPaymentRow;
 
 CREATE INDEX idx_pending_notificationKey ON pending_payments (notificationKey);

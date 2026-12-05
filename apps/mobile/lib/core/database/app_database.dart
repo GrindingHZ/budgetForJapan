@@ -17,6 +17,7 @@ part 'app_database.g.dart';
     'tables/accounts.drift',
     'tables/suggestions.drift',
     'tables/sync.drift',
+    'tables/templates.drift',
     'queries/capture_queries.drift',
     'queries/payment_queries.drift',
   },
@@ -24,11 +25,11 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  /// Version 3 (ADR 0024: AI reading columns). A schema change adds a step in
+  /// Version 4 (ADR 0025: learned templates). A schema change adds a step in
   /// migrations/migration_steps.dart and a test in
   /// test/core/database/database_test.dart.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

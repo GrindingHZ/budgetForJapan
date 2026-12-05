@@ -1,0 +1,31 @@
+-- Learned notification templates (ADR 0025). Trusted templates and promotion
+-- channels from GET /v1/capture/templates; never synced. title/body are the
+-- skeletons; type spent|received|null; counterpartyKind
+-- business|person|own_account|unknown; amountIndex: which {AMT} is the payment.
+CREATE TABLE capture_templates (
+    id TEXT NOT NULL PRIMARY KEY,
+    app TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    isPayment BOOLEAN NOT NULL,
+    type TEXT,
+    counterpartyKind TEXT NOT NULL DEFAULT 'unknown',
+    categoryId TEXT,
+    amountIndex INTEGER,
+    updatedAt INTEGER NOT NULL
+) AS CaptureTemplateRow;
+
+CREATE INDEX IF NOT EXISTS idx_capture_templates_app ON capture_templates (app);
+
+CREATE TABLE promo_channels (
+    app TEXT NOT NULL,
+    channel TEXT NOT NULL,
+    PRIMARY KEY (app, channel)
+) AS PromoChannelRow;
+
+-- Votes for POST /v1/capture/feedback: one per template, the latest wins.
+CREATE TABLE template_feedback (
+    templateId TEXT NOT NULL PRIMARY KEY,
+    isPayment BOOLEAN NOT NULL,
+    createdAt INTEGER NOT NULL
+) AS TemplateFeedbackRow;
