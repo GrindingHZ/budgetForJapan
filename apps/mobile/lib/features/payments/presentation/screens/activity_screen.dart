@@ -37,6 +37,15 @@ class ActivityScreen extends ConsumerWidget {
     final l = context.l10n;
     final c = context.colors;
     final state = ref.watch(activityControllerProvider);
+    // New results start at the top.
+    ref.listen(
+      activityControllerProvider.select((s) => (s.month, s.allTime, s.filter)),
+      (before, after) {
+        if (before == after) return;
+        final scroll = PrimaryScrollController.maybeOf(context);
+        if (scroll != null && scroll.hasClients) scroll.jumpTo(0);
+      },
+    );
     // Kept warm so the month picker opens with every month at once.
     ref.watch(monthsWithPaymentsProvider);
     final controller = ref.read(activityControllerProvider.notifier);
