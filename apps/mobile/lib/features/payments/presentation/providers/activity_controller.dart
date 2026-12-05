@@ -79,15 +79,18 @@ class ActivityController extends Notifier<ActivityState> {
 
   /// Plan → Categorise (BR-BUD-03, BR-BUD-10): the payments of [month] with no
   /// category. A month after the current one shows the current one.
-  void showUncategorized(YearMonth month) {
+  void showUncategorized(YearMonth month) =>
+      _show(month, const PaymentFilter(uncategorized: true));
+
+  /// Plan → a category: that category's payments of [month].
+  void showCategory(YearMonth month, String categoryId) =>
+      _show(month, PaymentFilter(categoryId: categoryId));
+
+  void _show(YearMonth month, PaymentFilter filter) {
     final m = month.compareTo(state.currentMonth) > 0
         ? state.currentMonth
         : month;
-    state = state.copyWith(
-      month: m,
-      allTime: false,
-      filter: const PaymentFilter(uncategorized: true),
-    );
+    state = state.copyWith(month: m, allTime: false, filter: filter);
   }
 }
 

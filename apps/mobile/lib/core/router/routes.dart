@@ -12,6 +12,18 @@ abstract final class Routes {
   static String activityUncategorized(int year, int month, int nonce) =>
       '$activity?filter=uncategorized'
       '&month=$year-${month.toString().padLeft(2, '0')}&t=$nonce';
+
+  /// Activity with only [categoryId]'s payments of [year]-[month] (Plan →
+  /// a category). [nonce] makes each tap a new link.
+  static String activityCategory(
+    String categoryId,
+    int year,
+    int month,
+    int nonce,
+  ) =>
+      '$activity?filter=category'
+      '&category=${Uri.encodeQueryComponent(categoryId)}'
+      '&month=$year-${month.toString().padLeft(2, '0')}&t=$nonce';
   static const plan = '/plan';
   static const social = '/social';
   static const me = '/me';

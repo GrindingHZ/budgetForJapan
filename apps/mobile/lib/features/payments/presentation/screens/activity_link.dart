@@ -6,8 +6,9 @@ import '../../../../core/utils/periods.dart';
 import '../providers/activity_controller.dart';
 
 /// Applies an Activity link of the router (`/activity?filter=uncategorized&
-/// month=2026-11&t=…`, see [Routes.activityUncategorized]) once to the Activity
-/// filter, then shows [child]. Other features open a filtered Activity only
+/// month=2026-11&t=…` or `filter=category&category=food&…`, see
+/// [Routes.activityUncategorized] and [Routes.activityCategory]) once to the
+/// Activity filter, then shows [child]. Other features open a filtered Activity only
 /// through the router (TR-ARC-04).
 class ActivityLink extends ConsumerStatefulWidget {
   const ActivityLink({super.key, required this.query, required this.child});
@@ -36,8 +37,13 @@ class _ActivityLinkState extends ConsumerState<ActivityLink> {
 
   void _apply() {
     final q = widget.query;
-    if (q['filter'] != 'uncategorized') return;
-    final key = '${q['month']}|${q['t']}';
+    final filter = q['filter'];
+    final category = q['category'];
+    if (filter != 'uncategorized' &&
+        !(filter == 'category' && (category ?? '').isNotEmpty)) {
+      return;
+    }
+    final key = '$filter|$category|${q['month']}|${q['t']}';
     if (key == _applied) return;
     _applied = key;
     final month = _parseMonth(q['month']);
@@ -45,7 +51,12 @@ class _ActivityLinkState extends ConsumerState<ActivityLink> {
     // After the frame: a provider is not changed while widgets build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(activityControllerProvider.notifier).showUncategorized(month);
+      final c = ref.read(activityControllerProvider.notifier);
+      if (filter == 'category') {
+        c.showCategory(month, category!);
+      } else {
+        c.showUncategorized(month);
+      }
     });
   }
 
