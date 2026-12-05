@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../media/avatar_peek.dart';
 import '../theme/tokens.dart';
 
 /// A round avatar: the person's profile photo when they have one, else their
@@ -69,7 +70,7 @@ class UserAvatar extends StatelessWidget {
 
 /// A [size] circle with the photo at [url] over [fallback]. The fallback
 /// shows until the first frame arrives and stays when loading fails, so the
-/// circle is never empty or broken.
+/// circle is never empty or broken. Holding a photo shows it big.
 class AvatarPhoto extends StatelessWidget {
   const AvatarPhoto({
     super.key,
@@ -88,6 +89,10 @@ class AvatarPhoto extends StatelessWidget {
     if (u == null || u.isEmpty) return fallback;
     // Decode at the size shown, not the stored 512 px.
     final px = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    return AvatarPeek(url: u, child: _circle(u, px));
+  }
+
+  Widget _circle(String u, int px) {
     return SizedBox.square(
       dimension: size,
       child: Stack(
