@@ -224,13 +224,21 @@ abstract final class PaymentRules {
 
   /// Read [text] (the notification body) of [packageName]. [title] is the
   /// notification title: Google Wallet puts the shop there (Appendix C gwallet_tap).
-  static RuleMatch match(String packageName, String text, {String? title}) {
+  static RuleMatch match(String packageName, String text, {String? title}) =>
+      matchStrict(packageName, text, title: title) ?? matchGeneric(text);
+
+  /// Only the strict rules of [packageName]: null when none reads [text].
+  static Matched? matchStrict(
+    String packageName,
+    String text, {
+    String? title,
+  }) {
     if (packageName == _googleWallet) {
       final tap = _matchWalletTap(text, title);
       if (tap != null) return tap;
     }
     final appRules = _rules[packageName];
-    if (appRules == null) return _matchGeneric(text);
+    if (appRules == null) return null;
     for (final rule in appRules) {
       final m = rule.regex.firstMatch(text);
       if (m == null) continue;
@@ -253,13 +261,12 @@ abstract final class PaymentRules {
         categoryHint: rule.categoryHint,
       );
     }
-    // Nothing with an amount is dropped; the owner swipes a promotion away on the card.
-    return _matchGeneric(text);
+    return null;
   }
 
   /// Google Wallet: amount from the body, shop from the title. Null when the
   /// title is blank or the body has another shape.
-  static RuleMatch? _matchWalletTap(String text, String? title) {
+  static Matched? _matchWalletTap(String text, String? title) {
     final shop = MerchantNormalizer.clean(title);
     if (shop == null) return null;
     final m = _walletTap.firstMatch(text);
@@ -288,7 +295,8 @@ abstract final class PaymentRules {
     }
   }
 
-  static RuleMatch _matchGeneric(String text) {
+  /// The catch-all: any RM or MYR amount, format unknown.
+  static RuleMatch matchGeneric(String text) {
     final parsed = NotificationParser.parse(text);
     if (parsed == null) return const NoMatch();
     return Matched(parsed, CaptureFormat.unknown);

@@ -22,6 +22,8 @@ Future<void> seedCard(
   String aiStatus = 'skipped',
   String? title,
   bool ownTransfer = false,
+  String? channel,
+  bool edited = false,
 }) => db
     .into(db.pendingPayments)
     .insert(
@@ -45,6 +47,8 @@ Future<void> seedCard(
         aiStatus: Value(aiStatus),
         notificationTitle: Value(title),
         ownTransfer: Value(ownTransfer),
+        channel: Value(channel),
+        edited: Value(edited),
       ),
     );
 

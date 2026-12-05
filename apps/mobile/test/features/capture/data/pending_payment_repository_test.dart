@@ -205,6 +205,8 @@ void main() {
           'aiCounterpartyKind': null,
           'aiCategoryId': null,
           'aiConfidence': null,
+          'channel': null,
+          'templateId': null,
         });
       },
     );

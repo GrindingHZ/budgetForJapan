@@ -143,13 +143,22 @@ class PendingPaymentRepositoryImpl implements PendingPaymentRepository {
             ownTransfer: Value(input.ownTransfer),
             categoryHint: Value(input.categoryHint),
             notificationTitle: Value(input.title),
+            channel: Value(input.channel),
             aiStatus: Value(
-              input.sendToAi
+              input.ai != null
+                  ? AiReadStatus.done.wireName
+                  : input.sendToAi
                   ? AiReadStatus.pending.wireName
                   : AiReadStatus.skipped.wireName,
             ),
           ),
         );
+    final ai = input.ai;
+    if (ai != null) {
+      await (_db.update(
+        _db.pendingPayments,
+      )..where((t) => t.id.equals(id))).write(aiReadingColumns(ai));
+    }
     return id;
   }
 

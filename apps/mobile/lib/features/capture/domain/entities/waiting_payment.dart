@@ -31,6 +31,7 @@ class WaitingPayment {
     this.categoryHint,
     this.note,
     this.notificationTitle,
+    this.channel,
     this.aiStatus = AiReadStatus.skipped,
     this.ai,
   });
@@ -67,10 +68,17 @@ class WaitingPayment {
   final String? categoryHint;
   final String? note;
   final String? notificationTitle;
+
+  /// The notification channel id (ADR 0025).
+  final String? channel;
   final AiReadStatus aiStatus;
 
   /// The AI reading, once it is back (BR-AIX-05).
   final AiReading? ai;
+
+  /// The learned template that read it; saving or dropping votes for it
+  /// (ADR 0025).
+  String? get templateId => ai?.templateId;
 
   static const _keep = Object();
 
@@ -114,6 +122,7 @@ class WaitingPayment {
     categoryHint: categoryHint,
     note: identical(note, _keep) ? this.note : note as String?,
     notificationTitle: notificationTitle,
+    channel: channel,
     aiStatus: aiStatus ?? this.aiStatus,
     ai: identical(ai, _keep) ? this.ai : ai as AiReading?,
   );

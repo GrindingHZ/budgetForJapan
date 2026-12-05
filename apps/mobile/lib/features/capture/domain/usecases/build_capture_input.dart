@@ -1,3 +1,4 @@
+import '../entities/ai_reading.dart';
 import '../entities/capture_input.dart';
 import '../rules/counterparty_class.dart';
 import '../rules/counterparty_classifier.dart';
@@ -6,7 +7,9 @@ import '../rules/own_transfer.dart';
 import '../rules/payment_rules.dart';
 
 /// 12.3 (new): the key (BR-KEY-01), the class (BR-KEY-02) and own transfer
-/// (BR-OWN-01) of a matched notification. Pure.
+/// (BR-OWN-01) of a matched notification. [ai] is the reading of a learned
+/// template (ADR 0025): own_account makes it an own transfer and nothing is
+/// sent. Pure.
 CaptureInput buildCaptureInput({
   required Matched match,
   required String rawText,
@@ -17,6 +20,8 @@ CaptureInput buildCaptureInput({
   required Set<String> myAccountKeys,
   required bool signedIn,
   String? title,
+  String? channel,
+  AiReading? ai,
 }) {
   final parsed = match.expense;
   final key = CounterpartyKey.of(parsed.merchant);
@@ -34,17 +39,21 @@ CaptureInput buildCaptureInput({
     notificationKey: notificationKey,
     counterpartyKey: key,
     counterpartyClass: counterpartyClass,
-    ownTransfer: isOwnTransfer(
-      text: rawText,
-      counterpartyKey: key,
-      myAccountKeys: myAccountKeys,
-    ),
+    ownTransfer:
+        ai?.counterpartyKind == AiCounterpartyKind.ownAccount ||
+        isOwnTransfer(
+          text: rawText,
+          counterpartyKey: key,
+          myAccountKeys: myAccountKeys,
+        ),
     categoryHint: match.categoryHint,
     enqueueLookup:
         signedIn &&
         key.isNotEmpty &&
         counterpartyClass == CounterpartyClass.business,
     title: title,
-    sendToAi: signedIn,
+    sendToAi: signedIn && ai == null,
+    channel: channel,
+    ai: ai,
   );
 }

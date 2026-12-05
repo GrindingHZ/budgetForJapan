@@ -41,6 +41,7 @@ class AiReading {
     this.counterpartyKind = AiCounterpartyKind.unknown,
     this.categoryId,
     required this.confidence,
+    this.templateId,
   });
 
   final bool isPayment;
@@ -58,6 +59,9 @@ class AiReading {
   /// 0…1: how sure the whole reading is.
   final double confidence;
 
+  /// The learned template that read it (ADR 0025); null when none.
+  final String? templateId;
+
   @override
   bool operator ==(Object other) =>
       other is AiReading &&
@@ -68,7 +72,8 @@ class AiReading {
       other.counterparty == counterparty &&
       other.counterpartyKind == counterpartyKind &&
       other.categoryId == categoryId &&
-      other.confidence == confidence;
+      other.confidence == confidence &&
+      other.templateId == templateId;
 
   @override
   int get hashCode => Object.hash(
@@ -80,6 +85,7 @@ class AiReading {
     counterpartyKind,
     categoryId,
     confidence,
+    templateId,
   );
 
   @override

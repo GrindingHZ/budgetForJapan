@@ -37,6 +37,7 @@ WaitingPayment waitingFromRow(PendingPaymentRow r) => WaitingPayment(
   categoryHint: r.categoryHint,
   note: r.note,
   notificationTitle: r.notificationTitle,
+  channel: r.channel,
   aiStatus: AiReadStatus.fromWire(r.aiStatus),
   ai: aiReadingFromRow(r),
 );
@@ -58,6 +59,7 @@ AiReading? aiReadingFromRow(PendingPaymentRow r) {
     counterpartyKind: AiCounterpartyKind.fromWire(r.aiCounterpartyKind),
     categoryId: r.aiCategoryId,
     confidence: confidence,
+    templateId: r.templateId,
   );
 }
 
@@ -90,4 +92,5 @@ PendingPaymentsCompanion aiReadingColumns(AiReading a) =>
       aiCounterpartyKind: Value(a.counterpartyKind.wireName),
       aiCategoryId: Value(a.categoryId),
       aiConfidence: Value(a.confidence),
+      templateId: Value(a.templateId),
     );

@@ -1,4 +1,5 @@
 import '../rules/counterparty_class.dart';
+import 'ai_reading.dart';
 import '../rules/parsed_expense.dart';
 import '../rules/types.dart';
 
@@ -19,6 +20,8 @@ class CaptureInput {
     this.enqueueLookup = false,
     this.title,
     this.sendToAi = false,
+    this.channel,
+    this.ai,
   });
 
   final ParsedExpense parsed;
@@ -40,4 +43,11 @@ class CaptureInput {
 
   /// BR-AIX-01: captured while signed in, so the AI may read it.
   final bool sendToAi;
+
+  /// The notification channel id (ADR 0025).
+  final String? channel;
+
+  /// A reading the card already has: a learned template read it (ADR 0025).
+  /// The card is stored with its AI reading done and is not sent.
+  final AiReading? ai;
 }
