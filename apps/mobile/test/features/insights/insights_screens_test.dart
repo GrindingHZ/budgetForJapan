@@ -283,10 +283,7 @@ void main() {
       expect(repo.listCalls, isEmpty);
     });
 
-    appTest('months newest first with their source; older months on demand', (
-      tester,
-      app,
-    ) async {
+    appTest('months newest first; older months on demand', (tester, app) async {
       repo.pages = [
         InsightPage([
           monthItem('2026-10', 'October 2026'),
@@ -302,8 +299,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('October 2026'), findsOneWidget);
       expect(find.text('September 2026'), findsOneWidget);
-      expect(find.textContaining('Written by AI'), findsOneWidget);
-      expect(find.textContaining('From the facts'), findsOneWidget);
+      expect(find.textContaining('Written by AI'), findsNothing);
       expect(find.text('August 2026'), findsNothing);
       await tester.tap(find.byKey(const Key('insights-more')));
       await tester.pumpAndSettle();

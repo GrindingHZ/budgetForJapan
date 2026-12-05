@@ -42,7 +42,7 @@ class InsightsScreen extends ConsumerWidget {
           AppSpace.gutter,
           AppSpace.s8,
         ),
-        child: FlowHeader(title: l.insights, body: l.insightsIntro),
+        child: FlowHeader(title: l.insights),
       ),
       if (spending != null)
         _SpendingOverview(spending: spending, current: current),
@@ -240,15 +240,12 @@ class _MonthRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
-    final ai = month.summarySource == SummarySource.ai;
     final ym = _parse(month.month);
     final now = ym == null ? null : spending[ym];
     final before = ym == null ? null : spending[ym.plusMonths(-1)];
     return StatRow(
       key: Key('insight-month-${month.month}'),
       label: month.monthLabel,
-      detail: ai ? l.insightsSourceAi : l.insightsSourceTemplate,
       value: now == null ? null : Money.rm(now),
       change: now == null || before == null
           ? null

@@ -7,7 +7,6 @@ import '../../../../core/di/providers.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/api_error.dart';
-import '../../../../core/utils/date_labels.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/periods.dart';
 import '../../../../core/theme/tokens.dart';
@@ -119,15 +118,7 @@ class InsightMonthScreen extends ConsumerWidget {
                     AppSpace.gutter,
                     AppSpace.s24,
                   ),
-                  child: FlowHeader(
-                    title: i.monthLabel,
-                    body: l.insightsWrittenAt(
-                      DateLabels.dayTime(
-                        i.writtenAt.millisecondsSinceEpoch,
-                        now: now,
-                      ),
-                    ),
-                  ),
+                  child: FlowHeader(title: i.monthLabel),
                 ),
                 if (spent != null)
                   Padding(
