@@ -22,6 +22,10 @@ abstract final class ExtractDto {
     'confidence',
   };
 
+  /// ADR 0025 result fields; in the contract once openapi.json is
+  /// regenerated from the server.
+  static const templateResultFields = {'source', 'templateId'};
+
   static Map<String, Object?> request(List<ExtractItem> items) => {
     'items': [
       for (final i in items)
@@ -32,6 +36,7 @@ abstract final class ExtractDto {
           'text': i.text,
           if (i.postedAt != null)
             'postedAt': i.postedAt!.toUtc().toIso8601String(),
+          if (i.channel != null) 'channel': i.channel,
         },
     ],
   };
@@ -71,6 +76,7 @@ abstract final class ExtractDto {
       ),
       categoryId: text(r['categoryId']),
       confidence: confidence.toDouble().clamp(0, 1),
+      templateId: text(r['templateId']),
     );
   }
 }

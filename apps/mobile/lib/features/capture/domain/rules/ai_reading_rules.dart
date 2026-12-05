@@ -8,6 +8,7 @@ import 'counterparty_class.dart';
 import 'counterparty_classifier.dart';
 import 'counterparty_key.dart';
 import 'name_mask.dart';
+import 'types.dart';
 
 /// BR-AIX-05: how an AI reading changes a waiting payment. Pure.
 abstract final class AiReadingRules {
@@ -87,6 +88,14 @@ abstract final class AiReadingRules {
               myAccountKeys.contains(p.counterpartyKey)),
     );
   }
+
+  /// ADR 0025: the AI is sure a card no rule knew is not a payment, and the
+  /// user has not touched it: it is dropped as "Not a payment" (no feedback).
+  static bool dropsAsNotPayment(WaitingPayment card, AiReading ai) =>
+      !ai.isPayment &&
+      ai.confidence >= AppConstants.aiNotPaymentConfidence &&
+      card.format == CaptureFormat.unknown &&
+      !card.edited;
 
   /// The AI amount in ringgit, when it read one.
   static Decimal? amountOf(AiReading ai) {

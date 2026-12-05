@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/database/dedup_checks.dart';
 import '../../domain/entities/ai_reading.dart';
 import '../../domain/entities/waiting_payment.dart';
 import '../../domain/repositories/ai_reading_repositories.dart';
@@ -57,14 +58,35 @@ class DriftAiReadingStore implements AiReadingStore {
   Future<void> saveReading(
     String id,
     AiReading reading,
-    WaitingPayment Function(WaitingPayment current) merge,
-  ) => _db.transaction(() async {
+    WaitingPayment Function(WaitingPayment current) merge, {
+    bool Function(WaitingPayment current)? drop,
+    int nowMs = 0,
+  }) => _db.transaction(() async {
     final row = await (_db.select(
       _db.pendingPayments,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
     // Saved or dropped while the request ran.
     if (row == null) return;
     final current = waitingFromRow(row);
+    if (drop != null && drop(current)) {
+      await _db
+          .into(_db.droppedNotifications)
+          .insert(
+            DroppedNotificationRow(
+              dedupKey: current.dedupKey,
+              notificationKey: dropKey(
+                current.notificationKey,
+                current.postTime,
+              ),
+              droppedAt: nowMs,
+            ),
+            mode: InsertMode.insertOrReplace,
+          );
+      await (_db.delete(
+        _db.pendingPayments,
+      )..where((t) => t.id.equals(id))).go();
+      return;
+    }
     var columns = aiReadingColumns(
       reading,
     ).copyWith(aiStatus: Value(AiReadStatus.done.wireName));

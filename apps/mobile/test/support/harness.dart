@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bolui/core/database/app_database.dart';
+import 'package:bolui/core/di/ai_reading.dart';
 import 'package:bolui/core/di/providers.dart';
 import 'package:bolui/core/l10n/l10n.dart';
 import 'package:bolui/core/router/app_router.dart';
@@ -48,6 +49,8 @@ class TestApp {
     captureHostProvider.overrideWithValue(host),
     listenerControlProvider.overrideWithValue(listener),
     deviceControlProvider.overrideWithValue(device),
+    // No template calls unless a test gives a fake (ADR 0025).
+    captureTemplatesApiProvider.overrideWithValue(null),
   ];
 
   /// A container for view-model tests. Disposed at the end of the test.

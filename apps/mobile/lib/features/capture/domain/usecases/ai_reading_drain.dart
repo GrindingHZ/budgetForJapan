@@ -4,13 +4,15 @@ import '../repositories/ai_reading_repositories.dart';
 import '../repositories/my_accounts_repository.dart';
 import '../rules/ai_reading_rules.dart';
 import '../rules/name_mask.dart';
+import 'template_sync.dart';
 
 enum AiDrainOutcome { nothing, sent, failed, gateClosed }
 
 /// Sends the waiting payments that have no AI reading yet, in batches of
 /// [AiReadingRules.batchSize], and stores the answers (BR-AIX-01..06). Runs in
 /// the workmanager task after a capture, and in the app on start, resume and
-/// sign-in; with nothing due it is one query. Never throws.
+/// sign-in; with nothing due it is one query. Then [TemplateSync] runs
+/// (ADR 0025); its failures do not change the outcome. Never throws.
 class AiReadingDrain {
   AiReadingDrain({
     required AiReadingStore store,
@@ -20,6 +22,7 @@ class AiReadingDrain {
     required Clock clock,
     MyAccountsRepository? myAccounts,
     CounterpartyOverrideRepository? overrides,
+    TemplateSync? templates,
     int maxBatches = 5,
   }) : _store = store,
        _api = api,
@@ -28,6 +31,7 @@ class AiReadingDrain {
        _clock = clock,
        _myAccounts = myAccounts,
        _overrides = overrides,
+       _templates = templates,
        _maxBatches = maxBatches;
 
   final AiReadingStore _store;
@@ -37,6 +41,7 @@ class AiReadingDrain {
   final Clock _clock;
   final MyAccountsRepository? _myAccounts;
   final CounterpartyOverrideRepository? _overrides;
+  final TemplateSync? _templates;
   final int _maxBatches;
 
   Future<AiDrainOutcome>? _running;
@@ -47,10 +52,20 @@ class AiReadingDrain {
 
   Future<AiDrainOutcome> _run() async {
     final api = _api;
-    if (api == null) return AiDrainOutcome.nothing;
+    if (api == null && _templates == null) return AiDrainOutcome.nothing;
     try {
       // BR-AIX-01: signed in with consent; never anything signed out.
       if (!await _allowed()) return AiDrainOutcome.gateClosed;
+    } catch (_) {
+      return AiDrainOutcome.failed;
+    }
+    final outcome = api == null ? AiDrainOutcome.nothing : await _read(api);
+    await _templates?.run();
+    return outcome;
+  }
+
+  Future<AiDrainOutcome> _read(CaptureExtractApi api) async {
+    try {
       var outcome = AiDrainOutcome.nothing;
       for (var batch = 0; batch < _maxBatches; batch++) {
         final now = _clock.nowMs();
@@ -76,6 +91,7 @@ class AiReadingDrain {
                   p.postTime,
                   isUtc: true,
                 ),
+                channel: p.channel,
               ),
           ]);
         } catch (_) {
@@ -102,6 +118,8 @@ class AiReadingDrain {
               overrideFor: (k) => overrides[k],
               myAccountKeys: myKeys,
             ),
+            drop: (current) => AiReadingRules.dropsAsNotPayment(current, ai),
+            nowMs: now,
           );
           if (outcome == AiDrainOutcome.nothing) outcome = AiDrainOutcome.sent;
         }
