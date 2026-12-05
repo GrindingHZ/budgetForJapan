@@ -1,3 +1,8 @@
+import { AiUsage } from '../modules/capture/entities/ai-usage.entity';
+import { CaptureChannelStat } from '../modules/capture/entities/capture-channel-stat.entity';
+import { CaptureTemplateSeen } from '../modules/capture/entities/capture-template-seen.entity';
+import { CaptureTemplateVote } from '../modules/capture/entities/capture-template-vote.entity';
+import { CaptureTemplate } from '../modules/capture/entities/capture-template.entity';
 import { Category } from '../modules/categories/entities/category.entity';
 import { Block } from '../modules/friends/entities/block.entity';
 import { FriendRequest } from '../modules/friends/entities/friend-request.entity';
@@ -47,4 +52,9 @@ export const ENTITIES = [
   Insight,
   PushThrottle,
   UserNotification,
+  CaptureTemplate,
+  CaptureTemplateSeen,
+  CaptureTemplateVote,
+  CaptureChannelStat,
+  AiUsage,
 ];
