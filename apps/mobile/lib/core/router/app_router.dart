@@ -45,6 +45,7 @@ import 'app_shell.dart';
 import 'deep_links.dart';
 import 'routes.dart';
 import 'session_scoped.dart';
+import 'tab_reselect.dart';
 
 /// Registration pattern for other agents:
 /// - a tab screen: replace the placeholder builder of its branch below
@@ -171,35 +172,21 @@ GoRouter buildRouter({String initialLocation = Routes.home}) => GoRouter(
       branches: [
         StatefulShellBranch(
           routes: [
-            GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen()),
+            GoRoute(
+              path: Routes.home,
+              builder: (_, _) => const TabRoot(tab: 0, child: HomeScreen()),
+            ),
           ],
         ),
         StatefulShellBranch(
           routes: [
             GoRoute(
               path: Routes.activity,
-              builder: (_, s) => ActivityLink(
-                query: s.uri.queryParameters,
-                child: const ActivityScreen(),
-              ),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(path: Routes.plan, builder: (_, _) => const PlanScreen()),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: Routes.social,
-              builder: (_, s) => SessionScoped(
-                child: SocialScreen(
-                  tab: s.uri.queryParameters['tab'],
-                  feed: const FeedTab(),
-                  friends: const FriendsTab(),
-                  groups: const GroupsTab(),
+              builder: (_, s) => TabRoot(
+                tab: 1,
+                child: ActivityLink(
+                  query: s.uri.queryParameters,
+                  child: const ActivityScreen(),
                 ),
               ),
             ),
@@ -207,7 +194,36 @@ GoRouter buildRouter({String initialLocation = Routes.home}) => GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: Routes.me, builder: (_, _) => const MeScreen()),
+            GoRoute(
+              path: Routes.plan,
+              builder: (_, _) => const TabRoot(tab: 2, child: PlanScreen()),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: Routes.social,
+              builder: (_, s) => TabRoot(
+                tab: 3,
+                child: SessionScoped(
+                  child: SocialScreen(
+                    tab: s.uri.queryParameters['tab'],
+                    feed: const FeedTab(),
+                    friends: const FriendsTab(),
+                    groups: const GroupsTab(),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: Routes.me,
+              builder: (_, _) => const TabRoot(tab: 4, child: MeScreen()),
+            ),
           ],
         ),
       ],

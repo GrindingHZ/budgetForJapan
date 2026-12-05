@@ -9,6 +9,7 @@ import '../widgets/ui/ui.dart';
 import 'app_lifecycle.dart';
 import 'push_once.dart';
 import 'routes.dart';
+import 'tab_reselect.dart';
 
 /// The icons-only bottom navigation with the 5 destinations
 /// (ui-direction.md): Home, Activity, Plan, Social, Me.
@@ -46,8 +47,7 @@ class AppShell extends ConsumerWidget {
           bottomNavigationBar: AppNavigationBar(
             key: const Key('nav-bar'),
             selectedIndex: shell.currentIndex,
-            onSelected: (i) =>
-                shell.goBranch(i, initialLocation: i == shell.currentIndex),
+            onSelected: (i) => _select(ref, i),
             status: waiting > 0
                 ? AppNavStatus(
                     key: const Key('nav-status'),
@@ -92,5 +92,14 @@ class AppShell extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// The open tab again: back to its root screen, or at the root, its list
+  /// to the top (iOS, Instagram).
+  void _select(WidgetRef ref, int i) {
+    if (i != shell.currentIndex) return shell.goBranch(i);
+    final nav = shell.route.branches[i].navigatorKey.currentState;
+    if (nav != null && nav.canPop()) return nav.popUntil((r) => r.isFirst);
+    ref.read(tabReselectProvider.notifier).reselect(i);
   }
 }
