@@ -63,6 +63,10 @@ abstract final class ApiEndpoints {
   // Insights (spec 9), used by features/insights.
   static const listInsights = ApiEndpoint('GET', '/v1/insights');
   static const getInsight = ApiEndpoint('GET', '/v1/insights/{month}');
+  static const generateInsight = ApiEndpoint(
+    'POST',
+    '/v1/insights/{month}/generate',
+  );
 
   // Notifications (BR-PSH-01), used by features/notifications.
   static const listNotifications = ApiEndpoint('GET', '/v1/me/notifications');
@@ -93,6 +97,7 @@ abstract final class ApiEndpoints {
     ...SocialEndpoints.all,
     listInsights,
     getInsight,
+    generateInsight,
     listNotifications,
     getNotificationSettings,
     updateNotificationSettings,

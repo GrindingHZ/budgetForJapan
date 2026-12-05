@@ -6,7 +6,8 @@ import '../../../domain/entities/insight.dart';
 import '../../../domain/repositories/insights_repository.dart';
 import '../../models/insight_dto.dart';
 
-/// GET /v1/insights and /v1/insights/{month} on the app's API dio.
+/// GET /v1/insights, /v1/insights/{month} and POST
+/// /v1/insights/{month}/generate on the app's API dio.
 class InsightsRemote implements InsightsRepository {
   InsightsRemote(this._dio);
 
@@ -28,5 +29,14 @@ class InsightsRemote implements InsightsRepository {
       ApiEndpoints.getInsight.path({'month': month}),
     );
     return InsightDto.insight(r.data!);
+  });
+
+  @override
+  Future<GeneratedInsight> generate(String month) => guardApi(() async {
+    final r = await _dio.post<Map<String, Object?>>(
+      ApiEndpoints.generateInsight.path({'month': month}),
+      options: Options(receiveTimeout: ApiTimeouts.ai),
+    );
+    return InsightDto.generated(r.data!);
   });
 }

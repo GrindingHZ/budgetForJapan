@@ -8,4 +8,8 @@ abstract interface class InsightsRepository {
 
   /// GET /v1/insights/{month}: the stored summary and the live facts.
   Future<Insight> month(String month);
+
+  /// POST /v1/insights/{month}/generate: writes the month's insight again now
+  /// with AI (a past or the current month). AI_UNAVAILABLE keeps the old one.
+  Future<GeneratedInsight> generate(String month);
 }

@@ -35,6 +35,7 @@ void main() {
     for (final e in [
       ApiEndpoints.listInsights,
       ApiEndpoints.getInsight,
+      ApiEndpoints.generateInsight,
       ApiEndpoints.listNotifications,
       ApiEndpoints.getNotificationSettings,
       ApiEndpoints.updateNotificationSettings,
@@ -125,6 +126,18 @@ void main() {
     expect(props(InsightDto.insightSchema), InsightDto.insightFields.toSet());
     expect(props(InsightDto.factSchema), InsightDto.factFields.toSet());
     expect(
+      props(InsightDto.generatedSchema),
+      InsightDto.generatedFields.toSet(),
+    );
+    final generate =
+        (paths['/v1/insights/{month}/generate']!['post']! as Map)['responses']
+            as Map;
+    expect(
+      (((generate['200'] as Map)['content'] as Map)['application/json']
+          as Map)['schema'],
+      {r'$ref': '#/components/schemas/${InsightDto.generatedSchema}'},
+    );
+    expect(
       InsightDto.insightFields.toSet(),
       containsAll(required(InsightDto.insightSchema)),
     );
@@ -186,6 +199,26 @@ void main() {
     expect(i.changedSinceWritten, isTrue);
     expect(i.facts.map((f) => f.id), ['F01', 'F03']);
     expect(i.facts.last.display, ['x']);
+  });
+
+  test('generate POSTs the month and reads what was written', () async {
+    final spy = HttpSpy(
+      respond: (_) async => {
+        'month': '2026-10',
+        'users': 1,
+        'skipped': 0,
+        'written': 1,
+        'ai': 0,
+        'template': 1,
+        'failed': 0,
+      },
+    );
+    final g = await InsightsRemote(spy.dio()).generate('2026-10');
+    expect(spy.requests.single.method, 'POST');
+    expect(spy.requests.single.path, '/v1/insights/2026-10/generate');
+    expect(g.month, '2026-10');
+    expect(g.written, isTrue);
+    expect(g.template, isTrue);
   });
 
   test('notification settings: GET and a PATCH with only the change', () async {

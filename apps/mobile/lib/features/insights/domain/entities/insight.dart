@@ -78,3 +78,20 @@ class Insight {
   /// BR-INS-05: in priority order.
   final List<InsightFact> facts;
 }
+
+/// What writing one month's insight now did (POST /v1/insights/{month}/generate).
+class GeneratedInsight {
+  const GeneratedInsight({
+    required this.month,
+    required this.written,
+    required this.template,
+  });
+
+  final String month;
+
+  /// False when the month has no counted payments.
+  final bool written;
+
+  /// The summary is the plain template (too few facts for the AI).
+  final bool template;
+}

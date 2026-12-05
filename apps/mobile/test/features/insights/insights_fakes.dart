@@ -73,4 +73,17 @@ class FakeInsightsRepository implements InsightsRepository {
     if (m == null) throw const ApiFailure('NOT_FOUND', statusCode: 404);
     return m;
   }
+
+  final generateCalls = <String>[];
+
+  /// Thrown by [generate] for that month.
+  final generateErrors = <String, Object>{};
+
+  @override
+  Future<GeneratedInsight> generate(String month) async {
+    generateCalls.add(month);
+    final e = generateErrors[month];
+    if (e != null) throw e;
+    return GeneratedInsight(month: month, written: true, template: false);
+  }
 }

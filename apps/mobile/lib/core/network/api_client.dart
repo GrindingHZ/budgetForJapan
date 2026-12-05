@@ -18,6 +18,9 @@ abstract final class ApiTimeouts {
 
   /// Photo uploads (pass as `Options(sendTimeout:, receiveTimeout:)`).
   static const upload = Duration(seconds: 60);
+
+  /// Work that waits for the AI, such as writing an insight now.
+  static const ai = Duration(minutes: 3);
 }
 
 /// The versionCode sent as X-App-Version (package_info_plus buildNumber).

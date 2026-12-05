@@ -1,13 +1,14 @@
 import '../../domain/entities/insight.dart';
 
 /// JSON of the insights routes (schemas InsightListDto, InsightListItemDto,
-/// InsightDto, InsightFactDto). The field lists
+/// InsightDto, InsightFactDto, GenerateInsightsResultDto). The field lists
 /// are checked against the contract by test/features/insights.
 abstract final class InsightDto {
   static const listSchema = 'InsightListDto';
   static const listItemSchema = 'InsightListItemDto';
   static const insightSchema = 'InsightDto';
   static const factSchema = 'InsightFactDto';
+  static const generatedSchema = 'GenerateInsightsResultDto';
 
   static const listFields = ['items', 'nextCursor'];
   static const listItemFields = [
@@ -26,6 +27,15 @@ abstract final class InsightDto {
     'facts',
   ];
   static const factFields = ['id', 'priority', 'text', 'display'];
+  static const generatedFields = [
+    'month',
+    'users',
+    'skipped',
+    'written',
+    'ai',
+    'template',
+    'failed',
+  ];
 
   static DateTime _time(Object? v) =>
       (v is String ? DateTime.tryParse(v) : null)?.toUtc() ??
@@ -67,4 +77,10 @@ abstract final class InsightDto {
       facts: facts,
     );
   }
+
+  static GeneratedInsight generated(Map<String, Object?> j) => GeneratedInsight(
+    month: j['month']! as String,
+    written: ((j['written'] as num?) ?? 0) > 0,
+    template: ((j['template'] as num?) ?? 0) > 0,
+  );
 }
