@@ -72,4 +72,44 @@ void main() {
     await tester.pump();
     expect(searchFocused(tester), isFalse);
   });
+
+  appTest('Back while searching closes the search, then leaves Activity', (
+    tester,
+    app,
+  ) async {
+    await existingUser(app);
+    await seedPayment(app.db, 'p1');
+    final router = await app.pumpRouter(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Search shop or note'));
+    await tester.pumpAndSettle();
+    expect(searchFocused(tester), isTrue);
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(searchFocused(tester), isFalse);
+    expect(router.state.uri.path, '/activity');
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, '/home');
+  });
+
+  appTest('scrolling the list puts the keyboard away', (tester, app) async {
+    await existingUser(app);
+    for (var i = 0; i < 20; i++) {
+      await seedPayment(app.db, 'p$i', paidAt: 1796011200000 - i * 3600000);
+    }
+    await app.pumpRouter(tester, location: '/activity');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('activity-search')));
+    await tester.pump();
+    expect(searchFocused(tester), isTrue);
+    await tester.drag(
+      find.byKey(const Key('activity-totals')),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    expect(searchFocused(tester), isFalse);
+  });
 }

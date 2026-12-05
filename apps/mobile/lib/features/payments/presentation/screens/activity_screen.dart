@@ -7,6 +7,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../../core/di/app_state.dart';
 import '../../../../core/widgets/month_picker.dart';
 import '../../../../core/di/providers.dart';
+import '../../../../core/di/session.dart';
 import '../../../../core/utils/date_labels.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
@@ -246,9 +247,20 @@ class ActivityScreen extends ConsumerWidget {
               child: _SearchField(),
             ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpace.s32),
-                children: [...controls, ...body],
+              // Pull to sync, when signed in.
+              child: RefreshIndicator(
+                notificationPredicate: ref.watch(onlineFeaturesEnabledProvider)
+                    ? defaultScrollNotificationPredicate
+                    : (_) => false,
+                onRefresh: () async {
+                  await ref.read(syncSchedulerProvider).requestNow();
+                },
+                child: ListView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.only(bottom: AppSpace.s32),
+                  children: [...controls, ...body],
+                ),
               ),
             ),
           ],
@@ -432,11 +444,29 @@ class _SearchField extends ConsumerStatefulWidget {
   ConsumerState<_SearchField> createState() => _SearchFieldState();
 }
 
-class _SearchFieldState extends ConsumerState<_SearchField> {
+class _SearchFieldState extends ConsumerState<_SearchField>
+    with WidgetsBindingObserver {
   late final _text = TextEditingController(
     text: ref.read(activityControllerProvider).filter.query,
   );
   final _focus = FocusNode();
+  bool _keyboardUp = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _focus.addListener(() => setState(() {}));
+  }
+
+  /// The keyboard went down (Android Back): the search is done, so the next
+  /// Back leaves Activity.
+  @override
+  void didChangeMetrics() {
+    final up = View.of(context).viewInsets.bottom > 0;
+    if (_keyboardUp && !up) _focus.unfocus();
+    _keyboardUp = up;
+  }
 
   @override
   void didChangeDependencies() {
@@ -458,6 +488,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _text.dispose();
     _focus.dispose();
     super.dispose();
@@ -480,7 +511,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
       borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
       borderSide: BorderSide.none,
     );
-    return TextField(
+    final field = TextField(
       onTapOutside: unfocusOnTapOutside,
       key: const Key('activity-search'),
       controller: _text,
@@ -521,6 +552,14 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
         ),
       ),
       onChanged: setQuery,
+    );
+    // Back while searching closes the search before leaving Activity.
+    return PopScope(
+      canPop: !_focus.hasFocus,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _focus.unfocus();
+      },
+      child: field,
     );
   }
 }
