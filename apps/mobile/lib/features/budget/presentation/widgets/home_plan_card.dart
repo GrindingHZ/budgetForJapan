@@ -57,14 +57,19 @@ class HomePlanCard extends ConsumerWidget {
                   ])
                     if (bucketShown(line, moved: moved))
                       Expanded(
-                        child: BucketDonut(
-                          key: Key(key),
-                          bucket: bucket,
-                          line: line,
-                          // No leftover without income: what was moved.
-                          amount: bucket == Bucket.savings && !s.hasIncome
-                              ? s.movedToSavings
-                              : null,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.s4,
+                          ),
+                          child: BucketDonut(
+                            key: Key(key),
+                            bucket: bucket,
+                            line: line,
+                            // No leftover without income: what was moved.
+                            amount: bucket == Bucket.savings && !s.hasIncome
+                                ? s.movedToSavings
+                                : null,
+                          ),
                         ),
                       ),
                 ],

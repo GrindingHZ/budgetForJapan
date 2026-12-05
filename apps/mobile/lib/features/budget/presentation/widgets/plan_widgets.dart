@@ -89,7 +89,7 @@ IconData categoryIcon(Category? c) =>
     };
 
 /// One part of the plan as a small ring: spent against its target with the
-/// share inside, the name and "spent / target" beneath. Over a Needs or
+/// share inside, the name, the amount and "of RM X target" beneath. Over a Needs or
 /// Wants target the ring closes in red; a Savings short of target is amber.
 /// Without a target (no income) the ring is track only and the amount alone
 /// shows.
@@ -122,9 +122,10 @@ class BucketDonut extends StatelessWidget {
     final percent = ringPercent(l, line);
     final figures = value < Decimal.zero
         ? l.planOverByAmount(wholeRm(-value))
-        : target == null
-        ? wholeRm(value)
-        : '${wholeRm(value)} / ${wholeRm(target)}';
+        : wholeRm(value);
+    final ofTarget = value < Decimal.zero || target == null
+        ? null
+        : l.planOfTarget(wholeRm(target));
     final words = statusWords(l, line);
     return Semantics(
       container: true,
@@ -168,12 +169,21 @@ class BucketDonut extends StatelessWidget {
                 figures,
                 maxLines: 1,
                 style: AppText.money(AppText.label2).copyWith(
-                  color: line.status == BucketStatus.over
-                      ? c.fgNegative
-                      : c.fgMuted,
+                  color: line.status == BucketStatus.over ? c.fgNegative : c.fg,
                 ),
               ),
             ),
+            if (ofTarget != null)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  ofTarget,
+                  maxLines: 1,
+                  style: AppText.money(
+                    AppText.caption,
+                  ).copyWith(color: c.fgMuted),
+                ),
+              ),
           ],
         ),
       ),
