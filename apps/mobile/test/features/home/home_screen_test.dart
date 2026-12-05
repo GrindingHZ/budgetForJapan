@@ -12,7 +12,7 @@ void main() {
     await seedCard(app.db, 'c1');
     await seedCard(app.db, 'c2', amount: '8.00', postTime: 1796007600000);
     await seedPayment(app.db, 'p1');
-    // The 50/30/20 card has its own test; here only the latest payments.
+    // The Plan card has its own test; here only the latest payments.
     await app.pump(
       tester,
       const HomeScreen(),
@@ -66,7 +66,7 @@ void main() {
     expect(find.text('+ RM 20.00'), findsOneWidget);
   });
 
-  appTest('the 50/30/20 slot shows what the budget feature provides', (
+  appTest('the Plan slot shows what the budget feature provides', (
     tester,
     app,
   ) async {

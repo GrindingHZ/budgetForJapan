@@ -8,6 +8,7 @@ import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
 import '../../../../core/di/budget.dart';
 import '../../../../core/di/repositories.dart';
+import '../../../../core/utils/clock.dart';
 import '../../../../core/utils/periods.dart';
 import '../../../budget/domain/entities/plan_targets.dart';
 import '../../../budget/domain/rules/plan_calculator.dart';
@@ -23,51 +24,39 @@ final latestPaymentsProvider = StreamProvider<List<Payment>>(
       .watchLatest(AppConstants.homeLatestCount),
 );
 
-/// The chart windows of the Home spending header.
-enum SpendRange { week, month, threeMonths, year, all }
-
-/// Cumulative spending over one [SpendRange], one point per MYT day.
+/// This month's cumulative spending, one point per MYT day, against last
+/// month's to the same day.
 class SpendOverview {
   const SpendOverview({
-    required this.range,
     required this.total,
     required this.values,
     required this.days,
     required this.slots,
     required this.previous,
-    required this.ranges,
     required this.hasPayments,
     this.compare,
   });
 
-  final SpendRange range;
-
-  /// Spending in the window so far.
+  /// Spending this month so far.
   final Decimal total;
 
   /// Running total at the end of each day of [days].
   final List<double> values;
 
-  /// The MYT dates of [values] (UTC DateTimes at 00:00).
+  /// The MYT dates of [values] (UTC DateTimes at 00:00), the 1st to today.
   final List<DateTime> days;
 
-  /// Days in the whole window, today's included: the month's length for
-  /// [SpendRange.month], so the chart leaves the days to come empty.
+  /// Days in the month, so the chart leaves the days to come empty.
   final int slots;
 
-  /// Spending in the window just before, to the same point; null when there is
-  /// no data that far back.
+  /// Last month's spending to the same day; null without data that far back.
   final Decimal? previous;
-
-  /// The ranges the data reaches back far enough for, in display order.
-  final List<SpendRange> ranges;
 
   /// False before the first saved payment.
   final bool hasPayments;
 
-  /// [SpendRange.month] only: last month's running total, one value per day
-  /// from its 1st, as far as this month's days reach. Null without data that
-  /// far back.
+  /// Last month's running total, one value per day from its 1st, as far as
+  /// this month's days reach. Null without data that far back.
   final List<double>? compare;
 }
 
@@ -88,132 +77,71 @@ final _allPaymentsProvider = StreamProvider<List<Payment>>(
 
 DateTime _date(DateTime wall) => DateTime.utc(wall.year, wall.month, wall.day);
 
-/// First day of [range]'s window that ends on [today].
-DateTime rangeStart(SpendRange range, DateTime today, {DateTime? first}) =>
-    switch (range) {
-      SpendRange.week => DateTime.utc(today.year, today.month, today.day - 6),
-      SpendRange.month => DateTime.utc(today.year, today.month, 1),
-      SpendRange.threeMonths => DateTime.utc(
-        today.year,
-        today.month - 3,
-        today.day + 1,
-      ),
-      SpendRange.year => DateTime.utc(
-        today.year - 1,
-        today.month,
-        today.day + 1,
-      ),
-      SpendRange.all => first ?? today,
-    };
-
-/// The window before [range]'s, to the same point: last month to the same
-/// day, or the same number of days before.
-(DateTime, DateTime)? previousWindow(SpendRange range, DateTime today) {
-  final start = rangeStart(range, today);
-  switch (range) {
-    case SpendRange.all:
-      return null;
-    case SpendRange.month:
-      final days = DateTime.utc(today.year, today.month, 0).day;
-      final day = today.day > days ? days : today.day;
-      return (
-        DateTime.utc(today.year, today.month - 1, 1),
-        DateTime.utc(today.year, today.month - 1, day + 1),
-      );
-    default:
-      final length = today.difference(start).inDays + 1;
-      return (start.subtract(Duration(days: length)), start);
+/// Home: this month's spending, live.
+final spendOverviewProvider = Provider.autoDispose<AsyncValue<SpendOverview>>((
+  ref,
+) {
+  final payments = ref.watch(_allPaymentsProvider);
+  final categories = ref.watch(categoriesProvider);
+  if (payments.hasError && !payments.hasValue) {
+    return AsyncError(payments.error!, payments.stackTrace!);
   }
-}
+  if (!payments.hasValue || !categories.hasValue) {
+    return const AsyncLoading();
+  }
+  final byId = {for (final c in categories.requireValue) c.id: c};
+  final today = _date(Myt.wall(ref.watch(clockProvider).now()));
+  final daily = <DateTime, Decimal>{};
+  DateTime? first;
+  for (final p in payments.requireValue) {
+    if (p.isDeleted) continue;
+    final day = _date(Myt.wallOfMs(p.paidAt));
+    if (first == null || day.isBefore(first)) first = day;
+    if (!countsAsSpending(p, byId)) continue;
+    daily[day] = (daily[day] ?? Decimal.zero) + p.amount;
+  }
 
-/// Home: spending of the selected window, live.
-final spendOverviewProvider = Provider.autoDispose
-    .family<AsyncValue<SpendOverview>, SpendRange>((ref, range) {
-      final payments = ref.watch(_allPaymentsProvider);
-      final categories = ref.watch(categoriesProvider);
-      if (payments.hasError && !payments.hasValue) {
-        return AsyncError(payments.error!, payments.stackTrace!);
-      }
-      if (!payments.hasValue || !categories.hasValue) {
-        return const AsyncLoading();
-      }
-      final byId = {for (final c in categories.requireValue) c.id: c};
-      final today = _date(Myt.wall(ref.watch(clockProvider).now()));
-      final daily = <DateTime, Decimal>{};
-      DateTime? first;
-      for (final p in payments.requireValue) {
-        if (p.isDeleted) continue;
-        final day = _date(Myt.wallOfMs(p.paidAt));
-        if (first == null || day.isBefore(first)) first = day;
-        if (!countsAsSpending(p, byId)) continue;
-        daily[day] = (daily[day] ?? Decimal.zero) + p.amount;
-      }
+  final start = DateTime.utc(today.year, today.month, 1);
+  final days = <DateTime>[];
+  final values = <double>[];
+  var running = Decimal.zero;
+  for (var d = start; !d.isAfter(today); d = d.add(const Duration(days: 1))) {
+    running += daily[d] ?? Decimal.zero;
+    days.add(d);
+    values.add(running.toDouble());
+  }
 
-      final ranges = [
-        SpendRange.week,
-        SpendRange.month,
-        for (final (r, before) in [
-          (SpendRange.threeMonths, SpendRange.month),
-          (SpendRange.year, SpendRange.threeMonths),
-          (SpendRange.all, SpendRange.year),
-        ])
-          if (first != null && first.isBefore(rangeStart(before, today))) r,
-      ];
-      final shown = ranges.contains(range) ? range : SpendRange.month;
-      var start = rangeStart(shown, today, first: first);
-      if (start.isAfter(today)) start = today;
-
-      Decimal sum(DateTime from, DateTime to) {
-        var s = Decimal.zero;
-        for (final MapEntry(key: day, value: v) in daily.entries) {
-          if (!day.isBefore(from) && day.isBefore(to)) s += v;
-        }
-        return s;
-      }
-
-      final days = <DateTime>[];
-      final values = <double>[];
-      var running = Decimal.zero;
-      for (
-        var d = start;
-        !d.isAfter(today);
-        d = d.add(const Duration(days: 1))
-      ) {
-        running += daily[d] ?? Decimal.zero;
-        days.add(d);
-        values.add(running.toDouble());
-      }
-
-      final prev = previousWindow(shown, today);
-      final reachesBack = first != null && first.isBefore(start);
-      List<double>? compare;
-      if (shown == SpendRange.month && reachesBack) {
-        final from = DateTime.utc(today.year, today.month - 1, 1);
-        final days = DateTime.utc(today.year, today.month, 0).day;
-        final slots = DateTime.utc(today.year, today.month + 1, 0).day;
-        var total = Decimal.zero;
-        compare = [
-          for (var i = 0; i < math.min(days, slots); i++)
-            (total += daily[from.add(Duration(days: i))] ?? Decimal.zero)
-                .toDouble(),
-        ];
-      }
-      return AsyncData(
-        SpendOverview(
-          range: shown,
-          total: running,
-          values: values,
-          days: days,
-          slots: shown == SpendRange.month
-              ? DateTime.utc(today.year, today.month + 1, 0).day
-              : days.length,
-          previous: prev != null && reachesBack ? sum(prev.$1, prev.$2) : null,
-          ranges: ranges,
-          hasPayments: first != null,
-          compare: compare,
-        ),
-      );
-    });
+  final slots = DateTime.utc(today.year, today.month + 1, 0).day;
+  List<double>? compare;
+  Decimal? previous;
+  if (first != null && first.isBefore(start)) {
+    final from = DateTime.utc(today.year, today.month - 1, 1);
+    final lastDays = DateTime.utc(today.year, today.month, 0).day;
+    var total = Decimal.zero;
+    compare = [
+      for (var i = 0; i < math.min(lastDays, slots); i++)
+        (total += daily[from.add(Duration(days: i))] ?? Decimal.zero)
+            .toDouble(),
+    ];
+    previous = Decimal.zero;
+    final to = math.min(today.day, lastDays);
+    for (var i = 0; i < to; i++) {
+      previous =
+          previous! + (daily[from.add(Duration(days: i))] ?? Decimal.zero);
+    }
+  }
+  return AsyncData(
+    SpendOverview(
+      total: running,
+      values: values,
+      days: days,
+      slots: slots,
+      previous: previous,
+      hasPayments: first != null,
+      compare: compare,
+    ),
+  );
+});
 
 final _targetsProvider = StreamProvider<PlanTargets>(
   (ref) => ref.watch(planTargetsRepositoryProvider).watch(),
@@ -274,3 +202,73 @@ class HomeHeroController extends AsyncNotifier<HomeHero?> {
 final homeHeroProvider = AsyncNotifierProvider<HomeHeroController, HomeHero?>(
   HomeHeroController.new,
 );
+
+/// When Home shows the hint that its two figures are a switch: the first
+/// three visits until the user taps it, then once more after 14 days without
+/// a tap.
+abstract final class SwitchHintRule {
+  static const maxShows = 3;
+  static const gap = Duration(days: 14);
+
+  static bool shows({
+    required int shown,
+    required int? tappedAt,
+    required int? nudgedAt,
+    required int now,
+  }) {
+    if (tappedAt == null) return shown < maxShows;
+    return nudgedAt == null && now - tappedAt >= gap.inMilliseconds;
+  }
+}
+
+/// Whether this Home visit plays the switch hint; showing it counts.
+class HomeSwitchHintController extends AsyncNotifier<bool> {
+  static const shownKey = 'home.switchHint.shown';
+  static const tappedKey = 'home.switchHint.tappedAt';
+  static const nudgedKey = 'home.switchHint.nudgedAt';
+
+  @override
+  Future<bool> build() async {
+    final prefs = ref.watch(prefsProvider);
+    final now = ref.read(clockProvider).nowMs();
+    var tapped = await prefs.getInt(tappedKey);
+    // A figure chosen before the hint existed: the switch is known.
+    if (tapped == null &&
+        await prefs.getString(HomeHeroController.key) != null) {
+      tapped = now;
+      await prefs.setInt(tappedKey, now);
+    }
+    final shown = await prefs.getInt(shownKey) ?? 0;
+    final nudged = await prefs.getInt(nudgedKey);
+    final show = SwitchHintRule.shows(
+      shown: shown,
+      tappedAt: tapped,
+      nudgedAt: nudged,
+      now: now,
+    );
+    if (show) {
+      if (tapped == null) {
+        await prefs.setInt(shownKey, shown + 1);
+      } else {
+        await prefs.setInt(nudgedKey, now);
+      }
+    }
+    return show;
+  }
+
+  /// The user tapped the switch: no hint this visit, the clock restarts.
+  Future<void> tapped() async {
+    state = const AsyncData(false);
+    await ref
+        .read(prefsProvider)
+        .setInt(tappedKey, ref.read(clockProvider).nowMs());
+  }
+
+  /// The hint has played.
+  void done() => state = const AsyncData(false);
+}
+
+final homeSwitchHintProvider =
+    AsyncNotifierProvider.autoDispose<HomeSwitchHintController, bool>(
+      HomeSwitchHintController.new,
+    );

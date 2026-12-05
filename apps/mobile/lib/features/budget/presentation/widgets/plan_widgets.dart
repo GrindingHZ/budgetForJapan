@@ -1,9 +1,11 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/money.dart';
+import '../../../../core/widgets/bucket_widgets.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/ui/ui.dart';
 import '../../../categories/domain/entities/category.dart';
@@ -20,7 +22,7 @@ String? statusWords(AppLocalizations l, BucketLine line) =>
       BucketStatus.short => l.statusShortBy(Money.rm(line.difference!)),
     };
 
-/// The words as a pill label: "Close to limit".
+/// The words as a label: "Close to limit".
 String sentenceCase(String s) =>
     s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
@@ -31,51 +33,32 @@ Color statusColor(BoLuiColors c, BucketStatus? s) => switch (s) {
   null => c.fgMuted,
 };
 
-StatusTone statusTone(BucketStatus? s) => switch (s) {
-  BucketStatus.over => StatusTone.negative,
-  BucketStatus.closeToLimit || BucketStatus.short => StatusTone.warning,
-  BucketStatus.onTrack => StatusTone.positive,
-  null => StatusTone.neutral,
-};
-
-/// "92%", or "–" when there is no percentage (BR-BUD-09). Off the scale
-/// (a small early income): "More than your income" or ">999%".
-String percentText(AppLocalizations l, BucketLine line) {
+/// "92%" inside a ring; ">999%" off the scale; null without a target.
+String? ringPercent(AppLocalizations l, BucketLine line) {
   final p = line.usedPercent;
-  if (p == null) return l.planNoPercent;
+  if (p == null) return null;
   if (line.percentOffScale) {
-    return line.moreThanIncome
-        ? l.planMoreThanIncome
-        : l.planUsedPctOver(BucketLine.maxShownPercent);
+    return l.planUsedPctOver(BucketLine.maxShownPercent);
   }
   return l.planUsedPct(p < 0 ? 0 : p);
 }
 
-/// A bucket's meter: the actual against its target. Over the target the
-/// whole stretches to the actual and a tick marks where the target was.
-typedef BucketMeter = ({double value, double max, double? target});
-
-/// Null without a target (Income 0, BR-BUD-09).
-BucketMeter? meterOf(BucketLine line) {
-  final target = line.targetAmount?.toDouble();
-  if (target == null) return null;
-  final value = line.actual.toDouble().clamp(0.0, double.infinity);
-  if (target <= 0) {
-    return (value: value, max: value <= 0 ? 1 : value, target: null);
-  }
-  return value > target
-      ? (value: value, max: value, target: target)
-      : (value: value, max: target, target: null);
-}
-
-/// "RM 80.00 left" under a Needs or Wants target; null when over it, for
-/// Savings, or without a target.
-String? leftWords(AppLocalizations l, BucketLine line, {bool savings = false}) {
+/// What a bucket row says under its amount: what is left of a Needs or Wants
+/// target, or the status (over, short, on track). Null without a target.
+String? bucketDetail(
+  AppLocalizations l,
+  BucketLine line, {
+  bool savings = false,
+}) {
   final target = line.targetAmount;
-  if (savings || target == null || line.status == BucketStatus.over) {
-    return null;
+  if (target == null) return null;
+  if (!savings && line.status != BucketStatus.over) {
+    return l.planLeftAmount(Money.rm(target - line.actual));
   }
-  return l.planLeftAmount(Money.rm(target - line.actual));
+  // A Savings line over the income already says so in its amount.
+  if (savings && line.status == BucketStatus.over) return null;
+  final words = statusWords(l, line);
+  return words == null ? null : sentenceCase(words);
 }
 
 /// The amount of a Savings (leftover) line: Spending above Income shows as
@@ -83,6 +66,12 @@ String? leftWords(AppLocalizations l, BucketLine line, {bool savings = false}) {
 String leftoverText(AppLocalizations l, PlanSummary s) => s.spendingOverIncome
     ? l.planOverByAmount(Money.rm(-s.leftover))
     : Money.rm(s.leftover);
+
+final _whole = NumberFormat('#,##0', 'en_US');
+
+/// "RM 2,300": whole ringgit, for small spaces.
+String wholeRm(Decimal v) =>
+    'RM ${_whole.format(v.round().toBigInt().toInt())}';
 
 /// The icon of a default category; custom ones follow what they work like.
 IconData categoryIcon(Category? c) =>
@@ -99,173 +88,99 @@ IconData categoryIcon(Category? c) =>
       _ => PhosphorIconsRegular.tag,
     };
 
-/// A list cell with a meter under the title: media, title and value on
-/// the first line, the bar, then a caption line and an optional pill.
-class ProgressCell extends StatelessWidget {
-  const ProgressCell({
+/// One part of the plan as a small ring: spent against its target with the
+/// share inside, the name and "spent / target" beneath. Over a Needs or
+/// Wants target the ring closes in red; a Savings short of target is amber.
+/// Without a target (no income) the ring is track only and the amount alone
+/// shows.
+class BucketDonut extends StatelessWidget {
+  const BucketDonut({
     super.key,
-    required this.media,
-    required this.title,
-    required this.value,
-    this.meter,
-    required this.color,
-    this.valueKey,
-    this.subtitle,
-    this.valueDetail,
-    this.detail,
-    this.detailKey,
-    this.detailColor,
-    this.pill,
-    this.footnote,
-    this.onTap,
-    this.chevron = false,
+    required this.bucket,
+    required this.line,
+    this.amount,
   });
 
-  final Widget media;
-  final String title;
-  final String value;
-  final Key? valueKey;
+  final Bucket bucket;
+  final BucketLine line;
 
-  /// Muted second line: left under the title, right under the value.
-  final String? subtitle;
-  final String? valueDetail;
-
-  /// Null hides the bar (no target yet).
-  final BucketMeter? meter;
-  final Color color;
-
-  /// Caption under the bar ("92%", "Target 50%").
-  final String? detail;
-  final Key? detailKey;
-  final Color? detailColor;
-
-  /// At the end of the caption line, usually a [StatusPill].
-  final Widget? pill;
-  final Widget? footnote;
-  final VoidCallback? onTap;
-
-  /// Ends the row with a caret: it opens something.
-  final bool chevron;
+  /// Replaces the actual, e.g. what was moved to savings without income.
+  final Decimal? amount;
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final c = context.colors;
-    final body = Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpace.gutter,
-        vertical: AppSpace.s12,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          media,
-          const SizedBox(width: AppSpace.s12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.headline.copyWith(color: c.fg),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpace.s8),
-                    Text(
-                      value,
-                      key: valueKey,
+    final target = line.targetAmount;
+    final value = amount ?? line.actual;
+    final savings = bucket == Bucket.savings;
+    final tint = switch (line.status) {
+      BucketStatus.over => c.fgNegative,
+      BucketStatus.closeToLimit || BucketStatus.short => c.fgWarning,
+      _ => bucket.color(c),
+    };
+    final percent = ringPercent(l, line);
+    final figures = value < Decimal.zero
+        ? l.planOverByAmount(wholeRm(-value))
+        : target == null
+        ? wholeRm(value)
+        : '${wholeRm(value)} / ${wholeRm(target)}';
+    final words = statusWords(l, line);
+    return Semantics(
+      container: true,
+      label: [
+        bucket.label(l),
+        target == null
+            ? Money.rm(value)
+            : l.planSpentOfTarget(Money.rm(value), Money.rm(target)),
+        ?percent,
+        ?words,
+      ].join(', '),
+      child: ExcludeSemantics(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DonutRing(
+              value: value.toDouble(),
+              max: target?.toDouble(),
+              color: tint,
+              overColor: savings ? tint : c.fgNegative,
+              size: 52,
+              center: percent == null
+                  ? null
+                  : Text(
+                      percent,
                       style: AppText.money(
-                        AppText.headline,
+                        AppText.caption,
                       ).copyWith(color: c.fg),
                     ),
-                  ],
-                ),
-                if (subtitle != null || valueDetail != null)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          subtitle ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.label2.copyWith(color: c.fgMuted),
-                        ),
-                      ),
-                      if (valueDetail != null)
-                        Text(
-                          valueDetail!,
-                          style: AppText.money(
-                            AppText.label2,
-                          ).copyWith(color: c.fgMuted),
-                        ),
-                    ],
-                  ),
-                if (meter case final m?) ...[
-                  const SizedBox(height: AppSpace.s8),
-                  MeterBar(
-                    value: m.value,
-                    max: m.max,
-                    target: m.target,
-                    color: color,
-                    height: AppSpace.s6,
-                  ),
-                ],
-                if (detail != null || pill != null) ...[
-                  const SizedBox(height: AppSpace.s8),
-                  Row(
-                    children: [
-                      if (detail != null)
-                        Expanded(
-                          child: Text(
-                            detail!,
-                            key: detailKey,
-                            style: AppText.money(
-                              AppText.label2,
-                            ).copyWith(color: detailColor ?? c.fgMuted),
-                          ),
-                        )
-                      else
-                        const Spacer(),
-                      if (pill != null) ...[
-                        const SizedBox(width: AppSpace.s8),
-                        pill!,
-                      ],
-                    ],
-                  ),
-                ],
-                if (footnote != null) ...[
-                  const SizedBox(height: AppSpace.s4),
-                  footnote!,
-                ],
-              ],
             ),
-          ),
-          if (chevron) ...[
-            const SizedBox(width: AppSpace.s8),
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpace.s2),
-              child: Icon(
-                PhosphorIconsRegular.caretRight,
-                size: AppSize.iconS,
-                color: c.fgMuted,
+            const SizedBox(height: AppSpace.s8),
+            Text(
+              bucket.label(l),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.label1.copyWith(color: c.fg),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                figures,
+                maxLines: 1,
+                style: AppText.money(AppText.label2).copyWith(
+                  color: line.status == BucketStatus.over
+                      ? c.fgNegative
+                      : c.fgMuted,
+                ),
               ),
             ),
           ],
-        ],
+        ),
       ),
     );
-    if (onTap == null) return body;
-    return InkWell(onTap: onTap, child: body);
   }
 }
 
-/// A bucket is worth a row unless its target is 0% and nothing went in it:
-/// then the row says nothing.
+/// A bucket is worth showing unless its target is 0% and nothing went in it.
 bool bucketShown(BucketLine line, {Decimal? moved}) =>
     line.targetPct > 0 || (moved ?? line.actual) > Decimal.zero;

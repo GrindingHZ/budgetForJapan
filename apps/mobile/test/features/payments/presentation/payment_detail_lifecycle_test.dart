@@ -32,9 +32,7 @@ void main() {
     expect(c.exists(planSummaryProvider(previous)), isFalse);
     expect(c.exists(planCategorySpendProvider(previous)), isFalse);
     expect(c.exists(planPaymentsProvider(previous.plusMonths(-1))), isFalse);
-    // October's payments stay watched: November's categories compare with
-    // them.
-    expect(c.exists(planPaymentsProvider(previous)), isTrue);
+    expect(c.exists(planPaymentsProvider(previous)), isFalse);
 
     router.push('/payments/p1');
     await tester.pumpAndSettle();

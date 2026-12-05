@@ -4,20 +4,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../../core/di/providers.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/utils/money.dart';
+import '../../../../core/utils/periods.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/ui/slide_switcher.dart';
 import '../../../../core/widgets/ui/ui.dart';
+import '../../../budget/domain/rules/spend_allowance.dart';
 import '../providers/home_providers.dart';
 
 /// Home's hero: "Left to spend" (the month's limit less what was spent, with
 /// a daily amount) or "Spent this month" (with the change against last month
-/// at the same day); a tap switches and the choice is kept. Under it the
-/// running total to scrub, against last month's (grey dashed) and the limit
-/// (dashed level), and the period chips. The round button hides the chart.
+/// at the same day); the chips switch and the choice is kept. Under it the
+/// chart for the figure shown: spent against the limit as one bar with today
+/// marked, or this month's running total against last month's (grey dashed)
+/// to scrub. The round button hides the chart.
 class SpendHeader extends ConsumerStatefulWidget {
   const SpendHeader({super.key});
 
@@ -26,21 +30,25 @@ class SpendHeader extends ConsumerStatefulWidget {
 }
 
 class _SpendHeaderState extends ConsumerState<SpendHeader> {
-  SpendRange _range = SpendRange.month;
   int? _scrub;
   bool _collapsed = false;
 
   static final _day = DateFormat('d MMM', 'en_US');
-  static final _dayYear = DateFormat('d MMM yyyy', 'en_US');
   static final _monthName = DateFormat('MMMM', 'en_US');
+
+  void _switchTo(HomeHero mode) {
+    ref.read(homeHeroProvider.notifier).set(mode);
+    ref.read(homeSwitchHintProvider.notifier).tapped();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.colors;
-    final overview = ref.watch(spendOverviewProvider(_range)).value;
+    final overview = ref.watch(spendOverviewProvider).value;
     final allowanceAsync = ref.watch(homeAllowanceProvider);
     final saved = ref.watch(homeHeroProvider);
+    final hint = ref.watch(homeSwitchHintProvider).value ?? false;
     if (overview == null ||
         allowanceAsync.isLoading && !allowanceAsync.hasValue ||
         saved.isLoading && !saved.hasValue) {
@@ -51,12 +59,15 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
     final mode = allowance == null
         ? HomeHero.spent
         : saved.value ?? HomeHero.left;
-    final at = _scrub != null && _scrub! < o.values.length ? _scrub : null;
-    final month = o.range == SpendRange.month;
-    final compare = month ? o.compare : null;
+    final scrub = _scrub;
+    final at =
+        mode == HomeHero.spent && scrub != null && scrub < o.values.length
+        ? scrub
+        : null;
 
     final String label;
     final String amount;
+    Color? amountColor;
     String? delta;
     bool? good;
     IconData? icon;
@@ -78,11 +89,9 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
 
     if (at != null) {
       final day = o.days[at];
-      final last = o.days.last;
-      label = l.homeSpentBy(
-        (day.year == last.year ? _day : _dayYear).format(day),
-      );
+      label = l.homeSpentBy(_day.format(day));
       amount = Money.rm(_dec(o.values[at]));
+      final compare = o.compare;
       if (compare != null && at < compare.length) {
         final then = DateTime.utc(day.year, day.month - 1, day.day);
         compareWith(
@@ -91,20 +100,17 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
         );
       } else if (o.previous != null) {
         // Keeps the line, so the chart under the finger does not jump.
-        delta = ' ';
+        delta = ' ';
       }
     } else if (mode == HomeHero.left) {
       final a = allowance!;
       label = a.over ? l.homeOverLimit : l.homeLeftToSpend;
       amount = Money.rm(a.over ? -a.left : a.left);
-      if (a.over) {
-        delta = l.homeOverOf(Money.rm(a.spent), Money.rm(a.limit));
-        good = false;
-        icon = PhosphorIconsBold.arrowUpRight;
-      } else if (a.daysLeft == 1) {
-        delta = l.homeOfLimit(Money.rm(a.limit));
-      } else if (a.perDay case final perDay?) {
-        delta = l.homePerDay(Money.rm(perDay), a.daysLeft);
+      if (a.over) amountColor = c.fgNegative;
+      if (a.daysLeft > 1) {
+        if (a.perDay case final perDay?) {
+          delta = l.homePerDay(Money.rm(perDay), a.daysLeft);
+        }
       }
       if (a.fromEarlierMonth) {
         note = l.homeBasedOn(
@@ -114,27 +120,53 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
         );
       }
     } else {
-      label = switch (o.range) {
-        SpendRange.week => l.homeSpentWeek,
-        SpendRange.month => l.homeSpentThisMonth,
-        SpendRange.threeMonths => l.homeSpent3Months,
-        SpendRange.year => l.homeSpentYear,
-        SpendRange.all => l.homeSpentAll,
-      };
+      label = l.homeSpentThisMonth;
       amount = Money.rm(o.total);
       if (o.previous case final prev?) {
-        compareWith(o.total - prev, switch (o.range) {
-          SpendRange.week => l.homeVsWeekBefore,
-          SpendRange.month => l.homeVsLastMonth,
-          SpendRange.threeMonths => l.homeVs3MonthsBefore,
-          SpendRange.year || SpendRange.all => l.homeVsYearBefore,
-        });
+        compareWith(o.total - prev, l.homeVsLastMonth);
       }
     }
 
     final canSwitch = allowance != null && at == null;
     final showChart = !_collapsed && o.hasPayments;
-    final limit = month ? allowance?.limit : null;
+    final Widget chart;
+    if (mode == HomeHero.left) {
+      final wall = Myt.wall(ref.watch(clockProvider).now());
+      final days = DateTime.utc(wall.year, wall.month + 1, 0).day;
+      chart = _AllowanceBar(
+        key: const Key('home-allowance'),
+        allowance: allowance!,
+        today: wall.day / days,
+      );
+    } else if (o.total == Decimal.zero) {
+      chart = Align(
+        key: const Key('home-chart-empty'),
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          l.homeNothingSpent,
+          style: AppText.label2.copyWith(color: c.fgMuted),
+        ),
+      );
+    } else {
+      chart = Column(
+        key: const Key('home-chart'),
+        children: [
+          LineChart(
+            values: o.values,
+            stepped: true,
+            slots: o.slots,
+            compare: o.compare,
+            onScrub: (i) => setState(() => _scrub = i),
+          ),
+          const SizedBox(height: AppSpace.s8),
+          _Ends(
+            start: o.days.first,
+            end: o.days.first.add(Duration(days: o.slots - 1)),
+          ),
+        ],
+      );
+    }
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -149,30 +181,34 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
                   shows: mode.name,
                   label: label,
                   amount: amount,
+                  amountColor: amountColor,
                   delta: delta,
                   deltaPositive: good,
                   deltaIcon: icon,
                   note: note,
                   // Both figures named, the shown one filled: plainly a switch.
-                  switcher: canSwitch && at == null
-                      ? SegmentedTabs<HomeHero>(
-                          key: const Key('home-hero-switch'),
-                          compact: true,
-                          segments: {
-                            HomeHero.left: allowance.over
-                                ? l.homeOverLimit
-                                : l.homeLeftToSpend,
-                            HomeHero.spent: switch (o.range) {
-                              SpendRange.week => l.homeSpentWeek,
-                              SpendRange.month => l.homeSpentThisMonth,
-                              SpendRange.threeMonths => l.homeSpent3Months,
-                              SpendRange.year => l.homeSpentYear,
-                              SpendRange.all => l.homeSpentAll,
+                  switcher: canSwitch
+                      ? TapHint(
+                          key: const Key('home-switch-hint'),
+                          active: hint,
+                          // Over the chip not selected.
+                          alignment: mode == HomeHero.left
+                              ? const AlignmentDirectional(0.6, 1)
+                              : const AlignmentDirectional(-0.6, 1),
+                          onDone: () =>
+                              ref.read(homeSwitchHintProvider.notifier).done(),
+                          child: SegmentedTabs<HomeHero>(
+                            key: const Key('home-hero-switch'),
+                            compact: true,
+                            segments: {
+                              HomeHero.left: allowance.over
+                                  ? l.homeOverLimit
+                                  : l.homeLeftToSpend,
+                              HomeHero.spent: l.homeSpentThisMonth,
                             },
-                          },
-                          selected: mode,
-                          onChanged: (m) =>
-                              ref.read(homeHeroProvider.notifier).set(m),
+                            selected: mode,
+                            onChanged: _switchTo,
+                          ),
                         )
                       : null,
                   switchHint: canSwitch
@@ -181,13 +217,11 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
                             : l.homeShowLeft)
                       : null,
                   onSwitch: canSwitch
-                      ? () => ref
-                            .read(homeHeroProvider.notifier)
-                            .set(
-                              mode == HomeHero.left
-                                  ? HomeHero.spent
-                                  : HomeHero.left,
-                            )
+                      ? () => _switchTo(
+                          mode == HomeHero.left
+                              ? HomeHero.spent
+                              : HomeHero.left,
+                        )
                       : null,
                 ),
               ),
@@ -233,7 +267,7 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
             ),
           ),
         AnimatedSize(
-          duration: AppMotion.moderate2,
+          duration: still ? Duration.zero : AppMotion.moderate2,
           curve: AppMotion.global,
           alignment: Alignment.topCenter,
           child: showChart
@@ -244,58 +278,15 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
                     AppSpace.gutter,
                     0,
                   ),
-                  child: Column(
-                    children: [
-                      AnimatedSwitcher(
-                        key: const Key('home-chart'),
-                        duration:
-                            MediaQuery.maybeDisableAnimationsOf(context) ??
-                                false
-                            ? Duration.zero
-                            : AppMotion.moderate2,
-                        switchInCurve: AppMotion.global,
-                        switchOutCurve: AppMotion.global,
-                        child: LineChart(
-                          key: ValueKey(o.range),
-                          values: o.values,
-                          stepped: true,
-                          slots: o.slots,
-                          compare: compare,
-                          reference: limit?.toDouble(),
-                          onScrub: (i) => setState(() => _scrub = i),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpace.s8),
-                      _Ends(
-                        start: o.days.first,
-                        end: o.days.first.add(Duration(days: o.slots - 1)),
-                      ),
-                      if (compare != null || limit != null) ...[
-                        const SizedBox(height: AppSpace.s8),
-                        _Legend(
-                          now: o.days.last,
-                          compare: compare != null,
-                          limit: limit,
-                        ),
-                      ],
-                      const SizedBox(height: AppSpace.s16),
-                      // Fewer periods keep the spacing of all five.
-                      FractionallySizedBox(
-                        alignment: AlignmentDirectional.centerStart,
-                        widthFactor: o.ranges.length / SpendRange.values.length,
-                        child: PeriodChips<SpendRange>(
-                          key: const Key('home-periods'),
-                          periods: {
-                            for (final r in o.ranges) r: _periodLabel(l, r),
-                          },
-                          selected: o.range,
-                          onChanged: (r) => setState(() {
-                            _range = r;
-                            _scrub = null;
-                          }),
-                        ),
-                      ),
-                    ],
+                  child: AnimatedSwitcher(
+                    duration: still ? Duration.zero : AppMotion.moderate2,
+                    switchInCurve: AppMotion.global,
+                    switchOutCurve: AppMotion.global,
+                    layoutBuilder: (current, previous) => Stack(
+                      alignment: Alignment.topCenter,
+                      children: [...previous, ?current],
+                    ),
+                    child: chart,
                   ),
                 )
               : const SizedBox(width: double.infinity),
@@ -305,24 +296,86 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
   }
 
   static Decimal _dec(double v) => Decimal.parse(v.toStringAsFixed(2));
-
-  static String _periodLabel(AppLocalizations l, SpendRange r) => switch (r) {
-    SpendRange.week => l.homePeriodWeek,
-    SpendRange.month => l.homePeriodMonth,
-    SpendRange.threeMonths => l.homePeriod3Months,
-    SpendRange.year => l.homePeriodYear,
-    SpendRange.all => l.homePeriodAll,
-  };
 }
 
-/// The balance block, Coinbase style: muted label with a swap icon when it
-/// can switch, the large amount, a coloured or muted line, a muted note.
+/// Left to spend as one bar: spent against the limit, with today's share of
+/// the month as a tick, so a fill past it is spending ahead of the month.
+class _AllowanceBar extends StatelessWidget {
+  const _AllowanceBar({
+    super.key,
+    required this.allowance,
+    required this.today,
+  });
+
+  final SpendAllowance allowance;
+
+  /// Today's share of the month, 0…1.
+  final double today;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final a = allowance;
+    final limit = a.limit.toDouble();
+    final spent = a.spent.toDouble();
+    final max = limit > 0 ? limit : (spent > 0 ? spent : 1.0);
+    final style = AppText.money(AppText.label2);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.homeAllowanceSpent(Money.rm(a.spent)),
+                  style: style.copyWith(color: c.fg),
+                ),
+              ),
+              Text(
+                l.homeAllowanceLimit(Money.rm(a.limit)),
+                style: style.copyWith(color: c.fgMuted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.s8),
+        MeterBar(
+          value: spent,
+          max: max,
+          target: max * today.clamp(0.0, 1.0),
+          color: a.over ? c.fgNegative : c.bgPrimary,
+          height: AppSpace.s12,
+          semanticLabel: l.homeSpentOfLimit(
+            Money.rm(a.spent),
+            Money.rm(a.limit),
+          ),
+        ),
+        const SizedBox(height: AppSpace.s4),
+        ExcludeSemantics(
+          child: Align(
+            alignment: AlignmentDirectional(today.clamp(0.0, 1.0) * 2 - 1, 0),
+            child: Text(
+              l.homeToday,
+              style: AppText.legal.copyWith(color: c.fgMuted),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The balance block, Coinbase style: the switch (or a muted label), the
+/// large amount, a coloured or muted line, a muted note.
 class _Hero extends StatelessWidget {
   const _Hero({
     super.key,
     required this.shows,
     required this.label,
     required this.amount,
+    this.amountColor,
     this.delta,
     this.deltaPositive,
     this.deltaIcon,
@@ -336,6 +389,7 @@ class _Hero extends StatelessWidget {
   final String shows;
   final String label;
   final String amount;
+  final Color? amountColor;
   final String? delta;
   final bool? deltaPositive;
   final IconData? deltaIcon;
@@ -361,7 +415,10 @@ class _Hero extends StatelessWidget {
       key: ValueKey(shows),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(amount, style: AppText.amountLarge.copyWith(color: c.fg)),
+        Text(
+          amount,
+          style: AppText.amountLarge.copyWith(color: amountColor ?? c.fg),
+        ),
         if (delta != null)
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -415,101 +472,7 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// Names the chart's lines once: this month, last month, the limit.
-class _Legend extends StatelessWidget {
-  const _Legend({required this.now, required this.compare, this.limit});
-
-  final DateTime now;
-  final bool compare;
-  final Decimal? limit;
-
-  static final _month = DateFormat('MMMM', 'en_US');
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final c = context.colors;
-    final style = AppText.legal.copyWith(color: c.fgMuted);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final grey = dark ? DarkSpectrum.gray50 : LightSpectrum.gray30;
-    Widget item(Widget swatch, String text) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        swatch,
-        const SizedBox(width: AppSpace.s6),
-        Text(text, style: style),
-      ],
-    );
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Wrap(
-        key: const Key('home-chart-legend'),
-        spacing: AppSpace.s16,
-        runSpacing: AppSpace.s4,
-        children: [
-          item(_Swatch(color: c.linePrimary), _month.format(now)),
-          if (compare)
-            item(
-              _Swatch(color: grey, dash: 4),
-              _month.format(DateTime.utc(now.year, now.month - 1)),
-            ),
-          if (limit case final limit?)
-            item(
-              _Swatch(color: c.fgMuted, dash: 2, thin: true),
-              l.homeLimit(Money.rm(limit)),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A short line sample: solid, or dashed every [dash] px.
-class _Swatch extends StatelessWidget {
-  const _Swatch({required this.color, this.dash, this.thin = false});
-
-  final Color color;
-  final double? dash;
-  final bool thin;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: const Size(16, 8),
-    painter: _SwatchPainter(color, dash, thin ? 1 : 2),
-  );
-}
-
-class _SwatchPainter extends CustomPainter {
-  _SwatchPainter(this.color, this.dash, this.width);
-
-  final Color color;
-  final double? dash;
-  final double width;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = color
-      ..strokeWidth = width;
-    final y = size.height / 2;
-    final d = dash;
-    if (d == null) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
-      return;
-    }
-    // The chart's own rhythm: 4 on 4 off for last month, 2 on 3 off for the
-    // limit.
-    for (var x = 0.0; x < size.width; x += d + (d > 2 ? d : 3)) {
-      canvas.drawLine(Offset(x, y), Offset(x + d, y), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_SwatchPainter old) =>
-      old.color != color || old.dash != dash || old.width != width;
-}
-
-/// The first and last day of the chart's window under its baseline.
+/// The first and last day of the month under the chart's baseline.
 class _Ends extends StatelessWidget {
   const _Ends({required this.start, required this.end});
 
@@ -517,18 +480,16 @@ class _Ends extends StatelessWidget {
   final DateTime end;
 
   static final _day = DateFormat('d MMM', 'en_US');
-  static final _dayYear = DateFormat('d MMM yyyy', 'en_US');
 
   @override
   Widget build(BuildContext context) {
     final style = AppText.legal.copyWith(color: context.colors.fgMuted);
-    final f = start.year == end.year ? _day : _dayYear;
     return Row(
       key: const Key('home-chart-ends'),
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(f.format(start), style: style),
-        Text(f.format(end), style: style),
+        Text(_day.format(start), style: style),
+        Text(_day.format(end), style: style),
       ],
     );
   }

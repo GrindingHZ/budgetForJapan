@@ -238,30 +238,6 @@ abstract class AppLocalizations {
   /// **'Spent this month'**
   String get homeSpentThisMonth;
 
-  /// No description provided for @homeSpentWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'Spent in the last 7 days'**
-  String get homeSpentWeek;
-
-  /// No description provided for @homeSpent3Months.
-  ///
-  /// In en, this message translates to:
-  /// **'Spent in the last 3 months'**
-  String get homeSpent3Months;
-
-  /// No description provided for @homeSpentYear.
-  ///
-  /// In en, this message translates to:
-  /// **'Spent in the last 12 months'**
-  String get homeSpentYear;
-
-  /// No description provided for @homeSpentAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Spent since your first payment'**
-  String get homeSpentAll;
-
   /// No description provided for @homeSpentBy.
   ///
   /// In en, this message translates to:
@@ -291,54 +267,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'this time last month'**
   String get homeVsLastMonth;
-
-  /// No description provided for @homeVsWeekBefore.
-  ///
-  /// In en, this message translates to:
-  /// **'the 7 days before'**
-  String get homeVsWeekBefore;
-
-  /// No description provided for @homeVs3MonthsBefore.
-  ///
-  /// In en, this message translates to:
-  /// **'the 3 months before'**
-  String get homeVs3MonthsBefore;
-
-  /// No description provided for @homeVsYearBefore.
-  ///
-  /// In en, this message translates to:
-  /// **'the 12 months before'**
-  String get homeVsYearBefore;
-
-  /// No description provided for @homePeriodWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'1W'**
-  String get homePeriodWeek;
-
-  /// No description provided for @homePeriodMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'1M'**
-  String get homePeriodMonth;
-
-  /// No description provided for @homePeriod3Months.
-  ///
-  /// In en, this message translates to:
-  /// **'3M'**
-  String get homePeriod3Months;
-
-  /// No description provided for @homePeriodYear.
-  ///
-  /// In en, this message translates to:
-  /// **'1Y'**
-  String get homePeriodYear;
-
-  /// No description provided for @homePeriodAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get homePeriodAll;
 
   /// No description provided for @homeHideChart.
   ///
@@ -3532,17 +3460,17 @@ abstract class AppLocalizations {
   /// **'short by {amount}'**
   String statusShortBy(String amount);
 
+  /// No description provided for @planSpentOfTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {target}'**
+  String planSpentOfTarget(String spent, String target);
+
   /// No description provided for @planOfTarget.
   ///
   /// In en, this message translates to:
   /// **'of {target} target'**
   String planOfTarget(String target);
-
-  /// No description provided for @planTargetPct.
-  ///
-  /// In en, this message translates to:
-  /// **'Target {pct}%'**
-  String planTargetPct(int pct);
 
   /// No description provided for @planUsedPct.
   ///
@@ -3556,23 +3484,11 @@ abstract class AppLocalizations {
   /// **'>{pct}%'**
   String planUsedPctOver(int pct);
 
-  /// No description provided for @planMoreThanIncome.
-  ///
-  /// In en, this message translates to:
-  /// **'More than your income'**
-  String get planMoreThanIncome;
-
   /// No description provided for @planNoCategoriesYet.
   ///
   /// In en, this message translates to:
   /// **'Categories show up here once this month has payments.'**
   String get planNoCategoriesYet;
-
-  /// No description provided for @planNoPercent.
-  ///
-  /// In en, this message translates to:
-  /// **'–'**
-  String get planNoPercent;
 
   /// No description provided for @planUncategorized.
   ///
@@ -3585,12 +3501,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Categorise'**
   String get categorise;
-
-  /// No description provided for @planPace.
-  ///
-  /// In en, this message translates to:
-  /// **'At this pace: {amount} by month end'**
-  String planPace(String amount);
 
   /// No description provided for @planSpending.
   ///
@@ -3609,12 +3519,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Over by {amount}'**
   String planOverByAmount(String amount);
-
-  /// No description provided for @planMovedToSavings.
-  ///
-  /// In en, this message translates to:
-  /// **'of which {amount} moved to savings'**
-  String planMovedToSavings(String amount);
 
   /// No description provided for @editTargets.
   ///
@@ -3649,7 +3553,7 @@ abstract class AppLocalizations {
   /// No description provided for @homePlanTitle.
   ///
   /// In en, this message translates to:
-  /// **'This month\'s 50/30/20'**
+  /// **'Plan'**
   String get homePlanTitle;
 
   /// No description provided for @previousMonth.
@@ -3667,7 +3571,7 @@ abstract class AppLocalizations {
   /// No description provided for @planAddIncome.
   ///
   /// In en, this message translates to:
-  /// **'Add your income to see your 50/30/20 plan.'**
+  /// **'Add your income to see your plan.'**
   String get planAddIncome;
 
   /// No description provided for @planBucketsTitle.
@@ -3895,7 +3799,7 @@ abstract class AppLocalizations {
   /// No description provided for @consentSettings.
   ///
   /// In en, this message translates to:
-  /// **'Settings: your 50/30/20 targets, My accounts and shop or person choices'**
+  /// **'Settings: your plan targets, My accounts and shop or person choices'**
   String get consentSettings;
 
   /// No description provided for @consentStays.
@@ -4231,7 +4135,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncEntityPlanTargets.
   ///
   /// In en, this message translates to:
-  /// **'50/30/20 targets'**
+  /// **'Plan targets'**
   String get syncEntityPlanTargets;
 
   /// No description provided for @syncEntityMyAccount.
@@ -4624,17 +4528,35 @@ abstract class AppLocalizations {
   /// **'{amount} a day for the next {days} days'**
   String homePerDay(String amount, int days);
 
-  /// No description provided for @homeOfLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'of your {limit} limit'**
-  String homeOfLimit(String limit);
-
-  /// No description provided for @homeOverOf.
+  /// No description provided for @homeSpentOfLimit.
   ///
   /// In en, this message translates to:
   /// **'{spent} spent of your {limit} limit'**
-  String homeOverOf(String spent, String limit);
+  String homeSpentOfLimit(String spent, String limit);
+
+  /// No description provided for @homeAllowanceSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} spent'**
+  String homeAllowanceSpent(String amount);
+
+  /// No description provided for @homeAllowanceLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} limit'**
+  String homeAllowanceLimit(String amount);
+
+  /// No description provided for @homeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get homeToday;
+
+  /// No description provided for @homeNothingSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing spent this month yet'**
+  String get homeNothingSpent;
 
   /// No description provided for @homeBasedOn.
   ///
@@ -4659,12 +4581,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show what\'s left to spend'**
   String get homeShowLeft;
-
-  /// No description provided for @homeLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Limit {amount}'**
-  String homeLimit(String amount);
 
   /// No description provided for @homeVsByDate.
   ///
@@ -4725,30 +4641,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Once payments come in, this shows how your income splits into Needs, Wants and Savings.'**
   String get planEmptyBody;
-
-  /// No description provided for @planCategoriesVsSoFar.
-  ///
-  /// In en, this message translates to:
-  /// **'Change against {month} by this day'**
-  String planCategoriesVsSoFar(String month);
-
-  /// No description provided for @planCategoriesVs.
-  ///
-  /// In en, this message translates to:
-  /// **'Change against {month}'**
-  String planCategoriesVs(String month);
-
-  /// No description provided for @planChangeMore.
-  ///
-  /// In en, this message translates to:
-  /// **'{pct}% more than {month}'**
-  String planChangeMore(int pct, String month);
-
-  /// No description provided for @planChangeLess.
-  ///
-  /// In en, this message translates to:
-  /// **'{pct}% less than {month}'**
-  String planChangeLess(int pct, String month);
 
   /// No description provided for @errPhotoUpload.
   ///

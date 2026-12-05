@@ -254,7 +254,7 @@ void main() {
     },
   );
 
-  test('TC-BUD-10 day 4 and day 5 of the month: pace hidden, then shown', () {
+  test('BR-BUD-11 the current month is "so far", a past one is not', () {
     final payments = [
       pay(
         '400.00',
@@ -262,26 +262,8 @@ void main() {
         at: Myt.instant(2026, 11, 1, 9).millisecondsSinceEpoch,
       ),
     ];
-    final day4 = plan(payments, now: Myt.instant(2026, 11, 4, 23, 59));
-    expect(day4.soFar, isTrue);
-    expect(day4.pace, isNull);
-    final day5 = plan(payments, now: Myt.instant(2026, 11, 5, 0, 1));
-    // 400 ÷ 5 × 30 = 2,400.
-    expect(day5.pace, d('2400'));
-    final past = plan(payments, now: Myt.instant(2026, 12, 5));
-    expect(past.soFar, isFalse);
-    expect(past.pace, isNull);
-  });
-
-  test('BR-BUD-11 pace is rounded to 2 places', () {
-    final s = plan([
-      pay(
-        '100.00',
-        category: 'food',
-        at: Myt.instant(2026, 11, 1, 9).millisecondsSinceEpoch,
-      ),
-    ], now: Myt.instant(2026, 11, 7, 12));
-    expect(s.pace, d('428.57')); // 100 ÷ 7 × 30
+    expect(plan(payments, now: Myt.instant(2026, 11, 4, 23, 59)).soFar, isTrue);
+    expect(plan(payments, now: Myt.instant(2026, 12, 5)).soFar, isFalse);
   });
 
   test(

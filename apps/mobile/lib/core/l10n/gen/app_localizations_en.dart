@@ -94,18 +94,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSpentThisMonth => 'Spent this month';
 
   @override
-  String get homeSpentWeek => 'Spent in the last 7 days';
-
-  @override
-  String get homeSpent3Months => 'Spent in the last 3 months';
-
-  @override
-  String get homeSpentYear => 'Spent in the last 12 months';
-
-  @override
-  String get homeSpentAll => 'Spent since your first payment';
-
-  @override
   String homeSpentBy(String date) {
     return 'Spent by $date';
   }
@@ -127,30 +115,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeVsLastMonth => 'this time last month';
-
-  @override
-  String get homeVsWeekBefore => 'the 7 days before';
-
-  @override
-  String get homeVs3MonthsBefore => 'the 3 months before';
-
-  @override
-  String get homeVsYearBefore => 'the 12 months before';
-
-  @override
-  String get homePeriodWeek => '1W';
-
-  @override
-  String get homePeriodMonth => '1M';
-
-  @override
-  String get homePeriod3Months => '3M';
-
-  @override
-  String get homePeriodYear => '1Y';
-
-  @override
-  String get homePeriodAll => 'All';
 
   @override
   String get homeHideChart => 'Hide chart';
@@ -1973,13 +1937,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String planOfTarget(String target) {
-    return 'of $target target';
+  String planSpentOfTarget(String spent, String target) {
+    return '$spent of $target';
   }
 
   @override
-  String planTargetPct(int pct) {
-    return 'Target $pct%';
+  String planOfTarget(String target) {
+    return 'of $target target';
   }
 
   @override
@@ -1993,14 +1957,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get planMoreThanIncome => 'More than your income';
-
-  @override
   String get planNoCategoriesYet =>
       'Categories show up here once this month has payments.';
-
-  @override
-  String get planNoPercent => '–';
 
   @override
   String planUncategorized(int count) {
@@ -2017,11 +1975,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categorise => 'Categorise';
 
   @override
-  String planPace(String amount) {
-    return 'At this pace: $amount by month end';
-  }
-
-  @override
   String get planSpending => 'Spending';
 
   @override
@@ -2030,11 +1983,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String planOverByAmount(String amount) {
     return 'Over by $amount';
-  }
-
-  @override
-  String planMovedToSavings(String amount) {
-    return 'of which $amount moved to savings';
   }
 
   @override
@@ -2055,7 +2003,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get targetsSaved => 'Targets saved';
 
   @override
-  String get homePlanTitle => 'This month\'s 50/30/20';
+  String get homePlanTitle => 'Plan';
 
   @override
   String get previousMonth => 'Previous month';
@@ -2064,7 +2012,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextMonth => 'Next month';
 
   @override
-  String get planAddIncome => 'Add your income to see your 50/30/20 plan.';
+  String get planAddIncome => 'Add your income to see your plan.';
 
   @override
   String get planBucketsTitle => 'Buckets';
@@ -2203,7 +2151,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentSettings =>
-      'Settings: your 50/30/20 targets, My accounts and shop or person choices';
+      'Settings: your plan targets, My accounts and shop or person choices';
 
   @override
   String get consentStays =>
@@ -2387,7 +2335,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncEntityCategory => 'Category';
 
   @override
-  String get syncEntityPlanTargets => '50/30/20 targets';
+  String get syncEntityPlanTargets => 'Plan targets';
 
   @override
   String get syncEntityMyAccount => 'My account';
@@ -2616,14 +2564,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String homeOfLimit(String limit) {
-    return 'of your $limit limit';
+  String homeSpentOfLimit(String spent, String limit) {
+    return '$spent spent of your $limit limit';
   }
 
   @override
-  String homeOverOf(String spent, String limit) {
-    return '$spent spent of your $limit limit';
+  String homeAllowanceSpent(String amount) {
+    return '$amount spent';
   }
+
+  @override
+  String homeAllowanceLimit(String amount) {
+    return '$amount limit';
+  }
+
+  @override
+  String get homeToday => 'Today';
+
+  @override
+  String get homeNothingSpent => 'Nothing spent this month yet';
 
   @override
   String homeBasedOn(String month) {
@@ -2638,11 +2597,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeShowLeft => 'Show what\'s left to spend';
-
-  @override
-  String homeLimit(String amount) {
-    return 'Limit $amount';
-  }
 
   @override
   String homeVsByDate(String date) {
@@ -2684,26 +2638,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get planEmptyBody =>
       'Once payments come in, this shows how your income splits into Needs, Wants and Savings.';
-
-  @override
-  String planCategoriesVsSoFar(String month) {
-    return 'Change against $month by this day';
-  }
-
-  @override
-  String planCategoriesVs(String month) {
-    return 'Change against $month';
-  }
-
-  @override
-  String planChangeMore(int pct, String month) {
-    return '$pct% more than $month';
-  }
-
-  @override
-  String planChangeLess(int pct, String month) {
-    return '$pct% less than $month';
-  }
 
   @override
   String get errPhotoUpload =>

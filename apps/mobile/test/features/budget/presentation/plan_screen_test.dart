@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:bolui/core/router/routes.dart';
+import 'package:bolui/core/theme/tokens.dart';
 import 'package:bolui/core/utils/periods.dart';
 import 'package:bolui/core/widgets/ui/ui.dart';
 import 'package:bolui/features/budget/domain/entities/plan_targets.dart';
@@ -64,7 +67,7 @@ Future<void> workedExample(TestApp app) async {
 
 void main() {
   appTest(
-    'Plan shows the worked example BR-BUD-12 with status words and pace',
+    'Plan shows the worked example BR-BUD-12: spent, target and what is left',
     (tester, app) async {
       await workedExample(app);
       await app.pump(tester, const PlanScreen());
@@ -82,18 +85,21 @@ void main() {
       expect(inside('tile-needs', 'RM 2,300.00'), findsOneWidget);
       expect(inside('tile-needs', 'of RM 2,500.00 target'), findsOneWidget);
       expect(inside('tile-needs', 'RM 200.00 left'), findsOneWidget);
-      expect(inside('tile-needs', 'Close to limit'), findsOneWidget);
       expect(inside('tile-wants', 'RM 1,700.00'), findsOneWidget);
-      expect(inside('tile-wants', '113%'), findsOneWidget);
+      expect(inside('tile-wants', 'of RM 1,500.00 target'), findsOneWidget);
       expect(inside('tile-wants', 'Over by RM 200.00'), findsOneWidget);
       expect(inside('tile-savings', 'RM 1,000.00'), findsOneWidget);
       expect(inside('tile-savings', 'On track'), findsOneWidget);
-      expect(find.text('of which RM 500.00 moved to savings'), findsOneWidget);
-      // 30 Nov: 4,000 ÷ 30 × 30.
-      expect(
-        find.text('At this pace: RM 4,000.00 by month end'),
-        findsOneWidget,
-      );
+      // The split is one ring with the two target marks.
+      final ring = tester.widget<SplitDonut>(find.byType(SplitDonut));
+      expect(ring.targets, [2500, 4000]);
+      expect(ring.total, 5000);
+      expect(find.byType(MeterBar), findsWidgets);
+      expect(find.byType(SegmentedBar), findsNothing);
+      // No projections or restated sub-lines.
+      expect(find.textContaining('At this pace'), findsNothing);
+      expect(find.textContaining('moved to savings'), findsNothing);
+      expect(find.textContaining('Target '), findsNothing);
       await tester.tap(find.byKey(const Key('plan-hero')));
       await tester.pumpAndSettle();
       expect(inside('plan-spent', 'Spent this month'), findsOneWidget);
@@ -125,11 +131,11 @@ void main() {
     );
     await app.pump(tester, const PlanScreen());
     await tester.pumpAndSettle();
-    // Needs: 1,200 of a RM 22.50 target, more than the whole income.
-    expect(find.text('More than your income'), findsOneWidget);
+    // Needs: 1,200 of a RM 22.50 target.
+    expect(find.text('Over by RM 1,177.50'), findsOneWidget);
     expect(find.textContaining('5333%'), findsNothing);
-    // Savings: the amount and the pill say the same thing.
-    expect(find.text('Over by RM 1,155.00'), findsNWidgets(2));
+    // Savings: the amount says it once.
+    expect(find.text('Over by RM 1,155.00'), findsOneWidget);
     expect(find.textContaining('hort by'), findsNothing);
   });
 
@@ -147,10 +153,7 @@ void main() {
       await app.pump(tester, const PlanScreen());
       await tester.pumpAndSettle();
       expect(find.text('No income recorded this month.'), findsOneWidget);
-      expect(
-        find.text('Add your income to see your 50/30/20 plan.'),
-        findsOneWidget,
-      );
+      expect(find.text('Add your income to see your plan.'), findsOneWidget);
       // A calm state before payday: amounts only, no bars, status or "Over".
       expect(find.byKey(const Key('plan-spent')), findsOneWidget);
       expect(find.text('RM 12.00'), findsWidgets);
@@ -170,7 +173,7 @@ void main() {
   );
 
   appTest(
-    'the month switcher shows past months by name and the current one up to now, with no pace for past months',
+    'the month switcher shows past months by name and the current one up to now',
     (tester, app) async {
       await workedExample(app);
       await app.pump(tester, const PlanScreen());
@@ -181,7 +184,6 @@ void main() {
       // Nothing in October: the illustrated empty state says so.
       expect(find.byKey(const Key('plan-empty')), findsOneWidget);
       expect(find.text('No income recorded this month.'), findsOneWidget);
-      expect(find.byKey(const Key('plan-pace')), findsNothing);
       await tester.tap(find.byKey(const Key('plan-month-next')));
       await tester.pumpAndSettle();
       expect(find.text('1 Nov – Now'), findsOneWidget);
@@ -220,7 +222,7 @@ void main() {
       expect(find.byKey(const Key('targets-error')), findsNothing);
       await tester.tap(find.byKey(const Key('targets-save')));
       await tester.pumpAndSettle();
-      expect(find.text('Target 60%'), findsOneWidget);
+      expect(find.byKey(const Key('targets-save')), findsNothing);
       final outbox = await app.db.select(app.db.syncOutbox).getSingle();
       expect(jsonDecode(outbox.payloadJson)['data'], {
         'needsPct': 60,
@@ -282,22 +284,58 @@ void main() {
   );
 
   appTest(
-    'Home: this month\'s 50/30/20 card shows three bars with status words',
+    'Home: the Plan card is one row of rings, spent / target beneath each',
     (tester, app) async {
       await workedExample(app);
       await app.pump(tester, const Scaffold(body: HomePlanCard()));
       await tester.pumpAndSettle();
-      expect(find.text("This month's 50/30/20"), findsOneWidget);
-      expect(find.byKey(const Key('home-bar-needs')), findsOneWidget);
-      expect(find.byKey(const Key('home-bar-wants')), findsOneWidget);
-      expect(find.byKey(const Key('home-bar-savings')), findsOneWidget);
-      // The status in its colour, the share of the target beside it.
-      expect(find.text('Close to limit'), findsOneWidget);
-      expect(find.text('92%'), findsOneWidget);
-      expect(find.text('Over by RM 200.00'), findsOneWidget);
-      expect(find.text('113%'), findsOneWidget);
-      expect(find.text('On track'), findsOneWidget);
-      expect(find.text('100%'), findsOneWidget);
+      expect(find.text('Plan'), findsOneWidget);
+      expect(find.textContaining('50/30/20'), findsNothing);
+      Finder inside(String key, String text) =>
+          find.descendant(of: find.byKey(Key(key)), matching: find.text(text));
+      DonutRing ring(String key) => tester.widget<DonutRing>(
+        find.descendant(
+          of: find.byKey(Key(key)),
+          matching: find.byType(DonutRing),
+        ),
+      );
+      expect(inside('home-ring-needs', '92%'), findsOneWidget);
+      expect(inside('home-ring-needs', 'RM 2,300 / RM 2,500'), findsOneWidget);
+      expect(inside('home-ring-wants', '113%'), findsOneWidget);
+      expect(inside('home-ring-wants', 'RM 1,700 / RM 1,500'), findsOneWidget);
+      expect(inside('home-ring-savings', '100%'), findsOneWidget);
+      expect(
+        inside('home-ring-savings', 'RM 1,000 / RM 1,000'),
+        findsOneWidget,
+      );
+      // Over its target the ring closes in the negative colour.
+      expect(ring('home-ring-wants').over, isTrue);
+      expect(ring('home-ring-needs').over, isFalse);
+      expect(DonutRing.fractionOf(2300, 2500), closeTo(0.92, 0.001));
+      expect(DonutRing.fractionOf(1700, 1500), 1.0);
+      final paint = tester.widget<CustomPaint>(
+        find.descendant(
+          of: find.byKey(const Key('home-ring-wants')),
+          matching: find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is DonutPainter,
+          ),
+        ),
+      );
+      final context = tester.element(find.byKey(const Key('home-ring-wants')));
+      expect(
+        (paint.painter! as DonutPainter).fill,
+        BoLuiColors.of(context).fgNegative,
+      );
+      // The numbers are read out, status included.
+      expect(
+        find.bySemanticsLabel(
+          'Wants, RM 1,700.00 of RM 1,500.00, 113%, over by RM 200.00',
+        ),
+        findsOneWidget,
+      );
+      // One row: no captions or status lines.
+      expect(find.text('Over by RM 200.00'), findsNothing);
+      expect(find.text('Close to limit'), findsNothing);
       expect(find.textContaining('·'), findsNothing);
     },
   );
@@ -313,25 +351,11 @@ void main() {
     expect(find.byKey(const Key('plan-edit-targets')), findsOneWidget);
   });
 
-  appTest('Categories: ranked bars under their bucket, with the change '
-      'against last month by this day', (tester, app) async {
+  appTest('Categories: ranked bars under their bucket, largest first', (
+    tester,
+    app,
+  ) async {
     await workedExample(app);
-    // October to the 30th: Bills 1,000 (Nov +50%); after the 30th: not
-    // counted.
-    await seedPayment(
-      app.db,
-      'oct-rent',
-      amount: '1000.00',
-      categoryId: 'bills',
-      paidAt: Myt.instant(2026, 10, 2, 12).millisecondsSinceEpoch,
-    );
-    await seedPayment(
-      app.db,
-      'oct-late',
-      amount: '900.00',
-      categoryId: 'bills',
-      paidAt: Myt.instant(2026, 10, 31, 12).millisecondsSinceEpoch,
-    );
     await app.pump(tester, const PlanScreen());
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
@@ -357,21 +381,58 @@ void main() {
       top('plan-category-section-wants'),
       lessThan(top('plan-category-food')),
     );
-    expect(find.text('Change against October by this day'), findsOneWidget);
-    final change = tester.widget<ChangeLabel>(
-      find.descendant(
-        of: find.byKey(const Key('plan-category-bills')),
-        matching: find.byType(ChangeLabel),
-      ),
+    // No comparison captions: the bars and amounts answer it.
+    expect(find.byType(ChangeLabel), findsNothing);
+    expect(find.textContaining('Change against'), findsNothing);
+  });
+
+  appTest('a category row opens its payments of that month in Activity', (
+    tester,
+    app,
+  ) async {
+    await app.prefs.setBool(OnboardingKeys.done, true);
+    await app.prefs.setBool(PaymentApps.chosenKey, true);
+    await workedExample(app);
+    await seedPayment(
+      app.db,
+      'oct-food',
+      name: 'Old Kopi',
+      amount: '7.00',
+      categoryId: 'food',
+      paidAt: Myt.instant(2026, 10, 9, 12).millisecondsSinceEpoch,
     );
-    expect((change.percent, change.up), (50, true));
-    // Nothing in October to compare Groceries with.
+    final router = await app.pumpRouter(tester, location: '/plan');
+    await tester.pumpAndSettle();
+    final row = find.byKey(const Key('plan-category-food'));
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(
       find.descendant(
-        of: find.byKey(const Key('plan-category-groceries')),
-        matching: find.byType(ChangeLabel),
+        of: row,
+        matching: find.byIcon(PhosphorIconsRegular.caretRight),
       ),
-      findsNothing,
+      findsOneWidget,
+    );
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(
+      router.routerDelegate.currentConfiguration.uri.queryParameters,
+      containsPair('category', 'food'),
+    );
+    // November's Food only.
+    expect(find.text('Kopi'), findsOneWidget);
+    expect(find.text('Old Kopi'), findsNothing);
+    expect(find.text('Landlord'), findsNothing);
+    expect(find.text('Jaya Grocer'), findsNothing);
+  });
+
+  test('the category link carries the category and the month', () {
+    expect(
+      Routes.activityCategory('food', 2026, 3, 7),
+      '/activity?filter=category&category=food&month=2026-03&t=7',
     );
   });
 
@@ -410,8 +471,18 @@ void main() {
     );
     await app.pump(tester, const Scaffold(body: HomePlanCard()));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('home-plan-no-income')), findsOneWidget);
-    expect(find.byType(MeterBar), findsNothing);
+    // No target yet: track-only rings and the amounts alone.
+    for (final r in tester.widgetList<DonutRing>(find.byType(DonutRing))) {
+      expect(r.max, isNull);
+    }
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('home-ring-wants')),
+        matching: find.text('RM 12'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('%'), findsNothing);
     expect(find.textContaining('ver by'), findsNothing);
     expect(find.text('–'), findsNothing);
   });
@@ -454,13 +525,11 @@ void main() {
     );
     await app.pump(tester, const Scaffold(body: HomePlanCard()));
     await tester.pumpAndSettle();
-    expect(find.text("Based on October's income"), findsOneWidget);
     // Targets of RM 5,000: Needs 2,500, Wants 1,500.
-    expect(find.text('On track'), findsWidgets);
+    expect(find.text('RM 1,500 / RM 2,500'), findsOneWidget);
     expect(find.text('60%'), findsOneWidget);
-    expect(find.text('Over by RM 200.00'), findsOneWidget);
+    expect(find.text('RM 1,700 / RM 1,500'), findsOneWidget);
     expect(find.text('113%'), findsOneWidget);
-    expect(find.textContaining('More than your income'), findsNothing);
   });
 
   group('a bucket with a 0% target', () {
@@ -488,8 +557,8 @@ void main() {
         extra: [targets],
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('home-bar-needs')), findsOneWidget);
-      expect(find.byKey(const Key('home-bar-wants')), findsNothing);
+      expect(find.byKey(const Key('home-ring-needs')), findsOneWidget);
+      expect(find.byKey(const Key('home-ring-wants')), findsNothing);
     });
 
     appTest('shows once something is spent in it', (tester, app) async {
@@ -501,7 +570,7 @@ void main() {
         extra: [targets],
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('home-bar-wants')), findsOneWidget);
+      expect(find.byKey(const Key('home-ring-wants')), findsOneWidget);
     });
   });
 }

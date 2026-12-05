@@ -77,9 +77,6 @@ abstract final class AppConstants {
   /// BR-BUD-08: close-to-limit threshold in percent.
   static const int closeToLimitPercent = 80;
 
-  /// BR-BUD-11: pace shown from this day of the month.
-  static const int paceFromDay = 5;
-
   /// BR-ACC-03/05: username.
   static const int usernameMin = 3;
   static const int usernameMax = 20;

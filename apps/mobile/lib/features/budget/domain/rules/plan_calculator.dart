@@ -1,7 +1,6 @@
 import 'package:decimal/decimal.dart';
 
 import '../../../../core/config/constants.dart';
-import '../../../../core/utils/money.dart';
 import '../../../../core/utils/periods.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../payments/domain/entities/payment.dart';
@@ -64,7 +63,7 @@ class BucketLine {
   bool get percentOffScale => (usedPercent ?? 0) > maxShownPercent;
 }
 
-/// The 50/30/20 view of one month (spec 6).
+/// The plan of one month (spec 6).
 class PlanSummary {
   const PlanSummary({
     required this.month,
@@ -80,7 +79,6 @@ class PlanSummary {
     required this.spending,
     required this.leftover,
     required this.targets,
-    this.pace,
   });
 
   final YearMonth month;
@@ -113,9 +111,6 @@ class PlanSummary {
   final Decimal leftover;
   final PlanTargets targets;
 
-  /// BR-BUD-11: "At this pace: RM X by month end". Null when not shown.
-  final Decimal? pace;
-
   /// BR-BUD-09.
   bool get hasIncome => income > Decimal.zero;
 
@@ -123,7 +118,7 @@ class PlanSummary {
   bool get spendingOverIncome => leftover < Decimal.zero;
 }
 
-/// The 50/30/20 calculator (BR-BUD-01…12). Pure; money is exact Decimal.
+/// The plan calculator (BR-BUD-01…12). Pure; money is exact Decimal.
 abstract final class PlanCalculator {
   static final _hundred = Decimal.fromInt(100);
 
@@ -193,7 +188,6 @@ abstract final class PlanCalculator {
       spending: spending,
       leftover: leftover,
       targets: targets,
-      pace: pace(spending: spending, month: month, now: now),
     );
   }
 
@@ -267,20 +261,5 @@ abstract final class PlanCalculator {
       status: status,
       difference: difference,
     );
-  }
-
-  /// BR-BUD-11: Spending ÷ days passed × days in month, for the current MYT
-  /// month from day 5 on. Null otherwise.
-  static Decimal? pace({
-    required Decimal spending,
-    required YearMonth month,
-    required DateTime now,
-  }) {
-    if (month != YearMonth.ofInstant(now)) return null;
-    final day = Myt.wall(now).day;
-    if (day < AppConstants.paceFromDay) return null;
-    final value =
-        (spending * Decimal.fromInt(month.days)) / Decimal.fromInt(day);
-    return Money.round(value.toDecimal(scaleOnInfinitePrecision: 6));
   }
 }

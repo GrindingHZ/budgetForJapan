@@ -28,12 +28,11 @@ import '../providers/plan_providers.dart';
 import '../widgets/edit_targets_sheet.dart';
 import '../widgets/plan_widgets.dart';
 
-/// Plan (50/30/20, spec 6 and 10.1), "Which bucket is off track, and by how
-/// much?": month switcher, what is left (tap: what was spent) with the pace,
-/// the income split as one bar with the target ticks, the uncategorized line
-/// with Categorise, the buckets as meters with status pills, and the
-/// categories as ranked bars with the change against the month before. Edit
-/// targets opens a sheet.
+/// Plan (spec 6 and 10.1), "Which bucket is off track, and by how much?":
+/// month switcher, what is left (tap: what was spent), the income split as
+/// one ring with the target marks, the uncategorized line with Categorise,
+/// the buckets (spent, target, what is left), and the categories as ranked
+/// bars that open their payments. Edit targets opens a sheet.
 class PlanScreen extends ConsumerWidget {
   const PlanScreen({super.key});
 
@@ -173,6 +172,23 @@ void openUncategorized(BuildContext context, WidgetRef ref, YearMonth month) {
   );
 }
 
+/// Opens Activity with [categoryId]'s payments of [month].
+void openCategory(
+  BuildContext context,
+  WidgetRef ref,
+  YearMonth month,
+  String categoryId,
+) {
+  context.go(
+    Routes.activityCategory(
+      categoryId,
+      month.year,
+      month.month,
+      ref.read(clockProvider).nowMs(),
+    ),
+  );
+}
+
 class _PlanBody extends ConsumerStatefulWidget {
   const _PlanBody({required this.summary});
 
@@ -219,38 +235,23 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
       );
     }
 
-    Widget bucket(
-      Bucket b,
-      BucketLine line, {
-      required String amount,
-      String? name,
-      Widget? footnote,
-    }) {
-      final words = statusWords(l, line);
+    // Spent and its target; under the amount what is left or the status in
+    // its colour. Without income: the amount only (BR-BUD-09).
+    Widget bucket(Bucket b, BucketLine line, {required String amount}) {
       final target = line.targetAmount;
-      final left = leftWords(l, line, savings: b == Bucket.savings);
-      // Without income there is no target: amounts only, no bar or status.
-      return ProgressCell(
+      final savings = b == Bucket.savings;
+      return ListCell(
         key: Key('tile-${b.name}'),
         media: IconCircle.category(b.icon, tint: b.color(c)),
-        title: name ?? b.label(l),
+        title: savings && income ? l.planLeftover : b.label(l),
+        description: target == null ? null : l.planOfTarget(Money.rm(target)),
         value: amount,
-        valueKey: Key('amount-${b.name}'),
-        subtitle: l.planTargetPct(line.targetPct),
-        valueDetail: target == null ? null : l.planOfTarget(Money.rm(target)),
-        meter: income ? meterOf(line) : null,
-        color: line.status == BucketStatus.over ? c.fgNegative : b.color(c),
-        // What is left says more than the share; the pill gives the status.
-        detail: income ? left ?? percentText(l, line) : null,
-        detailKey: Key('percent-${b.name}'),
-        pill: words == null
-            ? null
-            : StatusPill(
-                key: Key('status-${b.name}'),
-                label: sentenceCase(words),
-                tone: statusTone(line.status),
-              ),
-        footnote: footnote,
+        valueColor: line.status == BucketStatus.over ? c.fgNegative : null,
+        valueDetail: bucketDetail(l, line, savings: savings),
+        valueDetailColor: switch (line.status) {
+          BucketStatus.onTrack when !savings => c.fgMuted,
+          final st => statusColor(c, st),
+        },
       );
     }
 
@@ -258,13 +259,6 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
       PhosphorIconsRegular.warningCircle,
       tint: c.fgWarning,
     );
-    final moved = s.movedToSavings > Decimal.zero
-        ? Text(
-            l.planMovedToSavings(Money.rm(s.movedToSavings)),
-            key: const Key('plan-moved'),
-            style: AppText.label2.copyWith(color: c.fgMuted),
-          )
-        : null;
     final monthName = _monthName.format(
       DateTime.utc(s.month.year, s.month.month),
     );
@@ -311,29 +305,6 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
             color: showLeft && s.spendingOverIncome ? c.fgNegative : c.fg,
           ),
         ),
-        if (s.pace != null)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpace.s2),
-            child: Row(
-              children: [
-                Icon(
-                  PhosphorIconsRegular.trendUp,
-                  size: AppSize.iconS,
-                  color: c.fgMuted,
-                ),
-                const SizedBox(width: AppSpace.s6),
-                Expanded(
-                  child: Text(
-                    l.planPace(Money.rm(s.pace!)),
-                    key: const Key('plan-pace'),
-                    style: AppText.money(
-                      AppText.label1,
-                    ).copyWith(color: c.fgMuted),
-                  ),
-                ),
-              ],
-            ),
-          ),
       ],
     );
 
@@ -418,13 +389,7 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
         if (!bucketShown(s.savings, moved: s.movedToSavings))
           const SizedBox.shrink()
         else if (income)
-          bucket(
-            Bucket.savings,
-            s.savings,
-            name: l.planLeftover,
-            amount: leftoverText(l, s),
-            footnote: moved,
-          )
+          bucket(Bucket.savings, s.savings, amount: leftoverText(l, s))
         else
           // No leftover without income: show what was moved to savings.
           bucket(Bucket.savings, s.savings, amount: Money.rm(s.movedToSavings)),
@@ -445,41 +410,22 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
   }
 
   /// Ranked bars, largest first, one section per bucket in its hue, all on
-  /// one scale; the change against the month before at the end.
+  /// one scale. A row opens the category's payments of the month.
   List<Widget> _categories(BuildContext context, PlanSummary s) {
     final l = context.l10n;
     final c = context.colors;
     final all = ref.watch(planCategorySpendProvider(s.month));
-    final before = ref.watch(planCategoryBeforeProvider(s.month));
     if (all == null) return const [];
     final top = all.values
         .expand((e) => e)
         .fold<double>(0, (m, e) => math.max(m, e.amount.toDouble()));
-    final prevName = _monthName.format(
-      DateTime.utc(s.month.year, s.month.month - 1),
-    );
     return [
-      if (before != null && before.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.gutter,
-            0,
-            AppSpace.gutter,
-            AppSpace.s4,
-          ),
-          child: Text(
-            s.soFar
-                ? l.planCategoriesVsSoFar(prevName)
-                : l.planCategoriesVs(prevName),
-            style: AppText.label2.copyWith(color: c.fgMuted),
-          ),
-        ),
       for (final b in Bucket.values)
         if (all[b]!.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpace.gutter,
-              AppSpace.s16,
+              AppSpace.s8,
               AppSpace.gutter,
               AppSpace.s4,
             ),
@@ -495,10 +441,7 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
               spend: e,
               top: top,
               color: b.color(c),
-              change: before == null
-                  ? null
-                  : changeOf(e.amount, before[e.category.id] ?? Decimal.zero),
-              than: prevName,
+              onTap: () => openCategory(context, ref, s.month, e.category.id),
             ),
         ],
     ];
@@ -506,97 +449,89 @@ class _PlanBodyState extends ConsumerState<_PlanBody> {
 }
 
 /// One category as a ranked bar: name and amount, the bar on the shared
-/// scale, the change against the month before.
+/// scale, a chevron: it opens the category's payments.
 class _CategoryBar extends StatelessWidget {
   const _CategoryBar({
     super.key,
     required this.spend,
     required this.top,
     required this.color,
-    required this.change,
-    required this.than,
+    required this.onTap,
   });
 
   final CategorySpend spend;
   final double top;
   final Color color;
-  final ({int percent, bool up})? change;
-  final String than;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final c = context.colors;
-    final ch = change;
-    final changeText = ch == null
-        ? null
-        : ch.up
-        ? l.planChangeMore(ch.percent, than)
-        : l.planChangeLess(ch.percent, than);
     return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.gutter,
-          vertical: AppSpace.s8,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    spend.category.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.label1.copyWith(color: c.fg),
-                  ),
-                ),
-                const SizedBox(width: AppSpace.s8),
-                Text(
-                  Money.rm(spend.amount),
-                  style: AppText.money(AppText.label1).copyWith(color: c.fg),
-                ),
-              ],
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.gutter,
+              vertical: AppSpace.s12,
             ),
-            const SizedBox(height: AppSpace.s6),
-            Row(
+            child: Row(
               children: [
                 Expanded(
-                  child: MeterBar(
-                    value: spend.amount.toDouble(),
-                    max: top <= 0 ? 1 : top,
-                    color: color,
-                    trackColor: Colors.transparent,
-                    height: AppSpace.s8,
-                  ),
-                ),
-                SizedBox(
-                  width: 64,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: ch == null
-                        ? null
-                        : ChangeLabel(
-                            percent: ch.percent,
-                            up: ch.up,
-                            semanticLabel: changeText,
-                            style: AppText.label2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              spend.category.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.label1.copyWith(color: c.fg),
+                            ),
                           ),
+                          const SizedBox(width: AppSpace.s8),
+                          Text(
+                            Money.rm(spend.amount),
+                            style: AppText.money(
+                              AppText.label1,
+                            ).copyWith(color: c.fg),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpace.s6),
+                      MeterBar(
+                        value: spend.amount.toDouble(),
+                        max: top <= 0 ? 1 : top,
+                        color: color,
+                        trackColor: Colors.transparent,
+                        height: AppSpace.s8,
+                      ),
+                    ],
                   ),
+                ),
+                const SizedBox(width: AppSpace.s12),
+                Icon(
+                  PhosphorIconsRegular.caretRight,
+                  size: AppSize.iconS + 4,
+                  color: c.fgMuted,
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// How the income splits, as one bar: Needs and Wants spent, the
-/// uncategorised, what was moved to savings, and what is left (the track),
-/// with the Needs and Needs + Wants targets as ticks and a legend.
+/// How the income splits, as one ring: Needs and Wants spent, the
+/// uncategorised, what was moved to savings and what is left (the track),
+/// with the Needs and Needs + Wants targets as marks; the income inside and
+/// the parts named beneath.
 class _IncomeSplit extends StatelessWidget {
   const _IncomeSplit({required this.summary});
 
@@ -619,30 +554,15 @@ class _IncomeSplit extends StatelessWidget {
     final needsTarget = s.needs.targetAmount?.toDouble() ?? 0;
     final wantsTarget = s.wants.targetAmount?.toDouble() ?? 0;
     final legend = [
-      ...parts,
-      if (left > Decimal.zero) (left, c.bgSecondary, l.planLeft),
+      for (final p in parts) (p.$2, p.$3),
+      if (left > Decimal.zero) (c.bgSecondary, l.planLeft),
     ];
     return Column(
       key: const Key('plan-split'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l.planIncome,
-                style: AppText.label1.copyWith(color: c.fg),
-              ),
-            ),
-            Text(
-              Money.rm(s.income),
-              key: const Key('plan-income'),
-              style: AppText.money(AppText.label1).copyWith(color: c.fg),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpace.s12),
-        SegmentedBar(
+        SplitDonut(
+          size: 192,
+          stroke: 20,
           total: s.income.toDouble(),
           segments: [
             for (final (amount, color, label) in parts)
@@ -653,51 +573,49 @@ class _IncomeSplit extends StatelessWidget {
               ),
           ],
           targets: [needsTarget, needsTarget + wantsTarget],
+          center: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l.planIncome,
+                style: AppText.label2.copyWith(color: c.fgMuted),
+              ),
+              Text(
+                Money.rm(s.income),
+                key: const Key('plan-income'),
+                style: AppText.money(AppText.headline).copyWith(color: c.fg),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpace.s12),
-        // The bucket rows below read the same numbers.
+        const SizedBox(height: AppSpace.s16),
+        // The rows below give the amounts.
         ExcludeSemantics(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final w = (box.maxWidth - AppSpace.s24) / 2;
-              return Wrap(
-                spacing: AppSpace.s24,
-                runSpacing: AppSpace.s6,
-                children: [
-                  for (final (amount, color, label) in legend)
-                    SizedBox(
-                      width: w,
-                      child: Row(
-                        children: [
-                          Container(
-                            width: AppSpace.s8,
-                            height: AppSpace.s8,
-                            decoration: BoxDecoration(
-                              color: color,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpace.s6),
-                          Expanded(
-                            child: Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.label2.copyWith(color: c.fgMuted),
-                            ),
-                          ),
-                          Text(
-                            Money.rm(amount),
-                            style: AppText.money(
-                              AppText.label2,
-                            ).copyWith(color: c.fg),
-                          ),
-                        ],
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: AppSpace.s16,
+            runSpacing: AppSpace.s6,
+            children: [
+              for (final (color, label) in legend)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: AppSpace.s8,
+                      height: AppSpace.s8,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
                       ),
                     ),
-                ],
-              );
-            },
+                    const SizedBox(width: AppSpace.s6),
+                    Text(
+                      label,
+                      style: AppText.label2.copyWith(color: c.fgMuted),
+                    ),
+                  ],
+                ),
+            ],
           ),
         ),
       ],
