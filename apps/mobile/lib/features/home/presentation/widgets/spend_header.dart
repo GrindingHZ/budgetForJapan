@@ -16,9 +16,8 @@ import '../../../../core/widgets/ui/ui.dart';
 import '../../../budget/domain/rules/spend_allowance.dart';
 import '../providers/home_providers.dart';
 
-/// Home's hero: "Left to spend" (the month's limit less what was spent, with
-/// a daily amount) or "Spent this month" (with the change against last month
-/// at the same day); the chips switch and the choice is kept. Under it the
+/// Home's hero: "Left to spend" (the month's limit less what was spent) or
+/// "Spent this month"; a tap on the figure swaps them and the choice is kept. Under it the
 /// chart for the figure shown: spent against the limit as one bar with today
 /// marked, or this month's running total against last month's (grey dashed)
 /// to scrub. The round button hides the chart.
@@ -34,7 +33,6 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
   bool _collapsed = false;
 
   static final _day = DateFormat('d MMM', 'en_US');
-  static final _monthName = DateFormat('MMMM', 'en_US');
 
   void _switchTo(HomeHero mode) {
     ref.read(homeHeroProvider.notifier).set(mode);
@@ -68,63 +66,18 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
     final String label;
     final String amount;
     Color? amountColor;
-    String? delta;
-    bool? good;
-    IconData? icon;
-    String? note;
-
-    void compareWith(Decimal diff, String than) {
-      if (diff > Decimal.zero) {
-        delta = l.homeDeltaMore(Money.rm(diff), than);
-        good = false;
-        icon = PhosphorIconsBold.arrowUpRight;
-      } else if (diff < Decimal.zero) {
-        delta = l.homeDeltaLess(Money.rm(-diff), than);
-        good = true;
-        icon = PhosphorIconsBold.arrowDownRight;
-      } else {
-        delta = l.homeDeltaSame(than);
-      }
-    }
 
     if (at != null) {
-      final day = o.days[at];
-      label = l.homeSpentBy(_day.format(day));
+      label = l.homeSpentBy(_day.format(o.days[at]));
       amount = Money.rm(_dec(o.values[at]));
-      final compare = o.compare;
-      if (compare != null && at < compare.length) {
-        final then = DateTime.utc(day.year, day.month - 1, day.day);
-        compareWith(
-          _dec(o.values[at]) - _dec(compare[at]),
-          l.homeVsByDate(_day.format(then)),
-        );
-      } else if (o.previous != null) {
-        // Keeps the line, so the chart under the finger does not jump.
-        delta = ' ';
-      }
     } else if (mode == HomeHero.left) {
       final a = allowance!;
       label = a.over ? l.homeOverLimit : l.homeLeftToSpend;
       amount = Money.rm(a.over ? -a.left : a.left);
       if (a.over) amountColor = c.fgNegative;
-      if (a.daysLeft > 1) {
-        if (a.perDay case final perDay?) {
-          delta = l.homePerDay(Money.rm(perDay), a.daysLeft);
-        }
-      }
-      if (a.fromEarlierMonth) {
-        note = l.homeBasedOn(
-          _monthName.format(
-            DateTime.utc(a.incomeMonth.year, a.incomeMonth.month),
-          ),
-        );
-      }
     } else {
       label = l.homeSpentThisMonth;
       amount = Money.rm(o.total);
-      if (o.previous case final prev?) {
-        compareWith(o.total - prev, l.homeVsLastMonth);
-      }
     }
 
     final canSwitch = allowance != null && at == null;
@@ -182,35 +135,9 @@ class _SpendHeaderState extends ConsumerState<SpendHeader> {
                   label: label,
                   amount: amount,
                   amountColor: amountColor,
-                  delta: delta,
-                  deltaPositive: good,
-                  deltaIcon: icon,
-                  note: note,
-                  // Both figures named, the shown one filled: plainly a switch.
-                  switcher: canSwitch
-                      ? TapHint(
-                          key: const Key('home-switch-hint'),
-                          active: hint,
-                          // Over the chip not selected.
-                          alignment: mode == HomeHero.left
-                              ? const AlignmentDirectional(0.6, 1)
-                              : const AlignmentDirectional(-0.6, 1),
-                          onDone: () =>
-                              ref.read(homeSwitchHintProvider.notifier).done(),
-                          child: SegmentedTabs<HomeHero>(
-                            key: const Key('home-hero-switch'),
-                            compact: true,
-                            segments: {
-                              HomeHero.left: allowance.over
-                                  ? l.homeOverLimit
-                                  : l.homeLeftToSpend,
-                              HomeHero.spent: l.homeSpentThisMonth,
-                            },
-                            selected: mode,
-                            onChanged: _switchTo,
-                          ),
-                        )
-                      : null,
+                  hint: canSwitch && hint,
+                  onHintDone: () =>
+                      ref.read(homeSwitchHintProvider.notifier).done(),
                   switchHint: canSwitch
                       ? (mode == HomeHero.left
                             ? l.homeShowSpent
@@ -367,8 +294,9 @@ class _AllowanceBar extends StatelessWidget {
   }
 }
 
-/// The balance block, Coinbase style: the switch (or a muted label), the
-/// large amount, a coloured or muted line, a muted note.
+/// The balance block, Coinbase style: a muted label saying what the figure
+/// is and the large amount. When there are two figures a tap anywhere on it
+/// swaps them (the pair slides), and a hand shows that it can be tapped.
 class _Hero extends StatelessWidget {
   const _Hero({
     super.key,
@@ -376,13 +304,10 @@ class _Hero extends StatelessWidget {
     required this.label,
     required this.amount,
     this.amountColor,
-    this.delta,
-    this.deltaPositive,
-    this.deltaIcon,
-    this.note,
+    this.hint = false,
+    this.onHintDone,
     this.switchHint,
     this.onSwitch,
-    this.switcher,
   });
 
   /// Which figure this is; a change slides the new one in.
@@ -390,84 +315,49 @@ class _Hero extends StatelessWidget {
   final String label;
   final String amount;
   final Color? amountColor;
-  final String? delta;
-  final bool? deltaPositive;
-  final IconData? deltaIcon;
-  final String? note;
+
+  /// Plays the hand over the figure.
+  final bool hint;
+  final VoidCallback? onHintDone;
   final String? switchHint;
   final VoidCallback? onSwitch;
-
-  /// Takes the label's place; stays put while the figure slides.
-  final Widget? switcher;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final deltaColor = switch (deltaPositive) {
-      true => c.fgPositive,
-      false => c.fgNegative,
-      null => c.fgMuted,
-    };
-    final header =
-        switcher ??
-        Text(label, style: AppText.label2.copyWith(color: c.fgMuted));
     final figure = Column(
       key: ValueKey(shows),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(label, style: AppText.label2.copyWith(color: c.fgMuted)),
+        const SizedBox(height: AppSpace.s2),
         Text(
           amount,
           style: AppText.amountLarge.copyWith(color: amountColor ?? c.fg),
         ),
-        if (delta != null)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (deltaIcon != null) ...[
-                Icon(deltaIcon, size: AppSize.iconS - 2, color: deltaColor),
-                const SizedBox(width: AppSpace.s4),
-              ],
-              Flexible(
-                child: Text(
-                  delta!,
-                  style: AppText.money(
-                    AppText.label1,
-                  ).copyWith(color: deltaColor),
-                ),
-              ),
-            ],
-          ),
-        if (note != null)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpace.s2),
-            child: Text(
-              note!,
-              key: const Key('home-based-on'),
-              style: AppText.label2.copyWith(color: c.fgMuted),
-            ),
-          ),
       ],
     );
     final body = SlideSwitcher(child: figure);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        header,
-        if (switcher != null) const SizedBox(height: AppSpace.s8),
-        if (onSwitch == null)
-          body
-        else
-          Semantics(
-            button: true,
-            hint: switchHint,
-            child: GestureDetector(
-              key: const Key('home-hero'),
-              behavior: HitTestBehavior.opaque,
-              onTap: onSwitch,
-              child: body,
-            ),
+    if (onSwitch == null) return body;
+    return Semantics(
+      button: true,
+      hint: switchHint,
+      child: GestureDetector(
+        key: const Key('home-hero'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onSwitch,
+        child: TapHint(
+          key: const Key('home-switch-hint'),
+          active: hint,
+          // Over the amount, toward its end.
+          alignment: const AlignmentDirectional(-0.2, 0.2),
+          onDone: onHintDone,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: body,
           ),
-      ],
+        ),
+      ),
     );
   }
 }

@@ -244,30 +244,6 @@ abstract class AppLocalizations {
   /// **'Spent by {date}'**
   String homeSpentBy(String date);
 
-  /// No description provided for @homeDeltaMore.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} more than {period}'**
-  String homeDeltaMore(String amount, String period);
-
-  /// No description provided for @homeDeltaLess.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} less than {period}'**
-  String homeDeltaLess(String amount, String period);
-
-  /// No description provided for @homeDeltaSame.
-  ///
-  /// In en, this message translates to:
-  /// **'Same as {period}'**
-  String homeDeltaSame(String period);
-
-  /// No description provided for @homeVsLastMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'this time last month'**
-  String get homeVsLastMonth;
-
   /// No description provided for @homeHideChart.
   ///
   /// In en, this message translates to:
@@ -4522,12 +4498,6 @@ abstract class AppLocalizations {
   /// **'Over this month\'s limit'**
   String get homeOverLimit;
 
-  /// No description provided for @homePerDay.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} a day for the next {days} days'**
-  String homePerDay(String amount, int days);
-
   /// No description provided for @homeSpentOfLimit.
   ///
   /// In en, this message translates to:
@@ -4558,12 +4528,6 @@ abstract class AppLocalizations {
   /// **'Nothing spent this month yet'**
   String get homeNothingSpent;
 
-  /// No description provided for @homeBasedOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Based on {month}\'s income'**
-  String homeBasedOn(String month);
-
   /// No description provided for @homeAddIncome.
   ///
   /// In en, this message translates to:
@@ -4581,12 +4545,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show what\'s left to spend'**
   String get homeShowLeft;
-
-  /// No description provided for @homeVsByDate.
-  ///
-  /// In en, this message translates to:
-  /// **'by {date}'**
-  String homeVsByDate(String date);
 
   /// No description provided for @planLeftThisMonth.
   ///

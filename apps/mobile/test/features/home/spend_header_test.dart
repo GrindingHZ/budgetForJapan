@@ -23,7 +23,7 @@ Finder _inHeader(String text) => find.descendant(
 
 void main() {
   appTest(
-    'Spent this month counts like Spending in the plan and compares with last month',
+    'Spent this month counts like Spending in the plan, with no extra lines',
     (tester, app) async {
       await seedPayment(
         app.db,
@@ -75,10 +75,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(_inHeader('Spent this month'), findsOneWidget);
       expect(_inHeader('RM 120.00'), findsOneWidget);
-      expect(
-        _inHeader('RM 80.00 more than this time last month'),
-        findsOneWidget,
-      );
+      // The label and the amount only: no comparison, no switch chips.
+      expect(find.textContaining('last month'), findsNothing);
+      expect(find.byType(SegmentedTabs<HomeHero>), findsNothing);
       // This month's running total against last month's; no periods, no
       // legend, no limit line.
       final chart = tester.widget<LineChart>(find.byType(LineChart));
@@ -128,46 +127,34 @@ void main() {
     expect(await app.prefs.getString('home.hero'), 'spent');
   });
 
-  appTest(
-    'the switch names both figures and picks one by tap',
-    (tester, app) async {
-      await seedPayment(
-        app.db,
-        'r',
-        amount: '1000.00',
-        type: 'received',
-        categoryId: 'income',
-        paidAt: _at(2026, 11, 1),
-      );
-      await seedPayment(
-        app.db,
-        'a',
-        amount: '300.00',
-        paidAt: _at(2026, 11, 3),
-      );
-      await app.pump(
-        tester,
-        const HomeScreen(),
-        extra: [homePlanCardSlotProvider.overrideWithValue(null)],
-      );
-      await tester.pumpAndSettle();
-      final sw = find.byKey(const Key('home-hero-switch'));
-      expect(
-        find.descendant(of: sw, matching: find.text('Left to spend')),
-        findsOneWidget,
-      );
-      await tester.tap(
-        find.descendant(of: sw, matching: find.text('Spent this month')),
-      );
-      await tester.pumpAndSettle();
-      expect(_inHeader('RM 300.00'), findsOneWidget);
-      expect(await app.prefs.getString('home.hero'), 'spent');
-    },
-    // The test font is wide; on a phone both names fit at 393.
-    size: const Size(900, 1000),
-  );
+  appTest('a tap on the figure swaps it back and forth', (tester, app) async {
+    await seedPayment(
+      app.db,
+      'r',
+      amount: '1000.00',
+      type: 'received',
+      categoryId: 'income',
+      paidAt: _at(2026, 11, 1),
+    );
+    await seedPayment(app.db, 'a', amount: '300.00', paidAt: _at(2026, 11, 3));
+    await app.pump(
+      tester,
+      const HomeScreen(),
+      extra: [homePlanCardSlotProvider.overrideWithValue(null)],
+    );
+    await tester.pumpAndSettle();
+    expect(_inHeader('Left to spend'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home-hero')));
+    await tester.pumpAndSettle();
+    expect(_inHeader('Spent this month'), findsOneWidget);
+    expect(_inHeader('RM 300.00'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home-hero')));
+    await tester.pumpAndSettle();
+    expect(_inHeader('Left to spend'), findsOneWidget);
+    expect(await app.prefs.getString('home.hero'), 'left');
+  });
 
-  appTest('no income yet this month: based on last month\'s income', (
+  appTest('no income yet this month: last month\'s income, said nowhere', (
     tester,
     app,
   ) async {
@@ -184,7 +171,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_inHeader('Over this month\'s limit'), findsOneWidget);
     expect(_inHeader('RM 100.00'), findsOneWidget);
-    expect(_inHeader('Based on October\'s income'), findsOneWidget);
+    expect(find.textContaining('Based on'), findsNothing);
   });
 
   appTest('no income at all: Spent only, with a link to add income', (
@@ -272,32 +259,26 @@ void main() {
 
     final hand = find.byKey(const Key('tap-hint'));
 
-    appTest(
-      'plays on a first visit and is gone for good after a chip tap',
-      (tester, app) async {
-        await income(app);
-        await visit(tester, app);
-        expect(hand, findsOneWidget);
-        expect(await app.prefs.getInt(HomeSwitchHintController.shownKey), 1);
-        await tester.tap(
-          find.descendant(
-            of: find.byKey(const Key('home-hero-switch')),
-            matching: find.text('Spent this month'),
-          ),
-        );
-        await tester.pump();
-        expect(hand, findsNothing);
-        await tester.pumpAndSettle();
-        expect(
-          await app.prefs.getInt(HomeSwitchHintController.tappedKey),
-          app.clock.nowMs(),
-        );
-        await visit(tester, app);
-        expect(hand, findsNothing);
-        await tester.pumpAndSettle();
-      },
-      size: const Size(900, 1000),
-    );
+    appTest('plays on a first visit and is gone for good after a tap', (
+      tester,
+      app,
+    ) async {
+      await income(app);
+      await visit(tester, app);
+      expect(hand, findsOneWidget);
+      expect(await app.prefs.getInt(HomeSwitchHintController.shownKey), 1);
+      await tester.tap(find.byKey(const Key('home-hero')));
+      await tester.pump();
+      expect(hand, findsNothing);
+      await tester.pumpAndSettle();
+      expect(
+        await app.prefs.getInt(HomeSwitchHintController.tappedKey),
+        app.clock.nowMs(),
+      );
+      await visit(tester, app);
+      expect(hand, findsNothing);
+      await tester.pumpAndSettle();
+    });
 
     appTest('plays out by itself and stops after three visits', (
       tester,

@@ -99,24 +99,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String homeDeltaMore(String amount, String period) {
-    return '$amount more than $period';
-  }
-
-  @override
-  String homeDeltaLess(String amount, String period) {
-    return '$amount less than $period';
-  }
-
-  @override
-  String homeDeltaSame(String period) {
-    return 'Same as $period';
-  }
-
-  @override
-  String get homeVsLastMonth => 'this time last month';
-
-  @override
   String get homeHideChart => 'Hide chart';
 
   @override
@@ -2559,11 +2541,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeOverLimit => 'Over this month\'s limit';
 
   @override
-  String homePerDay(String amount, int days) {
-    return '$amount a day for the next $days days';
-  }
-
-  @override
   String homeSpentOfLimit(String spent, String limit) {
     return '$spent spent of your $limit limit';
   }
@@ -2585,11 +2562,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNothingSpent => 'Nothing spent this month yet';
 
   @override
-  String homeBasedOn(String month) {
-    return 'Based on $month\'s income';
-  }
-
-  @override
   String get homeAddIncome => 'Add income to see what\'s left';
 
   @override
@@ -2597,11 +2569,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeShowLeft => 'Show what\'s left to spend';
-
-  @override
-  String homeVsByDate(String date) {
-    return 'by $date';
-  }
 
   @override
   String get planLeftThisMonth => 'Left of your income';

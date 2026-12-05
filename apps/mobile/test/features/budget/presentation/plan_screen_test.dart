@@ -301,13 +301,10 @@ void main() {
       );
       expect(inside('home-ring-needs', '92%'), findsOneWidget);
       expect(inside('home-ring-needs', 'RM 2,300'), findsOneWidget);
-      expect(inside('home-ring-needs', 'of RM 2,500 target'), findsOneWidget);
       expect(inside('home-ring-wants', '113%'), findsOneWidget);
       expect(inside('home-ring-wants', 'RM 1,700'), findsOneWidget);
-      expect(inside('home-ring-wants', 'of RM 1,500 target'), findsOneWidget);
       expect(inside('home-ring-savings', '100%'), findsOneWidget);
       expect(inside('home-ring-savings', 'RM 1,000'), findsOneWidget);
-      expect(inside('home-ring-savings', 'of RM 1,000 target'), findsOneWidget);
       // Over its target the ring closes in the negative colour.
       expect(ring('home-ring-wants').over, isTrue);
       expect(ring('home-ring-needs').over, isFalse);
@@ -527,10 +524,9 @@ void main() {
     await tester.pumpAndSettle();
     // Targets of RM 5,000: Needs 2,500, Wants 1,500.
     expect(find.text('RM 1,500'), findsOneWidget);
-    expect(find.text('of RM 2,500 target'), findsOneWidget);
+    expect(find.textContaining('target'), findsNothing);
     expect(find.text('60%'), findsOneWidget);
     expect(find.text('RM 1,700'), findsOneWidget);
-    expect(find.text('of RM 1,500 target'), findsOneWidget);
     expect(find.text('113%'), findsOneWidget);
   });
 
