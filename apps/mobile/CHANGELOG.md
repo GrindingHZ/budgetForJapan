@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.0](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.6.0...mobile-v0.7.0) (2026-12-05)
+
+
+### Features
+
+* **mobile:** show the Home hero as a label and figure with a tap hint, amounts only on Plan donuts ([c2e8ad4](https://github.com/GrindingHZ/budgetForJapan/commit/c2e8ad48c4744ba81ac8df337659cf861fdf3d52))
+
+
+### Bug fixes
+
+* **mobile:** centre the logo by its visual weight on the launcher icon, splash and tiles ([5733c81](https://github.com/GrindingHZ/budgetForJapan/commit/5733c813a762e6f15d3f5f79bc31bc4946db09e2))
+* **mobile:** give the Plan donut figures their own lines so they don't run together ([7fe6f48](https://github.com/GrindingHZ/budgetForJapan/commit/7fe6f48bff68ad4bcf175a76200d2191306249a1))
+* **mobile:** set the Activity filter before opening it from Plan so it never shows unfiltered ([e3d35eb](https://github.com/GrindingHZ/budgetForJapan/commit/e3d35ebe3c3ffe1df3c607b6bd084222467ac777))
+
 ## [0.6.0](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.5.0...mobile-v0.6.0) (2026-12-05)
 
 
