@@ -27,7 +27,8 @@ Each record follows the format Status / Context / Decision / Consequences. Secti
 | [0021](0021-local-notifications-instead-of-push.md)     | Local notifications instead of push                                   | Accepted                            |
 | [0022](0022-fewer-default-categories.md)                | Fewer default categories (17 to 9) and the id mapping                 | Accepted                            |
 | [0023](0023-email-code-sign-in-only.md)                 | Email-code sign-in only (Google removed)                              | Accepted                            |
-| [0024](0024-ai-reads-each-notification.md)              | AI reads each captured notification; own names masked                 | Accepted                            |
+| [0024](0024-ai-reads-each-notification.md)              | AI reads each captured notification; own names masked                 | Accepted; changed by 0025           |
+| [0025](0025-learned-notification-templates.md)          | Learned notification templates shared across users                    | Accepted                            |
 
 ## Adding an ADR
 
