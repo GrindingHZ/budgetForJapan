@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.7.0...mobile-v0.7.1) (2026-12-05)
+
+
+### Bug fixes
+
+* **capture:** a shop's spending template keeps no category, so one shop's is not suggested for all ([afa670d](https://github.com/GrindingHZ/budgetForJapan/commit/afa670d1f4a06cb951c7dc409c77abf623e51518))
+
 ## [0.7.0](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.6.0...mobile-v0.7.0) (2026-12-05)
 
 
