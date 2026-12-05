@@ -168,7 +168,9 @@ void main() {
       expect(w.counterpartyClass, CounterpartyClass.business);
       expect((c.aiStatus, c.templateId, c.channel), ('done', 't-paid', 'pay'));
       expect(w.ai?.confidence, 0.9);
-      expect(w.ai?.categoryId, 'food');
+      // The wording is every shop's: the template gives no category (the
+      // shop's own suggestions do).
+      expect(w.ai?.categoryId, isNull);
       expect(w.templateId, 't-paid');
       expect(aiReading.calls, 0);
     },
@@ -195,6 +197,8 @@ void main() {
     expect(w.type, PaymentType.received);
     expect(w.merchant, 'TANING MARIO');
     expect(w.counterpartyClass, CounterpartyClass.person);
+    // A received wording keeps the template's category.
+    expect(w.ai?.categoryId, 'income');
   });
 
   test('a user\'s shop/person setting still wins over the template', () async {

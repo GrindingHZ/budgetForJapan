@@ -169,6 +169,35 @@ describe('capture.rules: learned templates (ADR 0025)', () => {
     ).toBe('get {AMT} cashback at {CP} this weekend');
   });
 
+  it('a spending wording with a shop keeps no category; one without a shop keeps it', () => {
+    const paid = { app: TNG, title: TITLE, text: 'You have paid RM4.20 to Rapid KL.' };
+    const shop = candidateFrom(
+      paid,
+      valid({
+        type: 'spent',
+        categoryId: 'transport',
+        amountSen: 420,
+        counterparty: 'Rapid KL',
+        counterpartyKind: 'business',
+      }),
+    );
+    expect(shop).toMatchObject({ body: 'you have paid {AMT} to {CP}.', categoryId: null });
+    const ride = candidateFrom(
+      {
+        app: 'com.grabtaxi.passenger',
+        title: 'Grab',
+        text: 'Your ride is complete. RM17.60 charged.',
+      },
+      valid({ type: 'spent', categoryId: 'transport', amountSen: 1760, counterparty: null }),
+    );
+    expect(ride).toMatchObject({ categoryId: 'transport' });
+    // A template stored with a shop category before the rule answers without it.
+    const old: ActiveTemplate = { ...shop!, categoryId: 'transport', status: 'trusted' };
+    expect(
+      answerFromTemplate('x', old, { counterparty: 'Tealive', amountSen: 850 }).categoryId,
+    ).toBeNull();
+  });
+
   it('a payment with no counterparty is learned without {CP}', () => {
     const t = candidateFrom(
       { app: 'Google Wallet', title: null, text: 'RM 9.90 with Visa' },

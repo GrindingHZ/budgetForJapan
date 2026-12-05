@@ -231,7 +231,11 @@ class CaptureWorker {
         currency: 'MYR',
         counterparty: m.counterparty,
         counterpartyKind: t.counterpartyKind,
-        categoryId: t.categoryId,
+        // A spending wording with a shop is shared by every shop: the
+        // category comes from the shop's own suggestions, not the template.
+        categoryId: t.type == PaymentType.spent && m.counterparty != null
+            ? null
+            : t.categoryId,
         confidence: templateConfidence,
         templateId: t.id,
       );

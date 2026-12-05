@@ -33,6 +33,10 @@ are tested against `packages/api-contract/fixtures/skeleton-vectors.json`.
 - `capture_templates`: `id`, `app`, `title`, `body`, `is_payment`, `type`, `counterparty_kind`,
   `category_id`, `amount_index` (which `{AMT}` is the payment: amounts of the text first, then of
   the title), `status` (`candidate` / `trusted` / `rejected`), timestamps.
+  A spending template whose wording has a counterparty (`you have paid {AMT} to {CP}.`) keeps no
+  `category_id`: the wording is shared by every shop, so the category comes from the phone's own
+  suggestions for that shop. Templates without a counterparty, and received ones, keep the AI's
+  category.
   `capture_template_seen (template_id, voter_hash)` and
   `capture_template_votes (template_id, voter_hash, is_payment)`. Voters are the crowd HMAC of the
   user id (BR-CRD-03). `capture_channel_stats (app, channel, payments, non_payments)`.

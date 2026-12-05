@@ -137,6 +137,16 @@ export function validateExtractions(sentIds: string[], results: unknown[]): Extr
   return out;
 }
 
+/**
+ * ADR 0025: a spending wording with a shop in it ("you have paid {AMT} to {CP}.") is shared by
+ * every shop, so it keeps no category: the phone suggests one from the shop. A wording without a
+ * shop ("your ride is complete...") or a received one ("{AMT} received from {CP}") keeps the
+ * category the AI gave.
+ */
+function shopWording(type: string | null, hasCounterparty: boolean): boolean {
+  return type === 'spent' && hasCounterparty;
+}
+
 /** ADR 0025: the answer a template gives for a notification it matched. */
 export function answerFromTemplate(
   id: string,
@@ -151,7 +161,9 @@ export function answerFromTemplate(
     currency: currencyOf(match.amountSen),
     counterparty: cleanCounterparty(match.counterparty),
     counterpartyKind: t.counterpartyKind,
-    categoryId: t.categoryId,
+    // A shop's category belongs to the shop, not to the wording (templates stored before this
+    // rule may still carry one).
+    categoryId: shopWording(t.type, match.counterparty !== null) ? null : t.categoryId,
     confidence: t.status === 'trusted' ? TRUSTED_TEMPLATE_CONFIDENCE : t.confidence,
     source: 'template',
     templateId: t.id,
@@ -190,7 +202,7 @@ export function candidateFrom(
     isPayment: r.isPayment,
     type: r.isPayment ? r.type : null,
     counterpartyKind: r.counterpartyKind,
-    categoryId: r.isPayment ? r.categoryId : null,
+    categoryId: r.isPayment && !shopWording(r.type, cp !== null) ? r.categoryId : null,
     amountIndex,
     confidence: r.confidence,
   };
