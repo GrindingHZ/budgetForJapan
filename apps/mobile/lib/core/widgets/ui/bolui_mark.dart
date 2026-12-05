@@ -7,13 +7,27 @@ import '../../theme/tokens.dart';
 /// (bô lui, "no money"). Same path as docs/design/brand/bolui_mark.svg and
 /// the launcher vector, painted synchronously.
 class BoLuiMark extends StatelessWidget {
-  const BoLuiMark({super.key, this.size = 32, this.color});
+  const BoLuiMark({
+    super.key,
+    this.size = 32,
+    this.color,
+    this.optical = false,
+  });
 
   /// Height; the mark is 17 × 19.
   final double size;
 
   /// Defaults to the primary colour.
   final Color? color;
+
+  /// Centres the mark by its weight, not its box: the stem and the bowl's
+  /// lower half pull it left and down, so it is drawn [opticalShift] units
+  /// right and up. For the mark alone in a tile, a circle or the splash; not
+  /// beside text, where its box lines up with the letters.
+  final bool optical;
+
+  /// In units of the 17 × 19 mark. The launcher vectors use the same shift.
+  static const opticalShift = Offset(1, -0.6);
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -24,7 +38,10 @@ class BoLuiMark extends StatelessWidget {
     image: true,
     child: CustomPaint(
       size: Size(size * 17 / 19, size),
-      painter: _MarkPainter(color ?? _primary(context)),
+      painter: _MarkPainter(
+        color ?? _primary(context),
+        optical ? opticalShift : Offset.zero,
+      ),
     ),
   );
 
@@ -34,9 +51,10 @@ class BoLuiMark extends StatelessWidget {
 }
 
 class _MarkPainter extends CustomPainter {
-  _MarkPainter(this.color);
+  _MarkPainter(this.color, this.shift);
 
   final Color color;
+  final Offset shift;
 
   // bolui_mark.svg, shifted by (-3.5, -2.5): a stem with a round top, and a
   // ring of radius 7 around a hole of radius 3.
@@ -58,11 +76,13 @@ class _MarkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.height / 19);
+    canvas.translate(shift.dx, shift.dy);
     canvas.drawPath(_path, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_MarkPainter old) => old.color != color;
+  bool shouldRepaint(_MarkPainter old) =>
+      old.color != color || old.shift != shift;
 }
 
 /// The mark followed by the "BoLui" wordmark set in Inter Display.
@@ -132,7 +152,9 @@ class BoLuiLaunchScreen extends StatelessWidget {
         child: const Stack(
           fit: StackFit.expand,
           children: [
-            Center(child: BoLuiMark(size: 72, color: Colors.white)),
+            Center(
+              child: BoLuiMark(size: 72, color: Colors.white, optical: true),
+            ),
             Positioned(
               left: 0,
               right: 0,

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- BoLui launcher mark: a white "b" whose bowl is an empty coin, inside the 66dp safe zone. -->
+<!-- BoLui launcher mark: a white "b" whose bowl is an empty coin, inside the 66dp safe zone,
+     shifted 1 unit right and 0.6 up from its box centre so it looks centred by weight. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:translateX="27.6" android:translateY="27.6" android:scaleX="2.2" android:scaleY="2.2">
+    <group android:translateX="29.8" android:translateY="26.28" android:scaleX="2.2" android:scaleY="2.2">
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"

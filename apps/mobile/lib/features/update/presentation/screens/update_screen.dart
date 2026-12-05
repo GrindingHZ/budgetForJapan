@@ -351,7 +351,7 @@ class _VersionCard extends StatelessWidget {
               color: c.bgPrimary,
               borderRadius: BorderRadius.circular(AppRadius.r12),
             ),
-            child: BoLuiMark(size: 28, color: c.fgOnPrimary),
+            child: BoLuiMark(size: 28, color: c.fgOnPrimary, optical: true),
           ),
           const SizedBox(width: AppSpace.s12),
           Expanded(

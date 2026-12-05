@@ -291,7 +291,11 @@ class _DesignSystemScreenState extends State<DesignSystemScreen> {
                 borderRadius: BorderRadius.circular(AppRadius.r16),
               ),
               alignment: Alignment.center,
-              child: const BoLuiMark(size: 36, color: Colors.white),
+              child: const BoLuiMark(
+                size: 36,
+                color: Colors.white,
+                optical: true,
+              ),
             ),
             const SizedBox(width: AppSpace.s12),
             BoLuiMark(size: 24, color: c.fg),
