@@ -21,10 +21,13 @@ import {
 import {
   CAPTURE_EXTRACT_MAX_ITEMS,
   EXTRACT_APP_MAX,
+  EXTRACT_CHANNEL_MAX,
   EXTRACT_ID_MAX,
   EXTRACT_ID_PATTERN,
   EXTRACT_TEXT_MAX,
   EXTRACT_TITLE_MAX,
+  EXTRACTION_SOURCES,
+  type ExtractionSource,
 } from '../capture.rules';
 
 export class ExtractItemDto {
@@ -66,6 +69,19 @@ export class ExtractItemDto {
   @IsOptional()
   @IsISO8601({ strict: true })
   postedAt?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: EXTRACT_CHANNEL_MAX,
+    example: 'promotions',
+    description:
+      "The notification's Android channel id; counts toward promotion channels (ADR 0025).",
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(EXTRACT_CHANNEL_MAX)
+  channel?: string | null;
 }
 
 export class ExtractRequestDto {
@@ -73,7 +89,8 @@ export class ExtractRequestDto {
     type: () => [ExtractItemDto],
     minItems: 1,
     maxItems: CAPTURE_EXTRACT_MAX_ITEMS,
-    description: 'Notifications captured while signed in (BR-AIX-01). Not stored, not logged.',
+    description:
+      'Notifications captured while signed in (BR-AIX-01). Not logged; only masked skeletons are kept (ADR 0025).',
   })
   @IsArray()
   @ArrayMinSize(1)
@@ -96,7 +113,12 @@ export class ExtractionDto {
   @ApiProperty({ type: 'integer', nullable: true, minimum: 0, example: 10 })
   amountSen!: number | null;
 
-  @ApiProperty({ type: String, nullable: true, example: 'MYR' })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'MYR',
+    description: 'MYR when there is an amount, else null.',
+  })
   currency!: string | null;
 
   @ApiProperty({
@@ -120,6 +142,23 @@ export class ExtractionDto {
 
   @ApiProperty({ minimum: 0, maximum: 1, example: 0.9 })
   confidence!: number;
+
+  @ApiProperty({
+    enum: EXTRACTION_SOURCES,
+    enumName: 'ExtractionSource',
+    example: 'ai',
+    description: 'template: answered by a learned template without an AI call (ADR 0025).',
+  })
+  source!: ExtractionSource;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '3f0c9a7d1b2e4c5f8a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f',
+    description:
+      'The template that answered or was learned from this reading, for POST /v1/capture/feedback; null when none.',
+  })
+  templateId!: string | null;
 }
 
 export class ExtractResponseDto {
@@ -128,7 +167,8 @@ export class ExtractResponseDto {
 
   @ApiProperty({
     type: () => [ExtractionDto],
-    description: 'At most one per sent id. A missing id got no answer; the phone retries it.',
+    description:
+      'At most one per sent id. A missing id got no answer (AI unavailable or over the daily quota); the phone retries it.',
   })
   results!: ExtractionDto[];
 }

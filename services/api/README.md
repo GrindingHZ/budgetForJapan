@@ -63,7 +63,7 @@ or export them for a host run):
 | Variable | Effect |
 | --- | --- |
 | `CLERK_SECRET_KEY` | Clerk auth. Without it the API starts but every authenticated route returns 401. |
-| `ANTHROPIC_API_KEY` | Uses Anthropic (`claude-haiku-5-5` to read captured notifications, `claude-opus-5-5` for insights). Empty: `POST /v1/capture/extract` answers 503 and insights use the built-in fake. |
+| `ANTHROPIC_API_KEY` | Uses Anthropic (`claude-haiku-5-5` to read captured notifications, `claude-opus-5-5` for insights). Empty: `POST /v1/capture/extract` answers only from learned templates (503 when none matches) and insights use the built-in fake. |
 
 In production (`NODE_ENV=production`) the API refuses to start unless these are set:
 
@@ -87,6 +87,8 @@ Optional everywhere:
 | `CLERK_JWT_KEY` | unset; Clerk PEM public key for networkless token checks |
 | `APP_ENV` | `prod` in production, else `dev` (must equal the app's `X-App-Env` header) |
 | `MIN_APP_VERSION` | `1` (older `X-App-Version` gets 426) |
+| `AI_EXTRACT_USER_DAILY` | `50`; notifications the AI reads per user per UTC day (ADR 0025) |
+| `AI_EXTRACT_GLOBAL_DAILY` | `20000`; notifications the AI reads in total per UTC day |
 | `S3_PUBLIC_ENDPOINT` | `S3_ENDPOINT`; the host signed into the phone's upload/view URLs (compose: the emulator's `10.0.2.2`) |
 | `PORT` | `3000` (Render sets it) |
 | `LOG_LEVEL` | `info` in production, else `debug` |

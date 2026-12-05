@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { Clock } from '../../common/time/clock';
 import { addDays } from '../../common/time/time.rules';
+import {
+  AI_USAGE_RETENTION_DAYS,
+  CANDIDATE_EXPIRY_DAYS,
+  utcDay,
+} from '../../modules/capture/capture.rules';
 import { ORPHAN_PHOTO_HOURS } from '../../modules/media/media.rules';
 import { MediaService } from '../../modules/media/media.service';
 import { INBOX_RETENTION_DAYS } from '../../modules/notifications/notifications.rules';
@@ -17,6 +22,8 @@ export interface CleanupReport {
   notificationsPurged: number;
   orphanPhotosDeleted: number;
   orphanAvatarsDeleted: number;
+  templateCandidatesPurged: number;
+  aiUsagePurged: number;
 }
 
 /** cleanup-daily, 03:00 MYT (spec 13.10). */
@@ -50,6 +57,10 @@ export class CleanupService {
         new Date(now.getTime() - ORPHAN_PHOTO_HOURS * 3_600_000),
         (keys) => this.repo.referencedAvatarKeys(keys),
       ),
+      templateCandidatesPurged: await this.repo.purgeStaleCandidates(
+        addDays(now, -CANDIDATE_EXPIRY_DAYS),
+      ),
+      aiUsagePurged: await this.repo.purgeAiUsage(utcDay(addDays(now, -AI_USAGE_RETENTION_DAYS))),
     };
   }
 }

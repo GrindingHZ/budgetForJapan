@@ -25,13 +25,15 @@ export interface ExtractInput {
   postedAt: string | null;
 }
 
-/** One reading as the model returned it. Callers validate it (BR-AIX-03). */
+/**
+ * One reading as the model returned it. Callers validate it (BR-AIX-03). No currency: the
+ * API derives it (ADR 0025).
+ */
 export interface RawExtraction {
   id: string;
   isPayment: boolean;
   type: CategoryType | null;
   amountSen: number | null;
-  currency: string | null;
   counterparty: string | null;
   counterpartyKind: CounterpartyKind;
   categoryId: string | null;

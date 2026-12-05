@@ -74,4 +74,36 @@ describe('Jobs (TR-JOB-01, spec 13.10)', () => {
       (await ds.query(`SELECT status FROM join_requests WHERE id = $1`, [jr.id]))[0].status,
     ).toBe('expired');
   });
+
+  it('cleanup-daily drops candidates unseen for 30 days and AI usage older than 7 days (ADR 0025)', async () => {
+    const id = (n: string) => n.repeat(64).slice(0, 64);
+    await ds.query(
+      `INSERT INTO capture_templates (id, app, title, body, is_payment, counterparty_kind, confidence, status, last_seen_at)
+       VALUES ($1, 'job.app', '', 'old', false, 'unknown', 0.9, 'candidate', now() - interval '31 days'),
+              ($2, 'job.app', '', 'recent', false, 'unknown', 0.9, 'candidate', now() - interval '29 days'),
+              ($3, 'job.app', '', 'trusted', false, 'unknown', 0.9, 'trusted', now() - interval '90 days')
+       ON CONFLICT DO NOTHING`,
+      [id('1'), id('2'), id('3')],
+    );
+    await ds.query(`INSERT INTO capture_template_seen (template_id, voter_hash) VALUES ($1, 'v')`, [
+      id('1'),
+    ]);
+    await ds.query(
+      `INSERT INTO ai_usage (scope, day, count) VALUES ('job-old', current_date - 8, 3), ('job-new', current_date - 6, 3)`,
+    );
+    const report = await ctx.get(CleanupService).run();
+    expect(report.templateCandidatesPurged).toBeGreaterThanOrEqual(1);
+    expect(report.aiUsagePurged).toBeGreaterThanOrEqual(1);
+    const ids = (await ds.query(`SELECT id FROM capture_templates WHERE app = 'job.app'`)).map(
+      (r: { id: string }) => r.id,
+    );
+    expect(ids.sort()).toEqual([id('2'), id('3')]);
+    expect(
+      await ds.query(`SELECT 1 FROM capture_template_seen WHERE template_id = $1`, [id('1')]),
+    ).toHaveLength(0);
+    const scopes = (await ds.query(`SELECT scope FROM ai_usage WHERE scope LIKE 'job-%'`)).map(
+      (r: { scope: string }) => r.scope,
+    );
+    expect(scopes).toEqual(['job-new']);
+  });
 });

@@ -23,7 +23,6 @@ const common = {
   id: z.string(),
   isPayment: z.boolean(),
   amountSen: z.number().int().nullable(),
-  currency: z.string().nullable(),
   counterparty: z.string().nullable(),
   counterpartyKind: z.enum(COUNTERPARTY_KINDS),
   confidence: z.number(),

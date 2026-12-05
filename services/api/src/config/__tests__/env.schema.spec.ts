@@ -32,7 +32,13 @@ describe('env schema', () => {
         forcePathStyle: false,
         credentials: undefined,
       },
-      ai: { provider: 'fake', extractModel: 'claude-haiku-5-5', insightModel: 'claude-opus-5-5' },
+      ai: {
+        provider: 'fake',
+        extractModel: 'claude-haiku-5-5',
+        insightModel: 'claude-opus-5-5',
+        extractUserDaily: 50,
+        extractGlobalDaily: 20000,
+      },
     });
     expect(c.crowdHashSecret.length).toBeGreaterThanOrEqual(8);
   });
@@ -78,6 +84,9 @@ describe('env schema', () => {
     expect(AppConfig.fromEnv({ NODE_ENV: 'test' }).runsScheduledJobs).toBe(false);
     expect(c.ai.provider).toBe('anthropic');
     expect(c.isProduction).toBe(true);
+    const quota = AppConfig.fromEnv({ AI_EXTRACT_USER_DAILY: '5', AI_EXTRACT_GLOBAL_DAILY: '100' });
+    expect(quota.ai).toMatchObject({ extractUserDaily: 5, extractGlobalDaily: 100 });
+    expect(() => validateEnv({ AI_EXTRACT_USER_DAILY: '-1' })).toThrow(/AI_EXTRACT_USER_DAILY/);
   });
 
   it('databaseUrlFromEnv defaults outside production only', () => {

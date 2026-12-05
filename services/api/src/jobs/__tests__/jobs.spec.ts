@@ -24,7 +24,7 @@ describe('job-lock.rules (TR-JOB-01)', () => {
 });
 
 describe('CleanupService (spec 13.10)', () => {
-  it('expires requests, purges tombstones, old throttles, notifications and orphan photos with the right cutoffs', async () => {
+  it('expires requests, purges tombstones, old throttles, notifications, orphan photos, stale templates and AI usage with the right cutoffs', async () => {
     const now = new Date('2026-11-30T19:00:00.000Z');
     const repo = {
       expireJoinRequests: jest.fn().mockResolvedValue(1),
@@ -33,6 +33,8 @@ describe('CleanupService (spec 13.10)', () => {
       purgeNotifications: jest.fn().mockResolvedValue(7),
       referencedPhotoKeys: jest.fn().mockResolvedValue(new Set(['k'])),
       referencedAvatarKeys: jest.fn().mockResolvedValue(new Set(['a'])),
+      purgeStaleCandidates: jest.fn().mockResolvedValue(8),
+      purgeAiUsage: jest.fn().mockResolvedValue(9),
     } as unknown as jest.Mocked<CleanupRepository>;
     const sync = {
       purgeTombstones: jest.fn().mockResolvedValue({ payments: 4 }),
@@ -56,7 +58,12 @@ describe('CleanupService (spec 13.10)', () => {
       notificationsPurged: 7,
       orphanPhotosDeleted: 6,
       orphanAvatarsDeleted: 3,
+      templateCandidatesPurged: 8,
+      aiUsagePurged: 9,
     });
+    // ADR 0025: candidates unseen for 30 days; quota rows older than 7 days.
+    expect(repo.purgeStaleCandidates).toHaveBeenCalledWith(new Date('2026-10-31T19:00:00.000Z'));
+    expect(repo.purgeAiUsage).toHaveBeenCalledWith('2026-11-23');
     expect(repo.purgePushThrottles).toHaveBeenCalledWith(new Date('2026-11-29T19:00:00.000Z'));
     expect(repo.purgeNotifications).toHaveBeenCalledWith(new Date('2026-10-31T19:00:00.000Z'));
     expect(repo.expireFriendRequests).toHaveBeenCalledWith(

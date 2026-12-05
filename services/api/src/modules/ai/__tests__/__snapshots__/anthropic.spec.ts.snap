@@ -39,12 +39,6 @@ exports[`AnthropicCaptureExtractor (TR-AI-02..05, TR-AI-14) BR-AIX-02: the reque
             ],
           },
           "__schema4": {
-            "type": [
-              "string",
-              "null",
-            ],
-          },
-          "__schema5": {
             "enum": [
               "business",
               "person",
@@ -52,7 +46,7 @@ exports[`AnthropicCaptureExtractor (TR-AI-02..05, TR-AI-14) BR-AIX-02: the reque
               "unknown",
             ],
           },
-          "__schema6": {
+          "__schema5": {
             "type": "number",
           },
         },
@@ -86,16 +80,13 @@ exports[`AnthropicCaptureExtractor (TR-AI-02..05, TR-AI-14) BR-AIX-02: the reque
                       ],
                     },
                     "confidence": {
-                      "$ref": "#/$defs/__schema6",
-                    },
-                    "counterparty": {
-                      "$ref": "#/$defs/__schema4",
-                    },
-                    "counterpartyKind": {
                       "$ref": "#/$defs/__schema5",
                     },
-                    "currency": {
+                    "counterparty": {
                       "$ref": "#/$defs/__schema3",
+                    },
+                    "counterpartyKind": {
+                      "$ref": "#/$defs/__schema4",
                     },
                     "id": {
                       "$ref": "#/$defs/__schema0",
@@ -111,7 +102,6 @@ exports[`AnthropicCaptureExtractor (TR-AI-02..05, TR-AI-14) BR-AIX-02: the reque
                     "id",
                     "isPayment",
                     "amountSen",
-                    "currency",
                     "counterparty",
                     "counterpartyKind",
                     "confidence",
@@ -140,16 +130,13 @@ exports[`AnthropicCaptureExtractor (TR-AI-02..05, TR-AI-14) BR-AIX-02: the reque
                       ],
                     },
                     "confidence": {
-                      "$ref": "#/$defs/__schema6",
-                    },
-                    "counterparty": {
-                      "$ref": "#/$defs/__schema4",
-                    },
-                    "counterpartyKind": {
                       "$ref": "#/$defs/__schema5",
                     },
-                    "currency": {
+                    "counterparty": {
                       "$ref": "#/$defs/__schema3",
+                    },
+                    "counterpartyKind": {
+                      "$ref": "#/$defs/__schema4",
                     },
                     "id": {
                       "$ref": "#/$defs/__schema0",
@@ -165,7 +152,6 @@ exports[`AnthropicCaptureExtractor (TR-AI-02..05, TR-AI-14) BR-AIX-02: the reque
                     "id",
                     "isPayment",
                     "amountSen",
-                    "currency",
                     "counterparty",
                     "counterpartyKind",
                     "confidence",
@@ -184,16 +170,13 @@ exports[`AnthropicCaptureExtractor (TR-AI-02..05, TR-AI-14) BR-AIX-02: the reque
                       "type": "null",
                     },
                     "confidence": {
-                      "$ref": "#/$defs/__schema6",
-                    },
-                    "counterparty": {
-                      "$ref": "#/$defs/__schema4",
-                    },
-                    "counterpartyKind": {
                       "$ref": "#/$defs/__schema5",
                     },
-                    "currency": {
+                    "counterparty": {
                       "$ref": "#/$defs/__schema3",
+                    },
+                    "counterpartyKind": {
+                      "$ref": "#/$defs/__schema4",
                     },
                     "id": {
                       "$ref": "#/$defs/__schema0",
@@ -209,7 +192,6 @@ exports[`AnthropicCaptureExtractor (TR-AI-02..05, TR-AI-14) BR-AIX-02: the reque
                     "id",
                     "isPayment",
                     "amountSen",
-                    "currency",
                     "counterparty",
                     "counterpartyKind",
                     "confidence",

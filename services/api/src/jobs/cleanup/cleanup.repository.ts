@@ -44,6 +44,24 @@ export class CleanupRepository {
     return returningCount(raw);
   }
 
+  /** ADR 0025: candidates nobody has seen since `before` (their seen marks and votes cascade). */
+  async purgeStaleCandidates(before: Date): Promise<number> {
+    const raw: unknown = await this.dataSource.query(
+      `DELETE FROM capture_templates WHERE status = 'candidate' AND last_seen_at < $1 RETURNING id`,
+      [before],
+    );
+    return returningCount(raw);
+  }
+
+  /** AI quota counts of days before `beforeDay` (YYYY-MM-DD). */
+  async purgeAiUsage(beforeDay: string): Promise<number> {
+    const raw: unknown = await this.dataSource.query(
+      `DELETE FROM ai_usage WHERE day < $1::date RETURNING scope`,
+      [beforeDay],
+    );
+    return returningCount(raw);
+  }
+
   /** Which of these photo keys a post (deleted or not) still uses. */
   async referencedPhotoKeys(keys: string[]): Promise<Set<string>> {
     if (keys.length === 0) return new Set();

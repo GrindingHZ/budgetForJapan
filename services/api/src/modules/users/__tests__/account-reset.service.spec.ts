@@ -1,3 +1,4 @@
+import { CaptureTemplatesService } from '../../capture/capture-templates.service';
 import { CategoriesService } from '../../categories/categories.service';
 import { Clock } from '../../../common/time/clock';
 import { GroupsService } from '../../groups/groups.service';
@@ -32,6 +33,12 @@ describe('AccountResetService (Developer options: delete all data)', () => {
       return 2;
     }),
   } as unknown as CrowdDirectoryService;
+  const captureTemplates = {
+    removeVoter: jest.fn(async () => {
+      calls.push('template marks');
+      return 1;
+    }),
+  } as unknown as CaptureTemplatesService;
   const categories = {
     ensureDefaults: jest.fn(async () => void calls.push('defaults')),
   } as unknown as CategoriesService;
@@ -40,7 +47,16 @@ describe('AccountResetService (Developer options: delete all data)', () => {
   } as unknown as UsersService;
   const storage = new InMemoryObjectStorage();
   const clock: Clock = { now: () => new Date('2026-12-04T02:00:00.000Z') };
-  const svc = new AccountResetService(repo, users, groups, crowd, categories, storage, clock);
+  const svc = new AccountResetService(
+    repo,
+    users,
+    groups,
+    crowd,
+    captureTemplates,
+    categories,
+    storage,
+    clock,
+  );
 
   it('deletes the photos, then in one locked transaction everything else, defaults last', async () => {
     storage.objects.add('posts/u1/a.jpg');
@@ -55,7 +71,15 @@ describe('AccountResetService (Developer options: delete all data)', () => {
       groupsDeleted: 1,
       resetAt: '2026-12-04T02:00:00.000Z',
     });
-    expect(calls).toEqual(['lock', 'groups', 'votes', 'delete', 'watermark', 'defaults']);
+    expect(calls).toEqual([
+      'lock',
+      'groups',
+      'votes',
+      'template marks',
+      'delete',
+      'watermark',
+      'defaults',
+    ]);
     expect(repo.deleteUserData).toHaveBeenCalledWith('u1', m);
     expect([...storage.objects]).toEqual(['posts/u2/c.jpg']);
   });

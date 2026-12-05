@@ -36,6 +36,15 @@ export const envSchema = z
     APP_ENV: optionalString,
     MIN_APP_VERSION: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).default(1)),
     ANTHROPIC_API_KEY: optionalString,
+    // ADR 0025: notifications the AI reads per voter and in total per UTC day.
+    AI_EXTRACT_USER_DAILY: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(0).default(50),
+    ),
+    AI_EXTRACT_GLOBAL_DAILY: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(0).default(20000),
+    ),
     CROWD_HASH_SECRET: z.preprocess(
       emptyToUndefined,
       z.string().min(8, 'CROWD_HASH_SECRET must be at least 8 characters').optional(),

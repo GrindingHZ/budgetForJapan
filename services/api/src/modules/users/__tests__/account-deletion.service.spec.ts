@@ -1,4 +1,5 @@
 import { FakeClerkGateway } from '../../auth/clerk/clerk.gateway';
+import { CaptureTemplatesService } from '../../capture/capture-templates.service';
 import { GroupsService } from '../../groups/groups.service';
 import { InMemoryObjectStorage } from '../../media/object-storage';
 import { CrowdDirectoryService } from '../../suggestions/crowd-directory.service';
@@ -21,9 +22,12 @@ describe('AccountDeletionService (BR-ACC-08)', () => {
   const crowd = {
     removeAllVotes: jest.fn().mockResolvedValue(3),
   } as unknown as CrowdDirectoryService;
+  const captureTemplates = {
+    removeVoter: jest.fn().mockResolvedValue(4),
+  } as unknown as CaptureTemplatesService;
   const storage = new InMemoryObjectStorage();
   const clerk = new FakeClerkGateway();
-  const svc = new AccountDeletionService(repo, groups, crowd, storage, clerk);
+  const svc = new AccountDeletionService(repo, groups, crowd, captureTemplates, storage, clerk);
 
   it('deletes photos, the Clerk user, hands groups over, removes votes, deletes the row', async () => {
     storage.objects.add('posts/u1/a.jpg');
@@ -35,11 +39,13 @@ describe('AccountDeletionService (BR-ACC-08)', () => {
       userId: 'u1',
       objectsDeleted: 1,
       votesRemoved: 3,
+      templateMarksRemoved: 4,
       groupsTransferred: 1,
       groupsDeleted: 1,
     });
     expect(clerk.deleted).toEqual(['user_abc']);
     expect(repo.deleteUser).toHaveBeenCalledWith('u1', m);
+    expect(captureTemplates.removeVoter).toHaveBeenCalledWith('u1', m);
     expect([...storage.objects]).toEqual(['posts/u2/b.jpg']);
   });
 

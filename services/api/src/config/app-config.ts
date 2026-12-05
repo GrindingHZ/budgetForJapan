@@ -39,6 +39,9 @@ export class AppConfig {
     apiKey?: string;
     extractModel: string;
     insightModel: string;
+    /** Notifications the AI may read per voter / in total per UTC day (ADR 0025). */
+    extractUserDaily: number;
+    extractGlobalDaily: number;
   };
   readonly crowdHashSecret: string;
 
@@ -79,6 +82,8 @@ export class AppConfig {
       apiKey: env.ANTHROPIC_API_KEY,
       extractModel: AI_EXTRACT_MODEL,
       insightModel: AI_INSIGHT_MODEL,
+      extractUserDaily: env.AI_EXTRACT_USER_DAILY,
+      extractGlobalDaily: env.AI_EXTRACT_GLOBAL_DAILY,
     };
     this.crowdHashSecret = env.CROWD_HASH_SECRET;
   }

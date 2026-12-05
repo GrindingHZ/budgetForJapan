@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { CaptureModule } from '../capture/capture.module';
 import { CategoriesModule } from '../categories/categories.module';
 import { GroupsModule } from '../groups/groups.module';
 import { SuggestionsModule } from '../suggestions/suggestions.module';
@@ -10,7 +11,7 @@ import { UsersRepository } from './users.repository';
 import { UsersService } from './users.service';
 
 @Module({
-  imports: [CategoriesModule, GroupsModule, SuggestionsModule],
+  imports: [CaptureModule, CategoriesModule, GroupsModule, SuggestionsModule],
   controllers: [UsersController],
   providers: [
     UsersRepository,
