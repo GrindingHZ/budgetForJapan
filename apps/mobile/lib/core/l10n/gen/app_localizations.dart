@@ -1732,30 +1732,6 @@ abstract class AppLocalizations {
   /// **'Show older months'**
   String get insightsLoadMore;
 
-  /// No description provided for @insightsWrittenAt.
-  ///
-  /// In en, this message translates to:
-  /// **'Written {date}'**
-  String insightsWrittenAt(String date);
-
-  /// No description provided for @insightsSourceAi.
-  ///
-  /// In en, this message translates to:
-  /// **'Written by AI'**
-  String get insightsSourceAi;
-
-  /// No description provided for @insightsSourceTemplate.
-  ///
-  /// In en, this message translates to:
-  /// **'From the facts'**
-  String get insightsSourceTemplate;
-
-  /// No description provided for @insightsIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'A summary of each month, written on the 1st.'**
-  String get insightsIntro;
-
   /// No description provided for @insightsSignedOutTitle.
   ///
   /// In en, this message translates to:
@@ -3063,12 +3039,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{month} (so far)'**
   String leaderboardSoFar(String month);
-
-  /// No description provided for @leaderboardSoFarHint.
-  ///
-  /// In en, this message translates to:
-  /// **'This month so far. Lowest spending ranks first.'**
-  String get leaderboardSoFarHint;
 
   /// No description provided for @leaderboardNoPayments.
   ///
@@ -4522,42 +4492,6 @@ abstract class AppLocalizations {
   /// **'Clear filters'**
   String get activityClearFilters;
 
-  /// No description provided for @paymentContextToThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'{ordinal} payment to {name} this month'**
-  String paymentContextToThisMonth(String ordinal, String name);
-
-  /// No description provided for @paymentContextFromThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'{ordinal} payment from {name} this month'**
-  String paymentContextFromThisMonth(String ordinal, String name);
-
-  /// No description provided for @paymentContextToInMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'{ordinal} payment to {name} in {month}'**
-  String paymentContextToInMonth(String ordinal, String name, String month);
-
-  /// No description provided for @paymentContextFromInMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'{ordinal} payment from {name} in {month}'**
-  String paymentContextFromInMonth(String ordinal, String name, String month);
-
-  /// No description provided for @paymentContextTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} in total'**
-  String paymentContextTotal(String amount);
-
-  /// No description provided for @paymentContextCountTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} payments, {amount} in total'**
-  String paymentContextCountTotal(int count, String amount);
-
   /// No description provided for @addPaymentDate.
   ///
   /// In en, this message translates to:
@@ -4569,12 +4503,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a name'**
   String get addPaymentNamePlaceholder;
-
-  /// No description provided for @activityChartPeak.
-  ///
-  /// In en, this message translates to:
-  /// **'Most on {day}: {amount}'**
-  String activityChartPeak(String day, String amount);
 
   /// No description provided for @activityChartDay.
   ///
@@ -4809,24 +4737,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{pct}% less than {month}'**
   String planChangeLess(int pct, String month);
-
-  /// No description provided for @leaderboardBehind.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} behind {name}'**
-  String leaderboardBehind(String amount, String name);
-
-  /// No description provided for @leaderboardAhead.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} ahead of {name}'**
-  String leaderboardAhead(String amount, String name);
-
-  /// No description provided for @leaderboardTied.
-  ///
-  /// In en, this message translates to:
-  /// **'Level with {name}'**
-  String leaderboardTied(String name);
 
   /// No description provided for @errPhotoUpload.
   ///

@@ -187,24 +187,6 @@ void main() {
       },
     );
 
-    appTest('says how many payments to the shop this month and their total', (
-      tester,
-      app,
-    ) async {
-      await seedPayment(app.db, 'p1');
-      await seedPayment(app.db, 'p2', amount: '7.50', paidAt: 1796000000000);
-      await seedPayment(app.db, 'p3', amount: '9.00', paidAt: 1795900000000);
-      // October: another month.
-      await seedPayment(app.db, 'oct', paidAt: 1792000000000);
-      await app.pump(tester, const PaymentDetailScreen(paymentId: 'p2'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('2nd payment to Jaya Grocer this month'),
-        findsOneWidget,
-      );
-      expect(find.text('3 payments, RM 29.00 in total'), findsOneWidget);
-    });
-
     appTest('TC-SUG-21 a new category asks Change all; Undo restores', (
       tester,
       app,

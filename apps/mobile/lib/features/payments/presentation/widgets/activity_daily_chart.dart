@@ -50,8 +50,7 @@ class _ActivityDailyChartState extends State<ActivityDailyChart> {
     final c = context.colors;
     final l = context.l10n;
     final selected = _selected;
-    final peak = days.indexed.reduce((a, b) => b.$2 > a.$2 ? b : a).$1;
-    final shown = selected ?? peak;
+    final shown = selected ?? 0;
     String dayText(int i) => _date.format(
       DateTime.utc(widget.month.year, widget.month.month, i + 1),
     );
@@ -65,11 +64,15 @@ class _ActivityDailyChartState extends State<ActivityDailyChart> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            selected == null
-                ? l.activityChartPeak(dayText(peak), Money.rm(days[peak]))
-                : l.activityChartDay(dayText(shown), Money.rm(days[shown])),
-            style: AppText.label2.copyWith(color: c.fgMuted),
+          Visibility(
+            visible: selected != null,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: Text(
+              l.activityChartDay(dayText(shown), Money.rm(days[shown])),
+              style: AppText.label2.copyWith(color: c.fgMuted),
+            ),
           ),
           const SizedBox(height: AppSpace.s12),
           ColumnChart(

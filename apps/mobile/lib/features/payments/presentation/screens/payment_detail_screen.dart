@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/app_state.dart';
@@ -14,7 +13,6 @@ import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/date_labels.dart';
-import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/category_widgets.dart';
 import '../../../../core/widgets/hero_amount.dart';
 import '../../../../core/widgets/input_sheets.dart';
@@ -178,7 +176,6 @@ class _Body extends ConsumerWidget {
     final name = p.counterpartyName.isEmpty
         ? l.unknownShop
         : p.counterpartyName;
-    final context_ = ref.watch(counterpartyMonthProvider(p)).value;
 
     Future<void> save(Payment edited) => repo.update(edited);
 
@@ -285,12 +282,6 @@ class _Body extends ConsumerWidget {
                 ),
               ],
               const SizedBox(height: AppSpace.s24),
-              if (context_ != null)
-                _CounterpartyContext(
-                  info: context_,
-                  name: name,
-                  received: received,
-                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpace.gutter,
@@ -505,104 +496,6 @@ class _Body extends ConsumerWidget {
           undo.changed > 0 ? l.pastChanged(undo.changed) : l.categoryChanged,
         ),
         action: SnackBarAction(label: l.undo, onPressed: () => undo.undo()),
-      ),
-    );
-  }
-}
-
-/// "Is it normal?": the payment's place among this month's payments to the
-/// same counterparty, and their total.
-class _CounterpartyContext extends ConsumerWidget {
-  const _CounterpartyContext({
-    required this.info,
-    required this.name,
-    required this.received,
-  });
-
-  final CounterpartyMonth info;
-  final String name;
-  final bool received;
-
-  static final _monthName = DateFormat('MMMM', 'en_US');
-  static final _monthYear = DateFormat('MMMM yyyy', 'en_US');
-
-  /// "First", "2nd", "3rd", "11th".
-  static String ordinal(int n) {
-    if (n == 1) return 'First';
-    final teen = n % 100;
-    if (teen >= 11 && teen <= 13) return '${n}th';
-    return '$n${switch (n % 10) {
-      1 => 'st',
-      2 => 'nd',
-      3 => 'rd',
-      _ => 'th',
-    }}';
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final c = context.colors;
-    final current = ref.watch(calendarMonthProvider);
-    final m = info.month;
-    final nth = ordinal(info.ordinal);
-    final String title;
-    if (m == current) {
-      title = received
-          ? l.paymentContextFromThisMonth(nth, name)
-          : l.paymentContextToThisMonth(nth, name);
-    } else {
-      final month = (m.year == current.year ? _monthName : _monthYear).format(
-        DateTime.utc(m.year, m.month),
-      );
-      title = received
-          ? l.paymentContextFromInMonth(nth, name, month)
-          : l.paymentContextToInMonth(nth, name, month);
-    }
-    final total = Money.rm(info.total);
-    // Alone in its month, the total is the amount above.
-    final detail = info.count == 1
-        ? null
-        : info.count == info.ordinal
-        ? l.paymentContextTotal(total)
-        : l.paymentContextCountTotal(info.count, total);
-    return Padding(
-      key: const Key('detail-context'),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpace.gutter,
-        0,
-        AppSpace.gutter,
-        AppSpace.s8,
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpace.s16),
-        decoration: BoxDecoration(
-          color: c.bgAlternate,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
-        child: Row(
-          children: [
-            const IconCircle.primary(
-              PhosphorIconsRegular.clockCounterClockwise,
-            ),
-            const SizedBox(width: AppSpace.s12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: AppText.headline.copyWith(color: c.fg)),
-                  if (detail != null)
-                    Text(
-                      detail,
-                      style: AppText.money(
-                        AppText.label2,
-                      ).copyWith(color: c.fgMuted),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

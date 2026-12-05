@@ -914,20 +914,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsLoadMore => 'Show older months';
 
   @override
-  String insightsWrittenAt(String date) {
-    return 'Written $date';
-  }
-
-  @override
-  String get insightsSourceAi => 'Written by AI';
-
-  @override
-  String get insightsSourceTemplate => 'From the facts';
-
-  @override
-  String get insightsIntro => 'A summary of each month, written on the 1st.';
-
-  @override
   String get insightsSignedOutTitle => 'Monthly summaries';
 
   @override
@@ -1703,10 +1689,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String leaderboardSoFar(String month) {
     return '$month (so far)';
   }
-
-  @override
-  String get leaderboardSoFarHint =>
-      'This month so far. Lowest spending ranks first.';
 
   @override
   String get leaderboardNoPayments => 'No payments yet this month';
@@ -2557,45 +2539,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityClearFilters => 'Clear filters';
 
   @override
-  String paymentContextToThisMonth(String ordinal, String name) {
-    return '$ordinal payment to $name this month';
-  }
-
-  @override
-  String paymentContextFromThisMonth(String ordinal, String name) {
-    return '$ordinal payment from $name this month';
-  }
-
-  @override
-  String paymentContextToInMonth(String ordinal, String name, String month) {
-    return '$ordinal payment to $name in $month';
-  }
-
-  @override
-  String paymentContextFromInMonth(String ordinal, String name, String month) {
-    return '$ordinal payment from $name in $month';
-  }
-
-  @override
-  String paymentContextTotal(String amount) {
-    return '$amount in total';
-  }
-
-  @override
-  String paymentContextCountTotal(int count, String amount) {
-    return '$count payments, $amount in total';
-  }
-
-  @override
   String get addPaymentDate => 'Date';
 
   @override
   String get addPaymentNamePlaceholder => 'Add a name';
-
-  @override
-  String activityChartPeak(String day, String amount) {
-    return 'Most on $day: $amount';
-  }
 
   @override
   String activityChartDay(String day, String amount) {
@@ -2750,21 +2697,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String planChangeLess(int pct, String month) {
     return '$pct% less than $month';
-  }
-
-  @override
-  String leaderboardBehind(String amount, String name) {
-    return '$amount behind $name';
-  }
-
-  @override
-  String leaderboardAhead(String amount, String name) {
-    return '$amount ahead of $name';
-  }
-
-  @override
-  String leaderboardTied(String name) {
-    return 'Level with $name';
   }
 
   @override
