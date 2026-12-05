@@ -59,6 +59,10 @@ abstract final class AppConstants {
   /// BR-AIX-05: "Might not be a payment" from this confidence.
   static const double aiNotPaymentConfidence = 0.8;
 
+  /// ADR 0025: the longest a card no rule knew stays hidden while the AI
+  /// reads it.
+  static const Duration aiReadingHold = Duration(minutes: 10);
+
   /// TR-SUG-03: local crowd answer cache.
   static const Duration localSuggestionCache = Duration(days: 7);
 

@@ -77,6 +77,12 @@ class CheckCard extends StatelessWidget {
           tone: StatusTone.warning,
           icon: PhosphorIconsFill.sparkle,
         ),
+      if (rules.isUnchecked(p))
+        StatusPill(
+          key: const Key('unchecked'),
+          label: l.unchecked,
+          icon: PhosphorIconsBold.question,
+        ),
       if (rules.mightNotBePayment(p))
         StatusPill(
           key: const Key('ai-not-payment-hint'),

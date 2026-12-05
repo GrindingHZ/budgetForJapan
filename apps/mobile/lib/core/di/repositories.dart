@@ -12,6 +12,7 @@ import '../../features/payments/data/repositories/payment_repository_impl.dart';
 import '../../features/payments/domain/repositories/payment_repository.dart';
 import '../../features/suggestions/data/repositories/engine_suggestion_provider.dart';
 import '../../features/suggestions/domain/suggestion_provider.dart';
+import 'ai_reading.dart';
 import 'providers.dart';
 import 'suggestions.dart';
 
@@ -76,6 +77,8 @@ final paymentChecksProvider = Provider<PaymentChecks>((ref) {
     pending: ref.watch(pendingPaymentRepositoryProvider),
     payments: ref.watch(paymentRepositoryProvider),
     unitOfWork: ref.watch(unitOfWorkProvider),
+    clock: ref.watch(clockProvider),
+    templates: ref.watch(templateStoreProvider),
   );
   ref.onDispose(checks.dispose);
   return checks;

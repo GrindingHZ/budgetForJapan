@@ -79,4 +79,22 @@ void main() {
       findsOneWidget,
     );
   });
+
+  appTest('ADR 0025 a card no rule knew shows "Unchecked" until read', (
+    tester,
+    app,
+  ) async {
+    await seedCard(app.db, 'c1', format: 'unknown');
+    await open(tester, app);
+    expect(find.text('Unchecked'), findsOneWidget);
+    await read(app.db, 'c1', amountSen: 1500);
+    await tester.pumpAndSettle();
+    expect(find.text('Unchecked'), findsNothing);
+  });
+
+  appTest('a known card shows no "Unchecked"', (tester, app) async {
+    await seedCard(app.db, 'c1');
+    await open(tester, app);
+    expect(find.text('Unchecked'), findsNothing);
+  });
 }

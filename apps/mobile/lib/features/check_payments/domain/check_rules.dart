@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 
 import '../../../core/config/constants.dart';
+import '../../capture/domain/entities/ai_reading.dart';
 import '../../capture/domain/entities/waiting_payment.dart';
 import '../../capture/domain/rules/ai_reading_rules.dart';
 import '../../capture/domain/rules/top_up.dart';
@@ -47,6 +48,18 @@ Decimal? aiAmountHint(WaitingPayment p) {
   final amount = AiReadingRules.amountOf(ai);
   return amount == null || amount == p.amount ? null : amount;
 }
+
+/// ADR 0025: a card no rule knew stays hidden while its AI reading is
+/// pending, for at most [AppConstants.aiReadingHold] after capture. A card
+/// captured signed out is never pending, so it shows.
+bool heldForAi(WaitingPayment p, {required int nowMs}) =>
+    p.format == CaptureFormat.unknown &&
+    p.aiStatus == AiReadStatus.pending &&
+    nowMs - p.createdAt < AppConstants.aiReadingHold.inMilliseconds;
+
+/// ADR 0025: no rule knew the card and no AI reading is back ("Unchecked").
+bool isUnchecked(WaitingPayment p) =>
+    p.format == CaptureFormat.unknown && p.aiStatus != AiReadStatus.done;
 
 /// BR-AIX-05: the AI is sure this is not a payment. Only a hint: the card stays.
 bool mightNotBePayment(WaitingPayment p) {

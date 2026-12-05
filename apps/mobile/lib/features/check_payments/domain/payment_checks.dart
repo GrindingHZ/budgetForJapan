@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import '../../../core/config/constants.dart';
+import '../../../core/utils/clock.dart';
 import '../../../core/utils/unit_of_work.dart';
 import '../../capture/domain/entities/waiting_payment.dart';
 import '../../capture/domain/repositories/pending_payment_repository.dart';
+import '../../capture/domain/repositories/template_repositories.dart';
 import '../../payments/domain/repositories/payment_repository.dart';
+import 'check_rules.dart';
 
 enum ConfirmResult { saved, alreadySaved, dropped }
 
@@ -37,15 +40,21 @@ class PaymentChecks {
     required PaymentRepository payments,
     required UnitOfWork unitOfWork,
     Duration hold = AppConstants.undoWindow,
+    Clock clock = const SystemClock(),
+    TemplateStore? templates,
   }) : _pending = pending,
        _payments = payments,
        _uow = unitOfWork,
-       _hold = hold;
+       _hold = hold,
+       _clock = clock,
+       _templates = templates;
 
   final PendingPaymentRepository _pending;
   final PaymentRepository _payments;
   final UnitOfWork _uow;
   final Duration _hold;
+  final Clock _clock;
+  final TemplateStore? _templates;
 
   /// The hold and Undo window: 6 s (Appendix A).
   Duration get holdWindow => _hold;
@@ -73,21 +82,41 @@ class PaymentChecks {
   Future<void> get idle =>
       _running == 0 ? Future.value() : (_idle ??= Completer<void>()).future;
 
-  /// The waiting payments, oldest first, without the hidden cards.
+  bool _shows(WaitingPayment p, int nowMs) =>
+      !_hidden.contains(p.id) &&
+      !_gone.contains(p.id) &&
+      !heldForAi(p, nowMs: nowMs);
+
+  /// The waiting payments, oldest first, without the hidden cards and the
+  /// cards held while the AI reads them (ADR 0025).
   Stream<List<WaitingPayment>> watchVisible() {
     late final StreamController<List<WaitingPayment>> controller;
     StreamSubscription<void>? hiddenSub;
     StreamSubscription<List<WaitingPayment>>? rowsSub;
     List<WaitingPayment>? rows;
+    Timer? release;
     void emit() {
       final all = rows;
       if (all == null) return;
       final ids = {for (final p in all) p.id};
       _gone.retainWhere(ids.contains);
+      final now = _clock.nowMs();
       controller.add([
         for (final p in all)
-          if (!_hidden.contains(p.id) && !_gone.contains(p.id)) p,
+          if (_shows(p, now)) p,
       ]);
+      // A held card shows when its hold ends, even with no new rows.
+      release?.cancel();
+      release = null;
+      final ends = [
+        for (final p in all)
+          if (heldForAi(p, nowMs: now))
+            p.createdAt + AppConstants.aiReadingHold.inMilliseconds,
+      ];
+      if (ends.isNotEmpty) {
+        final next = ends.reduce((a, b) => a < b ? a : b);
+        release = Timer(Duration(milliseconds: next - now), emit);
+      }
     }
 
     controller = StreamController<List<WaitingPayment>>(
@@ -99,6 +128,7 @@ class PaymentChecks {
         }, onError: controller.addError);
       },
       onCancel: () async {
+        release?.cancel();
         await hiddenSub?.cancel();
         await rowsSub?.cancel();
       },
@@ -108,11 +138,14 @@ class PaymentChecks {
 
   Stream<int> watchVisibleCount() => watchVisible().map((l) => l.length);
 
-  /// The number of waiting payments without the hidden cards. One fresh read.
-  Future<int> visibleCount() async => [
-    for (final p in await _pending.waiting())
-      if (!_hidden.contains(p.id) && !_gone.contains(p.id)) p,
-  ].length;
+  /// The number of waiting payments [watchVisible] shows. One fresh read.
+  Future<int> visibleCount() async {
+    final now = _clock.nowMs();
+    return [
+      for (final p in await _pending.waiting())
+        if (_shows(p, now)) p,
+    ].length;
+  }
 
   /// Writes an edit of a card at once.
   Future<void> update(WaitingPayment p) => _pending.update(p);
@@ -184,11 +217,14 @@ class PaymentChecks {
 
   Future<void> _commit(_Held entry) async {
     try {
+      final votes = <String, bool>{};
       final results = await _uow.run(() async {
         final done = <(String, ConfirmResult)>[];
         for (final id in entry.ids) {
           final payment = await _pending.byId(id);
           if (payment == null) continue;
+          final templateId = payment.templateId;
+          if (templateId != null) votes[templateId] = entry.save;
           if (entry.save) {
             final inserted = await _payments.saveConfirmed(
               payment,
@@ -211,10 +247,21 @@ class PaymentChecks {
         _gone.add(id);
         _results.add(result);
       }
+      await _vote(votes);
     } catch (_) {
       // The rows stay, so the cards show again and the user can swipe them again.
     } finally {
       entry.ids.forEach(_show);
+    }
+  }
+
+  /// ADR 0025: a saved card votes payment for its template, "Not a payment"
+  /// votes not. Sent by the next drain run; a failure here loses one vote.
+  Future<void> _vote(Map<String, bool> votes) async {
+    for (final MapEntry(key: id, value: isPayment) in votes.entries) {
+      try {
+        await _templates?.queueFeedback(id, isPayment: isPayment);
+      } catch (_) {}
     }
   }
 
