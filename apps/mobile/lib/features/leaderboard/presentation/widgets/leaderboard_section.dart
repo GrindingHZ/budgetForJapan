@@ -96,17 +96,7 @@ class _LeaderboardSectionState extends ConsumerState<LeaderboardSection> {
             AppSpace.gutter,
             AppSpace.s8,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(monthLabel, style: AppText.label1.copyWith(color: c.fg)),
-              if (value?.isCurrentMonth ?? false)
-                Text(
-                  l.leaderboardSoFarHint,
-                  style: AppText.label2.copyWith(color: c.fgMuted),
-                ),
-            ],
-          ),
+          child: Text(monthLabel, style: AppText.label1.copyWith(color: c.fg)),
         ),
         switch (board) {
           AsyncData(:final value) => _Rows(board: value),
@@ -155,29 +145,23 @@ class _Rows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = LeaderboardViewModel.rows(board);
-    final gap = LeaderboardViewModel.gap(rows);
     final top = rows
         .where((r) => r.ranked)
         .fold<double>(0, (m, r) => math.max(m, r.total.toDouble()));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final r in rows)
-          _RowTile(row: r, top: top, gap: r.isMe ? gap : null),
-      ],
+      children: [for (final r in rows) _RowTile(row: r, top: top)],
     );
   }
 }
 
 /// One member as a ranked bar: rank, avatar, name over a bar on the board's
-/// scale, total. Mine is green with my gap to the next person; the others
-/// grey.
+/// scale, total. Mine is green; the others grey.
 class _RowTile extends StatelessWidget {
-  const _RowTile({required this.row, required this.top, this.gap});
+  const _RowTile({required this.row, required this.top});
 
   final LeaderboardRow row;
   final double top;
-  final LeaderboardGap? gap;
 
   @override
   Widget build(BuildContext context) {
@@ -186,14 +170,6 @@ class _RowTile extends StatelessWidget {
     final r = row;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final grey = dark ? DarkSpectrum.gray30 : LightSpectrum.gray20;
-    final g = gap;
-    final gapText = g == null
-        ? null
-        : switch (g.kind) {
-            GapKind.behind => l.leaderboardBehind(Money.rm(g.amount), g.name),
-            GapKind.ahead => l.leaderboardAhead(Money.rm(g.amount), g.name),
-            GapKind.level => l.leaderboardTied(g.name),
-          };
     final nameStyle = (r.isMe ? AppText.headline : AppText.label1).copyWith(
       color: c.fg,
     );
@@ -257,16 +233,6 @@ class _RowTile extends StatelessWidget {
                     l.leaderboardNoPayments,
                     style: AppText.label2.copyWith(color: c.fgMuted),
                   ),
-                if (gapText != null) ...[
-                  const SizedBox(height: AppSpace.s4),
-                  Text(
-                    gapText,
-                    key: const Key('lb-gap'),
-                    style: AppText.money(
-                      AppText.label2,
-                    ).copyWith(color: c.fgMuted),
-                  ),
-                ],
               ],
             ),
           ),

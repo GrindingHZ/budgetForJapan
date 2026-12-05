@@ -34,26 +34,6 @@ class LeaderboardRow {
   final bool isMe;
 }
 
-/// Where I stand against my neighbour on the board.
-enum GapKind {
-  /// Ranked below [LeaderboardGap.name] (who spent less) by the amount.
-  behind,
-
-  /// First, ahead of the next one by the amount.
-  ahead,
-
-  /// Same total as [LeaderboardGap.name].
-  level,
-}
-
-class LeaderboardGap {
-  const LeaderboardGap(this.kind, this.amount, this.name);
-
-  final GapKind kind;
-  final Decimal amount;
-  final String name;
-}
-
 /// A month the picker offers.
 class LeaderboardMonth {
   const LeaderboardMonth(this.month, {required this.isCurrent});
@@ -105,26 +85,6 @@ abstract final class LeaderboardViewModel {
     ranked: rank.isNotEmpty,
     isMe: e.isMe,
   );
-
-  /// My gap to the person ranked just above me (lowest spending ranks first,
-  /// BR-LB-03), or when I lead, to the one just below. Null when I am
-  /// unranked or the only one ranked.
-  static LeaderboardGap? gap(List<LeaderboardRow> rows) {
-    final ranked = rows.where((r) => r.ranked).toList();
-    final i = ranked.indexWhere((r) => r.isMe);
-    if (i < 0 || ranked.length < 2) return null;
-    final me = ranked[i];
-    final other = ranked[i == 0 ? 1 : i - 1];
-    final diff = (me.total - other.total).abs();
-    if (diff == Decimal.zero) {
-      return LeaderboardGap(GapKind.level, diff, other.name);
-    }
-    return LeaderboardGap(
-      i == 0 ? GapKind.ahead : GapKind.behind,
-      diff,
-      other.name,
-    );
-  }
 
   /// The months of the picker, newest first: the current MYT month ("so
   /// far"), then up to [pastMonths] past months, none before the MYT month

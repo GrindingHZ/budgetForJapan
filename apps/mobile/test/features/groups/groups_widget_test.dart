@@ -427,10 +427,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(s.leaderboard.queries.last, ('g1', '2026-10', 'food'));
       expect(find.text('October'), findsOneWidget);
-      expect(
-        find.text('This month so far. Lowest spending ranks first.'),
-        findsNothing,
-      );
     });
 
     appTest('the month strip starts at the month the group was made', (
