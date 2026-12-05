@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.6.0](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.5.0...mobile-v0.6.0) (2026-12-05)
+
+
+### Features
+
+* **capture:** add schema 4 with learned templates, promotion channels and feedback ([0278249](https://github.com/GrindingHZ/budgetForJapan/commit/0278249e62b996b01f5febf76a7136fb1cfe3211))
+* **capture:** hold unread cards, show Unchecked and queue template feedback ([7329064](https://github.com/GrindingHZ/budgetForJapan/commit/73290645e2ac335235bb38b9fa25bc6b1a2b3d99))
+* **capture:** match learned templates before the regex rules ([400a5ce](https://github.com/GrindingHZ/budgetForJapan/commit/400a5ce16c9487cc1e75d97e9d9e137887f27b5d))
+* **capture:** port notification skeletons to Dart with the shared vectors ([a7f3f3a](https://github.com/GrindingHZ/budgetForJapan/commit/a7f3f3ac0b3e0e888d8b8c4048e51e71f4428fca))
+* **capture:** record the notification channel and a not-a-payment disposition ([028288b](https://github.com/GrindingHZ/budgetForJapan/commit/028288bbac0e5bc25504738cfcade403c61d9ce2))
+* **capture:** sync templates and drop sure non-payments in the AI reading ([d4acf99](https://github.com/GrindingHZ/budgetForJapan/commit/d4acf997c2878a5cacf4166f6e09d5b295a501fb))
+* **insights:** drop the intro, source tags and written date ([8f484cf](https://github.com/GrindingHZ/budgetForJapan/commit/8f484cf53ae21e16019ada56d91438f80124098d))
+* **mobile:** add donut ring, split donut and tap hint components ([cdb1ec1](https://github.com/GrindingHZ/budgetForJapan/commit/cdb1ec18e736aa01a347d74ecf7f2e401b34da91))
+* **mobile:** add the generateMyInsight client call to the insights repository ([e8e3745](https://github.com/GrindingHZ/budgetForJapan/commit/e8e37459dbf274923b9a3a7f6e62f6693f0694b7))
+* **mobile:** Back and a lowered keyboard close Activity search, scrolling drops the keyboard, pull to sync ([2683de9](https://github.com/GrindingHZ/budgetForJapan/commit/2683de9ce1f88dfa2bd61c26f7216eb930dd7021))
+* **mobile:** drop the payment count card and the default chart peak line ([8c6925c](https://github.com/GrindingHZ/budgetForJapan/commit/8c6925cd3dc46bf6724e97e12cfd0473156e89ab))
+* **mobile:** open Activity filtered to one category and month by link ([9387538](https://github.com/GrindingHZ/budgetForJapan/commit/93875380c7bfd2d2574ccdab9aeb3955e8f7a369))
+* **mobile:** pull to refresh on Home also syncs when signed in ([4429761](https://github.com/GrindingHZ/budgetForJapan/commit/442976129dbb5aaf5c857a9553ffd8342d40f339))
+* **mobile:** put the + in the same spot on Home and Activity with one Add payment button ([080378e](https://github.com/GrindingHZ/budgetForJapan/commit/080378e3d24b1ebf726e5df179820e7e5b5da251))
+* **mobile:** show the Plan as donut rings and give Home one chart per figure with a switch hint ([1c724c6](https://github.com/GrindingHZ/budgetForJapan/commit/1c724c61ad1cd4be4961ad902891c8e7e345cb15))
+* **mobile:** tapping the open tab scrolls its list to the top, or goes back to the tab's root ([997a042](https://github.com/GrindingHZ/budgetForJapan/commit/997a042bb0aee6cd9aae9c9f3f9159cbdc7e2325))
+* **mobile:** write AI insights after Fill and from a Generate insights action in Developer options ([d1b3c57](https://github.com/GrindingHZ/budgetForJapan/commit/d1b3c57f09d53caa17d3cef923c4a5526e1d401c))
+* **social:** crop post photos to 4:5 or 1.91:1 and profile photos to a circle before upload ([8ed02e5](https://github.com/GrindingHZ/budgetForJapan/commit/8ed02e535c177f48dffd912f91e0f59b75ddf520))
+* **social:** drop the leaderboard gap line and the month-so-far hint ([e9212ba](https://github.com/GrindingHZ/budgetForJapan/commit/e9212badf90d7145a0a7887517d9bb66153f78eb))
+* **social:** hold an avatar to see the profile photo big ([9a5ef1c](https://github.com/GrindingHZ/budgetForJapan/commit/9a5ef1ccabc6e0dda80d89551d6fd81c1fa867be))
+* **social:** open post photos full screen and show them at their own shape ([993a0ec](https://github.com/GrindingHZ/budgetForJapan/commit/993a0ec3fbd5eb9c74715dfb26b93a316036fa06))
+
+
+### Bug fixes
+
+* **capture:** use the server's templates response schema name ([936fb54](https://github.com/GrindingHZ/budgetForJapan/commit/936fb5476174fec6847bf3d44dfd959913b2c18c))
+* **mobile:** focus Activity search from Home also when Activity was open before ([2386e12](https://github.com/GrindingHZ/budgetForJapan/commit/2386e126ba9cfc4a79b786051876ba1adf75b5be))
+* **mobile:** start Activity at the top when the month, filter or search changes ([95c74fe](https://github.com/GrindingHZ/budgetForJapan/commit/95c74fe2430050b60491cfe5791542208450c534))
+
 ## [0.5.0](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.4.0...mobile-v0.5.0) (2026-12-04)
 
 
