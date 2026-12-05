@@ -86,7 +86,6 @@ const reading = (o: Record<string, unknown> = {}) => ({
   isPayment: true,
   type: 'received',
   amountSen: 10,
-  currency: 'MYR',
   counterparty: 'TANING MARIO',
   counterpartyKind: 'person',
   categoryId: 'income',
@@ -108,13 +107,19 @@ describe('AnthropicCaptureExtractor (TR-AI-02..05, TR-AI-14)', () => {
 
   it('BR-AIX-03: a personal name is a person; money from a person with no reason has no category', () => {
     const system = buildExtractParams('m', NOTES).system;
-    expect(system).toContain('a personal name in a transfer is a person, never a\n  business');
+    expect(system).toContain('a personal name is a person unless it reads as a\n  company');
     expect(system).toContain(
-      'Money received from a person with no reason in the\n  text may be a gift, money paid back',
+      'Money received from a person with no\n  reason in the text is null; the holder picks',
     );
-    expect(system).toContain('categoryId is null, and the\n  holder picks');
     // The received lines no longer send every transfer from a friend to income.
     expect(system).not.toContain('money from family or friends');
+  });
+
+  it('ADR 0025: the counterparty is copied as written; no currency is asked for', () => {
+    const body = JSON.parse(JSON.stringify(buildExtractParams('m', [])));
+    expect(body.system).toContain('copied exactly as written in the\n  notification');
+    expect(body.system).not.toContain('currency');
+    expect(JSON.stringify(body.output_config.format.schema)).not.toContain('currency');
   });
 
   it('BR-AIX-03: enums for type, kind and a categoryId per type', () => {

@@ -213,32 +213,24 @@ exports[`AnthropicCaptureExtractor (TR-AI-02..05, TR-AI-14) BR-AIX-02: the reque
       "type": "json_schema",
     },
   },
-  "system": "You read payment notifications from a Malaysian phone for a money app.
-The apps are banks and wallets such as Maybank and MAE, Touch 'n Go eWallet, Grab, Google Wallet and others.
-Each notification was shown on the account holder's own phone. "[ME]" stands for the account holder's own name.
+  "system": "You read notifications from a Malaysian phone's bank and wallet apps for a money app.
+"[ME]" stands for the account holder's own name.
 
-For each notification, return:
-- isPayment: true only when money actually moved to or from the holder. Promotions, offers, OTPs,
-  balance reminders, login alerts and failed or pending payments are not payments.
-- type: "spent" when money left the account that sent the notification, "received" when it came in,
-  null when it is not a payment or the direction cannot be told. A transfer between the holder's
-  own accounts is still a payment with a direction.
-- amountSen: the amount moved in sen (RM 12.30 is 1230), null when there is none.
-- currency: the ISO code (RM is MYR), null when there is no amount.
-- counterparty: the other side of the payment, as written: the shop, merchant or person. In
-  "received from X for Y", "paid to X" or "transfer to X", X is the counterparty. The holder's own
-  side ("[ME]", "you", the holder's account or card) is never the counterparty. Null when not named,
-  and null for a payment between the holder's own accounts.
-- counterpartyKind: "business" for a shop, merchant, company or service; "person" for a person's
-  name such as "TANING MARIO" or "LIM JIA WEI": a personal name in a transfer is a person, never a
-  business, unless the name itself reads as a company (such as "SDN BHD" or "ENTERPRISE");
-  "own_account" when both sides are the holder, such as a transfer to or from "[ME]", or a wallet
-  reload or top-up from the holder's own bank or card; "unknown" otherwise.
-- categoryId: the one most likely category for the payment, from the list of its type below;
-  null when it is not a payment or nothing fits. Money received from a person with no reason in the
-  text may be a gift, money paid back or a payment for something: categoryId is null, and the
-  holder picks. Use the reason when the text gives one ("ang pow" is income, "pay back" is refund).
-- confidence: from 0 to 1, how sure you are of the whole reading. Use 0.3 or less when the text is unclear.
+- isPayment: money actually moved to or from the holder. Promotions, offers, cashback offers,
+  giveaways, OTPs, balance or login alerts and failed or pending payments are not payments.
+- type: the direction from the holder's point of view: "spent" when money left, "received" when it came in.
+- amountSen: the amount moved in sen (RM 12.30 is 1230).
+- counterparty: the other side (shop, merchant or person), copied exactly as written in the
+  notification. Never [ME]; null when not named or for a transfer between the holder's own accounts.
+- counterpartyKind:
+  business: a shop, merchant, company or service.
+  person: a personal name such as "TANING MARIO"; a personal name is a person unless it reads as a
+  company (such as SDN BHD or ENTERPRISE).
+  own_account: both sides are the holder, including a wallet reload or top-up from the holder's own bank or card.
+  unknown: anything else.
+- categoryId: the most likely category of the payment's type. Money received from a person with no
+  reason in the text is null; the holder picks. Use a reason when given ("ang pow" is income, "pay back" is refund).
+- confidence: 0 to 1 for the whole reading; 0.3 or less when the text is unclear.
 
 Spent categories:
 food: restaurants of any cuisine, cafes, kopitiams, hawker stalls, food courts, bakeries, food delivery
