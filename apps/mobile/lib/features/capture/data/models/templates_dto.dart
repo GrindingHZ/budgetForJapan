@@ -6,7 +6,7 @@ import '../../domain/entities/capture_template.dart';
 /// (ADR 0025) ↔ domain (TR-ARC-02). Schema names follow the server; the
 /// contract test checks them once openapi.json has them.
 abstract final class TemplatesDto {
-  static const responseSchema = 'TemplatesResponseDto';
+  static const responseSchema = 'CaptureTemplatesResponseDto';
   static const templateSchema = 'CaptureTemplateDto';
   static const promoChannelSchema = 'PromoChannelDto';
   static const feedbackSchema = 'FeedbackRequestDto';
