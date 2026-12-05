@@ -22,7 +22,15 @@ export interface GenerateOptions {
   userIds?: string[];
   /** Replace an existing insight (dev endpoint). The job never does (BR-INS-06). */
   overwrite?: boolean;
+  /**
+   * On demand: direct requests instead of a batch, no "summary ready" push, errors thrown
+   * instead of counted, and AI_UNAVAILABLE instead of a template when the AI fails.
+   */
+  direct?: boolean;
 }
+
+/** Calls of POST /v1/insights/{month}/generate per user per hour (each is one AI call). */
+export const GENERATE_LIMIT = { limit: 15, ttl: 60 * 60_000 };
 
 export interface GenerateReport {
   month: string;
@@ -109,6 +117,18 @@ export class InsightsService {
   }
 
   /**
+   * The caller's insight for a past or the current MYT month, written again now with direct
+   * AI requests. A month without counted payments writes nothing (users: 0, no AI call).
+   */
+  async generateMine(userId: string, month: string): Promise<GenerateReport> {
+    if (!isValidMonth(month)) throw AppError.validation('month must be YYYY-MM.', { month });
+    if (month > mytMonthOf(this.clock.now())) {
+      throw AppError.validation('month must not be in the future.', { month });
+    }
+    return this.generateForMonth(month, { userIds: [userId], overwrite: true, direct: true });
+  }
+
+  /**
    * Builds and stores the month's insight for every user with a counted payment: facts →
    * one Message Batch → validate → one direct retry → template → store → notify.
    */
@@ -137,18 +157,24 @@ export class InsightsService {
         const f = await this.factsFor(userId, month);
         prepared.push({ userId, ...f, input: { month: label, facts: toAiFacts(f.facts) } });
       } catch (err) {
+        if (options.direct) throw err;
         report.failed += 1;
         this.logFailure(userId, month, err);
       }
     }
 
-    // TR-AI-10: every user's request in one batch, read back by custom_id.
+    // TR-AI-10: every user's request in one batch, read back by custom_id (direct: one by one).
     const forAi = prepared.filter((p) => p.facts.length >= SUMMARY_MIN_FACTS);
-    const batch = forAi.length
-      ? await this.writer.writeBatch(
-          forAi.map((p) => ({ customId: insightCustomId(p.userId, month), input: p.input })),
-        )
-      : new Map<string, InsightDraft | null>();
+    let batch = new Map<string, InsightDraft | null>();
+    if (options.direct) {
+      for (const p of forAi) {
+        batch.set(insightCustomId(p.userId, month), await this.writer.write(p.input));
+      }
+    } else if (forAi.length) {
+      batch = await this.writer.writeBatch(
+        forAi.map((p) => ({ customId: insightCustomId(p.userId, month), input: p.input })),
+      );
+    }
 
     const notify: string[] = [];
     for (const p of prepared) {
@@ -157,6 +183,9 @@ export class InsightsService {
           p.facts.length >= SUMMARY_MIN_FACTS
             ? await this.acceptedDraft(p, batch.get(insightCustomId(p.userId, month)) ?? null)
             : null;
+        if (!draft && options.direct && p.facts.length >= SUMMARY_MIN_FACTS) {
+          throw new AppError('AI_UNAVAILABLE', 'The AI could not write the summary.');
+        }
         const source: SummarySource = draft ? 'ai' : 'template';
         const written = await this.repo.save(
           {
@@ -177,12 +206,13 @@ export class InsightsService {
         report[source] += 1;
         notify.push(p.userId);
       } catch (err) {
+        if (options.direct) throw err;
         report.failed += 1;
         this.logFailure(p.userId, month, err);
       }
     }
 
-    if (notify.length > 0) {
+    if (notify.length > 0 && !options.direct) {
       try {
         await this.notifier.notify('insight_ready', notify, { month });
       } catch (err) {

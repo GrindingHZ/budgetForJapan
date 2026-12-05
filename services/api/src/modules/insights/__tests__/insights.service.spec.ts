@@ -267,6 +267,72 @@ describe('InsightsService.generateForMonth (BR-INS-01..04, TR-AI-10/11)', () => 
   });
 });
 
+describe('InsightsService.generateMine (on demand, direct requests)', () => {
+  const code = (p: Promise<unknown>) =>
+    p.then(
+      () => 'resolved',
+      (e: AppError) => e.code,
+    );
+
+  it("writes the caller's month with a direct request, replaces it, no batch, no push", async () => {
+    const { svc, repo, writer, notifier } = setup();
+    writer.write.mockResolvedValue(GOOD);
+    const report = await svc.generateMine(U1, MONTH);
+    expect(report).toMatchObject({ month: MONTH, users: 1, written: 1, ai: 1, failed: 0 });
+    expect(repo.usersWithCountedPayments).toHaveBeenCalledWith(expect.any(Date), expect.any(Date), [
+      U1,
+    ]);
+    expect(writer.writeBatch).not.toHaveBeenCalled();
+    expect(writer.write).toHaveBeenCalledTimes(1);
+    expect(repo.save).toHaveBeenCalledWith(expect.objectContaining({ summarySource: 'ai' }), true);
+    expect(notifier.notify).not.toHaveBeenCalled();
+  });
+
+  it('an invalid first answer is retried once with the problems', async () => {
+    const { svc, writer } = setup();
+    writer.write.mockResolvedValueOnce(BAD).mockResolvedValueOnce(GOOD);
+    await expect(svc.generateMine(U1, MONTH)).resolves.toMatchObject({ ai: 1 });
+    expect(writer.write).toHaveBeenCalledTimes(2);
+    expect(writer.write.mock.calls[1][1]).toContain('no exclamation marks');
+  });
+
+  it('no valid answer is AI_UNAVAILABLE and the stored insight is kept', async () => {
+    const { svc, repo, writer } = setup();
+    writer.write.mockResolvedValue(null);
+    await expect(code(svc.generateMine(U1, MONTH))).resolves.toBe('AI_UNAVAILABLE');
+    expect(writer.write).toHaveBeenCalledTimes(2);
+    expect(repo.save).not.toHaveBeenCalled();
+  });
+
+  it('fewer than 2 facts still store the template without an AI call', async () => {
+    const { svc, repo, writer } = setup();
+    repo.countedPayments.mockResolvedValue([
+      payment({ amount: '10.00', type: 'received', categoryId: null, counterpartyClass: 'person' }),
+    ]);
+    await expect(svc.generateMine(U1, MONTH)).resolves.toMatchObject({ template: 1 });
+    expect(writer.write).not.toHaveBeenCalled();
+  });
+
+  it('a month without payments writes nothing; errors are thrown, not counted', async () => {
+    const { svc, repo, writer } = setup();
+    repo.usersWithCountedPayments.mockResolvedValueOnce([]);
+    await expect(svc.generateMine(U1, '2026-03')).resolves.toMatchObject({ users: 0, written: 0 });
+    expect(writer.write).not.toHaveBeenCalled();
+    repo.categories.mockRejectedValueOnce(new Error('db down'));
+    await expect(svc.generateMine(U1, MONTH)).rejects.toThrow('db down');
+  });
+
+  it('accepts the current MYT month; rejects a future or bad month', async () => {
+    const { svc, repo, writer } = setup();
+    writer.write.mockResolvedValue(GOOD);
+    repo.usersWithCountedPayments.mockResolvedValue([]);
+    // The clock is 1 Dec 2026 00:30 MYT.
+    await expect(svc.generateMine(U1, '2026-12')).resolves.toMatchObject({ month: '2026-12' });
+    await expect(code(svc.generateMine(U1, '2027-01'))).resolves.toBe('VALIDATION_FAILED');
+    await expect(code(svc.generateMine(U1, '2026-13'))).resolves.toBe('VALIDATION_FAILED');
+  });
+});
+
 describe('TC-INS-08: AI request bodies hold only facts', () => {
   it('no raw text, person names, user id, user name or email (snapshot)', async () => {
     const { svc, writer } = setup();

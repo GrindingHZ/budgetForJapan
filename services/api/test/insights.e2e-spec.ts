@@ -4,7 +4,7 @@ import { INSIGHTS_MONTHLY } from '../src/jobs/job-definitions';
 import { runJob } from '../src/jobs/job-runner';
 import { InsightsService } from '../src/modules/insights/insights.service';
 import { AppConfig } from '../src/config/app-config';
-import { api, consentedUser, startApp } from './helpers/app';
+import { api, consentedUser, startApp, uname } from './helpers/app';
 import { inbox } from './helpers/social';
 import { paymentData, upsert, uuidv7 } from './helpers/sync';
 
@@ -219,6 +219,55 @@ describe('Insights (BR-INS, TC-INS-06/07)', () => {
     expect(empty.body).toMatchObject({ users: 0, written: 0 });
     const list = await api(app, username).get('/v1/insights?limit=1').expect(200);
     expect(list.body).toEqual({ items: [], nextCursor: null });
+  });
+
+  it("generateMyInsight: replaces the caller's month now, no push; future month 400", async () => {
+    const { username, id } = await consentedUser(app, 'gm');
+    await seedMonth(username, '2026-05');
+    const first = await api(app, username).post('/v1/insights/2026-05/generate').expect(200);
+    expect(first.body).toEqual({
+      month: '2026-05',
+      users: 1,
+      skipped: 0,
+      written: 1,
+      ai: 1,
+      template: 0,
+      failed: 0,
+    });
+    const before = await api(app, username).get('/v1/insights/2026-05').expect(200);
+    await api(app, username).post('/v1/insights/2026-05/generate').expect(200);
+    const after = await api(app, username).get('/v1/insights/2026-05').expect(200);
+    expect(after.body.summarySource).toBe('ai');
+    expect(new Date(after.body.writtenAt).getTime()).toBeGreaterThanOrEqual(
+      new Date(before.body.writtenAt).getTime(),
+    );
+    const rows = await ds.query(
+      `SELECT COUNT(*)::int AS n FROM insights WHERE user_id = $1 AND month = '2026-05'`,
+      [id],
+    );
+    expect(rows[0].n).toBe(1);
+    expect(await inbox(app, { id })).toEqual([]);
+
+    const empty = await api(app, username).post('/v1/insights/2026-02/generate').expect(200);
+    expect(empty.body).toMatchObject({ users: 0, written: 0 });
+    const future = await api(app, username).post('/v1/insights/2099-01/generate').expect(400);
+    expect(future.body.error.code).toBe('VALIDATION_FAILED');
+    await api(app, username).post('/v1/insights/2026-13/generate').expect(400);
+  });
+
+  it('generateMyInsight: consent required; 15 calls per hour per user, then 429', async () => {
+    const noConsent = await api(app, uname('gn')).post('/v1/insights/2026-02/generate').expect(403);
+    expect(noConsent.body.error.code).toBe('CONSENT_REQUIRED');
+
+    const { username } = await consentedUser(app, 'gt');
+    for (let i = 0; i < 15; i += 1) {
+      await api(app, username).post('/v1/insights/2026-02/generate').expect(200);
+    }
+    const limited = await api(app, username).post('/v1/insights/2026-02/generate').expect(429);
+    expect(limited.body.error.code).toBe('RATE_LIMITED');
+    // Per user: someone else is not limited.
+    const other = await consentedUser(app, 'go');
+    await api(app, other.username).post('/v1/insights/2026-02/generate').expect(200);
   });
 
   it('TC-INS-06: running the job twice for one month stores one insight per user', async () => {
