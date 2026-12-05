@@ -2787,6 +2787,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'The photo couldn\'t be uploaded. Try again.';
 
   @override
+  String get profilePhotoView => 'View photo';
+
+  @override
+  String get photoCropTitle => 'Crop photo';
+
+  @override
+  String get photoCropPortrait => 'Portrait';
+
+  @override
+  String get photoCropLandscape => 'Landscape';
+
+  @override
+  String get photoCropSquare => 'Square';
+
+  @override
+  String get photoCropDone => 'Use photo';
+
+  @override
+  String get photoViewerFailed => 'Photo not loaded.';
+
+  @override
+  String get postPhotoOpen => 'Open photo';
+
+  @override
   String get yourPostsTitle => 'Your posts';
 
   @override

@@ -109,11 +109,18 @@ class _LiveCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    IconCircle.category(
-                      CategoryIcons.of(p.categoryCanonicalId),
-                      tint: tint,
-                      size: 32,
-                    ),
+                    if (p.photoUrl != null)
+                      PostPhotoThumb(
+                        key: Key('your-post-photo-${p.id}'),
+                        url: p.photoUrl!,
+                        size: 32,
+                      )
+                    else
+                      IconCircle.category(
+                        CategoryIcons.of(p.categoryCanonicalId),
+                        tint: tint,
+                        size: 32,
+                      ),
                     const SizedBox(width: AppSpace.s8),
                     Expanded(
                       child: Row(

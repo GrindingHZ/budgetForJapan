@@ -66,10 +66,16 @@ class MyPostRow extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              IconCircle.category(
-                CategoryIcons.of(p.categoryCanonicalId),
-                tint: tint,
-              ),
+              if (p.photoUrl != null)
+                PostPhotoThumb(
+                  key: Key('my-post-photo-${p.id}'),
+                  url: p.photoUrl!,
+                )
+              else
+                IconCircle.category(
+                  CategoryIcons.of(p.categoryCanonicalId),
+                  tint: tint,
+                ),
               const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(

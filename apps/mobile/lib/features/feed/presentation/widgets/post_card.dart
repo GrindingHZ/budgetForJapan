@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/media/photo_viewer.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/periods.dart';
@@ -16,7 +17,7 @@ import '../../../payments/domain/entities/payment_type.dart';
 import '../../../posts/domain/entities/post.dart';
 import '../providers/feed_providers.dart';
 
-/// A post (ui-direction Feed): author and time, optional 4:3 photo, caption,
+/// A post (ui-direction Feed): author and time, optional photo, caption,
 /// the shared payment as a compact cell, reaction pills (BR-PST-02,
 /// BR-REA-02). Full-bleed on the screen gutter; the feed separates posts.
 class PostCard extends StatelessWidget {
@@ -93,6 +94,7 @@ class PostCard extends StatelessWidget {
                 PostPhoto(
                   key: Key('post-photo-${p.id}'),
                   url: p.photoUrl!,
+                  cacheKey: p.id,
                   onRetry: onPhotoError,
                 ),
               ],
@@ -228,48 +230,202 @@ class SharedPaymentCell extends StatelessWidget {
   }
 }
 
-/// The 4:3 photo (radius 16) with loading and error states.
-class PostPhoto extends StatelessWidget {
-  const PostPhoto({super.key, required this.url, this.onRetry});
+/// The post photo (radius 16) at its own shape, between landscape 1.91:1
+/// and portrait 4:5 (Instagram's range); 4:5 until its size is known. Tap
+/// opens it full screen; a failed one offers [onRetry].
+class PostPhoto extends StatefulWidget {
+  const PostPhoto({super.key, required this.url, this.cacheKey, this.onRetry});
 
   final String url;
+
+  /// Remembers the shape across rebuilds and fresh links (the post id).
+  final String? cacheKey;
   final VoidCallback? onRetry;
+
+  static const minAspect = 4 / 5;
+  static const maxAspect = 1.91;
+
+  static final _aspects = <String, double>{};
+
+  /// [width] x [height] fitted to the range.
+  static double aspectOf(int width, int height) => height <= 0
+      ? minAspect
+      : (width / height).clamp(minAspect, maxAspect).toDouble();
+
+  @override
+  State<PostPhoto> createState() => _PostPhotoState();
+}
+
+class _PostPhotoState extends State<PostPhoto> {
+  final _heroTag = Object();
+  ImageStream? _stream;
+  late final _listener = ImageStreamListener(_onImage, onError: _onError);
+  double? _aspect;
+  bool _loaded = false;
+
+  NetworkImage get _image => NetworkImage(widget.url);
+
+  @override
+  void initState() {
+    super.initState();
+    _aspect = PostPhoto._aspects[widget.cacheKey ?? widget.url];
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(PostPhoto old) {
+    super.didUpdateWidget(old);
+    if (old.url != widget.url) {
+      _loaded = false;
+      _resolve();
+    }
+  }
+
+  void _resolve() {
+    final next = _image.resolve(createLocalImageConfiguration(context));
+    if (next.key == _stream?.key) return;
+    _stream?.removeListener(_listener);
+    _stream = next..addListener(_listener);
+  }
+
+  void _onImage(ImageInfo info, bool _) {
+    final a = PostPhoto.aspectOf(info.image.width, info.image.height);
+    info.dispose();
+    final key = widget.cacheKey ?? widget.url;
+    if (PostPhoto._aspects.length > 300) PostPhoto._aspects.clear();
+    PostPhoto._aspects[key] = a;
+    if (mounted) {
+      setState(() {
+        _aspect = a;
+        _loaded = true;
+      });
+    }
+  }
+
+  void _onError(Object _, StackTrace? _) {
+    if (mounted) setState(() => _loaded = false);
+  }
+
+  @override
+  void dispose() {
+    _stream?.removeListener(_listener);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final l = context.l10n;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: AspectRatio(
-        aspectRatio: 4 / 3,
-        child: ColoredBox(
-          color: c.bgAlternate,
-          child: Image.network(
-            url,
-            fit: BoxFit.cover,
-            loadingBuilder: (context, child, progress) =>
-                progress == null ? child : const Skeleton(radius: 0),
-            errorBuilder: (context, _, _) => InkWell(
-              onTap: onRetry,
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpace.s16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        PhosphorIconsRegular.imageBroken,
-                        size: AppSize.iconL,
-                        color: c.fgMuted,
+    final aspect = _aspect ?? PostPhoto.minAspect;
+    return Semantics(
+      button: _loaded,
+      label: l.postPhotoOpen,
+      child: GestureDetector(
+        onTap: _loaded
+            ? () => showPhotoViewer(context, image: _image, heroTag: _heroTag)
+            : null,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppMotion.moderate1,
+            curve: AppMotion.global,
+            alignment: Alignment.topCenter,
+            child: AspectRatio(
+              aspectRatio: aspect,
+              child: ColoredBox(
+                color: c.bgAlternate,
+                child: Hero(
+                  tag: _heroTag,
+                  child: Image(
+                    image: _image,
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                    loadingBuilder: (context, child, progress) =>
+                        progress == null ? child : const Skeleton(radius: 0),
+                    errorBuilder: (context, _, _) => InkWell(
+                      onTap: widget.onRetry,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpace.s16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                PhosphorIconsRegular.imageBroken,
+                                size: AppSize.iconL,
+                                color: c.fgMuted,
+                              ),
+                              const SizedBox(height: AppSpace.s8),
+                              Text(
+                                l.postPhotoFailed,
+                                textAlign: TextAlign.center,
+                                style: AppText.label2.copyWith(
+                                  color: c.fgMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: AppSpace.s8),
-                      Text(
-                        l.postPhotoFailed,
-                        textAlign: TextAlign.center,
-                        style: AppText.label2.copyWith(color: c.fgMuted),
-                      ),
-                    ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small rounded square of a post photo, in place of the category icon
+/// on my posts. Tap opens it full screen.
+class PostPhotoThumb extends StatefulWidget {
+  const PostPhotoThumb({super.key, required this.url, this.size = 40});
+
+  final String url;
+  final double size;
+
+  @override
+  State<PostPhotoThumb> createState() => _PostPhotoThumbState();
+}
+
+class _PostPhotoThumbState extends State<PostPhotoThumb> {
+  final _heroTag = Object();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final image = NetworkImage(widget.url);
+    return Semantics(
+      button: true,
+      label: context.l10n.postPhotoOpen,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => showPhotoViewer(context, image: image, heroTag: _heroTag),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(widget.size / 4),
+          child: SizedBox.square(
+            dimension: widget.size,
+            child: ColoredBox(
+              color: c.bgAlternate,
+              child: Hero(
+                tag: _heroTag,
+                child: Image(
+                  image: image,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => Icon(
+                    PhosphorIconsRegular.imageBroken,
+                    size: AppSize.iconS,
+                    color: c.fgMuted,
                   ),
                 ),
               ),

@@ -4882,6 +4882,54 @@ abstract class AppLocalizations {
   /// **'The photo couldn\'t be uploaded. Try again.'**
   String get profilePhotoUploadFailed;
 
+  /// No description provided for @profilePhotoView.
+  ///
+  /// In en, this message translates to:
+  /// **'View photo'**
+  String get profilePhotoView;
+
+  /// No description provided for @photoCropTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop photo'**
+  String get photoCropTitle;
+
+  /// No description provided for @photoCropPortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait'**
+  String get photoCropPortrait;
+
+  /// No description provided for @photoCropLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get photoCropLandscape;
+
+  /// No description provided for @photoCropSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get photoCropSquare;
+
+  /// No description provided for @photoCropDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Use photo'**
+  String get photoCropDone;
+
+  /// No description provided for @photoViewerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo not loaded.'**
+  String get photoViewerFailed;
+
+  /// No description provided for @postPhotoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open photo'**
+  String get postPhotoOpen;
+
   /// No description provided for @yourPostsTitle.
   ///
   /// In en, this message translates to:
