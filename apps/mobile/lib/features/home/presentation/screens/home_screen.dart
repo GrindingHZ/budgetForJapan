@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/di/app_state.dart';
 import '../../../../core/di/providers.dart';
@@ -9,6 +8,7 @@ import '../../../../core/di/slots.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/push_once.dart';
 import '../../../../core/router/routes.dart';
+import '../../../../core/widgets/add_payment_button.dart';
 import '../../../../core/widgets/payment_row.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/ui/ui.dart';
@@ -56,15 +56,12 @@ class HomeScreen extends ConsumerWidget {
         ),
         // Most payments arrive by themselves; a typed one (cash) is an
         // occasional action, so it sits with search rather than pinned.
-        actions: [
+        actions: const [
           Padding(
-            padding: const EdgeInsetsDirectional.only(end: AppSpace.s12),
-            child: CircleIconButton(
-              key: const Key('home-add-payment'),
-              icon: PhosphorIconsBold.plus,
-              tooltip: l.addPayment,
-              onPressed: () => context.pushOnce(Routes.addPayment),
+            padding: EdgeInsets.only(
+              right: AddPaymentButton.endInset - TopSearchBar.actionsEndPadding,
             ),
+            child: AddPaymentButton(key: Key('home-add-payment')),
           ),
         ],
       ),

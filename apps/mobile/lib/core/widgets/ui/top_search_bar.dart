@@ -52,8 +52,14 @@ class TopSearchBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget? leading;
   final List<Widget> actions;
 
+  /// The row's height under the status bar; other tabs' top rows match it.
+  static const height = AppSize.control + 8;
+
+  /// From the last action to the screen edge.
+  static const actionsEndPadding = AppSpace.s8;
+
   @override
-  Size get preferredSize => const Size.fromHeight(AppSize.control + 8);
+  Size get preferredSize => const Size.fromHeight(height);
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +73,7 @@ class TopSearchBar extends StatelessWidget implements PreferredSizeWidget {
           child: Padding(
             padding: EdgeInsets.only(
               left: leading == null ? AppSpace.gutter : AppSpace.s8,
-              right: actions.isEmpty ? AppSpace.gutter : AppSpace.s8,
+              right: actions.isEmpty ? AppSpace.gutter : actionsEndPadding,
             ),
             child: Row(
               children: [

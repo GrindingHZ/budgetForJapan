@@ -14,6 +14,7 @@ import '../../../../core/router/routes.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/utils/periods.dart';
+import '../../../../core/widgets/add_payment_button.dart';
 import '../../../../core/widgets/category_widgets.dart';
 import '../../../../core/widgets/payment_row.dart';
 import '../../../../core/widgets/ui/ui.dart';
@@ -216,31 +217,28 @@ class ActivityScreen extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.gutter,
-                AppSpace.s8,
-                AppSpace.s12,
-                AppSpace.s12,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        l.activityTitle,
-                        style: AppText.title1.copyWith(color: c.fg),
+            // Home's top row geometry, so the + does not move between tabs.
+            SizedBox(
+              height: TopSearchBar.height,
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  left: AppSpace.gutter,
+                  right: AddPaymentButton.endInset,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          l.activityTitle,
+                          style: AppText.title1.copyWith(color: c.fg),
+                        ),
                       ),
                     ),
-                  ),
-                  CircleIconButton(
-                    key: const Key('activity-add'),
-                    icon: PhosphorIconsBold.plus,
-                    tooltip: l.addPayment,
-                    onPressed: () => context.pushOnce(Routes.addPayment),
-                  ),
-                ],
+                    const AddPaymentButton(key: Key('activity-add')),
+                  ],
+                ),
               ),
             ),
             const Padding(
