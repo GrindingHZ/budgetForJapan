@@ -8,6 +8,7 @@ import {
   type CaptureExtractor,
   type ExtractAnswer,
   type ExtractInput,
+  type ExtractOptions,
 } from './ai.types';
 import { classifyAiError, errorStatus, logAiCall } from './anthropic-call';
 import { EXTRACT_SYSTEM_PROMPT } from './prompts';
@@ -85,15 +86,19 @@ export class AnthropicCaptureExtractor implements CaptureExtractor {
     private readonly model: string,
   ) {}
 
-  async extract(items: ExtractInput[]): Promise<ExtractAnswer | null> {
+  async extract(
+    items: ExtractInput[],
+    options: ExtractOptions = {},
+  ): Promise<ExtractAnswer | null> {
     if (items.length === 0) return { model: this.model, results: [] };
     const started = Date.now();
     const base = { model: this.model, purpose: 'capture_extract' as const, items: items.length };
     try {
       // The budget covers the SDK's own retries too (maxRetries 2 on the client).
+      const timeout = Math.min(EXTRACT_TIMEOUT_MS, options.timeoutMs ?? EXTRACT_TIMEOUT_MS);
       const res = await this.client.messages.parse(buildExtractParams(this.model, items), {
-        timeout: EXTRACT_TIMEOUT_MS,
-        signal: AbortSignal.timeout(EXTRACT_TIMEOUT_MS),
+        timeout,
+        signal: AbortSignal.timeout(timeout),
       });
       const tokens = { inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens };
       const log = (outcome: 'ok' | 'refusal' | 'unparsed') =>

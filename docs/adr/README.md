@@ -29,6 +29,7 @@ Each record follows the format Status / Context / Decision / Consequences. Secti
 | [0023](0023-email-code-sign-in-only.md)                 | Email-code sign-in only (Google removed)                              | Accepted                            |
 | [0024](0024-ai-reads-each-notification.md)              | AI reads each captured notification; own names masked                 | Accepted; changed by 0025           |
 | [0025](0025-learned-notification-templates.md)          | Learned notification templates shared across users                    | Accepted                            |
+| [0026](0026-ilmu-main-ai-provider.md)                   | ILMU as the main AI provider, Claude as the fallback                  | Accepted                            |
 
 ## Adding an ADR
 

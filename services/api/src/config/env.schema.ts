@@ -36,6 +36,8 @@ export const envSchema = z
     APP_ENV: optionalString,
     MIN_APP_VERSION: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).default(1)),
     ANTHROPIC_API_KEY: optionalString,
+    // ILMU is the main AI provider when set; Claude (ANTHROPIC_API_KEY) is then the fallback.
+    ILMU_API_KEY: optionalString,
     // ADR 0025: notifications the AI reads per voter and in total per UTC day.
     AI_EXTRACT_USER_DAILY: z.preprocess(
       emptyToUndefined,

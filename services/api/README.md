@@ -60,38 +60,39 @@ or CORS is needed: the phone uploads with a pre-signed PUT and views with a pre-
 Locally nothing is required. Two optional secrets (put them in the repo root `.env` for compose,
 or export them for a host run):
 
-| Variable | Effect |
-| --- | --- |
-| `CLERK_SECRET_KEY` | Clerk auth. Without it the API starts but every authenticated route returns 401. |
-| `ANTHROPIC_API_KEY` | Uses Anthropic (`claude-haiku-5-5` to read captured notifications, `claude-opus-5-5` for insights). Empty: `POST /v1/capture/extract` answers only from learned templates (503 when none matches) and insights use the built-in fake. |
+| Variable            | Effect                                                                                                                                                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CLERK_SECRET_KEY`  | Clerk auth. Without it the API starts but every authenticated route returns 401.                                                                                                                                                                                                                        |
+| `ILMU_API_KEY`      | Makes ILMU the main AI provider (`ilmu-glm-5.3-flash` to read captured notifications, `ilmu-glm-5.3` for insights). See [ADR 0026](../../docs/adr/0026-ilmu-main-ai-provider.md).                                                                                                                       |
+| `ANTHROPIC_API_KEY` | Uses Anthropic (`claude-haiku-5-5` to read captured notifications, `claude-opus-5-5` for insights): as the fallback when `ILMU_API_KEY` is set, alone otherwise. Both empty: `POST /v1/capture/extract` answers only from learned templates (503 when none matches) and insights use the built-in fake. |
 
 In production (`NODE_ENV=production`) the API refuses to start unless these are set:
 
-| Variable | Value |
-| --- | --- |
-| `DATABASE_URL` | Supabase session pooler URI with `?sslmode=no-verify` (above) |
-| `CLERK_SECRET_KEY` | Clerk secret key (or set `CLERK_JWT_KEY` instead) |
-| `CROWD_HASH_SECRET` | at least 8 characters; keep it stable (it keys the crowd voter hashes) |
-| `S3_BUCKET` | the private Supabase Storage bucket |
-| `S3_ENDPOINT` | `https://<project-ref>.supabase.co/storage/v1/s3` |
-| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | Supabase Storage S3 access key pair |
-| `AWS_REGION` | the Supabase project region, e.g. `ap-southeast-1` |
+| Variable                                      | Value                                                                  |
+| --------------------------------------------- | ---------------------------------------------------------------------- |
+| `DATABASE_URL`                                | Supabase session pooler URI with `?sslmode=no-verify` (above)          |
+| `CLERK_SECRET_KEY`                            | Clerk secret key (or set `CLERK_JWT_KEY` instead)                      |
+| `CROWD_HASH_SECRET`                           | at least 8 characters; keep it stable (it keys the crowd voter hashes) |
+| `S3_BUCKET`                                   | the private Supabase Storage bucket                                    |
+| `S3_ENDPOINT`                                 | `https://<project-ref>.supabase.co/storage/v1/s3`                      |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | Supabase Storage S3 access key pair                                    |
+| `AWS_REGION`                                  | the Supabase project region, e.g. `ap-southeast-1`                     |
 
 Optional everywhere:
 
-| Variable | Default |
-| --- | --- |
-| `ANTHROPIC_API_KEY` | unset (above) |
-| `CLERK_WEBHOOK_SECRET` | unset; svix secret for `POST /v1/webhooks/clerk` |
-| `CLERK_AUTHORIZED_PARTIES` | unset; comma-separated `azp` values to accept |
-| `CLERK_JWT_KEY` | unset; Clerk PEM public key for networkless token checks |
-| `APP_ENV` | `prod` in production, else `dev` (must equal the app's `X-App-Env` header) |
-| `MIN_APP_VERSION` | `1` (older `X-App-Version` gets 426) |
-| `AI_EXTRACT_USER_DAILY` | `50`; notifications the AI reads per user per UTC day (ADR 0025) |
-| `AI_EXTRACT_GLOBAL_DAILY` | `20000`; notifications the AI reads in total per UTC day |
-| `S3_PUBLIC_ENDPOINT` | `S3_ENDPOINT`; the host signed into the phone's upload/view URLs (compose: the emulator's `10.0.2.2`) |
-| `PORT` | `3000` (Render sets it) |
-| `LOG_LEVEL` | `info` in production, else `debug` |
+| Variable                            | Default                                                                                               |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `ILMU_API_KEY`, `ANTHROPIC_API_KEY` | unset (above)                                                                                         |
+| `CLERK_WEBHOOK_SECRET`              | unset; svix secret for `POST /v1/webhooks/clerk`                                                      |
+| `CLERK_AUTHORIZED_PARTIES`          | unset; comma-separated `azp` values to accept                                                         |
+| `CLERK_JWT_KEY`                     | unset; Clerk PEM public key for networkless token checks                                              |
+| `APP_ENV`                           | `prod` in production, else `dev` (must equal the app's `X-App-Env` header)                            |
+| `MIN_APP_VERSION`                   | `1` (older `X-App-Version` gets 426)                                                                  |
+| `AI_EXTRACT_USER_DAILY`             | `50`; notifications the AI reads per user per UTC day (ADR 0025)                                      |
+| `AI_EXTRACT_GLOBAL_DAILY`           | `20000`; notifications the AI reads in total per UTC day                                              |
+| `S3_PUBLIC_ENDPOINT`                | `S3_ENDPOINT`; the host signed into the phone's upload/view URLs (compose: the emulator's `10.0.2.2`) |
+| `PORT`                              | `3000` (Render sets it)                                                                               |
+| `LOG_LEVEL`                         | `info` in production, else `debug`                                                                    |
 
 Outside production, `DATABASE_URL` defaults to `postgres://bolui:bolui@localhost:5433/bolui`,
 `CROWD_HASH_SECRET` to a fixed dev value, `S3_BUCKET` to `app-media-local`, `AWS_REGION` to
@@ -119,11 +120,11 @@ notifications.
 The API process schedules the jobs (`@nestjs/schedule`, `Asia/Kuala_Lumpur`) in every environment
 except tests:
 
-| Job | When | By hand |
-| --- | --- | --- |
-| `insights-monthly` | 00:30 on the 1st | `npm run job:insights` |
-| `cleanup-daily` (expired requests, tombstones, AI cache, reaction throttles, inbox items over 30 days, orphan photos) | 03:00 daily | `npm run job:cleanup` |
-| `account-deletion` | every 15 minutes | `npm run job:account-deletion` |
+| Job                                                                                                                   | When             | By hand                        |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------ |
+| `insights-monthly`                                                                                                    | 00:30 on the 1st | `npm run job:insights`         |
+| `cleanup-daily` (expired requests, tombstones, AI cache, reaction throttles, inbox items over 30 days, orphan photos) | 03:00 daily      | `npm run job:cleanup`          |
+| `account-deletion`                                                                                                    | every 15 minutes | `npm run job:account-deletion` |
 
 Each run takes a Postgres advisory lock first, so several instances (or a run by hand) never run
 a job twice at once. The by-hand scripts run `node dist/jobs/<name>.js` after `npm run build`, with
@@ -131,18 +132,18 @@ the same environment as the API (Render Shell: `cd services/api && npm run job:c
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `build` | `tsc` to `dist/` |
-| `start:prod` | migrations, then the API (Render's start command) |
-| `start:dev` | watch mode (tsc-watch) |
-| `lint` | eslint + prettier check (`format` fixes) |
-| `test` / `test:cov` | Jest unit tests; coverage gate 80% |
-| `test:e2e` | Jest + Supertest against Postgres 16 (and LocalStack for `storage.e2e-spec.ts`) in Testcontainers (Docker required) |
-| `migration:run` / `migration:revert` | TypeORM CLI via ts-node |
-| `migration:generate -- src/database/migrations/<Name>` | diff entities vs DB into a new migration (add it to `migrations/index.ts`) |
-| `job:insights` / `job:cleanup` / `job:account-deletion` | run one job now (built `dist/`) |
-| `openapi` / `openapi:check` | write / drift-check `packages/api-contract/openapi.json` (no DB needed) |
+| Script                                                  | What it does                                                                                                        |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `build`                                                 | `tsc` to `dist/`                                                                                                    |
+| `start:prod`                                            | migrations, then the API (Render's start command)                                                                   |
+| `start:dev`                                             | watch mode (tsc-watch)                                                                                              |
+| `lint`                                                  | eslint + prettier check (`format` fixes)                                                                            |
+| `test` / `test:cov`                                     | Jest unit tests; coverage gate 80%                                                                                  |
+| `test:e2e`                                              | Jest + Supertest against Postgres 16 (and LocalStack for `storage.e2e-spec.ts`) in Testcontainers (Docker required) |
+| `migration:run` / `migration:revert`                    | TypeORM CLI via ts-node                                                                                             |
+| `migration:generate -- src/database/migrations/<Name>`  | diff entities vs DB into a new migration (add it to `migrations/index.ts`)                                          |
+| `job:insights` / `job:cleanup` / `job:account-deletion` | run one job now (built `dist/`)                                                                                     |
+| `openapi` / `openapi:check`                             | write / drift-check `packages/api-contract/openapi.json` (no DB needed)                                             |
 
 AI contract run against the real API: `RUN_AI_CONTRACT=1 ANTHROPIC_API_KEY=sk-... npx jest anthropic.contract`.
 

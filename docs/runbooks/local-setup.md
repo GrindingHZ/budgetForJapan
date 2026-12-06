@@ -2,29 +2,29 @@
 
 ## Tools
 
-| Tool                         | Version                                  |
-| ---------------------------- | ---------------------------------------- |
-| Docker Desktop               | Compose v2                               |
-| Node                         | 22+                                      |
+| Tool                         | Version                                       |
+| ---------------------------- | --------------------------------------------- |
+| Docker Desktop               | Compose v2                                    |
+| Node                         | 22+                                           |
 | fvm                          | `brew tap leoafarias/fvm && brew install fvm` |
-| Flutter                      | 3.41.4: `cd apps/mobile && fvm install`  |
-| Android SDK + platform-tools | Android Studio                           |
-| JDK                          | 17                                       |
+| Flutter                      | 3.41.4: `cd apps/mobile && fvm install`       |
+| Android SDK + platform-tools | Android Studio                                |
+| JDK                          | 17                                            |
 
 Use `fvm flutter …` from `apps/mobile`, not the global `flutter`.
 
 ## Backend
 
 ```bash
-cp .env.example .env    # Clerk secret key, Anthropic key (optional)
+cp .env.example .env    # Clerk secret key, AI keys (optional)
 make up
 curl localhost:3000/health
 ```
 
-| Service         | Host port | Notes                                                  |
-| --------------- | --------- | ------------------------------------------------------ |
-| api             | 3000      | Runs migrations on start, reloads on code changes      |
-| postgres        | 5433      | `postgres://bolui:bolui@localhost:5433/bolui`          |
+| Service         | Host port | Notes                                                   |
+| --------------- | --------- | ------------------------------------------------------- |
+| api             | 3000      | Runs migrations on start, reloads on code changes       |
+| postgres        | 5433      | `postgres://bolui:bolui@localhost:5433/bolui`           |
 | localstack (S3) | 4566      | Stand-in for Supabase Storage; bucket `app-media-local` |
 
 After editing `.env`, run `docker compose up -d api`. `make down` stops the stack; `make down-v` also deletes its data.

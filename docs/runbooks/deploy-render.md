@@ -49,7 +49,8 @@ Pick the **Singapore** region on both.
    | `S3_ENDPOINT`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | From step 2                                                                                                                             |
    | `S3_BUCKET`                                                               | The bucket name from step 2, exactly (production uses `post_photos`). A mismatch makes every photo upload fail with 404 `NoSuchBucket`. |
    | `CLERK_SECRET_KEY`                                                        | Clerk secret key (`sk_test_…` until Clerk production is set up)                                                                         |
-   | `ANTHROPIC_API_KEY`                                                       | Anthropic key (empty uses the built-in fake)                                                                                            |
+   | `ILMU_API_KEY`                                                            | ILMU key: the main AI provider. Optional; see [ADR 0026](../adr/0026-ilmu-main-ai-provider.md) before setting it                        |
+   | `ANTHROPIC_API_KEY`                                                       | Anthropic key: the fallback when ILMU is set, the only provider otherwise (both empty uses the built-in fake)                           |
 
 5. **Deploy Web Service**, then check `https://<service>.onrender.com/health` returns `{"status":"ok","db":"ok"}`.
 

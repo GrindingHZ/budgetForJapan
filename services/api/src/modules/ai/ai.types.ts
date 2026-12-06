@@ -1,7 +1,7 @@
 import type { CategoryType } from '../categories/categories.rules';
 
 /**
- * AI ports (TR-AI-01). Only the Anthropic implementations import @anthropic-ai/sdk; every
+ * AI ports (TR-AI-01). Only the Anthropic and ILMU implementations import @anthropic-ai/sdk; every
  * other module depends on these interfaces through the injection tokens below.
  */
 
@@ -9,6 +9,8 @@ export const CAPTURE_EXTRACTOR = Symbol('CAPTURE_EXTRACTOR');
 export const INSIGHT_WRITER = Symbol('INSIGHT_WRITER');
 /** The one SDK client, or null without ANTHROPIC_API_KEY. */
 export const ANTHROPIC_CLIENT = Symbol('ANTHROPIC_CLIENT');
+/** The same SDK pointed at ILMU's endpoint, or null without ILMU_API_KEY. */
+export const ILMU_CLIENT = Symbol('ILMU_CLIENT');
 /** Message Batch poll interval in ms (TR-AI-10: 5 minutes). Overridden in tests. */
 export const AI_BATCH_POLL_MS = Symbol('AI_BATCH_POLL_MS');
 export const DEFAULT_BATCH_POLL_MS = 5 * 60 * 1000;
@@ -45,9 +47,14 @@ export interface ExtractAnswer {
   results: RawExtraction[];
 }
 
+export interface ExtractOptions {
+  /** The longest this call may take, when that is less than the reader's own limit. */
+  timeoutMs?: number;
+}
+
 export interface CaptureExtractor {
   /** One request for up to 20 notifications (TR-AI-14). null = no answer; never throws. */
-  extract(items: ExtractInput[]): Promise<ExtractAnswer | null>;
+  extract(items: ExtractInput[], options?: ExtractOptions): Promise<ExtractAnswer | null>;
 }
 
 /** A fact as sent to the AI (TR-AI-13): display holds the exact strings it may use. */

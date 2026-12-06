@@ -83,6 +83,16 @@ describe('env schema', () => {
     expect(c.runsScheduledJobs).toBe(true);
     expect(AppConfig.fromEnv({ NODE_ENV: 'test' }).runsScheduledJobs).toBe(false);
     expect(c.ai.provider).toBe('anthropic');
+    expect(c.ai).toMatchObject({ extractModel: 'claude-haiku-5-5', ilmuApiKey: undefined });
+    const ilmu = AppConfig.fromEnv({ ILMU_API_KEY: 'sk-ilmu', ANTHROPIC_API_KEY: 'sk-ant' }).ai;
+    expect(ilmu).toMatchObject({
+      provider: 'ilmu',
+      apiKey: 'sk-ant',
+      ilmuApiKey: 'sk-ilmu',
+      extractModel: 'ilmu-glm-5.3-flash',
+      insightModel: 'ilmu-glm-5.3',
+    });
+    expect(AppConfig.fromEnv({ ILMU_API_KEY: ' ' }).ai.provider).toBe('fake');
     expect(c.isProduction).toBe(true);
     const quota = AppConfig.fromEnv({ AI_EXTRACT_USER_DAILY: '5', AI_EXTRACT_GLOBAL_DAILY: '100' });
     expect(quota.ai).toMatchObject({ extractUserDaily: 5, extractGlobalDaily: 100 });

@@ -28,12 +28,23 @@ Test emails such as `you+clerk_test@example.com` accept the code `424242`.
 
 **Production**: create the production instance with `npx -y clerk@latest deploy`, with the same settings.
 
-## Anthropic (AI)
+## AI: ILMU and Anthropic
+
+ILMU is the main provider when its key is set, and Claude answers what ILMU does not ([ADR 0026](../adr/0026-ilmu-main-ai-provider.md)). With one key, that provider works alone. With neither, the API uses a built-in fake.
+
+**ILMU**
+
+1. In the ILMU console (`console.ilmu.ai`), add credit and create an API key. A new account starts with a small credit; when it runs out, ILMU answers 429 and every request goes to Claude.
+2. Set `ILMU_API_KEY` in `.env`.
+3. In production, set it only after the app version whose privacy text names ILMU is released.
+
+**Anthropic**
 
 1. In the Anthropic console, add credit, set a monthly spend limit and create an API key.
-2. Set `ANTHROPIC_API_KEY` in `.env`. Without it the API uses a built-in fake.
+2. Set `ANTHROPIC_API_KEY` in `.env`.
 3. Check the real API once: `cd services/api && RUN_AI_CONTRACT=1 ANTHROPIC_API_KEY=… npx jest src/modules/ai/__tests__/anthropic.contract.spec.ts`.
 
+The API logs which provider it started with (`Capture extractor: ILMU …, fallback Anthropic …`), one `ai_call` line per request, and `ai_fallback` each time Claude takes over.
 
 ## Android release key
 

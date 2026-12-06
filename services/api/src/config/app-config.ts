@@ -2,6 +2,9 @@ import { Env, validateEnv } from './env.schema';
 
 export const AI_EXTRACT_MODEL = 'claude-haiku-5-5';
 export const AI_INSIGHT_MODEL = 'claude-opus-5-5';
+/** ILMU's models for the same two jobs (ADR 0026 has the test they were picked from). */
+export const ILMU_EXTRACT_MODEL = 'ilmu-glm-5.3-flash';
+export const ILMU_INSIGHT_MODEL = 'ilmu-glm-5.3';
 
 export interface AppConfigOptions {
   /**
@@ -35,8 +38,12 @@ export class AppConfig {
   readonly appEnv: string;
   readonly minAppVersion: number;
   readonly ai: {
-    provider: 'anthropic' | 'fake';
+    /** The main provider. With both keys set it is ILMU, and Claude answers what ILMU cannot. */
+    provider: 'ilmu' | 'anthropic' | 'fake';
+    /** ANTHROPIC_API_KEY. */
     apiKey?: string;
+    ilmuApiKey?: string;
+    /** The main provider's models. */
     extractModel: string;
     insightModel: string;
     /** Notifications the AI may read per voter / in total per UTC day (ADR 0025). */
@@ -78,10 +85,11 @@ export class AppConfig {
     this.appEnv = env.APP_ENV;
     this.minAppVersion = env.MIN_APP_VERSION;
     this.ai = {
-      provider: env.ANTHROPIC_API_KEY ? 'anthropic' : 'fake',
+      provider: env.ILMU_API_KEY ? 'ilmu' : env.ANTHROPIC_API_KEY ? 'anthropic' : 'fake',
       apiKey: env.ANTHROPIC_API_KEY,
-      extractModel: AI_EXTRACT_MODEL,
-      insightModel: AI_INSIGHT_MODEL,
+      ilmuApiKey: env.ILMU_API_KEY,
+      extractModel: env.ILMU_API_KEY ? ILMU_EXTRACT_MODEL : AI_EXTRACT_MODEL,
+      insightModel: env.ILMU_API_KEY ? ILMU_INSIGHT_MODEL : AI_INSIGHT_MODEL,
       extractUserDaily: env.AI_EXTRACT_USER_DAILY,
       extractGlobalDaily: env.AI_EXTRACT_GLOBAL_DAILY,
     };
