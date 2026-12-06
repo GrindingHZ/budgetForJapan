@@ -1113,7 +1113,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyAiBody =>
-      'When you are signed in, each new payment notification\'s text is sent to BoLui\'s server and to Anthropic (Claude) to read the amount, the other side and a category. Your own names (My accounts and your profile name) are replaced with [ME] on this phone first. BoLui\'s server does not store or log the text. Signed out, nothing is sent. Monthly summaries send only the facts list (formatted numbers, category and shop names): never single payments, notification text, people\'s names, or your name or id.';
+      'When you are signed in, each new payment notification\'s text is sent to BoLui\'s server and to an AI service to read the amount, the other side and a category: ILMU (YTL AI Labs, in Malaysia), or Anthropic (Claude) when ILMU does not answer. Your own names (My accounts and your profile name) are replaced with [ME] on this phone first. BoLui\'s server does not store or log the text. Signed out, nothing is sent. Monthly summaries send only the facts list (formatted numbers, category and shop names): never single payments, notification text, people\'s names, or your name or id.';
 
   @override
   String get privacySecurityTitle => 'Security';
@@ -2137,7 +2137,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentStays =>
-      'Waiting payments, the notification log and dropped notifications stay on this phone. Only the text of each new payment notification is sent to BoLui\'s server and Anthropic for AI reading, with your own names hidden as [ME]; it is not stored there.';
+      'Waiting payments, the notification log and dropped notifications stay on this phone. Only the text of each new payment notification is sent to BoLui\'s server and to ILMU (YTL AI Labs, in Malaysia) for AI reading, or to Anthropic when ILMU does not answer, with your own names hidden as [ME]; it is not stored there.';
 
   @override
   String get consentPrivacy =>
@@ -2529,7 +2529,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentAiNote =>
-      'Only the text of each new payment notification is sent to BoLui\'s server and Anthropic for AI reading, with your own names hidden as [ME]. It is not stored there.';
+      'Only the text of each new payment notification is sent to BoLui\'s server and to ILMU (YTL AI Labs, in Malaysia) for AI reading, or to Anthropic when ILMU does not answer, with your own names hidden as [ME]. It is not stored there.';
 
   @override
   String get updateBannerAction => 'View update';

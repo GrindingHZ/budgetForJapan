@@ -2095,7 +2095,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyAiBody.
   ///
   /// In en, this message translates to:
-  /// **'When you are signed in, each new payment notification\'s text is sent to BoLui\'s server and to Anthropic (Claude) to read the amount, the other side and a category. Your own names (My accounts and your profile name) are replaced with [ME] on this phone first. BoLui\'s server does not store or log the text. Signed out, nothing is sent. Monthly summaries send only the facts list (formatted numbers, category and shop names): never single payments, notification text, people\'s names, or your name or id.'**
+  /// **'When you are signed in, each new payment notification\'s text is sent to BoLui\'s server and to an AI service to read the amount, the other side and a category: ILMU (YTL AI Labs, in Malaysia), or Anthropic (Claude) when ILMU does not answer. Your own names (My accounts and your profile name) are replaced with [ME] on this phone first. BoLui\'s server does not store or log the text. Signed out, nothing is sent. Monthly summaries send only the facts list (formatted numbers, category and shop names): never single payments, notification text, people\'s names, or your name or id.'**
   String get privacyAiBody;
 
   /// No description provided for @privacySecurityTitle.
@@ -3781,7 +3781,7 @@ abstract class AppLocalizations {
   /// No description provided for @consentStays.
   ///
   /// In en, this message translates to:
-  /// **'Waiting payments, the notification log and dropped notifications stay on this phone. Only the text of each new payment notification is sent to BoLui\'s server and Anthropic for AI reading, with your own names hidden as [ME]; it is not stored there.'**
+  /// **'Waiting payments, the notification log and dropped notifications stay on this phone. Only the text of each new payment notification is sent to BoLui\'s server and to ILMU (YTL AI Labs, in Malaysia) for AI reading, or to Anthropic when ILMU does not answer, with your own names hidden as [ME]; it is not stored there.'**
   String get consentStays;
 
   /// No description provided for @consentPrivacy.
@@ -4477,7 +4477,7 @@ abstract class AppLocalizations {
   /// No description provided for @consentAiNote.
   ///
   /// In en, this message translates to:
-  /// **'Only the text of each new payment notification is sent to BoLui\'s server and Anthropic for AI reading, with your own names hidden as [ME]. It is not stored there.'**
+  /// **'Only the text of each new payment notification is sent to BoLui\'s server and to ILMU (YTL AI Labs, in Malaysia) for AI reading, or to Anthropic when ILMU does not answer, with your own names hidden as [ME]. It is not stored there.'**
   String get consentAiNote;
 
   /// No description provided for @updateBannerAction.

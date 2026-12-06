@@ -37,6 +37,7 @@ void main() {
         find.textContaining('replaced with [ME]'),
         200,
       );
+      expect(find.textContaining('ILMU'), findsWidgets);
       expect(find.textContaining('Anthropic'), findsWidgets);
       // BR-ACC-08: the delete account pointer.
       await tester.scrollUntilVisible(
