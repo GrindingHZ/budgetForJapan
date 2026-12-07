@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.7.1...mobile-v0.7.2) (2026-12-07)
+
+
+### Bug fixes
+
+* **mobile:** guide a hand-installed app through Android's notification lock, step by step ([a01a573](https://github.com/GrindingHZ/budgetForJapan/commit/a01a573051b81b156bc4d89ff2a7badd7da22276))
+
 ## [0.7.1](https://github.com/GrindingHZ/budgetForJapan/compare/mobile-v0.7.0...mobile-v0.7.1) (2026-12-06)
 
 
