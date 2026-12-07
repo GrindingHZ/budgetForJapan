@@ -12,23 +12,29 @@ adb install bolui-<version>.apk
 
 **Or download the APK** from the link you were sent, open it, and allow "Install unknown apps" for your browser or file manager when Android asks.
 
-### Play Protect warning
+### Play Protect
 
-Google Play Protect may warn about, or block, apps that ask for **notification access** when they come from a browser or a chat app (we saw this with Koban). This is expected for a test build that is not on the Play Store.
+In Malaysia, Google Play Protect refuses to install an app from a browser or file manager when that app asks for **notification access**. You see "App blocked to protect your device" with only an OK button. This is expected for an app that is not on the Play Store.
 
-- If you see "App blocked to protect your device" or "Unsafe app blocked", tap **More details → Install anyway**.
-- If there is no "Install anyway" button, install over USB with `adb install` instead, or turn off Play Protect for the install (Play Store → profile → Play Protect → settings) and turn it back on afterwards.
+1. Open the **Play Store**, tap your profile picture, then **Play Protect**, then the settings gear.
+2. Turn off **Scan apps with Play Protect**.
+3. Install the APK.
+4. Turn **Scan apps with Play Protect** back on.
+
+- If Play Protect only shows "App scan recommended", tap **Scan app**. It answers "This app looks safe", and you tap **Install**.
+- On Samsung phones, Auto Blocker can also refuse the install: Settings → **Security and privacy** → **Auto Blocker**. Turn it off for the install and on again afterwards.
+- Installing over USB with `adb install` skips the Play Protect block.
 - Only install APKs from the link the team sent you. The app checks the SHA-256 of every update it downloads.
 
 ## 2. Allow notification access
 
-During onboarding BoLui opens **Settings → Notification access** (on some phones: Device & app notifications). Turn on **BoLui**. Without this, payments cannot be captured.
+On Android 13 or newer, Android locks notification access for an app installed from a file. BoLui shows the three steps below during onboarding. The order matters: the menu in step 2 does not exist until Android has refused once in step 1.
 
-If the switch is greyed out ("Restricted setting") on Android 13 or newer:
+1. **Let Android refuse once.** Tap **1. Open notification access**, tap **BoLui** in the list, then tap the switch. It is greyed out ("Controlled by Restricted Setting"), and Android shows "App was denied access" or "Restricted setting". Close it and go back to BoLui.
+2. **Allow restricted settings.** Tap **2. Open App info**, then **⋮** at the top right → **Allow restricted settings**, and confirm with your PIN or fingerprint. On Xiaomi phones the item can be a row further down the page instead.
+3. **Turn it on.** Tap **3. Open notification access**, tap **BoLui**, turn on the switch and tap **Allow**.
 
-1. Open **Settings → Apps → BoLui**.
-2. Tap the **⋮** menu (top right) → **Allow restricted settings**, and confirm.
-3. Go back and turn on notification access.
+If there is no ⋮ menu in step 2, do step 1 again. An app installed over USB with `adb` is usually not locked, and BoLui then shows a single **Turn on access** step.
 
 ## 3. Keep it running (battery)
 
