@@ -1,5 +1,12 @@
-/// The steps of onboarding, in order. The blocked help replaces the access step.
+/// The steps of onboarding, in order. The blocked guide replaces the access step.
 enum OnboardingStep { welcome, access, blocked, apps, running, ready }
+
+/// The three parts of the blocked guide, in the only order Android accepts:
+/// the menu of [allow] does not exist until Android has refused [tryIt] once.
+enum AccessGuideStep { tryIt, allow, turnOn }
+
+/// Phone makers whose settings pages are worded differently.
+enum PhoneBrand { xiaomi, samsung, oppo, vivo, huawei, pixel, other }
 
 /// The onboarding rules (Koban OnboardingRules, BR-BG-03).
 abstract final class OnboardingRules {
@@ -16,6 +23,66 @@ abstract final class OnboardingRules {
     required bool openedSettings,
     required bool accessGranted,
   }) => sdkInt >= 33 && openedSettings && !accessGranted;
+
+  /// A hand-installed APK on Android 13 or later: access is locked from the start,
+  /// so onboarding opens the blocked guide instead of the plain access step.
+  static bool restrictedInstall(int sdkInt, {required bool sideloaded}) =>
+      sdkInt >= 33 && sideloaded;
+
+  /// The access step to start on.
+  static OnboardingStep accessStep(int sdkInt, {required bool sideloaded}) =>
+      restrictedInstall(sdkInt, sideloaded: sideloaded)
+      ? OnboardingStep.blocked
+      : OnboardingStep.access;
+
+  /// The part of the guide to show after coming back, still without access,
+  /// from the settings page that [opened] led to.
+  static AccessGuideStep guideAfter(AccessGuideStep opened) => switch (opened) {
+    AccessGuideStep.tryIt => AccessGuideStep.allow,
+    AccessGuideStep.allow => AccessGuideStep.turnOn,
+    AccessGuideStep.turnOn => AccessGuideStep.turnOn,
+  };
+
+  /// The maker, from `Build.MANUFACTURER` and `Build.BRAND`.
+  static PhoneBrand phoneBrand(String manufacturer, String brand) {
+    final names = {
+      manufacturer.trim().toLowerCase(),
+      brand.trim().toLowerCase(),
+    };
+    bool any(Set<String> known) => names.intersection(known).isNotEmpty;
+    if (any(const {'xiaomi', 'redmi', 'poco', 'blackshark'})) {
+      return PhoneBrand.xiaomi;
+    }
+    if (any(const {'samsung'})) return PhoneBrand.samsung;
+    if (any(const {'oppo', 'realme', 'oneplus'})) return PhoneBrand.oppo;
+    if (any(const {'vivo', 'iqoo'})) return PhoneBrand.vivo;
+    if (any(const {'huawei', 'honor'})) return PhoneBrand.huawei;
+    if (any(const {'google'})) return PhoneBrand.pixel;
+    return PhoneBrand.other;
+  }
+
+  /// The name to show for the phone ("Redmi", "Samsung"), or null when the
+  /// maker is not one we know, so no name is shown.
+  static String? phoneBrandName(String manufacturer, String brand) {
+    if (phoneBrand(manufacturer, brand) == PhoneBrand.other) return null;
+    const names = {
+      'xiaomi': 'Xiaomi',
+      'redmi': 'Redmi',
+      'poco': 'POCO',
+      'blackshark': 'Black Shark',
+      'samsung': 'Samsung',
+      'oppo': 'OPPO',
+      'realme': 'realme',
+      'oneplus': 'OnePlus',
+      'vivo': 'vivo',
+      'iqoo': 'iQOO',
+      'huawei': 'Huawei',
+      'honor': 'Honor',
+      'google': 'Google Pixel',
+    };
+    return names[brand.trim().toLowerCase()] ??
+        names[manufacturer.trim().toLowerCase()];
+  }
 
   /// The step after the user comes back from the access settings.
   static OnboardingStep afterSettings(

@@ -263,4 +263,65 @@ void main() {
       );
     });
   });
+
+  group('blocked guide', () {
+    test('only a hand-installed APK on Android 13 or later starts on it', () {
+      expect(
+        OnboardingRules.accessStep(34, sideloaded: true),
+        OnboardingStep.blocked,
+      );
+      expect(
+        OnboardingRules.accessStep(33, sideloaded: true),
+        OnboardingStep.blocked,
+      );
+      expect(
+        OnboardingRules.accessStep(32, sideloaded: true),
+        OnboardingStep.access,
+      );
+      expect(
+        OnboardingRules.accessStep(34, sideloaded: false),
+        OnboardingStep.access,
+      );
+    });
+
+    test('the parts follow each other and the last one repeats', () {
+      expect(
+        OnboardingRules.guideAfter(AccessGuideStep.tryIt),
+        AccessGuideStep.allow,
+      );
+      expect(
+        OnboardingRules.guideAfter(AccessGuideStep.allow),
+        AccessGuideStep.turnOn,
+      );
+      expect(
+        OnboardingRules.guideAfter(AccessGuideStep.turnOn),
+        AccessGuideStep.turnOn,
+      );
+    });
+
+    test('the phone maker comes from the manufacturer or the brand', () {
+      expect(OnboardingRules.phoneBrand('Xiaomi', 'Redmi'), PhoneBrand.xiaomi);
+      expect(OnboardingRules.phoneBrand('Xiaomi', 'POCO'), PhoneBrand.xiaomi);
+      expect(
+        OnboardingRules.phoneBrand('samsung', 'samsung'),
+        PhoneBrand.samsung,
+      );
+      expect(OnboardingRules.phoneBrand('OnePlus', 'OnePlus'), PhoneBrand.oppo);
+      expect(OnboardingRules.phoneBrand('Google', 'google'), PhoneBrand.pixel);
+      expect(OnboardingRules.phoneBrand('Acme', 'acme'), PhoneBrand.other);
+      expect(OnboardingRules.phoneBrand('', ''), PhoneBrand.other);
+    });
+
+    test('the name shown is the brand, and nothing for an unknown maker', () {
+      expect(OnboardingRules.phoneBrandName('Xiaomi', 'Redmi'), 'Redmi');
+      expect(OnboardingRules.phoneBrandName('Xiaomi', 'POCO'), 'POCO');
+      expect(OnboardingRules.phoneBrandName('samsung', 'samsung'), 'Samsung');
+      expect(
+        OnboardingRules.phoneBrandName('Google', 'google'),
+        'Google Pixel',
+      );
+      expect(OnboardingRules.phoneBrandName('Acme', 'acme'), isNull);
+      expect(OnboardingRules.phoneBrandName('', ''), isNull);
+    });
+  });
 }

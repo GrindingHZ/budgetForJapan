@@ -1273,14 +1273,98 @@ abstract class AppLocalizations {
   /// No description provided for @onbBlockedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Android blocked access'**
+  /// **'Android locks this at first'**
   String get onbBlockedTitle;
 
   /// No description provided for @onbBlockedBody.
   ///
   /// In en, this message translates to:
-  /// **'Android 13 and later block this for apps installed from an APK. Open App info, tap ⋮, then Allow restricted settings. Then turn on access again.'**
+  /// **'You installed BoLui from a file, not from the Play Store, so Android keeps notification access locked until you unlock it yourself. Do these three steps in order. It takes about a minute.'**
   String get onbBlockedBody;
+
+  /// No description provided for @onbPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone: {brand}, Android {release}'**
+  String onbPhone(String brand, String release);
+
+  /// No description provided for @onbPhoneBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone: {brand}'**
+  String onbPhoneBrand(String brand);
+
+  /// No description provided for @onbGuideTryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let Android refuse once'**
+  String get onbGuideTryTitle;
+
+  /// No description provided for @onbGuideTryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap BoLui in the list, then tap the switch. Android refuses and shows \"App was denied access\" or \"Restricted setting\". That is expected: the next step only appears after it. Close the message and come back here.'**
+  String get onbGuideTryBody;
+
+  /// No description provided for @onbGuideTryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Open notification access'**
+  String get onbGuideTryAction;
+
+  /// No description provided for @onbGuideAllowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow restricted settings'**
+  String get onbGuideAllowTitle;
+
+  /// No description provided for @onbGuideAllowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On the App info page, tap ⋮ at the top right, then \"Allow restricted settings\". Confirm with your PIN or fingerprint, then come back here. No ⋮ at the top? Do step 1 again first.'**
+  String get onbGuideAllowBody;
+
+  /// No description provided for @onbGuideAllowBodyXiaomi.
+  ///
+  /// In en, this message translates to:
+  /// **'On the App info page, find \"Allow restricted settings\". Tap ⋮ at the top right; on some Xiaomi versions it is a row further down the page instead. Confirm with your PIN or fingerprint, then come back here. Not there? Do step 1 again first.'**
+  String get onbGuideAllowBodyXiaomi;
+
+  /// No description provided for @onbGuideAllowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Open App info'**
+  String get onbGuideAllowAction;
+
+  /// No description provided for @onbGuideTurnOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notification access'**
+  String get onbGuideTurnOnTitle;
+
+  /// No description provided for @onbGuideTurnOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap BoLui again. The switch works now: turn it on, then tap Allow.'**
+  String get onbGuideTurnOnBody;
+
+  /// No description provided for @onbGuideTurnOnBodyXiaomi.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap BoLui again. The switch works now: turn it on, then tap Allow. If your phone shows a warning with a countdown first, wait for it to finish and tap OK.'**
+  String get onbGuideTurnOnBodyXiaomi;
+
+  /// No description provided for @onbGuideTurnOnAction.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Open notification access'**
+  String get onbGuideTurnOnAction;
+
+  /// No description provided for @onbGuideMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Still locked? Tap step 2 and do it again. If there is no ⋮ menu there, do step 1 first.'**
+  String get onbGuideMissed;
 
   /// No description provided for @openAppInfo.
   ///

@@ -123,4 +123,14 @@ class FakeDeviceControl implements DeviceControl {
 
   @override
   Future<String> manufacturer() async => 'google';
+
+  DeviceInfo info = const DeviceInfo(
+    brand: 'google',
+    manufacturer: 'Google',
+    release: '14',
+    sdkInt: 34,
+  );
+
+  @override
+  Future<DeviceInfo> deviceInfo() async => info;
 }

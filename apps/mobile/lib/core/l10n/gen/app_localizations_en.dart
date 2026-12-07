@@ -665,11 +665,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get turnOnAccess => 'Turn on access';
 
   @override
-  String get onbBlockedTitle => 'Android blocked access';
+  String get onbBlockedTitle => 'Android locks this at first';
 
   @override
   String get onbBlockedBody =>
-      'Android 13 and later block this for apps installed from an APK. Open App info, tap ⋮, then Allow restricted settings. Then turn on access again.';
+      'You installed BoLui from a file, not from the Play Store, so Android keeps notification access locked until you unlock it yourself. Do these three steps in order. It takes about a minute.';
+
+  @override
+  String onbPhone(String brand, String release) {
+    return 'Your phone: $brand, Android $release';
+  }
+
+  @override
+  String onbPhoneBrand(String brand) {
+    return 'Your phone: $brand';
+  }
+
+  @override
+  String get onbGuideTryTitle => 'Let Android refuse once';
+
+  @override
+  String get onbGuideTryBody =>
+      'Tap BoLui in the list, then tap the switch. Android refuses and shows \"App was denied access\" or \"Restricted setting\". That is expected: the next step only appears after it. Close the message and come back here.';
+
+  @override
+  String get onbGuideTryAction => '1. Open notification access';
+
+  @override
+  String get onbGuideAllowTitle => 'Allow restricted settings';
+
+  @override
+  String get onbGuideAllowBody =>
+      'On the App info page, tap ⋮ at the top right, then \"Allow restricted settings\". Confirm with your PIN or fingerprint, then come back here. No ⋮ at the top? Do step 1 again first.';
+
+  @override
+  String get onbGuideAllowBodyXiaomi =>
+      'On the App info page, find \"Allow restricted settings\". Tap ⋮ at the top right; on some Xiaomi versions it is a row further down the page instead. Confirm with your PIN or fingerprint, then come back here. Not there? Do step 1 again first.';
+
+  @override
+  String get onbGuideAllowAction => '2. Open App info';
+
+  @override
+  String get onbGuideTurnOnTitle => 'Turn on notification access';
+
+  @override
+  String get onbGuideTurnOnBody =>
+      'Tap BoLui again. The switch works now: turn it on, then tap Allow.';
+
+  @override
+  String get onbGuideTurnOnBodyXiaomi =>
+      'Tap BoLui again. The switch works now: turn it on, then tap Allow. If your phone shows a warning with a countdown first, wait for it to finish and tap OK.';
+
+  @override
+  String get onbGuideTurnOnAction => '3. Open notification access';
+
+  @override
+  String get onbGuideMissed =>
+      'Still locked? Tap step 2 and do it again. If there is no ⋮ menu there, do step 1 first.';
 
   @override
   String get openAppInfo => 'Open App info';

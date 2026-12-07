@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
@@ -34,6 +35,7 @@ internal class DeviceChannel(
             "appLabels" -> work(result, "NATIVE_ERROR") { labels(call.argument<List<String>>("packages")!!) }
             "sdkInt" -> result.success(Build.VERSION.SDK_INT)
             "manufacturer" -> result.success(Build.MANUFACTURER.orEmpty().lowercase())
+            "deviceInfo" -> work(result, "NATIVE_ERROR") { deviceInfo() }
             "versionName" -> work(result, "NATIVE_ERROR") { app.packageManager.getPackageInfo(app.packageName, 0).versionName }
             "versionCode" -> work(result, "NATIVE_ERROR") {
                 val info = app.packageManager.getPackageInfo(app.packageName, 0)
@@ -57,7 +59,11 @@ internal class DeviceChannel(
                 result.success(null)
             }
             "openAppInfo" -> {
-                open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null)))
+                // A fresh Settings task, so the page that opens is App info and not the one left open before.
+                open(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null))
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK),
+                )
                 result.success(null)
             }
             else -> result.notImplemented()
@@ -79,6 +85,33 @@ internal class DeviceChannel(
         val alerts = pendingAlerts
         pendingAlerts = null
         alerts?.success(runCatching { notificationsAllowed() }.getOrDefault(false))
+    }
+
+    /** The phone and how this app got onto it, for set-up steps that differ by brand and install source. */
+    private fun deviceInfo(): Map<String, Any?> = mapOf(
+        "brand" to Build.BRAND.orEmpty(),
+        "manufacturer" to Build.MANUFACTURER.orEmpty(),
+        "model" to Build.MODEL.orEmpty(),
+        "release" to Build.VERSION.RELEASE.orEmpty(),
+        "sdkInt" to Build.VERSION.SDK_INT,
+        "sideloaded" to sideloaded(),
+    )
+
+    /**
+     * True when the app was installed from an APK file by hand. From Android 13 that locks
+     * notification access behind "Allow restricted settings". A store install or `adb install` does not.
+     */
+    private fun sideloaded(): Boolean {
+        if (Build.VERSION.SDK_INT < 30) return false
+        return runCatching {
+            val source = app.packageManager.getInstallSourceInfo(app.packageName)
+            val installer = source.installingPackageName
+            when {
+                source.initiatingPackageName == SHELL -> false
+                Build.VERSION.SDK_INT >= 33 && source.packageSource in FILE_SOURCES -> true
+                else -> installer != null && installer != app.packageName && installer !in STORES
+            }
+        }.getOrDefault(false)
     }
 
     private fun notificationsAllowed() = Build.VERSION.SDK_INT < 33 ||
@@ -123,6 +156,22 @@ internal class DeviceChannel(
 
     companion object {
         const val ALERTS_CODE = 4201
+        private const val SHELL = "com.android.shell"
+        private val FILE_SOURCES = setOf(
+            PackageInstaller.PACKAGE_SOURCE_LOCAL_FILE,
+            PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE,
+        )
+        private val STORES = setOf(
+            "com.android.vending",
+            "com.sec.android.app.samsungapps",
+            "com.xiaomi.mipicks",
+            "com.xiaomi.market",
+            "com.huawei.appmarket",
+            "com.heytap.market",
+            "com.oppo.market",
+            "com.vivo.appstore",
+            "com.amazon.venezia",
+        )
 
         /** The <queries> packages of the manifest (TR-CAP-04). */
         val KNOWN_PAYMENT_APPS = listOf(

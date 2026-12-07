@@ -15,6 +15,41 @@ class InstalledApp {
   final Uint8List? icon;
 }
 
+/// The phone, and how BoLui got onto it.
+class DeviceInfo {
+  const DeviceInfo({
+    this.brand = '',
+    this.manufacturer = '',
+    this.model = '',
+    this.release = '',
+    this.sdkInt = 0,
+    this.sideloaded = false,
+  });
+
+  factory DeviceInfo.fromMap(Map<Object?, Object?> m) => DeviceInfo(
+    brand: m['brand'] as String? ?? '',
+    manufacturer: m['manufacturer'] as String? ?? '',
+    model: m['model'] as String? ?? '',
+    release: m['release'] as String? ?? '',
+    sdkInt: (m['sdkInt'] as num?)?.toInt() ?? 0,
+    sideloaded: m['sideloaded'] as bool? ?? false,
+  );
+
+  /// `Build.BRAND`, as the phone reports it (for example "Redmi").
+  final String brand;
+
+  /// `Build.MANUFACTURER` (for example "Xiaomi").
+  final String manufacturer;
+  final String model;
+
+  /// The Android version as shown to people (for example "14").
+  final String release;
+  final int sdkInt;
+
+  /// Installed by hand from an APK file, not from a store or over USB.
+  final bool sideloaded;
+}
+
 /// Phone features of the device channel `my.bolui.app/device`. One method for
 /// each native method (Koban DeviceControl, without receipts and online config).
 class DeviceControl {
@@ -67,6 +102,12 @@ class DeviceControl {
       _channel.invokeMethod<void>('openAppNotificationSettings');
 
   Future<void> openAppInfo() => _channel.invokeMethod<void>('openAppInfo');
+
+  /// Brand, Android version and install source. An older native side gives the defaults.
+  Future<DeviceInfo> deviceInfo() async {
+    final m = await _channel.invokeMapMethod<Object?, Object?>('deviceInfo');
+    return m == null ? const DeviceInfo() : DeviceInfo.fromMap(m);
+  }
 
   /// The phone maker, lower case (for example "xiaomi").
   Future<String> manufacturer() async =>

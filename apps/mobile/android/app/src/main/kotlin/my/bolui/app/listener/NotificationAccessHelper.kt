@@ -140,7 +140,9 @@ object NotificationAccessHelper {
         try {
             context.startActivity(
                 Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    // Clear the Settings task: without it Android brings back whatever Settings
+                    // page was open last (App info, after "Allow restricted settings").
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 }
             )
         } catch (_: ActivityNotFoundException) {

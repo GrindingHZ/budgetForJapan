@@ -22,6 +22,14 @@ void main() {
             ],
             'appLabels' => {'com.maybank2u.life': 'MAE'},
             'sdkInt' => 34,
+            'deviceInfo' => {
+              'brand': 'Redmi',
+              'manufacturer': 'Xiaomi',
+              'model': 'M1',
+              'release': '14',
+              'sdkInt': 34,
+              'sideloaded': true,
+            },
             _ => null,
           };
         });
@@ -53,5 +61,14 @@ void main() {
 
   test('sdkInt reads the number', () async {
     expect(await DeviceControl().sdkInt(), 34);
+  });
+
+  test('device info comes back typed', () async {
+    final info = await DeviceControl().deviceInfo();
+    expect(info.brand, 'Redmi');
+    expect(info.manufacturer, 'Xiaomi');
+    expect(info.release, '14');
+    expect(info.sdkInt, 34);
+    expect(info.sideloaded, isTrue);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bolui/core/platform/device_control.dart';
 import 'package:bolui/features/onboarding/domain/onboarding_rules.dart';
 import 'package:bolui/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:bolui/features/onboarding/presentation/onboarding_screen.dart';
@@ -23,10 +24,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(app.listener.calls, contains('openAccessSettings'));
 
-      // Back from settings without access on Android 14: the blocked help.
+      // Back from settings without access on Android 14: the blocked guide,
+      // already past the first try.
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
-      expect(find.text('Android blocked access'), findsOneWidget);
+      expect(find.text('Android locks this at first'), findsOneWidget);
+      expect(find.text('2. Open App info'), findsOneWidget);
 
       // Granted: on to Payment apps.
       app.listener.accessGranted = true;
@@ -37,6 +40,91 @@ void main() {
       expect(app.listener.calls, contains('ensureActive'));
     },
   );
+
+  appTest(
+    'an APK installed by hand goes through try, allow, turn on, in that order',
+    (tester, app) async {
+      app.listener.accessGranted = false;
+      app.device.info = const DeviceInfo(
+        brand: 'Redmi',
+        manufacturer: 'Xiaomi',
+        release: '14',
+        sdkInt: 34,
+        sideloaded: true,
+      );
+      void backFromSettings() {
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+      }
+
+      await app.pump(tester, const OnboardingScreen());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('onb-start')));
+      await tester.pumpAndSettle();
+
+      // Straight to the guide, with the phone named, and the first try first.
+      expect(find.text('Android locks this at first'), findsOneWidget);
+      expect(find.text('Your phone: Redmi, Android 14'), findsOneWidget);
+      expect(find.text('1. Open notification access'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('onb-guide-action')));
+      await tester.pumpAndSettle();
+      expect(app.listener.calls, ['openAccessSettings']);
+      expect(app.device.calls, isNot(contains('openAppInfo')));
+
+      // Android refused: now App info.
+      backFromSettings();
+      await tester.pumpAndSettle();
+      expect(find.text('2. Open App info'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('onb-guide-action')));
+      await tester.pumpAndSettle();
+      expect(app.device.calls, contains('openAppInfo'));
+
+      // Back from App info: turn it on.
+      backFromSettings();
+      await tester.pumpAndSettle();
+      expect(find.text('3. Open notification access'), findsOneWidget);
+      expect(find.byKey(const Key('onb-guide-missed')), findsNothing);
+      await tester.tap(find.byKey(const Key('onb-guide-action')));
+      await tester.pumpAndSettle();
+      expect(app.listener.calls, ['openAccessSettings', 'openAccessSettings']);
+
+      // Still off: say how to recover, and let a step be done again.
+      backFromSettings();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('onb-guide-missed')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('onb-guide-allow')));
+      await tester.pumpAndSettle();
+      expect(find.text('2. Open App info'), findsOneWidget);
+
+      // Granted: on to Payment apps.
+      app.listener.accessGranted = true;
+      backFromSettings();
+      await tester.pumpAndSettle();
+      expect(find.text('Step 2 of 3'), findsOneWidget);
+    },
+    size: const Size(411, 1400),
+  );
+
+  appTest('an unknown phone maker shows no phone line', (tester, app) async {
+    app.listener.accessGranted = false;
+    app.device.info = const DeviceInfo(
+      brand: 'acme',
+      manufacturer: 'Acme',
+      release: '15',
+      sdkInt: 35,
+      sideloaded: true,
+    );
+    await app.pump(tester, const OnboardingScreen());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('onb-start')));
+    await tester.pumpAndSettle();
+    expect(find.text('Android locks this at first'), findsOneWidget);
+    expect(find.textContaining('Your phone'), findsNothing);
+  }, size: const Size(411, 1400));
 
   appTest(
     'the running step shows the battery, Xiaomi and Force-stop steps (BR-BG-02)',
