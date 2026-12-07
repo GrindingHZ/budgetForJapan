@@ -96,9 +96,17 @@ BoLui needs Android 8.0 or later. It is not on the Play Store, and it asks to re
 
 On Android 13 or later, Android locks notification access for any app installed from a file. The order below matters: the menu in step 2 does not exist until Android has refused you once in step 1. BoLui walks you through the same three steps when you open it, and names your phone if it recognises the brand.
 
+<p>
+  <img src="docs/media/guide-1.png" width="250" alt="BoLui's own guide, step 1 of the lock: Let Android refuse once, with a drawing of the greyed-out switch" />
+  <img src="docs/media/guide-2.png" width="250" alt="BoLui's own guide, step 2: Allow restricted settings, with a drawing of the App info page and its three-dot menu" />
+  <img src="docs/media/guide-3.png" width="250" alt="BoLui's own guide, step 3: Turn on notification access, with a drawing of the switch turned on" />
+</p>
+
 1. **Let Android refuse once.** In BoLui, tap **Get started**, then **1. Open notification access**. Tap **BoLui** in the list, then tap the switch. It is greyed out, and Android shows "App was denied access" (older versions say "Restricted setting"). Close the message and go back to BoLui.
 2. **Allow restricted settings.** Tap **2. Open App info**. Tap **⋮** at the top right, then **Allow restricted settings**, and confirm with your PIN or fingerprint. Go back to BoLui.
 3. **Turn it on.** Tap **3. Open notification access**. Tap **BoLui** again. The switch works now: turn it on and tap **Allow**.
+
+What the steps look like in Android's settings:
 
 <p>
   <img src="docs/media/access-locked.png" width="200" alt="Step 1: the Allow notification access switch is greyed out and says Controlled by Restricted Setting" />
