@@ -1,10 +1,10 @@
 # BoLui
 
+![BoLui: every ringgit, one swipe. A payment card read from a Touch 'n Go notification, and a friend's post of a birthday omakase with its price.](docs/media/banner.png)
+
 **Track without typing. Share without the awkwardness.**
 
 BoLui is an Android money app for Malaysia. It records your spending from the payment notifications your bank and e-wallet apps already send, and lets you turn any payment into a post for your friends with the photo you already took. _Bô lui_ is Hokkien for "no money".
-
-[![Watch the 100-second demo](docs/media/demo-poster.jpg)](docs/media/bolui-demo.mp4)
 
 **[Watch the demo video (100 seconds)](docs/media/bolui-demo.mp4)** · [download the video](https://github.com/GrindingHZ/budgetForJapan/raw/main/docs/media/bolui-demo.mp4) · **[Download the app (APK)](https://github.com/GrindingHZ/budgetForJapan/releases/latest)**
 
